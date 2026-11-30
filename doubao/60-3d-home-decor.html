@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>栖木空间 · 3D户型摆家具与装修预算模拟器</title>
+<style>
+:root{
+  --paper:#F3F5F9;
+  --ink:#0F172A;
+  --blue:#2563EB;
+  --wood:#C68B59;
+  --muted:#5B6B82;
+  --line:rgba(15,23,42,.10);
+  --card:#FFFFFF;
+  --red:#B42828;
+  --red-deep:#8E1B1B;
+  --shadow:0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Inter","Helvetica Neue",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(rgba(37,99,235,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.045) 1px,transparent 1px);
+  background-size:26px 26px;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+
+/* ---------- 顶栏 ---------- */
+.bar{
+  flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;
+  padding:10px 20px;background:rgba(255,255,255,.92);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:34px;height:34px;border:1.5px solid var(--blue);border-radius:9px;display:grid;place-items:center;background:#fff;flex:none}
+.brand h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.03em;white-space:nowrap}
+.brand p{margin:1px 0 0;font-size:10px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.bar-right{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+.chip{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.chip.save{color:var(--blue);border-color:rgba(37,99,235,.28);background:rgba(37,99,235,.06)}
+.bar-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ---------- 分段控件 ---------- */
+.seg{display:inline-flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:var(--shadow);flex:none}
+.seg button{
+  appearance:none;border:0;background:transparent;font:inherit;font-size:12px;color:var(--muted);
+  padding:5px 13px;border-radius:999px;cursor:pointer;transition:.16s;white-space:nowrap
+}
+.seg button.on{background:var(--blue);color:#fff}
+.seg button:not(.on):hover{background:rgba(37,99,235,.08);color:var(--blue)}
+.seg.plan button{display:inline-flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;padding:4px 12px}
+.seg.plan button b{font-size:11px;font-weight:600;letter-spacing:.02em}
+.seg.plan button span{font-size:9px;color:#7A889C;letter-spacing:.04em}
+.seg.plan button.on span{color:rgba(255,255,255,.82)}
+.seg.style button{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:5px 10px}
+.sw{width:8px;height:8px;border-radius:2px;border:1px solid rgba(15,23,42,.14);flex:none;display:inline-block}
+
+/* ---------- 碰撞预警条 ---------- */
+.alert{
+  flex:none;display:none;align-items:center;gap:10px;padding:8px 20px;
+  background:linear-gradient(90deg,#8E1B1B,#C0392B 55%,#D95555);
+  color:#fff;font-size:12px;letter-spacing:.02em;z-index:35;
+  box-shadow:0 6px 18px rgba(142,27,27,.22);
+}
+.alert.on{display:flex}
+.alert b{font-weight:600;white-space:nowrap}
+.alert #alertText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.96}
+.alert .pulse{width:8px;height:8px;border-radius:50%;background:#fff;flex:none;animation:pulse 1.2s ease-in-out infinite}
+.alert button{
+  appearance:none;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;
+  border-radius:999px;font:inherit;font-size:11px;padding:3px 10px;cursor:pointer;flex:none
+}
+.alert button:hover{background:rgba(255,255,255,.22)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.78)}}
+
+/* ---------- 布局 ---------- */
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:252px minmax(0,1fr) 336px;gap:14px;padding:14px 18px 16px}
+.panel{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding-right:2px}
+.panel > *{flex:0 0 auto}
+.panel::-webkit-scrollbar{width:6px}
+.panel::-webkit-scrollbar-thumb{background:rgba(15,23,42,.14);border-radius:6px}
+.panel::-webkit-scrollbar-track{background:transparent}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;box-shadow:var(--shadow)}
+.card-title{font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin:0 0 9px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.card-title span:last-child{font-weight:400;letter-spacing:.02em;text-transform:none;color:#8B97A8;font-size:10px}
+
+/* ---------- 左：家具目录 ---------- */
+.panel-head{display:flex;justify-content:space-between;align-items:flex-end;padding:0 2px}
+.panel-head h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em}
+.panel-head span{font-size:10px;color:var(--muted);letter-spacing:.06em}
+.group{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px 12px;box-shadow:var(--shadow)}
+.group-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-bottom:9px}
+.group-title i{flex:1;height:1px;background:linear-gradient(90deg,rgba(37,99,235,.35),rgba(37,99,235,0))}
+.group-title em{font-style:normal;font-size:10px;color:var(--muted);font-weight:400;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item{
+  appearance:none;border:1px solid rgba(15,23,42,.08);
+  background:linear-gradient(180deg,#fff,#F7F9FC);
+  border-radius:9px;padding:6px 5px 5px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:border-color .16s,box-shadow .16s,transform .16s;text-align:center;min-width:0;
+}
+.item:hover{border-color:rgba(37,99,235,.45);box-shadow:0 6px 16px rgba(37,99,235,.12);transform:translateY(-1px)}
+.item:active{transform:translateY(0) scale(.985)}
+.item canvas{width:62px;height:62px;display:block}
+.meta{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;min-width:0}
+.nm{font-size:12px;color:var(--ink);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pr{font-size:10px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap}
+
+/* ---------- 中：舞台 ---------- */
+.stage{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.stage-bar{display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap}
+.hint{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.hint b{font-weight:600;color:#3B4A63}
+
+.canvas-card{
+  position:relative;flex:1;min-height:0;background:#fff;border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(15,23,42,.08)
+}
+#scene{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+
+.hud{
+  position:absolute;pointer-events:none;background:rgba(255,255,255,.93);
+  border:1px solid var(--line);border-radius:10px;padding:8px 11px;
+  box-shadow:0 4px 14px rgba(15,23,42,.05)
+}
+.hud.tl{left:12px;top:12px}
+.hud-label{font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.hud-value{font-size:17px;font-weight:700;color:var(--blue);line-height:1.3;font-family:ui-monospace,Consolas,monospace}
+.hud-sub{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}
+.hud.br{right:12px;bottom:12px;font-size:11px;color:var(--muted);letter-spacing:.03em}
+
+/* ---------- 右：预算红线台 ---------- */
+.total-card{background:linear-gradient(180deg,#fff,#F6F9FF);position:relative;overflow:hidden;transition:background .25s,border-color .25s,box-shadow .25s}
+.total-card.over{
+  background:linear-gradient(180deg,#FDF3F3,#F7DCDC);
+  border-color:rgba(180,40,40,.42);
+  box-shadow:0 10px 26px rgba(180,40,40,.18);
+}
+.total-card.over::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#B42828,#8E1B1B);
+}
+.total-card .tl{font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;font-weight:600}
+.amt{font-size:27px;font-weight:700;letter-spacing:-.02em;font-family:ui-monospace,Consolas,monospace;line-height:1.25;margin:3px 0 1px;transition:color .25s}
+.amt.over{color:var(--red)}
+.sub{font-size:11px;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(37,99,235,.08);color:var(--blue);border:1px solid rgba(37,99,235,.2)}
+.status.over{background:rgba(180,40,40,.10);color:var(--red);border-color:rgba(180,40,40,.32);font-weight:600}
+.status i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+
+.limit-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.limit-row:first-child{margin-top:0}
+.limit-row label{font-size:11px;color:var(--muted);white-space:nowrap}
+.limit-val{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:600}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;
+  margin:3px 0 0;display:block;cursor:pointer
+}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:rgba(15,23,42,.10)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#fff;border:2px solid var(--blue);margin-top:-5px;box-shadow:0 1px 5px rgba(15,23,42,.22)
+}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:rgba(15,23,42,.10)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
+input[type=range].danger::-webkit-slider-thumb{border-color:var(--red)}
+input[type=range].danger::-moz-range-thumb{border-color:var(--red)}
+input[type=range]:focus{outline:none}
+.range-scale{display:flex;justify-content:space-between;font-size:9px;color:#97A2B1;font-family:ui-monospace,Consolas,monospace;margin-top:1px}
+
+.grade-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.grade-seg button{
+  appearance:none;border:1px solid rgba(15,23,42,.10);background:#fff;border-radius:9px;
+  padding:6px 4px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;
+  transition:.16s;min-width:0
+}
+.grade-seg button b{font-size:12px;font-weight:600;color:#33415C}
+.grade-seg button em{font-style:normal;font-size:9px;color:#8B97A8;font-family:ui-monospace,Consolas,monospace}
+.grade-seg button:hover{border-color:rgba(37,99,235,.35)}
+.grade-seg button.on{background:rgba(37,99,235,.09);border-color:rgba(37,99,235,.45)}
+.grade-seg button.on b{color:var(--blue)}
+.grade-seg button.on em{color:var(--blue)}
+
+.hr{height:1px;background:var(--line);margin:13px 0 12px}
+.track{height:7px;border-radius:6px;background:rgba(15,23,42,.07);overflow:hidden;position:relative}
+.track i{display:block;height:100%;width:0;border-radius:6px;background:var(--blue);transition:width .38s cubic-bezier(.4,0,.2,1),background .3s}
+.track i.hard{background:linear-gradient(90deg,#2563EB,#5B8BF5)}
+.track i.custom{background:linear-gradient(90deg,#0F172A,#41506B)}
+.track i.soft{background:linear-gradient(90deg,#C68B59,#DCAE84)}
+.track i.res{background:linear-gradient(90deg,#8E9AB0,#B4BECD)}
+.track.budget{margin-top:8px;height:8px}
+.limit-note{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:6px;font-family:ui-monospace,Consolas,monospace}
+.limit-note.over span:first-child{color:var(--red);font-weight:600}
+
+.cat-block{margin-bottom:12px}
+.cat-block:last-child{margin-bottom:0}
+.cat-head{display:flex;align-items:center;gap:7px;font-size:12px}
+.cat-head b{margin-left:auto;font-family:ui-monospace,Consolas,monospace;font-weight:600;font-size:12px}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.dot.hard{background:#2563EB}
+.dot.custom{background:#1B2740}
+.dot.soft{background:#C68B59}
+.dot.res{background:#8E9AB0}
+.cat-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted);margin-top:5px;font-family:ui-monospace,Consolas,monospace}
+.cat-foot span:last-child{text-align:right}
+
+.detail{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;font-size:12px;padding-right:2px}
+.detail::-webkit-scrollbar{width:5px}
+.detail::-webkit-scrollbar-thumb{background:rgba(15,23,42,.14);border-radius:6px}
+.dgroup{font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin:7px 0 3px}
+.dgroup:first-child{margin-top:0}
+.drow{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed rgba(15,23,42,.08)}
+.drow span{color:#33415C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow b{font-family:ui-monospace,Consolas,monospace;font-weight:500;white-space:nowrap}
+.drow.total{border-bottom:0;padding-top:6px}
+.drow.total span{font-weight:600;color:var(--ink)}
+.drow.total b{font-weight:700}
+
+.sel-body{font-size:12px;color:var(--muted)}
+.sel-body .name{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.kv b{font-family:ui-monospace,Consolas,monospace;font-weight:500;color:var(--ink);white-space:nowrap}
+.kv .ok{color:#2E7D5B;font-size:11px}
+.kv .bad{color:var(--red);font-size:11px;font-weight:600}
+.pad{display:grid;grid-template-columns:28px 1fr 28px;grid-template-rows:26px 26px 26px;gap:4px;margin:10px 0 0;align-items:center}
+.pad button{
+  appearance:none;border:1px solid var(--line);background:#fff;border-radius:7px;color:#3B4A63;
+  font:inherit;font-size:13px;cursor:pointer;transition:.14s;height:100%
+}
+.pad button:hover{border-color:rgba(37,99,235,.4);color:var(--blue);background:rgba(37,99,235,.05)}
+.pad button:active{transform:scale(.96)}
+.pad .pad-c{text-align:center;font-size:10px;color:#8B97A8;font-family:ui-monospace,Consolas,monospace}
+.btn-row{display:flex;gap:8px;margin-top:10px}
+button.act{
+  flex:1;appearance:none;border:1px solid rgba(37,99,235,.3);background:rgba(37,99,235,.08);
+  color:var(--blue);border-radius:8px;padding:7px;font:inherit;font-size:12px;cursor:pointer;transition:.16s
+}
+button.act:hover{background:rgba(37,99,235,.15)}
+button.act.danger{border-color:rgba(180,40,40,.24);background:rgba(180,40,40,.07);color:var(--red)}
+button.act.danger:hover{background:rgba(180,40,40,.13)}
+
+.actions{display:flex;gap:8px}
+.btn-ghost{
+  flex:1;appearance:none;border:1px solid var(--line);background:#fff;color:#3B4A63;
+  border-radius:9px;padding:8px;font:inherit;font-size:12px;cursor:pointer;transition:.16s
+}
+.btn-ghost:hover{border-color:rgba(37,99,235,.35);color:var(--blue);background:rgba(37,99,235,.05)}
+.btn-ghost.danger:hover{border-color:rgba(180,40,40,.3);color:var(--red);background:rgba(180,40,40,.05)}
+.btn-primary{
+  width:100%;appearance:none;border:1px solid var(--blue);background:var(--blue);color:#fff;
+  border-radius:9px;padding:10px;font:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer;
+  transition:.16s;box-shadow:0 8px 18px rgba(37,99,235,.22)
+}
+.btn-primary:hover{background:#1D4ED8;box-shadow:0 10px 22px rgba(37,99,235,.28)}
+.btn-primary small{display:block;font-weight:400;font-size:9px;opacity:.78;letter-spacing:.06em;margin-top:2px}
+.foot-note{margin:0 2px 6px;font-size:10px;color:#8B97A8;line-height:1.6}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1180px){
+  .wrap{grid-template-columns:222px minmax(0,1fr) 300px;padding:12px 14px 14px}
+}
+@media (max-width:960px){
+  body{overflow-y:auto;overflow-x:hidden;display:block;height:auto;min-height:100vh}
+  .wrap{display:flex;flex-direction:column;padding:12px;gap:12px}
+  .stage{order:1;min-height:0}
+  .right{order:2}
+  .left{order:3}
+  .canvas-card{height:auto;aspect-ratio:1.2/1;min-height:300px}
+  .panel{overflow:visible;margin-bottom:0}
+  .panel-head{margin-bottom:4px}
+  .hint{display:none}
+  .alert #alertText{white-space:normal}
+}
+@media (max-width:430px){
+  body{display:block;height:auto;min-height:100vh;overflow-x:hidden}
+  .bar{padding:8px 10px;gap:8px}
+  .logo{width:28px;height:28px;border-radius:7px}
+  .brand h1{font-size:13px;white-space:normal;line-height:1.3}
+  .brand p{display:none}
+  .bar-right{gap:6px;display:none}
+  .chip{font-size:10px;padding:3px 8px}
+  .chip.plan{display:none}
+  .bar-tools{width:100%;gap:6px}
+  .seg{width:100%;justify-content:space-between;border-radius:10px;padding:2px}
+  .seg button{flex:1;border-radius:8px;text-align:center;justify-content:center;font-size:11px;padding:5px 3px}
+  .seg.plan button{padding:4px 2px}
+  .seg.plan button b{font-size:11px}
+  .seg.plan button span{font-size:8.5px}
+  .seg.style button{font-size:10.5px;gap:4px}
+  .alert{padding:7px 10px;font-size:11px;gap:7px}
+  .alert #alertText{font-size:11px;line-height:1.35}
+  .alert button{font-size:10px;padding:3px 8px}
+  .wrap{padding:8px 10px 18px;gap:10px}
+  .canvas-card{height:auto;aspect-ratio:1.1/1;min-height:0}
+  .hud{padding:6px 8px;border-radius:8px}
+  .hud.tl{left:8px;top:8px}
+  .hud-value{font-size:15px}
+  .hud-sub{font-size:9px}
+  .hud.br{right:8px;bottom:8px;font-size:10px}
+  .card{padding:12px;border-radius:11px}
+  .amt{font-size:24px}
+  .item canvas{width:56px;height:56px}
+  .grid{gap:6px}
+  .detail{max-height:168px}
+  .stage-bar .btn-ghost{padding:6px 10px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <div class="logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M3 8.5 12 4l9 4.5v9L12 21l-9-4.5z"></path>
+        <path d="M3 8.5 12 13l9-4.5M12 13v8"></path>
+      </svg>
+    </div>
+    <div>
+      <h1>栖木空间 · 3D户型摆家具与装修预算模拟器</h1>
+      <p>Plan · Style · Budget</p>
+    </div>
+  </div>
+
+  <div class="bar-tools">
+    <div class="seg plan" id="planSeg">
+      <button type="button" data-plan="p92" class="on"><b>92㎡</b><span>两室一厅</span></button>
+      <button type="button" data-plan="p118"><b>118㎡</b><span>改善横厅</span></button>
+      <button type="button" data-plan="p48"><b>48㎡</b><span>独居一居</span></button>
+    </div>
+    <div class="seg style" id="styleSeg">
+      <button type="button" data-style="cream" class="on"><i class="sw" style="background:#E9D9C2"></i>原木奶油</button>
+      <button type="button" data-style="italy"><i class="sw" style="background:#D8D8D4"></i>意式极简</button>
+      <button type="button" data-style="walnut"><i class="sw" style="background:#7B5138"></i>中古胡桃</button>
+    </div>
+  </div>
+
+  <div class="bar-right">
+    <span class="chip save" id="saveState">已保存到本地</span>
+    <span class="chip plan" id="chipPlan">92㎡ 两室一厅</span>
+    <span class="chip" id="chipSize">9.4 × 9.8 m</span>
+  </div>
+</header>
+
+<div class="alert" id="alertBar">
+  <span class="pulse"></span>
+  <b>碰撞预警</b>
+  <span id="alertText">—</span>
+  <button type="button" id="alertFocus">定位问题</button>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= 左：家具目录 ================= -->
+  <aside class="panel left">
+    <div class="panel-head">
+      <h2>家具目录</h2>
+      <span>12 款 · 点击摆放</span>
+    </div>
+    <div id="catalog"></div>
+  </aside>
+
+  <!-- ================= 中：3D 沙盘 ================= -->
+  <section class="stage">
+    <div class="stage-bar">
+      <div class="seg" id="camSeg">
+        <button type="button" data-cam="iso" class="on">等轴视角</button>
+        <button type="button" data-cam="top">俯视</button>
+      </div>
+      <div class="hint"><b>拖拽空白</b> 旋转 · <b>拖拽家具</b> 移动 · <b>双击</b> 旋转 90° · 滚轮缩放</div>
+      <button type="button" class="btn-ghost" id="btnResetCam" style="flex:none;padding:6px 12px">复位视角</button>
+    </div>
+
+    <div class="canvas-card">
+      <canvas id="scene"></canvas>
+      <div class="hud tl">
+        <div class="hud-label">户型建筑面积</div>
+        <div class="hud-value" id="hudArea">92.1 ㎡</div>
+        <div class="hud-sub" id="hudDim">9.4 × 9.8 m · 层高 2.85 m</div>
+      </div>
+      <div class="hud br" id="hudCount">已摆放 0 件</div>
+    </div>
+  </section>
+
+  <!-- ================= 右：预算红线台 ================= -->
+  <aside class="panel right">
+
+    <div class="card total-card" id="totalCard">
+      <div class="card-title"><span>预算红线台</span><span id="planTag">92㎡ 两室一厅</span></div>
+
+      <div class="limit-row">
+        <label for="limitRange">目标总预算</label>
+        <b class="limit-val" id="limitTxt">¥0</b>
+      </div>
+      <input type="range" id="limitRange" min="50000" max="700000" step="1000" value="180000">
+      <div class="range-scale"><span>5 万</span><span>70 万</span></div>
+
+      <div class="limit-row" style="margin-top:11px">
+        <label>硬装档位（元 / ㎡）</label>
+        <span style="font-size:10px;color:#8B97A8" id="gradeHint">自住</span>
+      </div>
+      <div class="grade-seg" id="gradeSeg">
+        <button type="button" data-grade="simple"><b>简装</b><em>760</em></button>
+        <button type="button" data-grade="self" class="on"><b>自住</b><em>1,180</em></button>
+        <button type="button" data-grade="lux"><b>轻奢</b><em>1,950</em></button>
+      </div>
+
+      <div class="limit-row" style="margin-top:12px">
+        <label for="reserveRange">隐形增项预留</label>
+        <b class="limit-val" id="reserveTxt">8%</b>
+      </div>
+      <input type="range" id="reserveRange" min="0" max="20" step="1" value="8">
+
+      <div class="hr"></div>
+
+      <div class="tl">当前总账</div>
+      <div class="amt" id="totalAmt">¥0</div>
+      <div class="sub" id="totalSub">硬装基础 + 全屋定制 + 家具软装 + 增项预留</div>
+      <div class="status" id="statusChip"><i></i><span>在预算内</span></div>
+      <div class="track budget"><i id="budgetBar"></i></div>
+      <div class="limit-note" id="budgetNoteRow"><span id="budgetNote">剩余 ¥0</span><span id="budgetPct">0%</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">分类构成</div>
+
+      <div class="cat-block">
+        <div class="cat-head"><span class="dot hard"></span><span>硬装基础</span><b id="hardAmt">¥0</b></div>
+        <div class="track"><i id="hardBar" class="hard"></i></div>
+        <div class="cat-foot"><span id="hardPct">0%</span><span id="hardNote">面积 × 综合单价</span></div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-head"><span class="dot custom"></span><span>全屋定制</span><b id="customAmt">¥0</b></div>
+        <div class="track"><i id="customBar" class="custom"></i></div>
+        <div class="cat-foot"><span id="customPct">0%</span><span id="customNote">柜体投影面积计价</span></div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-head"><span class="dot soft"></span><span>家具软装</span><b id="softAmt">¥0</b></div>
+        <div class="track"><i id="softBar" class="soft"></i></div>
+        <div class="cat-foot"><span id="softPct">0%</span><span id="softNote">按件计入总账</span></div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-head"><span class="dot res"></span><span>增项预留</span><b id="resRowAmt">¥0</b></div>
+        <div class="track"><i id="resBar" class="res"></i></div>
+        <div class="cat-foot"><span id="resPct">0%</span><span id="resNote">按比例预留</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">当前选中</div>
+      <div class="sel-body" id="selBody">点击画布中的家具进行选中</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>明细清单</span><span id="detailCount">0 项</span></div>
+      <div class="detail" id="detailList"></div>
+    </div>
+
+    <div class="card">
+      <button type="button" class="btn-primary" id="btnExport">导出装修清单 CSV<small>中文表头 · Excel 可直接打开</small></button>
+      <div class="actions" style="margin-top:9px">
+        <button type="button" class="btn-ghost" id="btnResetLayout">恢复示例布局</button>
+        <button type="button" class="btn-ghost danger" id="btnClear">清空房间</button>
+      </div>
+    </div>
+
+    <p class="foot-note">单价与档位为示例参考值，用于方案比价与预算分配模拟，不作为实际报价依据。切换户型会按当前档位重置目标总预算。</p>
+
+  </aside>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1. 户型数据（三套经典户型）
+   ============================================================ */
+var PLANS = [
+  {
+    id: 'p92', name: '92㎡ 两室一厅', area: 92.1,
+    W: 940, D: 980, H: 285,
+    rooms: [
+      { n: '客厅', x0: 0,   z0: 0,   x1: 540, z1: 560 },
+      { n: '主卧', x0: 540, z0: 0,   x1: 940, z1: 420 },
+      { n: '次卧', x0: 540, z0: 420, x1: 940, z1: 760 },
+      { n: '厨房', x0: 0,   z0: 560, x1: 300, z1: 780 },
+      { n: '卫浴', x0: 300, z0: 560, x1: 540, z1: 760 },
+      { n: '阳台', x0: 0,   z0: 780, x1: 300, z1: 980 },
+      { n: '过道', x0: 300, z0: 760, x1: 540, z1: 980 },
+      { n: '书房', x0: 540, z0: 760, x1: 940, z1: 980 }
+    ]
+  },
+  {
+    id: 'p118', name: '118㎡ 改善横厅', area: 118.0,
+    W: 1180, D: 1000, H: 285,
+    rooms: [
+      { n: '横厅',   x0: 0,   z0: 0,   x1: 760, z1: 600 },
+      { n: '主卧',   x0: 760, z0: 0,   x1: 1180, z1: 420 },
+      { n: '次卧',   x0: 760, z0: 420, x1: 1180, z1: 760 },
+      { n: '儿童房', x0: 760, z0: 760, x1: 1180, z1: 1000 },
+      { n: '厨房',   x0: 0,   z0: 600, x1: 340, z1: 1000 },
+      { n: '卫浴',   x0: 340, z0: 600, x1: 560, z1: 1000 },
+      { n: '阳台',   x0: 560, z0: 600, x1: 760, z1: 1000 }
+    ]
+  },
+  {
+    id: 'p48', name: '48㎡ 独居一居', area: 48.0,
+    W: 600, D: 800, H: 285,
+    rooms: [
+      { n: '客厅', x0: 0,   z0: 0,   x1: 600, z1: 440 },
+      { n: '卧室', x0: 0,   z0: 440, x1: 360, z1: 800 },
+      { n: '厨房', x0: 360, z0: 440, x1: 600, z1: 620 },
+      { n: '卫浴', x0: 360, z0: 620, x1: 600, z1: 800 }
+    ]
+  }
+];
+
+var PLAN_BY_ID = Object.create(null);
+PLANS.forEach(function (p) { PLAN_BY_ID[p.id] = p; });
+
+/* ============================================================
+   2. 硬装档位与三种材质风格
+   ============================================================ */
+var GRADES = [
+  { id: 'simple', name: '简装', unit: 760,  note: '基础施工与常规辅材' },
+  { id: 'self',   name: '自住', unit: 1180, note: '常用配置与主材升级' },
+  { id: 'lux',    name: '轻奢', unit: 1950, note: '精细收口与高配主材' }
+];
+var GRADE_BY_ID = Object.create(null);
+GRADES.forEach(function (g) { GRADE_BY_ID[g.id] = g; });
+
+var STYLES = [
+  {
+    id: 'cream', name: '原木奶油', sw: '#E9D9C2', unit: 1980,
+    floor: '#FBF7EF', grid: 'rgba(176,142,96,.18)', edge: 'rgba(126,98,68,.26)',
+    partition: 'rgba(150,115,80,.34)', roomFill: 'rgba(200,170,130,.08)', label: 'rgba(74,54,34,.50)',
+    wall: '#FCF6EA', wallNear: 'rgba(255,250,240,.24)', line: 'rgba(160,124,84,.60)',
+    winFill: 'rgba(176,142,96,.16)', winLine: 'rgba(160,124,84,.66)',
+    t: {
+      woodA: '#CBA179', woodB: '#BE9067', woodC: '#D9B892', woodD: '#B2825A', woodE: '#9A6B45',
+      fabricA: '#F4E8D6', fabricB: '#EADBC4',
+      panelA: '#EFE4D3', panelB: '#DCCDB6', panelLight: '#F8F2E7',
+      linen: '#F7F2E9', linenB: '#EDE0CC',
+      appliance: '#F8F4EC', applianceB: '#DDD4C6',
+      metal: '#B3A491', metalB: '#9B8C7A', white: '#FFFFFF'
+    }
+  },
+  {
+    id: 'italy', name: '意式极简', sw: '#D8D8D4', unit: 2380,
+    floor: '#F7F7F5', grid: 'rgba(60,64,70,.12)', edge: 'rgba(30,34,40,.26)',
+    partition: 'rgba(55,60,66,.28)', roomFill: 'rgba(150,155,165,.07)', label: 'rgba(40,44,50,.48)',
+    wall: '#FBFBF9', wallNear: 'rgba(255,255,255,.26)', line: 'rgba(70,74,80,.60)',
+    winFill: 'rgba(70,74,80,.12)', winLine: 'rgba(70,74,80,.62)',
+    t: {
+      woodA: '#B3A897', woodB: '#A2968A', woodC: '#C2B8A8', woodD: '#8D8277', woodE: '#75695E',
+      fabricA: '#D9D6D0', fabricB: '#C7C4BE',
+      panelA: '#EAEAE6', panelB: '#D7D7D2', panelLight: '#F4F4F1',
+      linen: '#F3F3F1', linenB: '#E1E1DE',
+      appliance: '#F7F7F5', applianceB: '#D3D3CF',
+      metal: '#2E3236', metalB: '#1C1F23', white: '#FFFFFF'
+    }
+  },
+  {
+    id: 'walnut', name: '中古胡桃', sw: '#7B5138', unit: 2680,
+    floor: '#FBF3E3', grid: 'rgba(120,86,54,.18)', edge: 'rgba(90,64,40,.28)',
+    partition: 'rgba(120,86,54,.34)', roomFill: 'rgba(170,130,90,.08)', label: 'rgba(60,40,26,.52)',
+    wall: '#FAF0DE', wallNear: 'rgba(255,248,236,.24)', line: 'rgba(140,100,64,.62)',
+    winFill: 'rgba(120,86,54,.14)', winLine: 'rgba(140,100,64,.64)',
+    t: {
+      woodA: '#7B5138', woodB: '#68432C', woodC: '#94613F', woodD: '#573625', woodE: '#452B1C',
+      fabricA: '#C97E58', fabricB: '#A9AF8C',
+      panelA: '#DCD1BC', panelB: '#C6BAA2', panelLight: '#EBE3D2',
+      linen: '#EADDC7', linenB: '#D6C2A6',
+      appliance: '#EFE8DA', applianceB: '#CBC2B0',
+      metal: '#7E6A50', metalB: '#5A4A36', white: '#FFFFFF'
+    }
+  }
+];
+
+var STYLE_BY_ID = Object.create(null);
+STYLES.forEach(function (s) { STYLE_BY_ID[s.id] = s; });
+
+var TOKEN = {
+  '#C68B59': 'woodA', '#BE7F4E': 'woodB', '#D19A69': 'woodC', '#B67C4C': 'woodD', '#A96F42': 'woodE',
+  '#F1E3D2': 'fabricA', '#E4D3BD': 'fabricB',
+  '#DCE2EB': 'panelA', '#DDE3EC': 'panelA', '#C3CBDA': 'panelB', '#F1F5FA': 'panelLight',
+  '#EDF1F6': 'linen', '#DCE5F1': 'linenB',
+  '#E9EEF5': 'appliance', '#B9C2D0': 'applianceB',
+  '#8C99AD': 'metal', '#9AA6B8': 'metalB', '#FFFFFF': 'white'
+};
+
+function curStyle() { return STYLE_BY_ID[state.style] || STYLES[0]; }
+function col(hex) {
+  var key = TOKEN[hex];
+  var t = curStyle().t;
+  return (key && t[key]) || hex;
+}
+
+/* ============================================================
+   3. 家具目录（12 款）
+   ============================================================ */
+var CATALOG = [
+  { id: 'sofa', name: '三人沙发', cat: '客厅', price: 4280, custom: false, w: 208, d: 92, h: 84,
+    parts: [
+      { w: 208, h: 42, d: 92, x: 0, y: 21, z: 0, c: '#C68B59' },
+      { w: 208, h: 38, d: 22, x: 0, y: 60, z: -35, c: '#BE7F4E' },
+      { w: 20, h: 26, d: 92, x: -94, y: 56, z: 0, c: '#D19A69' },
+      { w: 20, h: 26, d: 92, x: 94, y: 56, z: 0, c: '#D19A69' },
+      { w: 150, h: 14, d: 70, x: 0, y: 46, z: 6, c: '#F1E3D2' }
+    ] },
+  { id: 'coffee', name: '胡桃木茶几', cat: '客厅', price: 1120, custom: false, w: 114, d: 62, h: 42,
+    parts: [
+      { w: 114, h: 6, d: 62, x: 0, y: 39, z: 0, c: '#C68B59' },
+      { w: 8, h: 36, d: 8, x: -48, y: 18, z: -25, c: '#B67C4C' },
+      { w: 8, h: 36, d: 8, x: 48, y: 18, z: -25, c: '#B67C4C' },
+      { w: 8, h: 36, d: 8, x: -48, y: 18, z: 25, c: '#B67C4C' },
+      { w: 8, h: 36, d: 8, x: 48, y: 18, z: 25, c: '#B67C4C' }
+    ] },
+  { id: 'tv', name: '悬浮电视柜', cat: '客厅', price: 0, custom: true, w: 180, d: 38, h: 46,
+    parts: [
+      { w: 180, h: 42, d: 38, x: 0, y: 23, z: 0, c: '#DCE2EB' },
+      { w: 184, h: 4, d: 40, x: 0, y: 46, z: 0, c: '#C68B59' },
+      { w: 168, h: 30, d: 2, x: 0, y: 23, z: 19, c: '#F1F5FA' }
+    ] },
+  { id: 'lamp', name: '落地灯', cat: '客厅', price: 860, custom: false, w: 46, d: 46, h: 172,
+    parts: [
+      { w: 32, h: 4, d: 32, x: 0, y: 2, z: 0, c: '#8C99AD' },
+      { w: 8, h: 140, d: 8, x: 0, y: 74, z: 0, c: '#8C99AD' },
+      { w: 46, h: 28, d: 46, x: 0, y: 158, z: 0, c: '#F1E3D2' }
+    ] },
+  { id: 'table', name: '六人餐桌', cat: '餐厨', price: 3180, custom: false, w: 170, d: 92, h: 76,
+    parts: [
+      { w: 170, h: 6, d: 92, x: 0, y: 73, z: 0, c: '#C68B59' },
+      { w: 10, h: 70, d: 10, x: -72, y: 35, z: -36, c: '#B67C4C' },
+      { w: 10, h: 70, d: 10, x: 72, y: 35, z: -36, c: '#B67C4C' },
+      { w: 10, h: 70, d: 10, x: -72, y: 35, z: 36, c: '#B67C4C' },
+      { w: 10, h: 70, d: 10, x: 72, y: 35, z: 36, c: '#B67C4C' }
+    ] },
+  { id: 'chair', name: '布艺餐椅', cat: '餐厨', price: 560, custom: false, w: 48, d: 50, h: 88,
+    parts: [
+      { w: 48, h: 8, d: 46, x: 0, y: 46, z: 0, c: '#F1E3D2' },
+      { w: 48, h: 44, d: 8, x: 0, y: 70, z: -19, c: '#E4D3BD' },
+      { w: 7, h: 44, d: 7, x: -19, y: 22, z: -17, c: '#B67C4C' },
+      { w: 7, h: 44, d: 7, x: 19, y: 22, z: -17, c: '#B67C4C' },
+      { w: 7, h: 44, d: 7, x: -19, y: 22, z: 17, c: '#B67C4C' },
+      { w: 7, h: 44, d: 7, x: 19, y: 22, z: 17, c: '#B67C4C' }
+    ] },
+  { id: 'cab', name: '整排橱柜', cat: '餐厨', price: 0, custom: true, w: 200, d: 62, h: 92,
+    parts: [
+      { w: 200, h: 84, d: 60, x: 0, y: 42, z: -1, c: '#DDE3EC' },
+      { w: 204, h: 5, d: 64, x: 0, y: 87, z: 0, c: '#C68B59' },
+      { w: 194, h: 3, d: 2, x: 0, y: 30, z: 30, c: '#C3CBDA' }
+    ] },
+  { id: 'fridge', name: '双门冰箱', cat: '餐厨', price: 3480, custom: false, w: 72, d: 72, h: 182,
+    parts: [
+      { w: 72, h: 182, d: 72, x: 0, y: 91, z: 0, c: '#E9EEF5' },
+      { w: 4, h: 182, d: 74, x: 0, y: 91, z: 0, c: '#B9C2D0' },
+      { w: 56, h: 2, d: 2, x: 0, y: 62, z: 37, c: '#9AA6B8' }
+    ] },
+  { id: 'bed', name: '双人床', cat: '卧室', price: 4980, custom: false, w: 182, d: 202, h: 84,
+    parts: [
+      { w: 180, h: 28, d: 200, x: 0, y: 14, z: 0, c: '#B67C4C' },
+      { w: 174, h: 22, d: 192, x: 0, y: 39, z: 2, c: '#EDF1F6' },
+      { w: 180, h: 78, d: 10, x: 0, y: 39, z: -100, c: '#C68B59' },
+      { w: 56, h: 12, d: 34, x: -44, y: 56, z: -64, c: '#FFFFFF' },
+      { w: 56, h: 12, d: 34, x: 44, y: 56, z: -64, c: '#FFFFFF' },
+      { w: 174, h: 16, d: 60, x: 0, y: 52, z: 66, c: '#DCE5F1' }
+    ] },
+  { id: 'night', name: '床头柜', cat: '卧室', price: 820, custom: false, w: 50, d: 46, h: 56,
+    parts: [
+      { w: 46, h: 50, d: 42, x: 0, y: 25, z: 0, c: '#C68B59' },
+      { w: 50, h: 4, d: 46, x: 0, y: 52, z: 0, c: '#D19A69' },
+      { w: 38, h: 3, d: 2, x: 0, y: 36, z: 21, c: '#A96F42' }
+    ] },
+  { id: 'wardrobe', name: '通顶衣柜', cat: '卧室', price: 0, custom: true, w: 120, d: 60, h: 216,
+    parts: [
+      { w: 118, h: 210, d: 58, x: 0, y: 107, z: 0, c: '#DDE3EC' },
+      { w: 120, h: 4, d: 60, x: 0, y: 213, z: 0, c: '#C68B59' },
+      { w: 56, h: 198, d: 2, x: -30, y: 105, z: 30, c: '#F1F5FA' },
+      { w: 56, h: 198, d: 2, x: 30, y: 105, z: 30, c: '#F1F5FA' }
+    ] },
+  { id: 'washer', name: '滚筒洗衣机', cat: '家电', price: 2680, custom: false, w: 62, d: 62, h: 88,
+    parts: [
+      { w: 62, h: 88, d: 62, x: 0, y: 44, z: 0, c: '#E9EEF5' },
+      { w: 44, h: 44, d: 3, x: 0, y: 44, z: 31, c: '#B9C2D0' }
+    ] }
+];
+
+var BY_ID = Object.create(null);
+CATALOG.forEach(function (d) { BY_ID[d.id] = d; });
+var CATS = ['客厅', '餐厨', '卧室', '家电'];
+
+/* ============================================================
+   4. 状态与投影
+   ============================================================ */
+var room = { W: 940, D: 980, H: 285, GRID: 100, area: 92.1 };
+
+var view = { az: 0.72, el: 0.56, scale: 1, ox: 0, oy: 0, w: 0, h: 0 };
+var cam  = { az: 0.72, el: 0.56 };
+var tgt  = { az: 0.72, el: 0.56 };
+var zoom = 1;
+var firstFit = true;
+var rafId = null;
+
+var state = {
+  plan: 'p92',
+  style: 'cream',
+  grade: 'self',
+  reserve: 8,
+  limit: 180000,
+  sel: null,
+  items: [],
+  layouts: Object.create(null),
+  issues: []
+};
+
+/* 每个户型一套示例布局（坐标单位 cm，x 向右，z 向内） */
+var DEFAULT_LAYOUTS = {
+  p92: [
+    { id: 'sofa',     x: 170, z: 110, rot: 0 },
+    { id: 'coffee',   x: 170, z: 250, rot: 0 },
+    { id: 'tv',       x: 270, z: 34,  rot: 0 },
+    { id: 'lamp',     x: 430, z: 120, rot: 0 },
+    { id: 'table',    x: 400, z: 420, rot: 0 },
+    { id: 'chair',    x: 400, z: 520, rot: 180 },
+    { id: 'chair',    x: 400, z: 340, rot: 0 },
+    { id: 'bed',      x: 740, z: 170, rot: 0 },
+    { id: 'night',    x: 870, z: 100, rot: 0 },
+    { id: 'wardrobe', x: 880, z: 390, rot: 0 },
+    { id: 'bed',      x: 740, z: 610, rot: 0 },
+    { id: 'wardrobe', x: 600, z: 470, rot: 0 },
+    { id: 'cab',      x: 150, z: 600, rot: 0 },
+    { id: 'fridge',   x: 240, z: 730, rot: 0 },
+    { id: 'washer',   x: 420, z: 690, rot: 0 },
+    { id: 'lamp',     x: 150, z: 880, rot: 0 }
+  ],
+  p118: [
+    { id: 'sofa',     x: 210, z: 140, rot: 0 },
+    { id: 'coffee',   x: 210, z: 290, rot: 0 },
+    { id: 'tv',       x: 320, z: 40,  rot: 0 },
+    { id: 'lamp',     x: 500, z: 150, rot: 0 },
+    { id: 'table',    x: 470, z: 470, rot: 0 },
+    { id: 'chair',    x: 470, z: 560, rot: 180 },
+    { id: 'chair',    x: 470, z: 375, rot: 0 },
+    { id: 'bed',      x: 960, z: 170, rot: 0 },
+    { id: 'night',    x: 1100, z: 100, rot: 0 },
+    { id: 'wardrobe', x: 1120, z: 380, rot: 0 },
+    { id: 'bed',      x: 960, z: 610, rot: 0 },
+    { id: 'night',    x: 1100, z: 520, rot: 0 },
+    { id: 'wardrobe', x: 900, z: 470, rot: 0 },
+    { id: 'lamp',     x: 1040, z: 900, rot: 0 },
+    { id: 'cab',      x: 170, z: 660, rot: 0 },
+    { id: 'fridge',   x: 280, z: 950, rot: 0 },
+    { id: 'washer',   x: 450, z: 950, rot: 0 }
+  ],
+  p48: [
+    { id: 'sofa',     x: 150, z: 110, rot: 0 },
+    { id: 'coffee',   x: 150, z: 250, rot: 0 },
+    { id: 'tv',       x: 150, z: 30,  rot: 0 },
+    { id: 'lamp',     x: 300, z: 110, rot: 0 },
+    { id: 'bed',      x: 180, z: 620, rot: 0 },
+    { id: 'night',    x: 320, z: 540, rot: 0 },
+    { id: 'cab',      x: 480, z: 480, rot: 0 },
+    { id: 'washer',   x: 480, z: 730, rot: 0 }
+  ]
+};
+
+var FACES = [
+  { i: [0, 2, 6, 4], n: [-1, 0, 0] },
+  { i: [1, 5, 7, 3], n: [1, 0, 0] },
+  { i: [0, 4, 5, 1], n: [0, -1, 0] },
+  { i: [2, 3, 7, 6], n: [0, 1, 0] },
+  { i: [0, 1, 3, 2], n: [0, 0, -1] },
+  { i: [4, 6, 7, 5], n: [0, 0, 1] }
+];
+
+function P(v, x, y, z) {
+  var ca = Math.cos(v.az), sa = Math.sin(v.az);
+  var ce = Math.cos(v.el), se = Math.sin(v.el);
+  var X = x * ca - z * sa;
+  var Z = x * sa + z * ca;
+  return { x: v.ox + X * v.scale, y: v.oy + (Z * se - y * ce) * v.scale, d: Z };
+}
+function centerDepth(az) {
+  return (room.W / 2) * Math.sin(az) + (room.D / 2) * Math.cos(az);
+}
+function shadeOf(v, n) {
+  var ca = Math.cos(v.az), sa = Math.sin(v.az);
+  var nx = n[0] * ca - n[2] * sa;
+  var nz = n[0] * sa + n[2] * ca;
+  var d = nx * -0.38 + n[1] * 0.82 + nz * -0.42;
+  return 0.58 + 0.42 * Math.max(0, d);
+}
+function shadeHex(hex, k) {
+  if (hex.charAt(0) !== '#') return hex;
+  var r = parseInt(hex.slice(1, 3), 16);
+  var g = parseInt(hex.slice(3, 5), 16);
+  var b = parseInt(hex.slice(5, 7), 16);
+  var f = function (x) { return Math.max(0, Math.min(255, Math.round(x * k))); };
+  return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+}
+
+/* ============================================================
+   5. 立方体几何
+   ============================================================ */
+function buildFaces(it) {
+  var def = BY_ID[it.id];
+  if (!def) return [];
+  var rot = (it.rot || 0) * Math.PI / 180;
+  var cs = Math.cos(rot), sn = Math.sin(rot);
+  var out = [];
+
+  for (var pi = 0; pi < def.parts.length; pi++) {
+    var p = def.parts[pi];
+    var cx = it.x + p.x * cs - p.z * sn;
+    var cz = it.z + p.x * sn + p.z * cs;
+    var cy = p.y;
+    var hw = p.w / 2, hh = p.h / 2, hd = p.d / 2;
+    var corners = [];
+
+    for (var i = 0; i < 8; i++) {
+      var lx = (i & 1) ? hw : -hw;
+      var ly = (i & 2) ? hh : -hh;
+      var lz = (i & 4) ? hd : -hd;
+      corners.push([cx + lx * cs - lz * sn, cy + ly, cz + lx * sn + lz * cs]);
+    }
+
+    for (var fi = 0; fi < FACES.length; fi++) {
+      var f = FACES[fi];
+      var n = [f.n[0] * cs - f.n[2] * sn, f.n[1], f.n[0] * sn + f.n[2] * cs];
+      out.push({
+        pts: [corners[f.i[0]], corners[f.i[1]], corners[f.i[2]], corners[f.i[3]]],
+        n: n,
+        c: col(p.c || '#C68B59')
+      });
+    }
+  }
+  return out;
+}
+
+function drawFaces(c2, v, faces, mode) {
+  var list = [];
+  for (var i = 0; i < faces.length; i++) {
+    var f = faces[i];
+    var pp = [];
+    for (var j = 0; j < 4; j++) {
+      var pt = f.pts[j];
+      pp.push(P(v, pt[0], pt[1], pt[2]));
+    }
+    list.push({ pp: pp, c: f.c, n: f.n, d: (pp[0].d + pp[1].d + pp[2].d + pp[3].d) / 4 });
+  }
+  list.sort(function (a, b) { return a.d - b.d; });
+
+  for (var k = 0; k < list.length; k++) {
+    var q = list[k];
+    c2.beginPath();
+    c2.moveTo(q.pp[0].x, q.pp[0].y);
+    for (var m = 1; m < 4; m++) c2.lineTo(q.pp[m].x, q.pp[m].y);
+    c2.closePath();
+    c2.fillStyle = shadeHex(q.c, shadeOf(v, q.n));
+    c2.fill();
+    c2.lineWidth = mode === 'bad' ? 2 : 1;
+    c2.strokeStyle = mode === 'bad' ? 'rgba(180,40,40,.92)'
+      : mode === 'sel' ? 'rgba(37,99,235,.62)' : 'rgba(15,23,42,.13)';
+    c2.stroke();
+  }
+}
+
+/* ============================================================
+   6. 场景绘制
+   ============================================================ */
+var canvas = document.getElementById('scene');
+var ctx = canvas.getContext('2d');
+
+function wallsOf() {
+  var W = room.W, D = room.D;
+  return [
+    { key: 'A', map: function (u, v) { return [u, v, 0]; }, len: W, win: [W * 0.16, W * 0.52, 95, 225] },
+    { key: 'B', map: function (u, v) { return [0, v, u]; }, len: D, win: [D * 0.34, D * 0.66, 95, 225] },
+    { key: 'C', map: function (u, v) { return [u, v, D]; }, len: W, win: null },
+    { key: 'D', map: function (u, v) { return [W, v, u]; }, len: D, win: null }
+  ];
+}
+
+function roomBounds(scale) {
+  var v = { az: view.az, el: view.el, scale: scale, ox: 0, oy: 0 };
+  var pts = [
+    [0, 0, 0], [room.W, 0, 0], [room.W, 0, room.D], [0, 0, room.D],
+    [0, room.H, 0], [room.W, room.H, 0], [room.W, room.H, room.D], [0, room.H, room.D]
+  ];
+  var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  for (var i = 0; i < pts.length; i++) {
+    var q = P(v, pts[i][0], pts[i][1], pts[i][2]);
+    if (q.x < minX) minX = q.x;
+    if (q.x > maxX) maxX = q.x;
+    if (q.y < minY) minY = q.y;
+    if (q.y > maxY) maxY = q.y;
+  }
+  return { minX: minX, maxX: maxX, minY: minY, maxY: maxY, w: maxX - minX, h: maxY - minY };
+}
+
+function drawFloor() {
+  var st = curStyle();
+
+  var pts = [
+    P(view, 0, 0, 0), P(view, room.W, 0, 0),
+    P(view, room.W, 0, room.D), P(view, 0, 0, room.D)
+  ];
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (var i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  ctx.save();
+  ctx.shadowColor = 'rgba(86,68,46,.16)';
+  ctx.shadowBlur = 26;
+  ctx.shadowOffsetY = 10;
+  ctx.fillStyle = st.floor;
+  ctx.fill();
+  ctx.restore();
+
+  /* 分区底与分区线 */
+  var rooms = PLAN_BY_ID[state.plan].rooms;
+  for (var r = 0; r < rooms.length; r++) {
+    var rm = rooms[r];
+    var q = [
+      P(view, rm.x0, 0, rm.z0), P(view, rm.x1, 0, rm.z0),
+      P(view, rm.x1, 0, rm.z1), P(view, rm.x0, 0, rm.z1)
+    ];
+    ctx.beginPath();
+    ctx.moveTo(q[0].x, q[0].y);
+    for (var j = 1; j < 4; j++) ctx.lineTo(q[j].x, q[j].y);
+    ctx.closePath();
+    ctx.fillStyle = st.roomFill;
+    ctx.fill();
+    ctx.strokeStyle = st.partition;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  /* 模数网格 */
+  var g = room.GRID;
+  ctx.beginPath();
+  for (var x = g; x < room.W; x += g) {
+    var a = P(view, x, 0, 0), b = P(view, x, 0, room.D);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+  }
+  for (var z = g; z < room.D; z += g) {
+    var c = P(view, 0, 0, z), d = P(view, room.W, 0, z);
+    ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y);
+  }
+  ctx.strokeStyle = st.grid;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  /* 外沿 */
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (var k = 1; k < 4; k++) ctx.lineTo(pts[k].x, pts[k].y);
+  ctx.closePath();
+  ctx.strokeStyle = st.edge;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+}
+
+function drawWindow(w, win) {
+  var st = curStyle();
+  var u0 = win[0], u1 = win[1], v0 = win[2], v1 = win[3];
+  var uv = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  var pp = uv.map(function (a) {
+    var p = w.map(a[0], a[1]);
+    return P(view, p[0], p[1], p[2]);
+  });
+
+  ctx.beginPath();
+  ctx.moveTo(pp[0].x, pp[0].y);
+  for (var i = 1; i < 4; i++) ctx.lineTo(pp[i].x, pp[i].y);
+  ctx.closePath();
+  ctx.fillStyle = st.winFill;
+  ctx.fill();
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = st.winLine;
+  ctx.stroke();
+
+  var mu = (u0 + u1) / 2, mv = (v0 + v1) / 2;
+  var looks = [[[mu, v0], [mu, v1]], [[u0, mv], [u1, mv]]];
+  ctx.strokeStyle = st.line;
+  ctx.lineWidth = 1;
+  for (var s = 0; s < looks.length; s++) {
+    var pa = w.map(looks[s][0][0], looks[s][0][1]);
+    var pb = w.map(looks[s][1][0], looks[s][1][1]);
+    var qa = P(view, pa[0], pa[1], pa[2]);
+    var qb = P(view, pb[0], pb[1], pb[2]);
+    ctx.beginPath();
+    ctx.moveTo(qa.x, qa.y);
+    ctx.lineTo(qb.x, qb.y);
+    ctx.stroke();
+  }
+}
+
+function wallDepth(w) {
+  var v = { az: view.az, el: view.el, scale: view.scale, ox: 0, oy: 0 };
+  var uv = [[0, 0], [w.len, 0], [w.len, room.H], [0, room.H]];
+  var sum = 0;
+  for (var i = 0; i < uv.length; i++) {
+    var p = w.map(uv[i][0], uv[i][1]);
+    sum += P(v, p[0], p[1], p[2]).d;
+  }
+  return sum / uv.length;
+}
+
+function drawWall(w) {
+  var st = curStyle();
+  var uv = [[0, 0], [w.len, 0], [w.len, room.H], [0, room.H]];
+  var pp = uv.map(function (a) {
+    var p = w.map(a[0], a[1]);
+    return P(view, p[0], p[1], p[2]);
+  });
+  var d = 0;
+  for (var i = 0; i < pp.length; i++) d += pp[i].d;
+  d = d / pp.length;
+
+  var near = d > centerDepth(view.az);
+
+  ctx.beginPath();
+  ctx.moveTo(pp[0].x, pp[0].y);
+  for (var k = 1; k < pp.length; k++) ctx.lineTo(pp[k].x, pp[k].y);
+  ctx.closePath();
+  ctx.fillStyle = near ? st.wallNear : st.wall;
+  ctx.fill();
+
+  /* 踢脚线 */
+  ctx.beginPath();
+  ctx.moveTo(pp[0].x, pp[0].y);
+  ctx.lineTo(pp[1].x, pp[1].y);
+  ctx.strokeStyle = near ? 'rgba(120,96,70,.14)' : 'rgba(120,96,70,.26)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  ctx.lineWidth = near ? 1.0 : 1.25;
+  ctx.strokeStyle = st.line;
+  if (near) ctx.setLineDash([5, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (w.win) drawWindow(w, w.win);
+}
+
+function drawFootprint(it, mode) {
+  var def = BY_ID[it.id];
+  if (!def) return;
+  var rot = (it.rot || 0) * Math.PI / 180;
+  var cs = Math.cos(rot), sn = Math.sin(rot);
+  var hw = def.w / 2, hd = def.d / 2;
+  var loc = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+  var pts = loc.map(function (a) {
+    var x = it.x + a[0] * cs - a[1] * sn;
+    var z = it.z + a[0] * sn + a[1] * cs;
+    return P(view, x, 1, z);
+  });
+
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (var i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  if (mode === 'bad') {
+    ctx.fillStyle = 'rgba(180,40,40,.12)';
+    ctx.fill();
+  }
+  ctx.setLineDash([6, 5]);
+  ctx.lineWidth = 1.7;
+  ctx.strokeStyle = mode === 'bad' ? 'rgba(180,40,40,.92)' : 'rgba(37,99,235,.92)';
+  ctx.stroke();
+  ctx.setLineDash([]);
+  if (mode === 'bad') {
+    var c0 = P(view, it.x, 1, it.z);
+    ctx.fillStyle = 'rgba(180,40,40,.85)';
+    ctx.font = '600 10px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('!', c0.x, c0.y - 2);
+  }
+}
+
+function drawItemShadow(it) {
+  var def = BY_ID[it.id];
+  if (!def) return;
+  var r = ((def.w + def.d) / 4) * view.scale * 1.05;
+  if (r < 5) r = 5;
+  var c = P(view, it.x, 0, it.z);
+  var g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, r);
+  g.addColorStop(0, 'rgba(56,42,28,.15)');
+  g.addColorStop(.7, 'rgba(56,42,28,.06)');
+  g.addColorStop(1, 'rgba(56,42,28,0)');
+  ctx.beginPath();
+  ctx.ellipse(c.x, c.y, r, r * 0.58, 0, 0, Math.PI * 2);
+  ctx.fillStyle = g;
+  ctx.fill();
+}
+
+function drawItem(it, selected) {
+  var mode = it.flag ? 'bad' : (selected ? 'sel' : 'plain');
+  drawFaces(ctx, view, buildFaces(it), mode);
+  if (selected || it.flag) drawFootprint(it, it.flag ? 'bad' : 'sel');
+}
+
+function roundRect(c2, x, y, w, h, r) {
+  c2.beginPath();
+  c2.moveTo(x + r, y);
+  c2.lineTo(x + w - r, y);
+  c2.quadraticCurveTo(x + w, y, x + w, y + r);
+  c2.lineTo(x + w, y + h - r);
+  c2.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c2.lineTo(x + r, y + h);
+  c2.quadraticCurveTo(x, y + h, x, y + h - r);
+  c2.lineTo(x, y + r);
+  c2.quadraticCurveTo(x, y, x + r, y);
+  c2.closePath();
+}
+
+function drawRoomLabels() {
+  var st = curStyle();
+  var rooms = PLAN_BY_ID[state.plan].rooms;
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (var t = 0; t < rooms.length; t++) {
+    var rm = rooms[t];
+    var p0 = P(view, rm.x0, 0, rm.z0), p1 = P(view, rm.x1, 0, rm.z0);
+    var wpx = Math.abs(p1.x - p0.x);
+    if (wpx < 70) continue;
+    var cp = P(view, (rm.x0 + rm.x1) / 2, 0.4, (rm.z0 + rm.z1) / 2);
+    var txt = rm.n;
+    ctx.font = '600 10px "PingFang SC","Microsoft YaHei",sans-serif';
+    var tw = ctx.measureText(txt).width;
+    var pw = tw + 16, ph = 17;
+    ctx.globalAlpha = 0.94;
+    roundRect(ctx, cp.x - pw / 2, cp.y - ph / 2, pw, ph, 8);
+    ctx.fillStyle = 'rgba(255,253,247,.94)';
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(120,96,70,.38)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(40,32,22,.82)';
+    ctx.fillText(txt, cp.x, cp.y + 0.5);
+  }
+  ctx.restore();
+}
+
+function drawScene() {
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var cw = canvas.clientWidth, ch = canvas.clientHeight;
+  if (!cw || !ch) return;
+
+  if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+
+  view.w = cw; view.h = ch;
+  view.az = cam.az; view.el = cam.el;
+
+  var b1 = roomBounds(1);
+  var fw = cw < 430 ? 0.98 : 0.94;
+  var fh = ch < 420 ? 0.96 : 0.92;
+  var fit = Math.min(cw * fw / Math.max(b1.w, 1), ch * fh / Math.max(b1.h, 1));
+  var want = fit * zoom;
+  if (firstFit) { view.scale = want; firstFit = false; }
+  else { view.scale += (want - view.scale) * 0.20; }
+
+  var b2 = roomBounds(view.scale);
+  view.ox = cw / 2 - (b2.minX + b2.maxX) / 2;
+  view.oy = ch / 2 - (b2.minY + b2.maxY) / 2 + ch * 0.03;
+
+  drawFloor();
+  state.items.forEach(drawItemShadow);
+
+  var list = [];
+  wallsOf().forEach(function (w) { list.push({ type: 'w', w: w, d: wallDepth(w) }); });
+  state.items.forEach(function (it) {
+    list.push({ type: 'i', it: it, d: P(view, it.x, 0, it.z).d });
+  });
+  list.sort(function (a, b) { return a.d - b.d; });
+
+  for (var i = 0; i < list.length; i++) {
+    var o = list[i];
+    if (o.type === 'w') drawWall(o.w);
+    else drawItem(o.it, state.sel === o.it.uid);
+  }
+
+  drawRoomLabels();
+
+  if (Math.abs(view.scale - want) > 0.6) requestRender();
+}
+
+/* ============================================================
+   7. 拾取与坐标反解
+   ============================================================ */
+function pointInQuad(px, py, pp) {
+  var inside = false;
+  for (var i = 0, j = 3; i < 4; j = i++) {
+    var xi = pp[i].x, yi = pp[i].y, xj = pp[j].x, yj = pp[j].y;
+    if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+
+function pickItem(px, py) {
+  var sorted = state.items.slice().sort(function (a, b) {
+    return P(view, b.x, 0, b.z).d - P(view, a.x, 0, a.z).d;
+  });
+  for (var i = 0; i < sorted.length; i++) {
+    var it = sorted[i];
+    var faces = buildFaces(it);
+    for (var f = 0; f < faces.length; f++) {
+      var pp = [];
+      for (var k = 0; k < 4; k++) {
+        var p = faces[f].pts[k];
+        pp.push(P(view, p[0], p[1], p[2]));
+      }
+      if (pointInQuad(px, py, pp)) return it;
+    }
+  }
+  return null;
+}
+
+function unproject(px, py) {
+  var X = (px - view.ox) / view.scale;
+  var Y = (py - view.oy) / view.scale;
+  var se = Math.sin(view.el);
+  if (Math.abs(se) < 0.08) se = 0.08;
+  var Z = Y / se;
+  var ca = Math.cos(view.az), sa = Math.sin(view.az);
+  return { x: X * ca + Z * sa, z: -X * sa + Z * ca };
+}
+
+/* ============================================================
+   8. 碰撞检测（重叠 / 顶出墙面）
+   ============================================================ */
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function uid() { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function fmt(n) { return '¥' + Math.round(n).toLocaleString('zh-CN'); }
+function money(n) { return '¥' + Math.round(n).toLocaleString('zh-CN'); }
+
+function boxOf(it) {
+  var def = BY_ID[it.id];
+  if (!def) return { x0: 0, x1: 0, z0: 0, z1: 0 };
+  var r = (it.rot || 0) * Math.PI / 180;
+  var cs = Math.cos(r), sn = Math.sin(r);
+  var hw = (Math.abs(cs) * def.w + Math.abs(sn) * def.d) / 2;
+  var hd = (Math.abs(sn) * def.w + Math.abs(cs) * def.d) / 2;
+  return { x0: it.x - hw, x1: it.x + hw, z0: it.z - hd, z1: it.z + hd };
+}
+
+function checkIssues() {
+  var issues = [];
+  var W = room.W, D = room.D, TOL = 2;
+
+  state.items.forEach(function (it) { it.flag = false; it.flagType = ''; });
+
+  var boxes = state.items.map(function (it) { return { it: it, b: boxOf(it) }; });
+
+  boxes.forEach(function (o) {
+    var b = o.b, def = BY_ID[o.it.id];
+    if (b.x0 < -0.5 || b.x1 > W + 0.5 || b.z0 < -0.5 || b.z1 > D + 0.5) {
+      o.it.flag = true;
+      o.it.flagType = 'wall';
+      issues.push({ type: 'wall', it: o.it, text: def.name + ' 顶出户型墙面' });
+    }
+  });
+
+  for (var i = 0; i < boxes.length; i++) {
+    for (var j = i + 1; j < boxes.length; j++) {
+      var a = boxes[i], b2 = boxes[j];
+      if (a.b.x1 - TOL > b2.b.x0 + TOL && b2.b.x1 - TOL > a.b.x0 + TOL &&
+          a.b.z1 - TOL > b2.b.z0 + TOL && b2.b.z1 - TOL > a.b.z0 + TOL) {
+        if (!a.it.flag) { a.it.flag = true; a.it.flagType = 'hit'; }
+        else if (a.it.flagType === 'wall') { a.it.flagType = 'both'; }
+        if (!b2.it.flag) { b2.it.flag = true; b2.it.flagType = 'hit'; }
+        else if (b2.it.flagType === 'wall') { b2.it.flagType = 'both'; }
+        issues.push({
+          type: 'hit', it: a.it,
+          text: BY_ID[a.it.id].name + ' 与 ' + BY_ID[b2.it.id].name + ' 重叠'
+        });
+      }
+    }
+  }
+
+  state.issues = issues;
+  renderAlert();
+  return issues;
+}
+
+function renderAlert() {
+  var bar = document.getElementById('alertBar');
+  var txt = document.getElementById('alertText');
+  var n = state.issues.length;
+  if (!n) {
+    bar.classList.remove('on');
+    txt.textContent = '—';
+    return;
+  }
+  var head = state.issues.slice(0, 3).map(function (o) { return o.text; }).join('；');
+  txt.textContent = n + ' 处问题：' + head + (n > 3 ? ' 等' : '');
+  bar.classList.add('on');
+}
+
+/* ============================================================
+   9. 交互
+   ============================================================ */
+function requestRender() {
+  if (rafId === null) rafId = requestAnimationFrame(onFrame);
+}
+function shortAngle(a) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+function onFrame() {
+  rafId = null;
+  var moving = false;
+  var dAz = shortAngle(tgt.az - cam.az);
+  if (Math.abs(dAz) > 0.002) { cam.az += dAz * 0.16; moving = true; } else { cam.az = tgt.az; }
+  var dEl = tgt.el - cam.el;
+  if (Math.abs(dEl) > 0.002) { cam.el += dEl * 0.16; moving = true; } else { cam.el = tgt.el; }
+  drawScene();
+  if (moving) requestRender();
+}
+
+var pointer = null;
+
+function canvasPos(e) {
+  var r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+canvas.addEventListener('pointerdown', function (e) {
+  if (e.button !== undefined && e.button !== 0) return;
+  var p = canvasPos(e);
+  var hit = pickItem(p.x, p.y);
+  pointer = { x0: p.x, y0: p.y, lx: p.x, ly: p.y, mode: 'orbit', item: null, offX: 0, offZ: 0, moved: false };
+
+  if (hit) {
+    state.sel = hit.uid;
+    pointer.mode = 'item';
+    pointer.item = hit;
+    var w = unproject(p.x, p.y);
+    pointer.offX = hit.x - w.x;
+    pointer.offZ = hit.z - w.z;
+  } else {
+    state.sel = null;
+  }
+  canvas.style.cursor = 'grabbing';
+  syncSelection();
+  requestRender();
+  if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} }
+  e.preventDefault();
+});
+
+canvas.addEventListener('pointermove', function (e) {
+  if (!pointer) return;
+  var p = canvasPos(e);
+  var dx = p.x - pointer.lx;
+  var dy = p.y - pointer.ly;
+  pointer.lx = p.x; pointer.ly = p.y;
+
+  if (Math.abs(p.x - pointer.x0) + Math.abs(p.y - pointer.y0) > 4) pointer.moved = true;
+
+  if (pointer.mode === 'orbit') {
+    cam.az -= dx * 0.0085;
+    cam.el = Math.max(0.18, Math.min(1.38, cam.el + dy * 0.006));
+    tgt.az = cam.az;
+    tgt.el = cam.el;
+    requestRender();
+  } else if (pointer.mode === 'item' && pointer.item) {
+    var w = unproject(p.x, p.y);
+    setItemPos(pointer.item, w.x + pointer.offX, w.z + pointer.offZ);
+    checkIssues();
+    requestRender();
+  }
+});
+
+canvas.addEventListener('pointerup', function () {
+  if (!pointer) return;
+  var wasItem = pointer.mode === 'item';
+  pointer = null;
+  canvas.style.cursor = 'grab';
+  if (wasItem) { syncSelection(); save(); }
+});
+canvas.addEventListener('pointercancel', function () {
+  pointer = null;
+  canvas.style.cursor = 'grab';
+});
+
+canvas.addEventListener('dblclick', function (e) {
+  var p = canvasPos(e);
+  var hit = pickItem(p.x, p.y);
+  if (hit) {
+    hit.rot = ((hit.rot || 0) + 90) % 360;
+    state.sel = hit.uid;
+    checkIssues();
+    syncSelection();
+    save();
+    requestRender();
+  }
+});
+
+canvas.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  zoom = Math.max(0.6, Math.min(2.2, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+  requestRender();
+}, { passive: false });
+
+canvas.addEventListener('mousedown', function (e) { e.preventDefault(); });
+
+window.addEventListener('keydown', function (e) {
+  var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (state.sel) { e.preventDefault(); removeSel(); }
+    return;
+  }
+  var step = e.shiftKey ? 1 : 5;
+  var dx = 0, dz = 0;
+  if (e.key === 'ArrowLeft') dx = -step;
+  else if (e.key === 'ArrowRight') dx = step;
+  else if (e.key === 'ArrowUp') dz = -step;
+  else if (e.key === 'ArrowDown') dz = step;
+  if (dx || dz) {
+    if (state.sel) { e.preventDefault(); nudge(dx, dz); }
+  }
+});
+
+/* ============================================================
+   10. 家具增删改
+   ============================================================ */
+function setItemPos(it, x, z) {
+  it.x = Math.round(clamp(x, 0, room.W));
+  it.z = Math.round(clamp(z, 0, room.D));
+}
+
+function normalizePos(it) {
+  setItemPos(it, it.x, it.z);
+}
+
+function overlapsAt(x, z, def, self) {
+  var hw = def.w / 2 + 8, hd = def.d / 2 + 8;
+  return state.items.some(function (it) {
+    if (it === self) return false;
+    var d2 = BY_ID[it.id];
+    if (!d2) return false;
+    var r = (it.rot || 0) * Math.PI / 180;
+    var ew = (Math.abs(Math.cos(r)) * d2.w + Math.abs(Math.sin(r)) * d2.d) / 2 + 6;
+    var ed = (Math.abs(Math.sin(r)) * d2.w + Math.abs(Math.cos(r)) * d2.d) / 2 + 6;
+    return Math.abs(it.x - x) < hw + ew && Math.abs(it.z - z) < hd + ed;
+  });
+}
+
+function findSpot(def) {
+  var hw = def.w / 2 + 12, hd = def.d / 2 + 12;
+  var xMin = hw, xMax = room.W - hw, zMin = hd, zMax = room.D - hd;
+  for (var i = 0; i < 400; i++) {
+    var x = xMin + Math.random() * Math.max(1, xMax - xMin);
+    var z = zMin + Math.random() * Math.max(1, zMax - zMin);
+    if (!overlapsAt(x, z, def)) return { x: x, z: z };
+  }
+  return { x: room.W / 2, z: room.D / 2 };
+}
+
+function addItem(id) {
+  var def = BY_ID[id];
+  if (!def) return;
+  var spot = findSpot(def);
+  var it = { uid: uid(), id: id, x: spot.x, z: spot.z, rot: 0 };
+  state.items.push(it);
+  state.sel = it.uid;
+  checkIssues();
+  syncSelection();
+  renderBudget();
+  save();
+  requestRender();
+}
+
+function selItem() {
+  if (!state.sel) return null;
+  return state.items.find(function (o) { return o.uid === state.sel; }) || null;
+}
+
+function removeSel() {
+  var it = selItem();
+  if (!it) return;
+  var i = state.items.indexOf(it);
+  if (i >= 0) state.items.splice(i, 1);
+  state.sel = null;
+  checkIssues();
+  syncSelection();
+  renderBudget();
+  save();
+  requestRender();
+}
+
+function rotateSel() {
+  var it = selItem();
+  if (!it) return;
+  it.rot = ((it.rot || 0) + 90) % 360;
+  checkIssues();
+  syncSelection();
+  save();
+  requestRender();
+}
+
+function nudge(dx, dz) {
+  var it = selItem();
+  if (!it) return;
+  setItemPos(it, it.x + dx, it.z + dz);
+  checkIssues();
+  syncSelection();
+  save();
+  requestRender();
+}
+
+/* ============================================================
+   11. 预算计算
+   ============================================================ */
+function priceOf(id) {
+  var def = BY_ID[id];
+  if (!def) return 0;
+  if (!def.custom) return def.price;
+  var area = def.w * def.h / 10000;
+  return Math.round(area * curStyle().unit / 10) * 10;
+}
+
+function aggregate(list) {
+  var map = Object.create(null);
+  list.forEach(function (it) {
+    var def = BY_ID[it.id];
+    if (!def) return;
+    if (!map[it.id]) {
+      map[it.id] = { name: def.name, qty: 0, unit: priceOf(it.id), amount: 0, spec: def.w + '×' + def.d + '×' + def.h };
+    }
+    map[it.id].qty += 1;
+    map[it.id].amount += priceOf(it.id);
+  });
+  return Object.keys(map).map(function (k) { return map[k]; });
+}
+
+function budgetData() {
+  var st = curStyle();
+  var g = GRADE_BY_ID[state.grade] || GRADES[1];
+
+  var hard = {
+    name: '硬装基础（' + g.name + '档）',
+    unit: g.unit,
+    qty: room.area,
+    amount: Math.round(room.area * g.unit / 10) * 10,
+    spec: room.area.toFixed(1) + ' ㎡ × ' + g.unit + ' 元/㎡'
+  };
+
+  var customItems = state.items.filter(function (it) { var d = BY_ID[it.id]; return d && d.custom; });
+  var softItems = state.items.filter(function (it) { var d = BY_ID[it.id]; return d && !d.custom; });
+
+  var custom = aggregate(customItems);
+  var soft = aggregate(softItems);
+
+  var customTotal = custom.reduce(function (s, o) { return s + o.amount; }, 0);
+  var softTotal = soft.reduce(function (s, o) { return s + o.amount; }, 0);
+  var base = hard.amount + customTotal + softTotal;
+  var reserveAmt = Math.round(base * state.reserve / 100);
+  var total = base + reserveAmt;
+
+  return {
+    st: st, g: g, hard: hard, custom: custom, customTotal: customTotal,
+    soft: soft, softTotal: softTotal, base: base,
+    reserveAmt: reserveAmt, total: total
+  };
+}
+
+function suggestLimit() {
+  var b = budgetData();
+  var want = Math.round(b.total * 1.06 / 1000) * 1000;
+  return Math.max(50000, Math.min(700000, want));
+}
+
+/* ============================================================
+   12. 预算面板渲染
+   ============================================================ */
+var $ = function (id) { return document.getElementById(id); };
+
+function renderBudget() {
+  var b = budgetData();
+  var pct = function (v) { return b.total > 0 ? (v / b.total * 100) : 0; };
+  var limit = Number(state.limit) || 0;
+  var over = limit > 0 && b.total > limit;
+  var ratio = limit > 0 ? b.total / limit : 0;
+
+  $('totalAmt').textContent = fmt(b.total);
+  $('totalAmt').classList.toggle('over', over);
+  $('totalSub').textContent = '硬装 ' + fmt(b.hard.amount) + ' · 定制 ' + fmt(b.customTotal) +
+    ' · 软装 ' + fmt(b.softTotal) + ' · 预留 ' + fmt(b.reserveAmt);
+
+  $('totalCard').classList.toggle('over', over);
+
+  var chip = $('statusChip');
+  chip.classList.toggle('over', over);
+  chip.querySelector('span').textContent = over
+    ? '已超支 ' + money(b.total - limit) + ' · 需压缩'
+    : (limit > 0 ? '预算内 · 剩余 ' + money(limit - b.total) : '未设目标预算');
+
+  var bar = $('budgetBar');
+  bar.style.width = Math.min(100, ratio * 100).toFixed(1) + '%';
+  bar.style.background = over
+    ? 'linear-gradient(90deg,#8E1B1B,#D95555)'
+    : (ratio > 0.85 ? 'linear-gradient(90deg,#B4761F,#DBA43F)' : 'linear-gradient(90deg,#2563EB,#5B8BF5)');
+
+  $('budgetNoteRow').classList.toggle('over', over);
+  $('budgetNote').textContent = limit > 0
+    ? (over ? '超出 ' + money(b.total - limit) : '剩余 ' + money(limit - b.total))
+    : '未设置目标';
+  $('budgetPct').textContent = limit > 0 ? (ratio * 100).toFixed(0) + '%' : '—';
+
+  $('hardAmt').textContent = fmt(b.hard.amount);
+  $('hardBar').style.width = pct(b.hard.amount).toFixed(1) + '%';
+  $('hardPct').textContent = pct(b.hard.amount).toFixed(1) + '%';
+  $('hardNote').textContent = b.hard.spec;
+
+  $('customAmt').textContent = fmt(b.customTotal);
+  $('customBar').style.width = pct(b.customTotal).toFixed(1) + '%';
+  $('customPct').textContent = pct(b.customTotal).toFixed(1) + '%';
+  $('customNote').textContent = (b.custom.length ? b.custom.length + ' 类项 · ' : '') + b.st.unit.toLocaleString('zh-CN') + ' 元/㎡';
+
+  $('softAmt').textContent = fmt(b.softTotal);
+  $('softBar').style.width = pct(b.softTotal).toFixed(1) + '%';
+  $('softPct').textContent = pct(b.softTotal).toFixed(1) + '%';
+  $('softNote').textContent = (b.soft.reduce(function (s, o) { return s + o.qty; }, 0)) + ' 件 · 按件计价';
+
+  $('resRowAmt').textContent = fmt(b.reserveAmt);
+  $('resBar').style.width = pct(b.reserveAmt).toFixed(1) + '%';
+  $('resPct').textContent = pct(b.reserveAmt).toFixed(1) + '%';
+  $('resNote').textContent = state.reserve + '% · 增项与损耗预留';
+
+  /* 滑块与数字同步 */
+  var range = $('limitRange');
+  if (document.activeElement !== range) {
+    range.value = clamp(limit, Number(range.min), Number(range.max));
+  }
+  $('limitTxt').textContent = money(limit);
+  range.classList.toggle('danger', over);
+
+  var rr = $('reserveRange');
+  if (document.activeElement !== rr) rr.value = state.reserve;
+  $('reserveTxt').textContent = state.reserve + '%';
+
+  $('planTag').textContent = PLAN_BY_ID[state.plan].name;
+  $('gradeHint').textContent = b.g.name + ' · ' + b.g.unit.toLocaleString('zh-CN') + ' 元/㎡';
+
+  Array.prototype.forEach.call($('gradeSeg').querySelectorAll('button'), function (btn) {
+    btn.classList.toggle('on', btn.dataset.grade === state.grade);
+  });
+
+  /* 明细 */
+  var html = '<div class="dgroup">硬装基础</div>' +
+    '<div class="drow"><span>' + b.hard.name + '</span><b>' + fmt(b.hard.amount) + '</b></div>';
+
+  html += '<div class="dgroup">全屋定制</div>';
+  if (b.custom.length) {
+    b.custom.forEach(function (o) {
+      html += '<div class="drow"><span>' + o.name + (o.qty > 1 ? ' ×' + o.qty : '') + '</span><b>' + fmt(o.amount) + '</b></div>';
+    });
+  } else {
+    html += '<div class="drow"><span>未摆放定制柜体</span><b>¥0</b></div>';
+  }
+
+  html += '<div class="dgroup">家具软装</div>';
+  if (b.soft.length) {
+    b.soft.forEach(function (o) {
+      html += '<div class="drow"><span>' + o.name + (o.qty > 1 ? ' ×' + o.qty : '') + '</span><b>' + fmt(o.amount) + '</b></div>';
+    });
+  } else {
+    html += '<div class="drow"><span>未摆放家具</span><b>¥0</b></div>';
+  }
+
+  html += '<div class="dgroup">增项预留</div>' +
+    '<div class="drow"><span>按比例预留 ' + state.reserve + '%</span><b>' + fmt(b.reserveAmt) + '</b></div>' +
+    '<div class="drow total"><span>合计</span><b>' + fmt(b.total) + '</b></div>';
+
+  $('detailList').innerHTML = html;
+  $('detailCount').textContent = (4 + b.custom.length + b.soft.length) + ' 项';
+}
+
+/* ============================================================
+   13. 选中态与操作面板
+   ============================================================ */
+function syncSelection() {
+  var body = $('selBody');
+  var it = selItem();
+
+  if (!it) {
+    body.className = 'sel-body';
+    body.textContent = '点击画布中的家具进行选中';
+  } else {
+    var def = BY_ID[it.id];
+    var price = priceOf(it.id);
+    var status = !it.flag
+      ? '<span class="ok">摆放正常</span>'
+      : (it.flagType === 'wall' || it.flagType === 'both'
+        ? '<span class="bad">顶出户型范围</span>'
+        : '<span class="bad">与其他家具重叠</span>');
+
+    body.className = 'sel-body';
+    body.innerHTML =
+      '<div class="name">' + def.name + '</div>' +
+      '<div class="kv"><span>所在分区</span><b>' + def.cat + '</b></div>' +
+      '<div class="kv"><span>尺寸 W×D×H</span><b>' + def.w + '×' + def.d + '×' + def.h + ' cm</b></div>' +
+      '<div class="kv"><span>位置 X / Z</span><b>' + Math.round(it.x) + ' / ' + Math.round(it.z) + ' cm</b></div>' +
+      '<div class="kv"><span>摆放状态</span>' + status + '</div>' +
+      '<div class="kv"><span>' + (def.custom ? '定制计价' : '参考单价') + '</span><b>' + fmt(price) + '</b></div>' +
+      '<div class="pad">' +
+        '<span></span><button type="button" data-dx="0" data-dz="-5" aria-label="向前微调">↑</button><span></span>' +
+        '<button type="button" data-dx="-5" data-dz="0" aria-label="向左微调">←</button><span class="pad-c">5 cm</span><button type="button" data-dx="5" data-dz="0" aria-label="向右微调">→</button>' +
+        '<span></span><button type="button" data-dx="0" data-dz="5" aria-label="向后微调">↓</button><span></span>' +
+      '</div>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="act" id="btnRot">旋转 90°</button>' +
+        '<button type="button" class="act danger" id="btnDel">移除</button>' +
+      '</div>';
+
+    Array.prototype.forEach.call(body.querySelectorAll('.pad button'), function (b) {
+      b.addEventListener('click', function () {
+        nudge(Number(b.dataset.dx), Number(b.dataset.dz));
+      });
+    });
+    $('btnRot').onclick = function () { rotateSel(); };
+    $('btnDel').onclick = function () { removeSel(); };
+  }
+
+  $('hudCount').textContent = '已摆放 ' + state.items.length + ' 件';
+}
+
+/* ============================================================
+   14. 本地存档
+   ============================================================ */
+var STORE_KEY = 'qimu-space-3d-v2';
+var saveTimer = null;
+
+function serializeItems(list) {
+  return list.map(function (o) {
+    return { uid: o.uid, id: o.id, x: Math.round(o.x * 10) / 10, z: Math.round(o.z * 10) / 10, rot: o.rot || 0 };
+  });
+}
+
+function save() {
+  state.layouts[state.plan] = state.items;
+  try {
+    var layouts = {};
+    Object.keys(state.layouts).forEach(function (k) {
+      if (PLAN_BY_ID[k]) layouts[k] = serializeItems(state.layouts[k]);
+    });
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      plan: state.plan, style: state.style, grade: state.grade,
+      reserve: state.reserve, limit: state.limit,
+      cam: { az: cam.az, el: cam.el }, zoom: zoom, layouts: layouts
+    }));
+  } catch (err) { return; }
+
+  var tag = $('saveState');
+  tag.textContent = '已保存';
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () { tag.textContent = '已保存到本地'; }, 1200);
+}
+
+function defaultItems(planId) {
+  var list = DEFAULT_LAYOUTS[planId] || [];
+  return list.map(function (o) {
+    return { uid: uid(), id: o.id, x: o.x, z: o.z, rot: o.rot || 0 };
+  });
+}
+
+function applyRoom(id) {
+  var p = PLAN_BY_ID[id] || PLANS[0];
+  room.W = p.W; room.D = p.D; room.H = p.H;
+  room.area = p.area;
+  room.GRID = p.area >= 80 ? 100 : 50;
+}
+
+function renderHeader() {
+  var p = PLAN_BY_ID[state.plan];
+  $('hudArea').textContent = p.area.toFixed(1) + ' ㎡';
+  $('hudDim').textContent = (p.W / 100).toFixed(1) + ' × ' + (p.D / 100).toFixed(1) +
+    ' m · 层高 ' + (p.H / 100).toFixed(2) + ' m';
+  $('chipSize').textContent = (p.W / 100).toFixed(1) + ' × ' + (p.D / 100).toFixed(1) + ' m';
+  $('chipPlan').textContent = p.name;
+  $('planTag').textContent = p.name;
+
+  Array.prototype.forEach.call($('planSeg').querySelectorAll('button'), function (b) {
+    b.classList.toggle('on', b.dataset.plan === state.plan);
+  });
+  Array.prototype.forEach.call($('styleSeg').querySelectorAll('button'), function (b) {
+    b.classList.toggle('on', b.dataset.style === state.style);
+  });
+}
+
+function load() {
+  var data = null;
+  try { data = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (err) { data = null; }
+
+  if (data && typeof data === 'object') {
+    if (data.plan && PLAN_BY_ID[data.plan]) state.plan = data.plan;
+    if (data.style && STYLE_BY_ID[data.style]) state.style = data.style;
+    if (data.grade && GRADE_BY_ID[data.grade]) state.grade = data.grade;
+    if (typeof data.reserve === 'number' && isFinite(data.reserve)) state.reserve = clamp(Math.round(data.reserve), 0, 20);
+    if (typeof data.limit === 'number' && data.limit > 0) state.limit = data.limit;
+    if (typeof data.zoom === 'number' && isFinite(data.zoom)) zoom = clamp(data.zoom, 0.6, 2.2);
+    if (data.cam && isFinite(data.cam.az) && isFinite(data.cam.el)) {
+      cam.az = tgt.az = data.cam.az;
+      cam.el = tgt.el = clamp(data.cam.el, 0.18, 1.38);
+    }
+    if (data.layouts && typeof data.layouts === 'object') {
+      Object.keys(data.layouts).forEach(function (k) {
+        if (!PLAN_BY_ID[k] || !Array.isArray(data.layouts[k])) return;
+        state.layouts[k] = data.layouts[k].filter(function (o) {
+          return o && BY_ID[o.id];
+        }).map(function (o) {
+          return {
+            uid: o.uid || uid(), id: o.id,
+            x: Number(o.x) || 0, z: Number(o.z) || 0, rot: Number(o.rot) || 0
+          };
+        });
+      });
+    }
+  }
+
+  applyRoom(state.plan);
+  state.items = state.layouts[state.plan] || defaultItems(state.plan);
+  state.layouts[state.plan] = state.items;
+  state.items.forEach(normalizePos);
+  if (!state.limit) state.limit = suggestLimit();
+}
+
+/* ============================================================
+   15. 家具目录缩略图
+   ============================================================ */
+function renderThumb(cv, def) {
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var size = 62;
+  cv.width = Math.round(size * dpr);
+  cv.height = Math.round(size * dpr);
+  cv.style.width = size + 'px';
+  cv.style.height = size + 'px';
+
+  var c2 = cv.getContext('2d');
+  c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c2.clearRect(0, 0, size, size);
+
+  var faces = buildFaces({ id: def.id, x: 0, z: 0, rot: 0 });
+  var tv = { az: 0.72, el: 0.55, scale: 1, ox: 0, oy: 0 };
+
+  var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  faces.forEach(function (f) {
+    f.pts.forEach(function (p) {
+      var q = P(tv, p[0], p[1], p[2]);
+      if (q.x < minX) minX = q.x;
+      if (q.x > maxX) maxX = q.x;
+      if (q.y < minY) minY = q.y;
+      if (q.y > maxY) maxY = q.y;
+    });
+  });
+
+  var ww = Math.max(maxX - minX, 1), hh = Math.max(maxY - minY, 1);
+  var s = Math.min((size - 12) / ww, (size - 12) / hh);
+  tv.scale = s;
+  tv.ox = size / 2 - (minX + maxX) / 2 * s;
+  tv.oy = size / 2 - (minY + maxY) / 2 * s;
+
+  drawFaces(c2, tv, faces, 'plain');
+}
+
+function buildCatalog() {
+  var host = $('catalog');
+  host.innerHTML = '';
+
+  CATS.forEach(function (cat) {
+    var list = CATALOG.filter(function (d) { return d.cat === cat; });
+    if (!list.length) return;
+
+    var group = document.createElement('div');
+    group.className = 'group';
+
+    var head = document.createElement('div');
+    head.className = 'group-title';
+    head.innerHTML = '<span>' + cat + '</span><i></i><em>' + list.length + ' 款</em>';
+    group.appendChild(head);
+
+    var grid = document.createElement('div');
+    grid.className = 'grid';
+
+    list.forEach(function (def) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'item';
+      btn.title = def.name + ' · ' + def.w + '×' + def.d + '×' + def.h + ' cm';
+
+      var cv = document.createElement('canvas');
+      btn.appendChild(cv);
+
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.innerHTML = '<span class="nm">' + def.name + '</span><span class="pr">' +
+        (def.custom ? '定制计价' : fmt(def.price)) + '</span>';
+      btn.appendChild(meta);
+
+      btn.addEventListener('click', function () { addItem(def.id); });
+
+      grid.appendChild(btn);
+      renderThumb(cv, def);
+    });
+
+    group.appendChild(grid);
+    host.appendChild(group);
+  });
+}
+
+/* ============================================================
+   16. 户型 / 风格切换
+   ============================================================ */
+function switchPlan(id) {
+  if (!PLAN_BY_ID[id] || id === state.plan) return;
+
+  state.layouts[state.plan] = state.items;
+  state.plan = id;
+  applyRoom(id);
+  state.items = state.layouts[id] || defaultItems(id);
+  state.layouts[id] = state.items;
+  state.items.forEach(normalizePos);
+  state.sel = null;
+
+  zoom = 1;
+  cam.az = tgt.az = 0.72;
+  cam.el = tgt.el = 0.56;
+  firstFit = true;
+
+  state.limit = suggestLimit();
+
+  renderHeader();
+  checkIssues();
+  renderBudget();
+  syncSelection();
+  save();
+  requestRender();
+}
+
+function switchStyle(id) {
+  if (!STYLE_BY_ID[id] || id === state.style) return;
+  state.style = id;
+  renderHeader();
+  buildCatalog();
+  checkIssues();
+  renderBudget();
+  syncSelection();
+  save();
+  requestRender();
+}
+
+/* ============================================================
+   17. 导出中文 CSV
+   ============================================================ */
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+function csvCell(v) {
+  var s = String(v == null ? '' : v);
+  if (s.indexOf('"') >= 0) s = s.replace(/"/g, '""');
+  if (/[",\r\n]/.test(s)) s = '"' + s + '"';
+  return s;
+}
+
+function exportCSV() {
+  var b = budgetData();
+  var p = PLAN_BY_ID[state.plan];
+  var d = new Date();
+  var dateStr = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  var rows = [];
+
+  rows.push(['栖木空间 · 装修清单']);
+  rows.push(['户型', p.name + '（' + p.area.toFixed(1) + ' ㎡）']);
+  rows.push(['材质风格', b.st.name + '（定制柜体 ' + b.st.unit + ' 元/㎡）']);
+  rows.push(['硬装档位', b.g.name + '（' + b.g.unit + ' 元/㎡）']);
+  rows.push(['目标总预算', Math.round(state.limit)]);
+  rows.push(['隐形增项预留', state.reserve + '%']);
+  rows.push(['导出日期', dateStr]);
+  rows.push([]);
+  rows.push(['序号', '分类', '项目名称', '规格', '数量', '单价(元)', '金额(元)']);
+
+  var idx = 0;
+  idx++;
+  rows.push([idx, '硬装基础', b.hard.name, b.hard.spec, b.hard.qty.toFixed(1), b.hard.unit, b.hard.amount]);
+
+  b.custom.forEach(function (o) {
+    idx++;
+    rows.push([idx, '全屋定制', o.name, o.spec + ' cm', o.qty, o.unit, o.amount]);
+  });
+
+  b.soft.forEach(function (o) {
+    idx++;
+    rows.push([idx, '家具软装', o.name, o.spec + ' cm', o.qty, o.unit, o.amount]);
+  });
+
+  idx++;
+  rows.push([idx, '增项预留', '隐形增项预留 ' + state.reserve + '%', '按小计比例', 1, b.reserveAmt, b.reserveAmt]);
+
+  rows.push([]);
+  rows.push(['', '', '合计', '', '', '', b.total]);
+  rows.push(['', '', '目标总预算', '', '', '', Math.round(state.limit)]);
+  rows.push(['', '', (b.total > state.limit ? '超出预算' : '预算结余'), '', '', '', Math.round(Math.abs(state.limit - b.total))]);
+  rows.push([]);
+  rows.push(['说明', '单价为示例参考值，用于方案比价与预算分配模拟，不作为实际报价依据。']);
+
+  var csv = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+
+  var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '装修清单_' + Math.round(p.area) + '平_' + b.st.name + '_' + dateStr.replace(/-/g, '') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+}
+
+/* ============================================================
+   18. 控件与启动
+   ============================================================ */
+function bindControls() {
+  var seg = $('camSeg');
+  function setCam(name) {
+    Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.dataset.cam === name);
+    });
+    if (name === 'top') { tgt.az = 0; tgt.el = 1.35; }
+    else { tgt.az = 0.72; tgt.el = 0.56; }
+    requestRender();
+  }
+  Array.prototype.forEach.call(seg.querySelectorAll('button'), function (btn) {
+    btn.addEventListener('click', function () { setCam(btn.dataset.cam); });
+  });
+
+  $('btnResetCam').addEventListener('click', function () {
+    zoom = 1;
+    setCam('iso');
+    save();
+  });
+
+  Array.prototype.forEach.call($('planSeg').querySelectorAll('button'), function (btn) {
+    btn.addEventListener('click', function () { switchPlan(btn.dataset.plan); });
+  });
+
+  Array.prototype.forEach.call($('styleSeg').querySelectorAll('button'), function (btn) {
+    btn.addEventListener('click', function () { switchStyle(btn.dataset.style); });
+  });
+
+  var limitRange = $('limitRange');
+  limitRange.addEventListener('input', function () {
+    state.limit = Math.max(0, Number(limitRange.value) || 0);
+    renderBudget();
+    save();
+  });
+
+  var reserveRange = $('reserveRange');
+  reserveRange.addEventListener('input', function () {
+    state.reserve = clamp(Math.round(Number(reserveRange.value) || 0), 0, 20);
+    renderBudget();
+    save();
+  });
+
+  Array.prototype.forEach.call($('gradeSeg').querySelectorAll('button'), function (btn) {
+    btn.addEventListener('click', function () {
+      if (state.grade === btn.dataset.grade) return;
+      state.grade = btn.dataset.grade;
+      renderBudget();
+      save();
+    });
+  });
+
+  $('btnExport').addEventListener('click', function () { exportCSV(); });
+
+  $('btnResetLayout').addEventListener('click', function () {
+    state.items = defaultItems(state.plan);
+    state.layouts[state.plan] = state.items;
+    state.sel = null;
+    checkIssues();
+    renderBudget();
+    syncSelection();
+    save();
+    requestRender();
+  });
+
+  $('btnClear').addEventListener('click', function () {
+    state.items = [];
+    state.layouts[state.plan] = state.items;
+    state.sel = null;
+    checkIssues();
+    renderBudget();
+    syncSelection();
+    save();
+    requestRender();
+  });
+
+  $('alertFocus').addEventListener('click', function () {
+    if (!state.issues.length) return;
+    state.sel = state.issues[0].it.uid;
+    syncSelection();
+    requestRender();
+  });
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { firstFit = true; requestRender(); }).observe(document.querySelector('.canvas-card'));
+  }
+  window.addEventListener('resize', function () { firstFit = true; requestRender(); });
+}
+
+function init() {
+  load();
+  renderHeader();
+  buildCatalog();
+  bindControls();
+  checkIssues();
+  renderBudget();
+  syncSelection();
+  requestRender();
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>

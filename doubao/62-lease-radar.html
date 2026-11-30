@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>明鉴租约 · 租房合同风险条款排雷台（终版）</title>
+<meta name="description" content="本机离线的租房合同风险条款排查页：规则引擎标注高危与中危条款，逐条给出公平替代表述并支持一键替换，自动生成协商话术与核对清单。">
+<style>
+  :root{
+    --paper:#F8F5F0;
+    --card:#FFFDF9;
+    --ink:#18181B;
+    --ink-2:#45423C;
+    --ink-3:#8B867C;
+    --line:#DED8CB;
+    --line-soft:#EBE5D8;
+    --red:#DC2626;
+    --red-soft:#FBEAEA;
+    --amber:#A96C12;
+    --amber-soft:#FCF3E1;
+    --green:#059669;
+    --green-soft:#E8F4EE;
+    --green-deep:#064E3B;
+    --serif:"Songti SC","STSong","SimSun","Source Han Serif SC",Georgia,"Times New Roman",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background-color:var(--paper);
+    background-image:radial-gradient(rgba(24,24,27,.035) 1px, transparent 1px);
+    background-size:5px 5px;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .is-hidden{display:none !important;}
+
+  /* ---------- 报头 ---------- */
+  .mast{max-width:1360px;margin:0 auto;padding:26px 40px 0;}
+  .mast-kicker{
+    display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);
+    padding-bottom:12px;border-bottom:1px solid var(--line);
+  }
+  .mast-title{
+    font-family:var(--serif);font-weight:500;
+    font-size:clamp(52px,8.2vw,112px);line-height:.92;letter-spacing:.04em;margin:22px 0 14px;
+  }
+  .mast-body{display:grid;grid-template-columns:1.05fr 1.15fr;gap:32px;padding-bottom:22px;}
+  .deck{font-family:var(--serif);font-size:clamp(20px,2.4vw,27px);line-height:1.5;margin:0;letter-spacing:.03em;}
+  .deck em{font-style:normal;color:var(--red);}
+  .lede{margin:0;font-size:13px;line-height:1.9;color:var(--ink-2);border-left:2px solid var(--red);padding-left:18px;}
+  .mast-rule{position:relative;height:2px;background:var(--ink);}
+  .mast-rule::after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:var(--red);opacity:.28;}
+
+  /* ---------- 栅格 ---------- */
+  .shell{
+    max-width:1360px;margin:0 auto;padding:32px 40px 56px;
+    display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:42px;align-items:start;
+  }
+
+  /* ---------- 左栏 ---------- */
+  .stage-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;}
+  .tabs{display:inline-flex;border:1px solid var(--ink);background:var(--card);}
+  .tab{
+    appearance:none;border:0;background:transparent;color:var(--ink-2);
+    font-family:var(--sans);font-size:13px;letter-spacing:.08em;
+    padding:12px 24px;cursor:pointer;transition:background .18s,color .18s;
+  }
+  .tab+.tab{border-left:1px solid var(--line);}
+  .tab:hover{color:var(--ink);}
+  .tab.is-on{background:var(--ink);color:#FAF6EE;}
+  .privacy{margin:0;font-size:11.5px;line-height:1.8;color:var(--ink-3);max-width:276px;text-align:right;}
+  .privacy b{color:var(--ink-2);font-weight:500;}
+
+  .mode-panel{margin-top:22px;}
+  .samples{display:flex;gap:10px;flex-wrap:wrap;}
+  .sample{
+    display:inline-flex;align-items:baseline;gap:8px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+    font-family:var(--sans);font-size:12.5px;padding:9px 15px;cursor:pointer;
+    transition:border-color .18s,background .18s,color .18s;
+  }
+  .sample:hover{border-color:var(--ink-3);color:var(--ink);}
+  .sample.is-on{border-color:var(--red);background:#FFF7F6;color:var(--ink);box-shadow:inset 0 -2px 0 rgba(220,38,38,.35);}
+  .sample b{font-family:var(--serif);font-weight:500;font-size:13px;}
+  .note{margin:12px 0 0;font-size:11.5px;line-height:1.8;color:var(--ink-3);}
+
+  textarea{
+    width:100%;min-height:252px;resize:vertical;
+    border:1px solid var(--line);background:#FFFFFF;color:var(--ink);
+    font-family:var(--serif);font-size:14.5px;line-height:1.95;
+    padding:18px 20px;outline:none;transition:border-color .18s,box-shadow .18s;
+  }
+  textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(24,24,27,.06);}
+  textarea::placeholder{color:#B4AEA2;font-family:var(--sans);font-size:13px;}
+  .paste-actions{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;}
+  .btn-primary{
+    border:1px solid var(--ink);background:var(--ink);color:#FAF6EE;
+    font-family:var(--sans);font-size:13px;letter-spacing:.08em;padding:12px 22px;cursor:pointer;
+    transition:background .18s,opacity .18s;
+  }
+  .btn-primary:hover{background:#000;}
+  .btn-primary[disabled]{opacity:.4;cursor:default;}
+  .btn-ghost{
+    border:1px solid var(--line);background:transparent;color:var(--ink-2);
+    font-family:var(--sans);font-size:12.5px;padding:11px 16px;cursor:pointer;
+    transition:border-color .18s,color .18s;
+  }
+  .btn-ghost:hover{border-color:var(--ink-3);color:var(--ink);}
+  .counter{margin-left:auto;font-size:11.5px;letter-spacing:.1em;color:var(--ink-3);}
+
+  /* ---------- 工具条 ---------- */
+  .toolbar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    margin-top:20px;padding:14px 0 13px;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  .tool-actions{display:flex;gap:9px;flex-wrap:wrap;}
+  .tool-progress{font-size:11.5px;letter-spacing:.08em;color:var(--ink-3);}
+  .tool-progress b{color:var(--ink);font-weight:500;font-family:var(--serif);}
+
+  /* ---------- 合同纸 ---------- */
+  .paper{
+    margin-top:20px;background:var(--card);border:1px solid var(--line);
+    box-shadow:0 1px 0 rgba(24,24,27,.04),0 22px 44px -36px rgba(24,24,27,.4);
+  }
+  .paper-head{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:13px 24px;border-bottom:1px solid var(--line-soft);
+    font-size:11px;letter-spacing:.18em;color:var(--ink-3);
+  }
+  .paper-label{color:var(--ink);letter-spacing:.2em;}
+  .paper-stat{letter-spacing:.08em;}
+  .legend{display:flex;gap:13px;font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;}
+  .dot.high{background:var(--red);}
+  .dot.mid{background:var(--amber);}
+  .dot.fixed{background:var(--green);}
+
+  .paper-body{
+    padding:28px 34px 36px;font-family:var(--serif);font-size:15.5px;line-height:2.1;
+    white-space:pre-wrap;overflow:auto;max-height:600px;color:var(--ink);
+  }
+  .paper-body::-webkit-scrollbar{width:6px;}
+  .paper-body::-webkit-scrollbar-thumb{background:#DDD6C8;}
+
+  .risk{padding:1px 2px;border-radius:2px;cursor:pointer;transition:background .15s;box-decoration-break:clone;}
+  .risk.high{background:var(--red-soft);box-shadow:inset 0 -2px 0 rgba(220,38,38,.5);color:#7C1A1A;}
+  .risk.mid{background:var(--amber-soft);box-shadow:inset 0 -2px 0 rgba(169,108,18,.42);color:#6A4510;}
+  .risk.fixed{background:var(--green-soft);box-shadow:inset 0 -2px 0 rgba(5,150,105,.5);color:var(--green-deep);}
+  .risk.is-on{outline:1.5px solid rgba(24,24,27,.45);outline-offset:1px;}
+  .risk::after{
+    content:attr(data-n);font-family:var(--sans);font-size:9px;line-height:1;
+    vertical-align:super;margin-left:2px;color:rgba(24,24,27,.3);
+  }
+  .risk.fixed::after{content:"✓";color:rgba(5,150,105,.8);}
+  .empty{color:var(--ink-3);font-family:var(--sans);font-size:12.5px;line-height:1.9;}
+
+  /* ---------- 风险卡 ---------- */
+  .cards{margin-top:30px;}
+  .cards-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;}
+  .cards-head h2{font-family:var(--serif);font-weight:500;font-size:19px;letter-spacing:.07em;margin:0;}
+  .cards-head span{font-size:11px;letter-spacing:.14em;color:var(--ink-3);}
+  .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;}
+  .risk-card{
+    background:var(--card);border:1px solid var(--line);
+    padding:17px 19px 15px;display:flex;flex-direction:column;
+    transition:border-color .2s,box-shadow .2s,background .2s;
+  }
+  .risk-card.is-on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);}
+  .risk-card.is-fixed{border-color:rgba(5,150,105,.32);background:#FBFDFB;}
+  .rc-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .rc-no{font-family:var(--serif);font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+  .rc-cat{font-size:10px;letter-spacing:.1em;color:var(--ink-3);}
+  .tag{font-size:10px;letter-spacing:.16em;padding:3px 8px;border:1px solid transparent;}
+  .tag.high{color:var(--red);border-color:rgba(220,38,38,.3);background:#FDF1F1;}
+  .tag.mid{color:var(--amber);border-color:rgba(169,108,18,.3);background:#FDF6E9;}
+  .tag.fixed{color:var(--green);border-color:rgba(5,150,105,.32);background:var(--green-soft);}
+  .rc-title{font-family:var(--serif);font-weight:500;font-size:16px;line-height:1.5;margin:9px 0 0;letter-spacing:.02em;}
+  .rc-brief{font-size:12px;line-height:1.8;color:var(--ink-2);margin:7px 0 0;}
+  .rc-quote{
+    font-family:var(--serif);font-size:12.5px;line-height:1.85;color:#7C1A1A;
+    background:var(--red-soft);padding:9px 12px;margin:12px 0 0;border-left:2px solid var(--red);
+    word-break:break-word;
+  }
+  .risk-card.is-fixed .rc-quote{opacity:.5;}
+  .rc-fair{background:var(--green-soft);border-left:2px solid var(--green);padding:10px 12px;margin:10px 0 0;}
+  .rc-fair-label{display:block;font-size:9.5px;letter-spacing:.16em;color:#0B6B4B;margin-bottom:4px;}
+  .rc-fair p{margin:0;font-family:var(--serif);font-size:12.5px;line-height:1.85;color:var(--green-deep);word-break:break-word;}
+  .rc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px;flex-wrap:wrap;}
+  .rc-money{font-size:11px;color:var(--ink-3);letter-spacing:.04em;}
+  .rc-btn{
+    border:1px solid var(--ink);background:var(--ink);color:#FAF6EE;
+    font-family:var(--sans);font-size:11.5px;letter-spacing:.06em;padding:8px 13px;cursor:pointer;
+    transition:background .18s;
+  }
+  .rc-btn:hover{background:#000;}
+  .rc-btn.is-ghost{background:transparent;color:var(--ink-2);border-color:var(--line);}
+  .rc-btn.is-ghost:hover{border-color:var(--ink-3);color:var(--ink);}
+
+  /* ---------- 右栏 ---------- */
+  .card{background:var(--card);border:1px solid var(--line);padding:20px 22px 22px;margin-bottom:18px;}
+  .card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+  .card-kicker{font-size:10.5px;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;}
+  .card-count{font-family:var(--serif);font-size:11.5px;color:var(--ink-3);}
+
+  .gauge-wrap{position:relative;width:100%;max-width:244px;margin:10px auto 0;}
+  .gauge{width:100%;display:block;}
+  #gaugeArc{transition:stroke-dashoffset .85s cubic-bezier(.22,.7,.2,1),stroke .5s linear;}
+  .gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none;}
+  .gauge-num{font-family:var(--serif);font-size:45px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .gauge-unit{font-size:10.5px;letter-spacing:.18em;color:var(--ink-3);}
+  .gauge-verdict{margin:14px 0 0;text-align:center;font-size:12.5px;line-height:1.8;color:var(--ink-2);letter-spacing:.03em;}
+  .gauge-verdict b{font-weight:500;color:var(--ink);}
+  .gauge-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft);}
+  .gstat{text-align:center;}
+  .gstat-num{display:block;font-family:var(--serif);font-size:21px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .gstat-label{display:block;font-size:10.5px;letter-spacing:.12em;color:var(--ink-3);margin-top:3px;}
+
+  .money{display:flex;align-items:baseline;gap:5px;margin:14px 0 4px;font-family:var(--serif);font-size:41px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .money .cur{font-size:18px;color:var(--ink-3);}
+  .money-note{margin:8px 0 0;font-size:11px;line-height:1.8;color:var(--ink-3);}
+  .money-list{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line-soft);}
+  .money-list li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:12px;}
+  .money-list li span{color:var(--ink-3);line-height:1.6;}
+  .money-list li b{font-family:var(--serif);font-weight:500;font-size:13.5px;color:var(--ink);white-space:nowrap;}
+
+  .mini{border:1px solid var(--line);background:transparent;color:var(--ink-2);font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;padding:5px 11px;cursor:pointer;}
+  .mini:hover{border-color:var(--ink);color:var(--ink);}
+  .script{margin-top:12px;max-height:320px;overflow:auto;font-family:var(--serif);font-size:12.5px;line-height:1.95;color:var(--ink-2);white-space:pre-wrap;word-break:break-word;}
+  .script::-webkit-scrollbar{width:5px;}
+  .script::-webkit-scrollbar-thumb{background:#DDD6C8;}
+  .script-note{margin:12px 0 0;font-size:10.5px;line-height:1.8;color:var(--ink-3);border-top:1px solid var(--line-soft);padding-top:10px;}
+
+  /* ---------- 页脚 / 提示 ---------- */
+  .foot{max-width:1360px;margin:0 auto;padding:24px 40px 68px;display:grid;grid-template-columns:1.7fr 1fr;gap:36px;border-top:1px solid var(--line);}
+  .foot p{margin:0;font-size:11.5px;line-height:1.9;color:var(--ink-3);}
+  .foot b{color:var(--ink-2);font-weight:500;}
+  .foot-mark{font-family:var(--serif);font-size:11px;letter-spacing:.2em;color:var(--ink-3);text-align:right;}
+
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);
+    background:var(--ink);color:#FAF6EE;font-size:12px;letter-spacing:.06em;
+    padding:10px 18px;border-radius:2px;opacity:0;pointer-events:none;
+    transition:opacity .22s,transform .22s;z-index:20;
+  }
+  .toast.is-on{opacity:1;transform:translate(-50%,0);}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:1120px){
+    .mast{padding:22px 24px 0;}
+    .mast-body{grid-template-columns:1fr;gap:16px;}
+    .shell{grid-template-columns:1fr;gap:26px;padding:26px 24px 44px;}
+    .privacy{text-align:left;max-width:none;}
+    .card-grid{grid-template-columns:1fr;}
+    .paper-body{max-height:none;padding:24px 22px 30px;font-size:15px;}
+    .foot{padding:20px 24px 52px;grid-template-columns:1fr;gap:16px;}
+    .foot-mark{text-align:left;}
+    .script{max-height:none;}
+  }
+  @media (max-width:760px){
+    .mast-title{font-size:46px;}
+    .deck{font-size:19px;}
+    .mast-kicker span:nth-child(2){display:none;}
+    .tab{padding:11px 15px;font-size:12.5px;}
+    .tool-actions{width:100%;}
+    .tool-actions .btn-primary{flex:1;}
+    .tool-progress{width:100%;}
+    .money{font-size:33px;}
+    .gauge-wrap{max-width:196px;}
+    .gauge-num{font-size:37px;}
+    .paper-head{font-size:10px;letter-spacing:.12em;}
+    .rc-title{font-size:15px;}
+  }
+  /* 390px 竖屏看房现场 */
+  @media (max-width:430px){
+    body{font-size:14px;}
+    .mast{padding:18px 16px 0;}
+    .mast-title{font-size:40px;letter-spacing:.02em;margin:18px 0 10px;}
+    .deck{font-size:17px;line-height:1.45;}
+    .lede{font-size:12px;line-height:1.8;padding-left:14px;}
+    .shell{padding:20px 16px 36px;gap:20px;}
+    .stage-head{gap:12px;}
+    .tabs{width:100%;}
+    .tab{flex:1;padding:12px 8px;font-size:12px;letter-spacing:.04em;}
+    .privacy{font-size:11px;}
+    .samples{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+    .sample{flex:none;font-size:11.5px;padding:8px 11px;white-space:nowrap;}
+    .samples::-webkit-scrollbar{height:0;}
+    .toolbar{
+      position:sticky;top:0;z-index:6;margin-top:16px;
+      background:rgba(248,245,240,.96);backdrop-filter:blur(6px);
+      padding:10px 0;border-top:1px solid var(--line);
+    }
+    .tool-actions{gap:6px;}
+    .tool-actions .btn-primary{padding:10px 12px;font-size:12px;letter-spacing:.03em;}
+    .btn-ghost{padding:10px 11px;font-size:11.5px;}
+    .tool-progress{font-size:11px;}
+    .paper-head{padding:10px 14px;gap:8px;}
+    .paper-body{padding:18px 15px 22px;font-size:14.5px;line-height:2;max-height:58vh;}
+    .cards{margin-top:24px;}
+    .cards-head h2{font-size:17px;}
+    .card-grid{gap:12px;margin-top:14px;}
+    .risk-card{padding:14px 14px 12px;}
+    .rc-title{font-size:14.5px;}
+    .rc-quote,.rc-fair p{font-size:12px;line-height:1.8;}
+    .rc-foot{gap:8px;}
+    .rc-btn{padding:8px 12px;font-size:11px;}
+    .rc-money{font-size:10.5px;}
+    .card{padding:16px 15px 16px;margin-bottom:14px;}
+    .money{font-size:30px;}
+    .gauge-wrap{max-width:176px;}
+    .gauge-num{font-size:33px;}
+    .gauge-stats{margin-top:14px;padding-top:12px;}
+    .gstat-num{font-size:18px;}
+    .script{font-size:12px;line-height:1.9;max-height:none;}
+    .foot{padding:18px 16px 46px;}
+    textarea{min-height:220px;font-size:14px;}
+    .toast{left:12px;right:12px;bottom:16px;text-align:center;transform:translate(0,12px);}
+    .toast.is-on{transform:translate(0,0);}
+  }
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-kicker">
+    <span>Rental Contract Review</span>
+    <span>第 02 期 · 本机离线版</span>
+    <span>2026.11.30</span>
+  </div>
+  <h1 class="mast-title">明鉴租约</h1>
+  <div class="mast-body">
+    <p class="deck">租房合同风险条款<em>排雷台</em></p>
+    <p class="lede">合租、二房东整租、小型工作室——把每一条「看着没问题」的约定摊在纸上照一遍，再换上一句双方都站得住的话。规则引擎只做筛查与改写建议，不替任何人下结论。</p>
+  </div>
+  <div class="mast-rule"></div>
+</header>
+
+<main class="shell">
+
+  <!-- ========== 左：合同工作台 ========== -->
+  <section class="stage">
+    <div class="stage-head">
+      <div class="tabs" role="tablist" aria-label="查看模式">
+        <button class="tab is-on" type="button" data-mode="sample" role="tab" aria-selected="true">内置样本透视</button>
+        <button class="tab" type="button" data-mode="paste" role="tab" aria-selected="false">粘贴我的合同</button>
+      </div>
+      <p class="privacy"><b>不上传、不联网、不落盘。</b>识别与改写都在本机浏览器内存里完成，刷新即清空；导出的清单也只写进你自己的下载文件夹。</p>
+    </div>
+
+    <div class="mode-panel" id="samplePanel">
+      <div class="samples" role="group" aria-label="内置样本">
+        <button class="sample is-on" type="button" data-sample="a"><b>A</b><span>一线城市 · 合租次卧</span></button>
+        <button class="sample" type="button" data-sample="b"><b>B</b><span>二房东 · 整租</span></button>
+        <button class="sample" type="button" data-sample="c"><b>C</b><span>小型工作室 · 办公</span></button>
+      </div>
+      <p class="note">三类样本按常见写法汇编，仅用于演示识别与改写方式，不对应任何真实合同、真实房源。</p>
+    </div>
+
+    <div class="mode-panel is-hidden" id="pastePanel">
+      <textarea id="contractInput" spellcheck="false" placeholder="把合同正文整段粘贴到这里（带条号更好）。&#10;文本只留在当前页面，关掉就没了。"></textarea>
+      <div class="paste-actions">
+        <button class="btn-primary" type="button" id="runPaste">开始排雷</button>
+        <button class="btn-ghost" type="button" id="clearPaste">清空</button>
+        <span class="counter" id="charCount">0 字</span>
+      </div>
+      <p class="note">识别只依赖句式与关键词，改写得很隐晦的条款可能漏检；替换只改本页预览，纸质合同请自己回改并双方签字确认。</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="tool-actions">
+        <button class="btn-primary" type="button" id="fixAll">全部改为公平版</button>
+        <button class="btn-ghost" type="button" id="resetAll">还原原文</button>
+        <button class="btn-ghost" type="button" id="exportList">导出核对清单</button>
+      </div>
+      <span class="tool-progress" id="progress">已改 <b>0</b> / 0 条</span>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head">
+        <span class="paper-label">合同正文</span>
+        <span class="paper-stat" id="paperStat">等待扫描</span>
+        <span class="legend">
+          <span><i class="dot high"></i>高危</span>
+          <span><i class="dot mid"></i>中危</span>
+          <span><i class="dot fixed"></i>已改公平版</span>
+        </span>
+      </div>
+      <div class="paper-body" id="contractBody"><span class="empty">正在载入样本…</span></div>
+    </div>
+
+    <section class="cards">
+      <div class="cards-head">
+        <h2>风险条款卡</h2>
+        <span id="cardCount">0 条</span>
+      </div>
+      <div class="card-grid" id="riskCards"><p class="empty">等待扫描。</p></div>
+    </section>
+  </section>
+
+  <!-- ========== 右：仪表、账本、话术 ========== -->
+  <aside class="rail">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-kicker">合约安全健康分</span>
+        <span class="card-count">满分 100</span>
+      </div>
+      <div class="gauge-wrap">
+        <svg class="gauge" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="90" fill="none" stroke="#DBD4C6" stroke-width="2.4" stroke-dasharray="1.2 6.9" opacity=".85"/>
+          <circle cx="100" cy="100" r="78" fill="none" stroke="#E7E1D4" stroke-width="9"/>
+          <circle id="gaugeArc" cx="100" cy="100" r="78" fill="none" stroke="#059669" stroke-width="9"
+                  stroke-linecap="round" stroke-dasharray="490.09" stroke-dashoffset="490.09"
+                  transform="rotate(-90 100 100)"/>
+          <circle cx="100" cy="100" r="63" fill="none" stroke="#EFE9DC" stroke-width="1"/>
+        </svg>
+        <div class="gauge-center">
+          <span class="gauge-num" id="scoreNum">—</span>
+          <span class="gauge-unit">/ 100</span>
+        </div>
+      </div>
+      <p class="gauge-verdict" id="scoreLabel">等待扫描</p>
+      <div class="gauge-stats">
+        <div class="gstat"><span class="gstat-num" id="statHigh">0</span><span class="gstat-label">高危</span></div>
+        <div class="gstat"><span class="gstat-num" id="statMid">0</span><span class="gstat-label">中危</span></div>
+        <div class="gstat"><span class="gstat-num" id="statFixed">0</span><span class="gstat-label">已改</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-kicker">潜在风险金额</span>
+        <span class="card-count">估算</span>
+      </div>
+      <p class="money"><span class="cur">¥</span><span id="moneyNum">0</span></p>
+      <p class="money-note" id="moneyNote">按文稿中的租金、押金与水单价推算；各项对应不同场景，可能互相重叠，合计只作敞口上限参考。</p>
+      <ul class="money-list" id="moneyList"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-kicker">房东沟通话术</span>
+        <button class="mini" type="button" id="copyScript">复制</button>
+      </div>
+      <div class="script" id="scriptText"></div>
+      <p class="script-note">按当前未整改条款自动生成，语气已放软。复制后把称呼改成对方的姓，再发过去即可。</p>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p><b>本页只作自助排查参考，不构成法律意见。</b>规则引擎是关键词与句式的机械匹配，能帮你把容易被忽略的表述圈出来，但无法判断你的具体情况是否构成显失公平，也不能替代律师对整份合同的审阅。替换后的文字仅为示意表述，需双方协商一致并签字确认才有效。涉及金额较大或已发生争议的，请带原件咨询执业律师，或向当地住建部门、12345 反映。</p>
+  <p class="foot-mark">明鉴租约 · 编辑部<br>本机离线 · 无外链 · 无埋点</p>
+</footer>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 样本 ================= */
+  var SAMPLE_A = `北京市房屋租赁合同（合租）· 样本 A
+甲方（出租方）：王某某　　乙方（承租方）：承租人
+第一条　房屋情况
+房屋坐落于北京市朝阳区某某路 3 号院 2 号楼 1201 室，建筑面积 88 平方米，乙方承租其中次卧一间。月租金 4800 元，押一付三，租赁期限 12 个月，自房屋交付之日起算。
+第二条　押金
+乙方于签约当日支付押金 4800 元。租赁期满，乙方未在到期前 30 日书面提出续租的，押金不予退还。房屋及附属设施如有损坏，甲方有权从押金中全额扣除，乙方不得提出异议。
+第三条　租金调整
+甲方有权根据市场行情单方面调整租金，年度调整幅度不超过 15%，乙方应于通知送达后 7 日内按新标准支付。
+第四条　维修与损耗
+租赁期间，房屋及室内设备因自然损耗、正常磨损产生的维修费用，由乙方承担。退租时甲方可另收房屋折旧费 800 元。
+第五条　水电及杂费
+水费按 8 元/吨、电费按 1.6 元/度计收，另收公摊服务费每月 150 元。上述费用与租金一并支付，甲方不提供分项票据。
+第六条　房屋检查
+为便于房屋管理与带看，甲方无须事先通知即可进入房屋，乙方应予以配合。
+第七条　提前解约
+乙方中途退租的，押金不予退还，并须支付两个月租金作为违约金；乙方提前 60 日书面通知的，仍需承担上述责任。
+第八条　居住与使用
+乙方不得改变房屋结构，不得群租或增加同住人数超过 2 人，违反者甲方有权解除合同并不退还押金。
+第九条　续租
+租赁期满后如乙方需续租，租金标准另行协商，甲方有权按届时市场价重新定价。
+第十条　其他
+本合同一式两份，甲乙双方各执一份，自双方签字之日起生效。`;
+
+  var SAMPLE_B = `上海市某某区 二房东整租合同 · 样本 B
+甲方（出租方）：李某（二房东）　　乙方（承租方）：承租人
+第一条　房屋与转租
+甲方称已与原房东口头约定可以转租，房屋为某某路 200 弄 3 号 502 室，两室一厅，建筑面积 68 平方米；原房东产权证暂不提供，待签约后再补。
+第二条　租期与租金
+租期 12 个月，月租金 7200 元，押二付一，乙方于签约时支付押金 14400 元。
+第三条　押金
+租赁期满，乙方未提前 60 日书面告知不再续租的，押金不予退还。房屋交还时，甲方可从押金中全额扣除清洁费与损耗费，乙方不得提出异议。
+第四条　租金调整
+租赁期内，甲方可根据周边行情上调租金，提前 15 日书面通知即为生效，单次上调不超过 10%。
+第五条　水电
+水费 7 元/吨、电费 1.5 元/度，另收公摊服务费每月 200 元，甲方不提供分项票据。
+第六条　看房
+甲方带新租客看房，无须事先征得乙方同意即可进入房屋。
+第七条　违约
+乙方中途退租的，押金不予退还，并须支付两个月租金作为违约金。
+第八条　其他
+本合同自双方签字之日起生效，未尽事宜由甲方解释。`;
+
+  var SAMPLE_C = `杭州市某某区 小型工作室租赁合同 · 样本 C
+甲方（出租方）：某创意园管理方　　乙方（承租方）：设计工作室
+第一条　房屋与租期
+某某路 9 号创意园 B 座 302 室，建筑面积 42 平方米，用于设计工作室办公。月租金 8500 元，押二付三，租期 24 个月，免租期 15 天。
+第二条　押金
+乙方支付押金 17000 元。租赁期满且无欠费的，甲方应于退租验收后 15 个工作日内退还押金；如有设备损坏，凭维修发票据实扣除。
+第三条　费用
+水费 6 元/吨、电费 1.3 元/度，按商业价计收；物业费 8 元/平方米/月，另收管理费每月 300 元。
+第四条　装修与恢复
+乙方装修方案需甲方书面同意；退租时须恢复原状，装修投入不予补偿。
+第五条　安全责任
+租赁期间，消防、治安责任由乙方自行承担，因各类检查产生的整改费用由乙方支付。
+第六条　租金调整
+租赁期内租金不变。租赁期满续租的，租金另行协商。
+第七条　解约
+甲方因园区改造需提前解除合同的，提前 30 日通知即可，不承担补偿；乙方提前解除合同需提前 60 日书面通知，并支付三个月租金作为违约金。
+第八条　其他
+本合同一式两份，双方各执一份，自签字之日起生效。`;
+
+  var SAMPLES = {a:SAMPLE_A, b:SAMPLE_B, c:SAMPLE_C};
+  var SAMPLE_LABEL = {a:"一线城市合租样本 A", b:"二房东整租样本 B", c:"小型工作室样本 C"};
+
+  /* ================= 规则库 ================= */
+  var RULES = [
+    {
+      id:"deposit-forfeit", no:1, name:"押金不退 / 期满没收", cat:"押金条款", level:"high",
+      brief:"期满或退租时押金可能一分拿不回，退还条件全由对方解释。",
+      fair:"押金于退租验收合格、费用结清后 7 个工作日内无息全额退还；是否续租不影响退还。",
+      talk:"押金这块想写清楚：验收合格后 7 个工作日退回，续不续租都不影响。",
+      patterns:[
+        /押金[^。；\n]{0,22}?(不予退还|不予返还|概不退还|一律不退|不予退回)/g,
+        /押金[^。；\n]{0,22}?(没收|罚没)/g,
+        /(续租|提前告知|提前通知)[^。；\n]{0,16}?押金[^。；\n]{0,8}?(不退|不予|没收)/g
+      ],
+      money:function(ctx){ return ctx.deposit || 0; },
+      moneyLabel:"押金（期满或中途退租可能全额损失）"
+    },
+    {
+      id:"deposit-deduct", no:2, name:"押金扣款范围无边界", cat:"押金条款", level:"high",
+      brief:"扣款没有标准、不附凭证、不许申辩，定损权全在对方手里。",
+      fair:"押金扣款以双方签字的退租验收单和维修发票为依据，逐项列明项目与金额；未提供凭证的部分不予扣除。",
+      talk:"扣押金希望能有验收单和发票，咱们双方签字确认，省得后面为这个扯皮。",
+      patterns:[
+        /从押金中[^。；\n]{0,14}?(扣除|抵扣|扣划)/g,
+        /(押金|保证金)[^。；\n]{0,18}?(全额|全部|一律)[^。；\n]{0,8}?(扣除|抵扣)/g,
+        /押金[^。；\n]{0,16}?(不得|无权)[^。；\n]{0,8}?(异议|申辩|要求说明)/g
+      ],
+      money:function(){ return 0; },
+      moneyLabel:""
+    },
+    {
+      id:"wear-transfer", no:3, name:"自然损耗与折旧转嫁", cat:"维修与损耗", level:"high",
+      brief:"自然损耗、折旧费、恢复原状都算到租客头上，等于替房子养老。",
+      fair:"房屋及固有设施的自然损耗、老化由甲方负责；因乙方使用不当或人为损坏的，按实际维修价赔偿，不另收折旧费。",
+      talk:"正常住出来的磨损和折旧，一般算房子本身的成本，我想按实际损坏赔，不另收折旧。",
+      patterns:[
+        /(自然损耗|正常磨损|自然老化|日常损耗)[^。；\n]{0,34}?(乙方|承租方|承租人|租客)[^。；\n]{0,12}?(承担|负责|自理|支付)/g,
+        /(折旧费|折旧补偿|折旧折价)/g,
+        /(恢复原状|重新粉刷|翻新)[^。；\n]{0,26}?(费用)[^。；\n]{0,10}?(乙方|承租方|由乙方)/g,
+        /(恢复原状)[^。；\n]{0,18}?(不予补偿|不补偿|费用由乙方)/g,
+        /(正常使用痕迹|使用痕迹)[^。；\n]{0,18}?(乙方|承租方)[^。；\n]{0,6}?(承担|支付|恢复)/g
+      ],
+      money:function(ctx){ return (ctx.dep || 800) + 600; },
+      moneyLabel:"损耗、折旧与恢复原状（估算）"
+    },
+    {
+      id:"rent-adjust", no:4, name:"单方调租 / 通知即生效", cat:"租金条款", level:"high",
+      brief:"期内租金可以单方面改写，预算和续租计划全部失去确定性。",
+      fair:"租赁期内租金固定不变；续租涨幅由双方书面协商一致，单次不超过 5%，未达成一致按原价续租或和平解约。",
+      talk:"租期内价格想固定住，续租的涨幅咱们提前约一个上限，到期再按约定谈。",
+      patterns:[
+        /(单方面|单方|随时|任意)[^。；\n]{0,12}?(调整|上调|提高|变更|上涨)[^。；\n]{0,8}?租金/g,
+        /(甲方|出租方|房东)[^。；\n]{0,14}?有权[^。；\n]{0,12}?(调整|上调|提高|涨)[^。；\n]{0,8}?租金/g,
+        /(调整|上调|提高)[^。；\n]{0,10}?租金[^。；\n]{0,20}?(通知|短信|告知)[^。；\n]{0,10}?(生效)/g
+      ],
+      money:function(ctx){ return ctx.rent ? Math.round(ctx.rent * 0.15 * 12) : 0; },
+      moneyLabel:"单方调租（按 15% 涨幅、12 个月测算）"
+    },
+    {
+      id:"utility-markup", no:5, name:"高价水电 / 不提供票据", cat:"水电与杂费", level:"high",
+      brief:"水电按商业价甚至翻倍计收，又不给分项账单，差价成了不透明支出。",
+      fair:"水、电、燃气按供水供电部门账单据实结算，甲方每月提供分项账单；不加价转售，不另计公摊损耗。",
+      talk:"水电能不能按表按账单实报实销，每月给我一张分项账单，我好核对。",
+      patterns:[
+        /水费[^。；\n]{0,12}?(\d+(?:\.\d+)?)\s*元\s*(?:\/|每)?\s*(?:吨|立方|m³)/g,
+        /电费[^。；\n]{0,12}?(\d+(?:\.\d+)?)\s*元\s*(?:\/|每)?\s*度/g,
+        /(水|电)[^。；\n]{0,8}?按[^。；\n]{0,10}?商业(?:水|电)?价/g,
+        /(不提供|不出具|无需提供|不予提供)[^。；\n]{0,10}?(明细|票据|账单|发票)/g
+      ],
+      check:function(text){
+        var num = text.match(/(\d+(?:\.\d+)?)/);
+        var v = num ? parseFloat(num[1]) : 0;
+        if(/水费/.test(text)) return v > 4.5;
+        if(/电费/.test(text)) return v > 0.9;
+        return true;
+      },
+      money:function(ctx){
+        var water = Math.max(0, (ctx.water || 0) - 3.5) * 3 * 12;
+        var elec = Math.max(0, (ctx.elec || 0) - 0.6) * 120 * 12;
+        return Math.round(water + elec);
+      },
+      moneyLabel:"水电加价（按每月 3 吨、120 度测算）"
+    },
+    {
+      id:"entry-no-notice", no:6, name:"入室条款过宽", cat:"居住安宁", level:"high",
+      brief:"入室无需同意，或写了「不得拒绝」，居住安宁就没有边界。",
+      fair:"非紧急情况甲方需提前 24 小时书面预约并经乙方同意方可进入；紧急抢修可先处置，24 小时内告知。",
+      talk:"上门看房提前一天跟我说一声，我配合时间；紧急情况您先进来处理，事后告诉我就行。",
+      patterns:[
+        /(无须|无需|不需|不必)[^。；\n]{0,10}?(通知|同意|征得同意|告知)[^。；\n]{0,14}?(进入|入内|开门|查看)/g,
+        /(甲方|出租方|房东)[^。；\n]{0,18}?(可|有权)[^。；\n]{0,12}?进入[^。；\n]{0,8}?(房屋|房间)/g,
+        /(带看|带客户看房|看房)[^。；\n]{0,12}?(不得拒绝|应予以配合|必须配合)/g
+      ],
+      money:function(){ return 500; },
+      moneyLabel:"换锁与居住安宁成本（估算）"
+    },
+    {
+      id:"penalty-high", no:7, name:"违约金畸高", cat:"解约与违约", level:"mid",
+      brief:"两个月以上租金的违约金，通常明显高于对方的实际损失。",
+      fair:"任一方违约赔偿对方实际损失，总额不超过一个月租金；提前 30 日书面通知并结清费用的不视为违约。",
+      talk:"违约金按一个月租金封顶比较合理，真有事我提前一个月说，也不影响您再租。",
+      patterns:[
+        /(违约金|违约赔偿)[^。；\n]{0,14}?(两个月|2个月|三个月|3个月|全部押金|押金全额)/g,
+        /(两个月|2个月|三个月|3个月)租金[^。；\n]{0,10}?(违约金|违约赔偿|作为赔偿)/g
+      ],
+      money:function(ctx, ms){
+        var three = false;
+        (ms || []).forEach(function(m){ if(/三|3/.test(m.text)) three = true; });
+        return ctx.rent ? Math.round(ctx.rent * (three ? 3 : 2)) : 0;
+      },
+      moneyLabel:"违约金（按约定月数计算）"
+    },
+    {
+      id:"notice-skew", no:8, name:"通知期不对等或过长", cat:"解约与违约", level:"mid",
+      brief:"一方要提前两个月打招呼，另一方一周就能让你搬走，退出成本全压在租客身上。",
+      fair:"双方均提前 30 日书面通知；甲方因出售等原因提前解约的，额外补偿一个月租金或承担搬家费用。",
+      talk:"通知期想做成对等的，都是提前 30 天，谁要提前走都按这个来。",
+      patterns:[
+        /乙方[^。；\n]{0,16}?提前\s*(45|60|90)\s*(日|天)/g,
+        /(甲方|出租方)[^。；\n]{0,14}?(解除|解约|收回|终止)[^。；\n]{0,10}?提前\s*(7|10|15)\s*(日|天)/g,
+        /(甲方|出租方)[^。；\n]{0,16}?(解除|解约|收回|终止)[^。；\n]{0,20}?(不承担|无需承担|不予|不再)补偿/g
+      ],
+      money:function(){ return 0; },
+      moneyLabel:""
+    },
+    {
+      id:"renewal-vague", no:9, name:"续租租金「另行协商」", cat:"租金条款", level:"mid",
+      brief:"「另行协商」到期等于没有约束，谈不拢就只能搬家。",
+      fair:"续租涨幅不超过上年度租金 5%，双方未达成一致的，乙方有权按原租金续租 12 个月。",
+      talk:"续租的涨幅能不能写个 5% 的上限，谈不拢我就按原价再住一年。",
+      patterns:[
+        /续租[^。；\n]{0,20}?(另行协商|另行约定|另议|视市场|按市场价|重新定价)/g,
+        /(每年|逐年)[^。；\n]{0,10}?(递增|上浮|上涨)\s*(\d+)\s*%/g
+      ],
+      money:function(ctx){ return ctx.rent ? Math.round(ctx.rent * 0.08 * 12) : 0; },
+      moneyLabel:"续租涨幅（按 8%、12 个月测算）"
+    },
+    {
+      id:"repair-shift", no:10, name:"维修责任整体倒置", cat:"维修与损耗", level:"mid",
+      brief:"日常维修整体划给租客，房屋老化变成你的月度开销。",
+      fair:"房屋主体结构、管线与固有设施的自然损坏由甲方维修并承担费用，报修后 48 小时内响应。",
+      talk:"房子本身的维修，比如水管、线路、家电自然坏，还是您这边负责，我报修您安排人。",
+      patterns:[
+        /(维修|修缮|维护)[^。；\n]{0,20}?(由乙方|乙方负责|乙方承担|承租方承担|承租方负责)/g,
+        /(家电|设施|设备)[^。；\n]{0,12}?(损坏|故障)[^。；\n]{0,10}?(由乙方|乙方)[^。；\n]{0,6}?(维修|更换|承担)/g
+      ],
+      money:function(){ return 0; },
+      moneyLabel:""
+    },
+    {
+      id:"fee-items", no:11, name:"杂费名目需逐项核对", cat:"水电与杂费", level:"mid",
+      brief:"杂费名目多，容易与租金重复，单价也难核对，先要一张费用清单。",
+      fair:"除租金、押金与按表计量的水电燃气外不再收取其他费用；确需收取的列明项目、单价、计费方式与收款主体。",
+      talk:"其他费用能不能列个清单，写清项目和单价，避免和租金重复。",
+      patterns:[
+        /(管理费|服务费|公摊费|卫生费|垃圾费|物业费|网络费|水损费)[^。；\n]{0,12}?(\d+)\s*元/g,
+        /(另收|另行收取|另计|另行缴纳)[^。；\n]{0,10}?(费用|杂费|管理费|服务费|物业费)/g,
+        /(物业费|管理费)[^。；\n]{0,10}?由乙方[^。；\n]{0,6}?(承担|缴纳|支付)/g
+      ],
+      money:function(){ return 0; },
+      moneyLabel:""
+    },
+    {
+      id:"group-rent", no:12, name:"隔断群租与居住人数", cat:"房屋合规", level:"mid",
+      brief:"隔断群租可能被整栋清退，人数条款也可能变成扣款理由。",
+      fair:"房屋为产权人原始户型，不存在隔断与群租；同住人员以实际登记为准，变更时提前告知即可。",
+      talk:"想确认房子是原始户型、没有隔断，这个我在意，也关系到能不能长久住。",
+      patterns:[
+        /(隔断|群租|打隔断|N\+1|n\+1)/g,
+        /(居住人数|同住人数)[^。；\n]{0,10}?(不超过|不得超过|限)\s*(\d+)\s*人/g
+      ],
+      money:function(){ return 0; },
+      moneyLabel:""
+    },
+    {
+      id:"sublet-auth", no:13, name:"转租授权与产权核验", cat:"签约主体", level:"mid",
+      brief:"转租缺产权人书面同意，合同可能无效，押金与预付租金都悬着。",
+      fair:"甲方保证已取得产权人书面同意转租，签约时提供产权证明与授权书复印件；因授权瑕疵导致合同无效的，退还全部已收款项并赔偿损失。",
+      talk:"您是二房东的话，产权证和原房东的书面同意能不能给我看一下，复印件附在合同后面。",
+      patterns:[
+        /(原房东|产权人|房东)[^。；\n]{0,10}?口头[^。；\n]{0,10}?(同意|允许|转租)/g,
+        /(产权证|房产证|产权证明|授权书)[^。；\n]{0,12}?(暂不提供|不便提供|无需提供|后补|之后再补|稍后提供)/g
+      ],
+      money:function(ctx){ return ctx.deposit ? Math.round(ctx.deposit + (ctx.rent || 0)) : 0; },
+      moneyLabel:"授权瑕疵时的押金与预付租金（估算）"
+    },
+    {
+      id:"safety-shift", no:14, name:"消防与安全责任转嫁", cat:"安全与合规", level:"mid",
+      brief:"消防、安全责任整体推给承租方，整改费用没有上限。",
+      fair:"房屋本身消防设施与结构安全由甲方保证合规；乙方负责自身经营行为符合消防、治安要求，各自承担自身过错责任。",
+      talk:"消防这块分一下：房子设施的合规您保证，我经营上的规范我自己负责。",
+      patterns:[
+        /(消防|安全|治安)[^。；\n]{0,18}?(由乙方|乙方承担|自行承担|自行负责)/g,
+        /(整改|检查)[^。；\n]{0,12}?(费用)[^。；\n]{0,8}?(由乙方|乙方支付|乙方承担)/g
+      ],
+      money:function(){ return 0; },
+      moneyLabel:""
+    }
+  ];
+
+  var RULE_BY_ID = {};
+  RULES.forEach(function(r){ RULE_BY_ID[r.id] = r; });
+
+  /* ================= 纯函数 ================= */
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function fmt(n){ return Math.round(n).toLocaleString("zh-CN"); }
+  function num(s){ var v = parseFloat(s); return isFinite(v) ? v : 0; }
+  function prio(rule){ return rule.level === "high" ? 0 : 1; }
+
+  function parseCtx(text){
+    var m, rent = 0, deposit = 0, water = 0, elec = 0, dep = 0;
+    m = text.match(/(?:月租金|每月租金|租金)[^。；\n]{0,10}?(\d{3,6})\s*元/);
+    if(m) rent = num(m[1]);
+    if(!rent){ m = text.match(/(\d{3,6})\s*元\s*\/\s*月/); if(m) rent = num(m[1]); }
+    m = text.match(/押金[^。；\n]{0,10}?(\d{3,6})\s*元/);
+    if(m) deposit = num(m[1]);
+    if(!deposit && rent) deposit = rent;
+    m = text.match(/水费[^。；\n]{0,12}?(\d+(?:\.\d+)?)\s*元/);
+    if(m) water = num(m[1]);
+    m = text.match(/电费[^。；\n]{0,12}?(\d+(?:\.\d+)?)\s*元/);
+    if(m) elec = num(m[1]);
+    m = text.match(/折旧费[^。；\n]{0,8}?(\d+)\s*元/);
+    if(m) dep = num(m[1]);
+    return {rent:rent, deposit:deposit, water:water, elec:elec, dep:dep};
+  }
+
+  function unitSpan(text, s, e){
+    var start = s, end = e;
+    while(start > 0){
+      var a = text.charAt(start - 1);
+      if(a === "。" || a === "；" || a === "\n") break;
+      start--;
+    }
+    while(end < text.length){
+      var b = text.charAt(end);
+      if(b === "。" || b === "；" || b === "\n") break;
+      end++;
+    }
+    if(end < text.length && (text.charAt(end) === "。" || text.charAt(end) === "；")) end++;
+    return {start:start, end:end};
+  }
+
+  function analyze(text){
+    var ctx = parseCtx(text);
+    var cands = [];
+
+    RULES.forEach(function(rule){
+      rule.patterns.forEach(function(pat){
+        var flags = pat.flags.indexOf("g") === -1 ? pat.flags + "g" : pat.flags;
+        var re = new RegExp(pat.source, flags);
+        var m;
+        while((m = re.exec(text)) !== null){
+          if(m[0].length === 0){ re.lastIndex++; continue; }
+          if(rule.check && !rule.check(m[0])) continue;
+          cands.push({start:m.index, end:m.index + m[0].length, text:m[0], rule:rule});
+        }
+      });
+    });
+
+    cands.sort(function(a,b){
+      return prio(a.rule) - prio(b.rule) || a.start - b.start || (b.end - b.start) - (a.end - a.start);
+    });
+
+    var raw = [];
+    cands.forEach(function(c){
+      for(var i=0;i<raw.length;i++){
+        if(c.start < raw[i].end && c.end > raw[i].start) return;
+      }
+      raw.push(c);
+    });
+    raw.sort(function(a,b){ return a.start - b.start; });
+
+    /* 以「整句」为改写单位：红标按命中片段，换公平版时整句替换，避免半句拼接 */
+    var unitMap = {}, unitKeys = [];
+    raw.forEach(function(c){
+      var u = unitSpan(text, c.start, c.end);
+      var key = u.start + ":" + u.end;
+      if(!unitMap[key]){
+        unitMap[key] = {id:key, start:u.start, end:u.end, rules:[]};
+        unitKeys.push(key);
+      }
+      if(unitMap[key].rules.indexOf(c.rule.id) === -1) unitMap[key].rules.push(c.rule.id);
+      c.unit = key;
+    });
+    var units = unitKeys.map(function(k){ return unitMap[k]; }).sort(function(a,b){ return a.start - b.start; });
+
+    var kept = raw.map(function(c){
+      return {start:c.start, end:c.end, rule:c.rule, text:c.text, unit:c.unit};
+    });
+
+    /* 同一句里的条款会被一起改写，这里记录联动关系 */
+    var links = {};
+    units.forEach(function(u){
+      if(u.rules.length < 2) return;
+      u.rules.forEach(function(a){
+        links[a] = links[a] || [];
+        u.rules.forEach(function(b){
+          if(b !== a && links[a].indexOf(b) === -1) links[a].push(b);
+        });
+      });
+    });
+
+    var findings = [];
+    RULES.forEach(function(rule){
+      var ms = kept.filter(function(c){ return c.rule.id === rule.id; });
+      if(!ms.length) return;
+      findings.push({
+        rule:rule,
+        matches:ms,
+        amount: rule.money ? Math.round(rule.money(ctx, ms)) : 0
+      });
+    });
+
+    var clauseCount = (text.match(/第[一二三四五六七八九十百]+条/g) || []).length;
+    return {text:text, ctx:ctx, kept:kept, units:units, links:links, findings:findings, clauseCount:clauseCount};
+  }
+
+  function derive(base, fixed){
+    var active = base.findings.filter(function(f){ return !fixed[f.rule.id]; });
+    var score = 100;
+    active.forEach(function(f){ score -= (f.rule.level === "high" ? 8 : 3); });
+    score = Math.max(0, Math.min(100, score));
+    var items = [];
+    active.forEach(function(f){
+      if(f.amount > 0) items.push({label:f.rule.moneyLabel || f.rule.name, amount:f.amount});
+    });
+    items.sort(function(a,b){ return b.amount - a.amount; });
+    var total = items.reduce(function(s,i){ return s + i.amount; }, 0);
+    var high = active.filter(function(f){ return f.rule.level === "high"; }).length;
+    return {active:active, score:score, items:items, total:total, high:high, mid:active.length - high};
+  }
+
+  function buildScript(active, label){
+    if(!active.length){
+      return "这一版没有检出需要专门沟通的条款。仍然建议在签字前把押金退还时间、报修响应、涨租上限三句话补进正文，口头说定的事情，落到纸上才算数。";
+    }
+    var picks = active.slice(0, 4);
+    var who = "房东";
+    if(label && /二房东/.test(label)) who = "房东（二房东）";
+    var lines = [];
+    lines.push(who + "您好，房子我看过了，挺满意的，合同也逐条看了一遍。");
+    lines.push("整体没什么问题，就是有 " + picks.length + " 处想跟您再确认一下，都是常规写法，改一下对双方都更清楚：");
+    picks.forEach(function(f, i){
+      lines.push((i + 1) + "、" + f.rule.name.replace(/（.*?）/g,"") + "：" + f.rule.talk);
+    });
+    lines.push("这些改动不影响您的权益：该我承担的维修和费用我照约定来，租金也按月准时付。");
+    lines.push("您看方便的话，我把改好的版本发您过一眼，没问题咱们就按这个签。麻烦您了。");
+    return lines.join("\n");
+  }
+
+  function stampNow(){
+    var d = new Date();
+    var p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function fileStamp(){
+    var d = new Date();
+    var p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  }
+
+  function buildChecklist(opt){
+    var lines = [];
+    lines.push("租房合同核对清单");
+    lines.push("生成时间：" + opt.stamp + "（本机生成，未上传任何内容）");
+    lines.push("当前文稿：" + opt.label);
+    lines.push("");
+    lines.push("一、本次扫描");
+    lines.push("· 条款数：约 " + (opt.clauseCount || 0) + " 条；正文标注 " + opt.markCount + " 处");
+    lines.push("· 待整改：" + opt.active.length + " 条（高危 " + opt.high + "、中危 " + opt.mid + "）；已改公平版 " + opt.fixedCount + " 条");
+    lines.push("· 合约安全健康分：" + opt.score + " / 100");
+    lines.push("· 潜在风险金额（估）：¥" + fmt(opt.total) + "（分项测算，可能重叠）");
+    lines.push("");
+    lines.push("二、逐条核对（按优先级）");
+    if(!opt.active.length){
+      lines.push("（当前没有待整改条款。仍请人工核对金额、期限、退还条件三处。）");
+      lines.push("");
+    }
+    opt.active.forEach(function(f, i){
+      lines.push((i + 1) + ".【" + (f.rule.level === "high" ? "高危" : "中危") + "｜" + f.rule.cat + "】" + f.rule.name);
+      lines.push("   原文摘录：" + String(f.matches[0].text).replace(/\n/g, " "));
+      lines.push("   问题在哪：" + f.rule.brief);
+      lines.push("   建议表述：" + f.rule.fair);
+      lines.push("   影响估算：¥" + fmt(f.amount));
+      lines.push("");
+    });
+    lines.push("三、签约前固定必查项");
+    ["产权人身份证与不动产权证姓名一致，复印件随合同留存",
+     "二房东转租的，有产权人书面同意与授权书",
+     "押金退还时限、可扣范围、扣款凭证写进正文",
+     "租期内租金固定，续租涨幅有上限",
+     "水电燃气按表按账单，每月提供分项账单",
+     "入室需提前预约并同意，紧急情况事后告知",
+     "违约金不超过一个月租金，双方通知期对等",
+     "交房当天拍照存证，家电家具列清单并双方签字",
+     "合同每页签字，付款走转账并保留凭证"].forEach(function(t){
+      lines.push("□ " + t);
+    });
+    lines.push("");
+    lines.push("四、沟通话术（可直接复制发给对方）");
+    lines.push(opt.script);
+    lines.push("");
+    lines.push("五、说明");
+    lines.push("本清单由规则引擎按关键词与句式自动生成，只作自助排查参考，不构成法律意见，也不能替代律师审阅。");
+    lines.push("替换后的表述为示意文本，需双方协商一致、回改到纸质合同并签字后才有效。");
+    return lines.join("\n");
+  }
+
+  /* ================= 渲染 ================= */
+  var state = {mode:"sample", sample:"a", label:"", base:null, fixed:{}, activeRule:null};
+  var $ = function(id){ return document.getElementById(id); };
+
+  function gaugeColor(score){
+    if(score >= 80) return "#059669";
+    if(score >= 55) return "#A96C12";
+    return "#DC2626";
+  }
+
+  function scoreText(score, d){
+    if(!d.active.length){
+      if(state.base && state.base.findings.length) return "本轮问题已全部改为公平版，<b>复扫无高危表述</b>。";
+      return "未检出高危或中危表述，仍需逐条核对金额与期限。";
+    }
+    if(score >= 80) return "整体框架尚可，<b>仍有 " + d.active.length + " 处不对等</b>，改完再签。";
+    if(score >= 55) return "有 <b>" + d.high + " 处高危</b>、<b>" + d.mid + " 处中危</b>，按卡片逐条改。";
+    return "<b>高危条款偏多</b>，直接签字的风险很可能超出押金本身。";
+  }
+
+  function renderContract(base, fixed){
+    var text = base.text;
+    var html = "", pos = 0, prevRules = null;
+    base.units.forEach(function(u){
+      var gap = text.slice(pos, u.start);
+      html += esc(gap);
+      var allFixed = u.rules.every(function(id){ return fixed[id]; });
+      if(allFixed){
+        var set = u.rules.slice().sort(function(a,b){ return RULE_BY_ID[a].no - RULE_BY_ID[b].no; });
+        var contig = !!prevRules && /^[。；、\s]*$/.test(gap);
+        var outIds = contig ? set.filter(function(id){ return prevRules.indexOf(id) === -1; }) : set;
+        if(outIds.length){
+          var txts = outIds.map(function(id){ return RULE_BY_ID[id].fair; });
+          html += '<mark class="risk fixed" data-rid="' + outIds[0] + '" data-n="' + RULE_BY_ID[outIds[0]].no + '">' +
+                  esc(txts.join("")) + '</mark>';
+        }
+        prevRules = contig ? prevRules.concat(outIds) : set;
+      } else {
+        var inner = u.start;
+        base.kept.filter(function(c){ return c.unit === u.id; }).forEach(function(c){
+          html += esc(text.slice(inner, c.start));
+          html += '<mark class="risk ' + c.rule.level + '" data-rid="' + c.rule.id + '" data-n="' + c.rule.no + '">' +
+                  esc(text.slice(c.start, c.end)) + '</mark>';
+          inner = c.end;
+        });
+        html += esc(text.slice(inner, u.end));
+        prevRules = null;
+      }
+      pos = u.end;
+    });
+    html += esc(text.slice(pos));
+    $("contractBody").innerHTML = html;
+  }
+
+  function renderCards(base, fixed){
+    var box = $("riskCards");
+    if(!base.findings.length){
+      $("cardCount").textContent = "0 条";
+      box.innerHTML = '<p class="empty">未检出匹配的高危或中危表述。规则只认句式和关键词，建议人工核对押金、租期、涨租、退租四段。</p>';
+      return;
+    }
+    $("cardCount").textContent = base.findings.length + " 条 · 已改 " + base.findings.filter(function(f){ return fixed[f.rule.id]; }).length;
+    var html = "";
+    base.findings.forEach(function(f){
+      var r = f.rule;
+      var isFixed = !!fixed[r.id];
+      var quote = f.matches[0].text.replace(/\n/g, " ");
+      if(quote.length > 96) quote = quote.slice(0, 96) + "…";
+      var peers = (base.links[r.id] || []).map(function(id){ return RULE_BY_ID[id].no; }).sort(function(a,b){ return a - b; });
+      var peerTxt = peers.length ? " · 同句含第 " + peers.join("、") + " 条" : "";
+      html +=
+        '<article class="risk-card ' + (isFixed ? "is-fixed" : "") + '" data-rid="' + r.id + '" id="card-' + r.id + '">' +
+          '<div class="rc-top">' +
+            '<span class="rc-no">' + (r.no < 10 ? "0" + r.no : r.no) + '</span>' +
+            '<span class="tag ' + (isFixed ? "fixed" : r.level) + '">' + (isFixed ? "已改" : (r.level === "high" ? "高危" : "中危")) + '</span>' +
+            '<span class="rc-cat">' + esc(r.cat) + '</span>' +
+          '</div>' +
+          '<h3 class="rc-title">' + esc(r.name) + '</h3>' +
+          '<p class="rc-brief">' + esc(r.brief) + '</p>' +
+          '<div class="rc-quote">原文：' + esc(quote) + '</div>' +
+          '<div class="rc-fair">' +
+            '<span class="rc-fair-label">公平版表述（权责对等）</span>' +
+            '<p>' + esc(r.fair) + '</p>' +
+          '</div>' +
+          '<div class="rc-foot">' +
+            '<span class="rc-money">' + (f.amount > 0 ? "影响约 ¥" + fmt(f.amount) : "金额需现场核对") + peerTxt + '</span>' +
+            '<button class="rc-btn' + (isFixed ? " is-ghost" : "") + '" type="button" data-act="' + (isFixed ? "restore" : "fix") + '" data-rid="' + r.id + '">' +
+              (isFixed ? "还原原文" : "替换为公平版") +
+            '</button>' +
+          '</div>' +
+        '</article>';
+    });
+    box.innerHTML = html;
+  }
+
+  function renderMoney(d, base){
+    var list = $("moneyList");
+    $("moneyNum").textContent = "0";
+    animateNum($("moneyNum"), d.total, fmt);
+    if(!d.items.length){
+      list.innerHTML = "";
+      $("moneyNote").textContent = "当前没有待整改的可量化风险项。押金、违约金的具体数字仍建议自己代入算一遍。";
+      return;
+    }
+    list.innerHTML = d.items.map(function(i){
+      return '<li><span>' + esc(i.label) + '</span><b>¥' + fmt(i.amount) + '</b></li>';
+    }).join("");
+    var basis = [];
+    if(base.ctx.rent) basis.push("月租金 ¥" + fmt(base.ctx.rent));
+    if(base.ctx.deposit) basis.push("押金 ¥" + fmt(base.ctx.deposit));
+    $("moneyNote").textContent = "测算基准：" + (basis.length ? basis.join("、") : "文稿中的金额") +
+      "。各项对应不同场景，可能互相重叠，合计只作敞口上限参考，不等于实际损失。";
+  }
+
+  function setGauge(score){
+    var arc = $("gaugeArc");
+    var C = 2 * Math.PI * 78;
+    arc.style.strokeDasharray = String(C);
+    arc.style.strokeDashoffset = String(C * (1 - score / 100));
+    arc.style.stroke = gaugeColor(score);
+  }
+
+  function animateNum(el, to, formatter){
+    var seq = (el._seq || 0) + 1;
+    el._seq = seq;
+    var from = num(el.textContent.replace(/,/g, "")) || 0;
+    if(from === to){ el.textContent = formatter(to); return; }
+    var t0 = performance.now();
+    function step(t){
+      if(el._seq !== seq) return;
+      var p = Math.min(1, (t - t0) / 750);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = formatter(from + (to - from) * e);
+      if(p < 1) requestAnimationFrame(step);
+      else el.textContent = formatter(to);
+    }
+    requestAnimationFrame(step);
+    setTimeout(function(){ if(el._seq === seq) el.textContent = formatter(to); }, 860);
+  }
+
+  function markOn(rid){
+    Array.prototype.forEach.call(document.querySelectorAll(".risk"), function(el){
+      el.classList.toggle("is-on", el.getAttribute("data-rid") === rid);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".risk-card"), function(el){
+      el.classList.toggle("is-on", el.getAttribute("data-rid") === rid);
+    });
+  }
+
+  function refresh(keepSelection){
+    var base = state.base;
+    if(!base) return;
+    var fixed = state.fixed;
+    var d = derive(base, fixed);
+
+    renderContract(base, fixed);
+    renderCards(base, fixed);
+    renderMoney(d, base);
+    $("scriptText").textContent = buildScript(d.active, state.label);
+
+    $("statHigh").textContent = d.high;
+    $("statMid").textContent = d.mid;
+    $("statFixed").textContent = base.findings.length - d.active.length;
+    animateNum($("scoreNum"), d.score, function(v){ return String(Math.round(v)); });
+    setGauge(d.score);
+    $("scoreLabel").innerHTML = scoreText(d.score, d);
+
+    var fixedCount = base.findings.length - d.active.length;
+    $("progress").innerHTML = "已改 <b>" + fixedCount + "</b> / " + base.findings.length + " 条";
+    var parts = [];
+    if(base.clauseCount) parts.push("共 " + base.clauseCount + " 条");
+    parts.push("标注 " + base.kept.length + " 处");
+    $("paperStat").textContent = parts.join(" · ");
+
+    if(!keepSelection) markOn(null);
+    else if(state.activeRule) markOn(state.activeRule);
+  }
+
+  function resetUI(message){
+    state.base = null;
+    state.fixed = {};
+    state.activeRule = null;
+    $("contractBody").innerHTML = '<span class="empty">' + esc(message) + '</span>';
+    $("paperStat").textContent = "等待扫描";
+    $("cardCount").textContent = "0 条";
+    $("riskCards").innerHTML = '<p class="empty">等待扫描。</p>';
+    $("scoreNum").textContent = "—";
+    $("scoreLabel").textContent = "等待扫描";
+    $("statHigh").textContent = "0";
+    $("statMid").textContent = "0";
+    $("statFixed").textContent = "0";
+    $("moneyNum").textContent = "0";
+    $("moneyList").innerHTML = "";
+    $("progress").innerHTML = "已改 <b>0</b> / 0 条";
+    $("scriptText").textContent = "等待扫描后自动生成。";
+    setGauge(0);
+  }
+
+  function run(text, label){
+    var t = String(text || "").replace(/\r\n/g, "\n");
+    if(t.trim().length < 40){
+      resetUI("文本太短，可能没有粘贴成功。请把合同正文整段贴进来再试。");
+      return;
+    }
+    state.label = label || "自粘贴合同";
+    state.base = analyze(t);
+    state.fixed = {};
+    state.activeRule = null;
+    refresh(false);
+    if(!state.base.findings.length){
+      $("scriptText").textContent = buildScript([], state.label);
+    }
+  }
+
+  /* ================= 交互 ================= */
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("is-on");
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove("is-on"); }, 1900);
+  }
+
+  function switchMode(mode){
+    state.mode = mode;
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(el){
+      var on = el.getAttribute("data-mode") === mode;
+      el.classList.toggle("is-on", on);
+      el.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $("samplePanel").classList.toggle("is-hidden", mode !== "sample");
+    $("pastePanel").classList.toggle("is-hidden", mode !== "paste");
+    if(mode === "sample") run(SAMPLES[state.sample], SAMPLE_LABEL[state.sample]);
+    else {
+      var v = $("contractInput").value;
+      if(v.trim().length >= 40) run(v, "自粘贴合同");
+      else resetUI("把合同正文粘贴到上面的文本框，点「开始排雷」即可标注。");
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(el){
+    el.addEventListener("click", function(){ switchMode(el.getAttribute("data-mode")); });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".sample"), function(el){
+    el.addEventListener("click", function(){
+      state.sample = el.getAttribute("data-sample");
+      Array.prototype.forEach.call(document.querySelectorAll(".sample"), function(s){
+        s.classList.toggle("is-on", s === el);
+      });
+      run(SAMPLES[state.sample], SAMPLE_LABEL[state.sample]);
+    });
+  });
+
+  $("contractInput").addEventListener("input", function(){
+    var n = $("contractInput").value.replace(/\s/g, "").length;
+    $("charCount").textContent = n + " 字";
+  });
+
+  $("runPaste").addEventListener("click", function(){
+    run($("contractInput").value, "自粘贴合同");
+  });
+
+  $("clearPaste").addEventListener("click", function(){
+    $("contractInput").value = "";
+    $("charCount").textContent = "0 字";
+    resetUI("文本框已清空，粘贴合同正文后点「开始排雷」。");
+  });
+
+  $("fixAll").addEventListener("click", function(){
+    if(!state.base) return;
+    if(!state.base.findings.length){ toast("没有可替换的条款"); return; }
+    state.base.findings.forEach(function(f){ state.fixed[f.rule.id] = true; });
+    refresh(true);
+    toast("已全部改为公平版，健康分 " + derive(state.base, state.fixed).score + " 分");
+  });
+
+  $("resetAll").addEventListener("click", function(){
+    if(!state.base) return;
+    state.fixed = {};
+    refresh(false);
+    toast("已还原为原文");
+  });
+
+  function copyText(t){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast("话术已复制"); }, function(){ fallbackCopy(t); });
+    } else fallbackCopy(t);
+  }
+  function fallbackCopy(t){
+    var ta = document.createElement("textarea");
+    ta.value = t;
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? "话术已复制" : "复制失败，请手动选中");
+  }
+
+  $("copyScript").addEventListener("click", function(){
+    var t = $("scriptText").textContent || "";
+    if(t.trim().length < 10){ toast("暂无可复制的话术"); return; }
+    copyText(t);
+  });
+
+  function exportChecklist(){
+    if(!state.base){ toast("先扫描一份合同"); return; }
+    var d = derive(state.base, state.fixed);
+    var txt = buildChecklist({
+      stamp: stampNow(),
+      label: state.label,
+      clauseCount: state.base.clauseCount,
+      markCount: state.base.kept.length,
+      active: d.active,
+      high: d.high,
+      mid: d.mid,
+      score: d.score,
+      total: d.total,
+      fixedCount: state.base.findings.length - d.active.length,
+      script: buildScript(d.active, state.label)
+    });
+    var blob = new Blob(["\ufeff" + txt], {type:"text/plain;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "租房合同核对清单_" + fileStamp() + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 900);
+    toast("核对清单已导出到下载文件夹");
+  }
+
+  $("exportList").addEventListener("click", exportChecklist);
+
+  function cascade(rid){
+    var out = {}, queue = [rid];
+    while(queue.length){
+      var cur = queue.shift();
+      if(out[cur]) continue;
+      out[cur] = true;
+      (state.base.links[cur] || []).forEach(function(n){ if(!out[n]) queue.push(n); });
+    }
+    return out;
+  }
+
+  function onCardsClick(e){
+    var btn = e.target.closest ? e.target.closest(".rc-btn") : null;
+    if(!btn) return;
+    var rid = btn.getAttribute("data-rid");
+    var group = cascade(rid);
+    if(btn.getAttribute("data-act") === "fix"){
+      Object.keys(group).forEach(function(id){ state.fixed[id] = true; });
+    } else {
+      Object.keys(group).forEach(function(id){ delete state.fixed[id]; });
+    }
+    state.activeRule = rid;
+    refresh(true);
+    if(Object.keys(group).length > 1){
+      toast("同句条款已一并改写");
+    }
+  }
+  $("riskCards").addEventListener("click", onCardsClick);
+
+  function onPaperClick(e){
+    var mark = e.target.closest ? e.target.closest(".risk") : null;
+    if(!mark) return;
+    var rid = mark.getAttribute("data-rid");
+    state.activeRule = rid;
+    markOn(rid);
+    var card = $("card-" + rid);
+    if(card && card.scrollIntoView) card.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  $("contractBody").addEventListener("click", onPaperClick);
+
+  /* ================= 启动 ================= */
+  setGauge(0);
+  run(SAMPLES.a, SAMPLE_LABEL.a);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>山野焙茶 · 门店点单</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --oat:#F5F1EA;--ink:#1C1917;--ink2:#5B524A;--ink3:#918779;--card:#FFFDF9;--line:#E6DDD0;
+  --amber:#C2702D;--amber-soft:#F5E5D3;--matcha:#1D7A56;--matcha-soft:#E3EFE6;
+  --shadow:0 10px 28px rgba(28,25,23,.08);--r:18px;
+}
+body.dark{
+  --oat:#101318;--card:#171C22;--line:#262D36;--ink:#EAE8E3;--ink2:#A7AEB6;--ink3:#78828C;
+  --amber:#E09247;--amber-soft:#2A2119;--matcha:#45B489;--matcha-soft:#14291F;
+  --shadow:0 12px 32px rgba(0,0,0,.4);
+}
+html,body{margin:0;padding:0}
+body{
+  background:var(--oat);color:var(--ink);font-size:14px;line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  transition:background .35s ease,color .35s ease;
+  min-height:100vh;
+  background-image:radial-gradient(1200px 500px at 10% -10%,rgba(194,112,45,.08),transparent 70%);
+  background-repeat:no-repeat;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font-family:inherit}
+::selection{background:var(--amber-soft)}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:12px 20px;background:color-mix(in srgb,var(--oat) 82%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{
+  width:38px;height:38px;border-radius:12px;background:var(--ink);color:#F7EFE2;
+  display:grid;place-items:center;font-size:17px;font-weight:700;letter-spacing:1px;
+  box-shadow:inset 0 -2px 0 rgba(255,255,255,.12);flex:none;
+}
+body.dark .mark{background:var(--amber);color:#171008}
+.brand b{font-size:15px;letter-spacing:.5px;display:block}
+.brand small{display:block;font-size:10px;color:var(--ink3);letter-spacing:1.4px;text-transform:uppercase}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-left:auto}
+.tab{padding:8px 16px;border-radius:10px;font-size:13px;color:var(--ink2);white-space:nowrap;transition:.2s}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--ink);color:#F8F1E5}
+body.dark .tab.on{background:var(--amber);color:#140F08}
+
+/* ---------- 布局 ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:18px 20px 40px}
+.view{display:none}
+.view.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 点单页 ---------- */
+.order-grid{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:18px;align-items:start}
+.menu-col{min-width:0}
+.searchrow{position:relative;margin-bottom:14px}
+.searchrow svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--ink3);fill:none;stroke-width:1.8}
+.search{
+  width:100%;padding:13px 14px 13px 40px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:13.5px;outline:none;transition:.2s;
+}
+.search:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(194,112,45,.12)}
+.search::placeholder{color:var(--ink3)}
+
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cat{padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:12.5px;transition:.2s}
+.cat.on{background:var(--amber);border-color:var(--amber);color:#FFF7EC;font-weight:600;box-shadow:0 6px 14px rgba(194,112,45,.22)}
+.cat:hover{border-color:var(--amber)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 13px;
+  display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .22s,box-shadow .22s,border-color .22s;
+  position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--amber) 40%,var(--line))}
+.card .artbox{height:92px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(180deg,color-mix(in srgb,var(--amber-soft) 55%,var(--card)),var(--card))}
+.card .artbox svg{width:82px;height:82px;display:block}
+.card h4{margin:0;font-size:14px;font-weight:600;letter-spacing:.2px}
+.card p{margin:0;font-size:11.5px;color:var(--ink3);min-height:17px}
+.card .foot{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.price{color:var(--amber);font-weight:700;font-size:15px;letter-spacing:.3px}
+.price i{font-style:normal;font-size:11px;font-weight:500;color:var(--ink3);margin-left:4px}
+.add{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#F9F2E6;display:grid;place-items:center;font-size:17px;line-height:1;transition:.2s;flex:none}
+body.dark .add{background:var(--amber);color:#140F08}
+.add:hover{transform:scale(1.08) rotate(90deg)}
+.noresult{padding:40px 0;text-align:center;color:var(--ink3);font-size:13px}
+.card.off{opacity:.6;filter:grayscale(.55);cursor:not-allowed}
+.card.off .add{opacity:.35}
+.offtag,.newtag{position:absolute;top:8px;left:8px;font-size:10px;padding:2px 7px;border-radius:6px;letter-spacing:.6px;z-index:2}
+.offtag{background:#5B524A;color:#F5F1EA}
+.newtag{background:var(--amber);color:#FFF7EC;font-weight:600}
+.card.off .newtag{display:none}
+
+/* ---------- 购物车 ---------- */
+.cart-col{position:sticky;top:76px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.ph{display:flex;align-items:baseline;justify-content:space-between;padding:16px 18px 10px}
+.ph h3{margin:0;font-size:15px;letter-spacing:.4px}
+.ph span{font-size:11.5px;color:var(--ink3)}
+.cartlist{padding:2px 10px 6px;max-height:262px;overflow:auto}
+.cartlist:empty{display:none}
+.empty{padding:26px 12px;text-align:center;color:var(--ink3);font-size:12.5px;line-height:1.9}
+.empty b{display:block;font-size:30px;color:color-mix(in srgb,var(--ink3) 60%,transparent);margin-bottom:6px}
+.cline{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px dashed var(--line)}
+.cline:last-child{border-bottom:0}
+.thumb{width:40px;height:40px;border-radius:10px;background:var(--amber-soft);display:grid;place-items:center;overflow:hidden}
+.thumb svg{width:34px;height:34px}
+.cmain{min-width:0}
+.cmain b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmain span{display:block;font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cright{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.cmoney{font-size:12.5px;font-weight:600;color:var(--ink)}
+.qty{display:flex;align-items:center;gap:2px;background:var(--oat);border-radius:9px;padding:2px}
+.qty button{width:20px;height:20px;border-radius:7px;font-size:13px;color:var(--ink2);display:grid;place-items:center}
+.qty button:hover{background:var(--card);color:var(--amber)}
+.qty em{font-style:normal;font-size:11.5px;min-width:16px;text-align:center;font-weight:600}
+
+.modebox{padding:6px 16px 0}
+.modehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.modehead b{font-size:12px;color:var(--ink2);font-weight:600;letter-spacing:.6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--oat);border-radius:11px;padding:3px}
+.seg button{padding:8px;border-radius:9px;font-size:12.5px;color:var(--ink2);transition:.2s}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 8px rgba(28,25,23,.08)}
+.tables{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:9px}
+.tables .tnum{padding:7px 0;border-radius:9px;border:1px solid var(--line);font-size:11.5px;color:var(--ink2);text-align:center;transition:.18s;background:var(--card)}
+.tables .tnum.on{background:var(--matcha);border-color:var(--matcha);color:#F2FFF7;font-weight:600}
+.pickup{margin-top:9px;padding:10px 12px;border-radius:11px;background:var(--matcha-soft);color:var(--ink2);font-size:11.5px;line-height:1.7}
+.pickup b{color:var(--matcha)}
+
+.opts{padding:10px 16px 0;display:grid;gap:2px}
+.optrow{display:flex;align-items:center;gap:9px;padding:8px 0;font-size:12.5px;color:var(--ink2);cursor:pointer;border-bottom:1px dashed var(--line)}
+.optrow:last-child{border-bottom:0}
+.optrow input{appearance:none;width:34px;height:19px;border-radius:999px;background:var(--line);position:relative;transition:.22s;flex:none;outline:none;cursor:pointer}
+.optrow input:checked{background:var(--matcha)}
+.optrow input::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.optrow input:checked::after{left:17px}
+.optrow strong{color:var(--ink);font-weight:600}
+
+.sum{padding:12px 16px 4px;font-size:12px;color:var(--ink2)}
+.srow{display:flex;justify-content:space-between;padding:3px 0}
+.srow.minus span:last-child{color:var(--matcha);font-weight:600}
+.total{display:flex;align-items:flex-end;justify-content:space-between;padding:10px 16px 12px}
+.total small{font-size:11px;color:var(--ink3);letter-spacing:1px}
+.total b{font-size:26px;letter-spacing:.5px;color:var(--amber)}
+.submit{width:calc(100% - 32px);margin:0 16px 16px;padding:14px;border-radius:14px;background:var(--ink);color:#FBF4E7;font-size:14px;font-weight:600;letter-spacing:2px;transition:.2s}
+.submit:hover{background:var(--amber);color:#FFF8ED;transform:translateY(-1px)}
+body.dark .submit{background:var(--amber);color:#150F07}
+body.dark .submit:hover{filter:brightness(1.08)}
+
+/* ---------- 弹窗 ---------- */
+.modal{position:fixed;inset:0;z-index:90;display:none}
+.modal.show{display:block}
+.mask{position:absolute;inset:0;background:rgba(20,16,12,.5);backdrop-filter:blur(3px);animation:fade .2s}
+.sheet{
+  position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:440px;
+  background:var(--card);border-radius:24px 24px 0 0;max-height:90vh;overflow:auto;
+  box-shadow:0 -20px 50px rgba(0,0,0,.24);animation:up .28s cubic-bezier(.2,.9,.3,1);
+  padding:0 0 14px;
+}
+@keyframes up{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}
+@media(min-width:760px){
+  .sheet{top:50%;bottom:auto;border-radius:22px;transform:translate(-50%,-50%);max-height:86vh;width:440px;animation:pop .2s ease}
+  @keyframes pop{from{transform:translate(-50%,-46%);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+}
+.shhead{display:flex;align-items:center;gap:12px;padding:18px 18px 12px;position:sticky;top:0;background:var(--card);z-index:2;border-bottom:1px solid var(--line)}
+.shhead .thumb{width:54px;height:54px;border-radius:14px}
+.shhead .thumb svg{width:46px;height:46px}
+.shhead h3{margin:0;font-size:16px}
+.shhead p{margin:2px 0 0;font-size:11.5px;color:var(--ink3)}
+.x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--oat);display:grid;place-items:center;color:var(--ink2);font-size:16px;flex:none}
+.shbody{padding:14px 18px 0}
+.group{margin-bottom:14px}
+.group h5{margin:0 0 8px;font-size:12px;color:var(--ink2);font-weight:600;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.group h5::after{content:"";height:1px;flex:1;background:var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:10px;border:1px solid var(--line);font-size:12.5px;color:var(--ink2);background:var(--card);transition:.18s;flex:0 0 auto;white-space:nowrap}
+.chip.on{border-color:var(--amber);background:var(--amber-soft);color:var(--amber);font-weight:600}
+.chip.add{font-size:12px}
+.noteinput{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--oat);color:var(--ink);font-size:12.5px;outline:none;resize:none;height:64px}
+.noteinput:focus{border-color:var(--amber)}
+.shfoot{position:sticky;bottom:0;background:var(--card);padding:12px 18px 6px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;margin-top:8px}
+.bigqty{display:flex;align-items:center;gap:6px;background:var(--oat);border-radius:12px;padding:4px}
+.bigqty button{width:28px;height:28px;border-radius:9px;background:var(--card);color:var(--ink2);font-size:15px;display:grid;place-items:center}
+.bigqty em{font-style:normal;min-width:22px;text-align:center;font-weight:600;font-size:13px}
+.addcart{flex:1;padding:13px;border-radius:13px;background:var(--amber);color:#FFF8ED;font-weight:600;font-size:13.5px;letter-spacing:1px;display:flex;align-items:center;justify-content:space-between;padding-left:16px}
+
+/* ---------- 收款 ---------- */
+.paysheet{max-width:420px}
+.payhead{display:flex;align-items:baseline;gap:10px;padding:18px 18px 4px}
+.payhead h3{margin:0;font-size:15px;letter-spacing:1px}
+.payhead .amt{margin-left:auto;font-size:25px;font-weight:700;color:var(--amber);letter-spacing:.5px}
+.paysum{padding:0 18px;font-size:11.5px;color:var(--ink3)}
+.payseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--oat);border-radius:12px;padding:4px;margin:14px 18px 0}
+.payseg button{padding:10px;border-radius:9px;font-size:13px;color:var(--ink2);transition:.2s}
+.payseg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 10px rgba(28,25,23,.1)}
+.cashbox{margin:12px 18px 0;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--oat);display:none}
+.cashbox label{display:block;font-size:11.5px;color:var(--ink2);margin-bottom:7px;letter-spacing:.5px}
+.cashinput{width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600;outline:none;letter-spacing:.5px}
+.cashinput:focus{border-color:var(--amber)}
+.quickcash{display:flex;gap:7px;margin-top:8px}
+.quickcash button{flex:1;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--ink2);font-weight:600}
+.quickcash button:hover{border-color:var(--amber);color:var(--amber)}
+.changerow{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.changerow span{font-size:12px;color:var(--ink2)}
+.changerow b{font-size:20px;font-weight:700;letter-spacing:.5px;color:var(--ink3)}
+.changerow b.short{color:#D6543B}
+.changerow b.ok{color:var(--matcha)}
+.changehint{font-size:11px;color:var(--ink3);margin-top:6px}
+.payfoot{padding:14px 18px 10px}
+.paybtn{width:100%;padding:14px;border-radius:14px;background:var(--ink);color:#FBF4E7;font-size:14px;font-weight:600;letter-spacing:1.5px;transition:.2s}
+body.dark .paybtn{background:var(--amber);color:#150F07}
+.paybtn.dis{opacity:.42}
+
+/* ---------- 小票 ---------- */
+.receiptwrap{padding:14px 14px 0}
+.paper{width:302px;max-width:100%;margin:0 auto;background:#fff;color:#141210;border-radius:6px;padding:16px 16px 18px;font-family:ui-monospace,"SFMono-Regular",Menlo,"Courier New",monospace;font-size:12px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.rshop{font-size:17px;font-weight:700;text-align:center;letter-spacing:4px}
+.rsub{text-align:center;font-size:10.5px;color:#6b6659;letter-spacing:1px;margin-top:2px}
+.rdash{border-top:1px dashed #c9c4bb;margin:9px 0}
+.rc{display:flex;justify-content:space-between;gap:8px;font-size:11.5px}
+.rc span{color:#3a3630}
+.rc b{font-weight:600}
+.ritem{margin:7px 0}
+.ritem .rn{font-size:12px;font-weight:600}
+.ritem .rm{font-size:10.5px;color:#5c574e;margin:1px 0 2px}
+.rtotal{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin:7px 0 2px}
+.rfoot{text-align:center;font-size:10.5px;color:#6b6659;margin-top:9px;line-height:1.7}
+.rbig{text-align:center;margin:6px 0 0}
+.rbig b{font-size:20px;letter-spacing:4px}
+.receiptbar{display:flex;gap:9px;padding:14px 18px 0}
+.pbtn{flex:1;padding:12px;border-radius:12px;font-size:13px;font-weight:600;letter-spacing:1px}
+.pbtn.dark{background:var(--ink);color:#FBF4E7}
+body.dark .pbtn.dark{background:var(--amber);color:#150F07}
+.pbtn.ghost{border:1px solid var(--line);color:var(--ink2)}
+.paynote{padding:8px 18px 6px;font-size:11px;color:var(--ink3);text-align:center}
+
+/* ---------- 后厨 ---------- */
+.kbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.kbar h2{margin:0;font-size:17px;letter-spacing:.5px}
+.kbar .tagline{font-size:11.5px;color:var(--ink3);letter-spacing:1px}
+.kbar-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kpill{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.kswitch{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.kswitch i{width:7px;height:7px;border-radius:50%;background:var(--ink3);transition:.2s}
+.kswitch.on{color:var(--matcha);border-color:color-mix(in srgb,var(--matcha) 45%,var(--line))}
+.kswitch.on i{background:var(--matcha)}
+.live{width:7px;height:7px;border-radius:50%;background:var(--matcha);box-shadow:0 0 0 0 rgba(29,122,86,.5);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(29,122,86,.45)}70%{box-shadow:0 0 0 9px rgba(29,122,86,0)}100%{box-shadow:0 0 0 0 rgba(29,122,86,0)}}
+.kcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kcol{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line);border-radius:20px;padding:12px;min-height:220px}
+.kcol h3{margin:0 0 12px;font-size:13px;letter-spacing:1px;display:flex;align-items:center;gap:8px;color:var(--ink2);font-weight:600}
+.kcol h3 i{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.kcol[data-st="cook"] h3 i{background:var(--matcha)}
+.kcol[data-st="done"] h3 i{background:var(--ink3)}
+.kcol h3 em{font-style:normal;margin-left:auto;font-size:11px;background:var(--oat);border-radius:8px;padding:2px 8px;color:var(--ink2)}
+.klist{display:grid;gap:10px}
+.kcard{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:14px;padding:10px 11px;box-shadow:0 4px 12px rgba(0,0,0,.06);transition:border-color .2s}
+.kcard.cook{border-left-color:var(--matcha)}
+.kcard.done{border-left-color:var(--ink3);opacity:.72}
+.kcard.late{border-color:#E0553B;border-left-color:#E0553B;animation:latePulse 1.15s ease-in-out infinite}
+body.dark .kcard.late{border-color:#FF7150;border-left-color:#FF7150}
+@keyframes latePulse{0%,100%{box-shadow:0 0 0 0 rgba(224,85,59,0)}50%{box-shadow:0 0 0 5px rgba(224,85,59,.34)}}
+.khead{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.kno{font-size:14px;font-weight:700;letter-spacing:.5px;color:var(--amber)}
+.klate{display:none;font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#E0553B;color:#fff;letter-spacing:1px}
+.kcard.late .klate{display:inline-block}
+.kmode{font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--oat);color:var(--ink2)}
+.ktime{margin-left:auto;font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.ktime.hot{color:#D6543B;font-weight:600}
+.kcard.late .ktime{color:#E0553B;font-weight:700}
+.kitems{margin:0;padding:0;list-style:none}
+.kitems li{font-size:12.5px;padding:3px 0;display:flex;gap:8px;line-height:1.5}
+.kitems li b{color:var(--amber);font-size:12px;flex:none}
+.kitems li span{color:var(--ink3);font-size:10.5px}
+.knote{margin-top:6px;font-size:11px;padding:5px 8px;border-radius:8px;background:var(--amber-soft);color:var(--ink2)}
+.kfoot{display:flex;gap:7px;margin-top:9px}
+.kbtn{flex:1;padding:7px;border-radius:9px;font-size:11.5px;background:var(--ink);color:#F9F2E6;font-weight:600;letter-spacing:.5px}
+body.dark .kbtn{background:var(--amber);color:#140F08}
+.kbtn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink3);font-weight:500}
+body.dark .kbtn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink3)}
+.kdone{font-size:11px;color:var(--ink3);margin-top:8px;text-align:right}
+.kempty{padding:30px 10px;text-align:center;color:var(--ink3);font-size:12px;border:1px dashed var(--line);border-radius:13px}
+
+/* ---------- 对账 ---------- */
+.close-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.close-head h2{margin:0;font-size:17px}
+.close-head span{font-size:11.5px;color:var(--ink3)}
+.ghostbtn{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:12px;color:var(--ink2);font-weight:600;letter-spacing:.5px;transition:.2s}
+.ghostbtn:hover{border-color:var(--amber);color:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px}
+.stat small{display:block;font-size:11px;color:var(--ink3);letter-spacing:1px;margin-bottom:6px}
+.stat b{font-size:24px;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.stat b i{font-style:normal;font-size:12px;color:var(--ink3);margin-left:3px;font-weight:400}
+.stat.gold b{color:var(--amber)}
+.stat.green b{color:var(--matcha)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.box h4{margin:0 0 14px;font-size:13px;letter-spacing:1px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.box h4 em{font-style:normal;margin-left:auto;font-size:11px;color:var(--ink3);font-weight:400;letter-spacing:0}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));align-items:stretch;gap:4px;height:156px;padding-top:6px}
+.bcol{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bval{font-size:9.5px;color:var(--ink3);font-variant-numeric:tabular-nums;height:12px;line-height:12px}
+.btrack{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.bfill{width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--amber),color-mix(in srgb,var(--amber) 55%,var(--card)));min-height:2px;transition:height .5s ease}
+.bcol.empty .bfill{background:var(--line)}
+.blabel{font-size:9.5px;color:var(--ink3);height:12px;line-height:12px}
+.rank{display:grid;gap:9px}
+.rrow{display:grid;grid-template-columns:18px 1fr 54px 58px;gap:9px;align-items:center;font-size:12px}
+.rno{font-size:11px;color:var(--ink3);text-align:center;font-variant-numeric:tabular-nums}
+.rno.top{color:var(--amber);font-weight:700}
+.rbarwrap{min-width:0}
+.rname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.rbar{height:5px;border-radius:3px;background:var(--oat);overflow:hidden}
+.rbar i{display:block;height:100%;background:var(--matcha);border-radius:3px;transition:width .5s ease}
+.rqty{font-size:11px;color:var(--ink3);text-align:right;font-variant-numeric:tabular-nums}
+.rmoney{font-size:12px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.meta{display:grid;gap:8px;margin-top:8px}
+.mrow{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);padding:5px 0;border-top:1px dashed var(--line)}
+.mrow span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.tips{margin-top:16px;font-size:11.5px;color:var(--ink3);line-height:1.9;text-align:center}
+.bignum{padding:26px 14px;text-align:center;color:var(--ink3);font-size:12.5px;line-height:2}
+
+/* ---------- 菜品管理 ---------- */
+.mbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mbar h2{margin:0;font-size:17px;letter-spacing:.5px}
+.mbar span{font-size:11.5px;color:var(--ink3)}
+.mstat{margin-left:auto;font-size:11.5px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.arow{display:grid;grid-template-columns:46px minmax(0,1fr) 96px 78px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.arow:last-child{border-bottom:0}
+.athumb{width:46px;height:46px;border-radius:11px;background:linear-gradient(180deg,color-mix(in srgb,var(--amber-soft) 60%,var(--card)),var(--card));display:grid;place-items:center;overflow:hidden}
+.athumb svg{width:40px;height:40px}
+.amain{min-width:0}
+.amain b{display:block;font-size:12.5px}
+.amain span{display:block;font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aprice{display:flex;align-items:center;gap:3px;background:var(--oat);border:1px solid var(--line);border-radius:9px;padding:4px 6px}
+.aprice span{font-size:11px;color:var(--ink3)}
+.aprice input{width:52px;border:0;background:transparent;color:var(--ink);font-size:12.5px;font-weight:600;outline:none;text-align:right}
+.aoff{padding:7px 0;border-radius:9px;border:1px solid var(--line);font-size:11.5px;color:var(--ink2);background:var(--card);text-align:center;transition:.2s}
+.aoff.on{background:var(--amber-soft);border-color:color-mix(in srgb,var(--amber) 40%,var(--line));color:var(--amber);font-weight:600}
+.mform{padding:4px 0 0;display:grid;gap:9px}
+.fld{display:grid;gap:4px}
+.fld label{font-size:11px;color:var(--ink3);letter-spacing:.5px}
+.fld input,.fld select{width:100%;padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--oat);color:var(--ink);font-size:12.5px;outline:none}
+.fld input:focus,.fld select:focus{border-color:var(--amber)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.madd{width:100%;padding:12px;border-radius:12px;background:var(--amber);color:#FFF8ED;font-size:13px;font-weight:600;letter-spacing:1.5px;transition:.2s}
+.madd:hover{filter:brightness(1.05)}
+.mdemo{width:100%;padding:10px;border-radius:11px;border:1px dashed var(--line);background:transparent;color:var(--ink2);font-size:12px}
+.mdemo:hover{border-color:var(--amber);color:var(--amber)}
+.mnote{font-size:11px;color:var(--ink3);line-height:1.8;margin:2px 0 0}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:120;background:var(--ink);color:#FBF4E7;padding:11px 20px;border-radius:999px;font-size:12.5px;letter-spacing:.5px;box-shadow:0 12px 30px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:.28s;max-width:88vw;text-align:center}
+body.dark .toast{background:#E8E4DC;color:#14181D}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 打印 ---------- */
+#printWrap{display:none}
+@media print{
+  @page{size:80mm auto;margin:0}
+  body{background:#fff !important}
+  body>*:not(#printWrap){display:none !important}
+  #printWrap{display:block !important;width:80mm;padding:0 2mm}
+  #printWrap .paper{width:100%;max-width:none;box-shadow:none;border-radius:0;padding:2mm 0 4mm}
+  #printWrap .paper,#printWrap .paper *{color:#000 !important}
+}
+
+@media(max-width:900px){
+  .order-grid{grid-template-columns:1fr}
+  .cart-col{position:static}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .cgrid{grid-template-columns:1fr}
+  .kcols{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:1fr}
+}
+@media(max-width:460px){
+  .wrap{padding:14px 14px 30px}
+  .topbar{padding:10px 14px;gap:10px}
+  .tabs{margin-left:0;width:100%;justify-content:space-between}
+  .tab{flex:1;text-align:center;padding:8px 4px;font-size:12px}
+  .cards{grid-template-columns:repeat(2,1fr);gap:10px}
+  .card .artbox{height:86px}
+  .card .artbox svg{width:74px;height:74px}
+  .card h4{font-size:13px}
+  .ph h3{font-size:14px}
+  .stat b{font-size:21px}
+  .tables{grid-template-columns:repeat(6,1fr);gap:4px}
+  .tables .tnum{font-size:11px;padding:6px 0}
+  .bcol .bval{font-size:8.5px}
+  .blabel{font-size:8.5px}
+  .kbar-r{width:100%;margin-left:0;justify-content:space-between}
+  .receiptwrap{padding:12px 10px 0}
+  .paper{font-size:11.5px;padding:14px 12px 16px}
+}
+@media(max-width:400px){
+  .wrap{padding:12px 12px 26px}
+  .topbar{padding:9px 12px;gap:8px}
+  .mark{width:32px;height:32px;font-size:14px;border-radius:10px}
+  .brand b{font-size:12.5px;letter-spacing:.3px}
+  .brand small{font-size:9px;letter-spacing:.6px}
+  .tabs{padding:3px;gap:2px}
+  .tab{padding:7px 0;font-size:11px;border-radius:9px}
+  .card{padding:10px 10px 11px;border-radius:15px}
+  .card h4{font-size:12.5px}
+  .card p{font-size:11px}
+  .arow{grid-template-columns:40px minmax(0,1fr) 86px 62px;gap:7px}
+  .athumb{width:40px;height:40px}
+  .athumb svg{width:34px;height:34px}
+  .amain b{font-size:12px}
+  .amain span{font-size:9.5px}
+  .aprice input{width:44px}
+  .aoff{font-size:11px;padding:6px 0}
+  .payseg{margin:12px 14px 0}
+  .cashbox{margin:10px 14px 0}
+  .quickcash button{padding:8px 0;font-size:12.5px}
+  .payfoot{padding:12px 14px 8px}
+  .payhead{padding:16px 14px 4px}
+  .paysum{padding:0 14px}
+  .kpill,.kswitch{font-size:10.5px;padding:5px 10px}
+  .close-head .ghostbtn{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">山</div>
+    <div>
+      <b>山野焙茶 · 门店点单</b>
+      <small>SHANYE TEA · POINT OF SALE</small>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-view="order">前台点单</button>
+    <button class="tab" data-view="kitchen">后厨看板</button>
+    <button class="tab" data-view="close">打烊对账</button>
+    <button class="tab" data-view="admin">菜品管理</button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- 前台点单 -->
+  <section class="view on" id="view-order">
+    <div class="order-grid">
+      <div class="menu-col">
+        <div class="searchrow">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input class="search" id="search" placeholder="搜索咖啡 / 茶饮 / 烘焙" autocomplete="off">
+        </div>
+        <div class="cats" id="cats"></div>
+        <div class="cards" id="cards"></div>
+      </div>
+
+      <aside class="cart-col">
+        <div class="panel">
+          <div class="ph">
+            <h3>本单明细</h3>
+            <span id="cartCount">0 件</span>
+          </div>
+          <div class="cartlist" id="cartList"></div>
+          <div class="empty" id="cartEmpty"><b>☕</b>还没有点单<br>点一下左侧卡片开始</div>
+
+          <div class="modebox">
+            <div class="modehead"><b>用餐方式</b><span id="modeHint" style="font-size:11px;color:var(--ink3)">堂食请选择桌号</span></div>
+            <div class="seg" id="modeSeg">
+              <button class="on" data-mode="in">堂食</button>
+              <button data-mode="out">外带自提</button>
+            </div>
+            <div class="tables" id="tables"></div>
+            <div class="pickup" id="pickup" hidden>
+              外带自提 · 出杯后到吧台<b>自提</b>，请留意叫号，杯套上会贴单号。
+            </div>
+          </div>
+
+          <div class="opts">
+            <label class="optrow"><input type="checkbox" id="member"><span>会员结算 <strong>9 折</strong></span></label>
+            <label class="optrow"><input type="checkbox" id="roundOff"><span>抹零结算 <strong>去掉角分</strong></span></label>
+          </div>
+
+          <div class="sum" id="sumBox"></div>
+          <div class="total"><small>应收合计</small><b id="grandTotal">¥0</b></div>
+          <button class="submit" id="submit">提 交 订 单</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 后厨看板 -->
+  <section class="view" id="view-kitchen">
+    <div class="kbar">
+      <h2>后厨看板</h2>
+      <span class="tagline">超 5 分钟自动催单</span>
+      <div class="kbar-r">
+        <button class="kswitch on" id="voiceToggle"><i></i>语音叫号</button>
+        <div class="kpill"><span class="live"></span>实时同步 · 今日 <b id="kToday">0</b> 单 · 超时 <b id="kLate">0</b></div>
+      </div>
+    </div>
+    <div class="kcols">
+      <div class="kcol" data-st="wait">
+        <h3><i></i>待制作 <em id="cnt-wait">0</em></h3>
+        <div class="klist" id="list-wait"></div>
+      </div>
+      <div class="kcol" data-st="cook">
+        <h3><i></i>制作中 <em id="cnt-cook">0</em></h3>
+        <div class="klist" id="list-cook"></div>
+      </div>
+      <div class="kcol" data-st="done">
+        <h3><i></i>已出餐 <em id="cnt-done">0</em></h3>
+        <div class="klist" id="list-done"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 打烊对账 -->
+  <section class="view" id="view-close">
+    <div class="close-head">
+      <h2>打烊对账</h2>
+      <span id="closeDate"></span>
+      <button class="ghostbtn" id="exportCsv" style="margin-left:auto">导出中文对账表 CSV</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat gold"><small>今日实收营业额</small><b id="s-revenue">¥0</b></div>
+      <div class="stat"><small>订单数</small><b id="s-orders">0<i>单</i></b></div>
+      <div class="stat green"><small>客单价</small><b id="s-avg">¥0</b></div>
+      <div class="stat"><small>优惠合计</small><b id="s-disc">¥0</b></div>
+    </div>
+
+    <div class="cgrid">
+      <div class="box">
+        <h4>分时段订单量 <em>08:00 – 21:00</em></h4>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div class="box">
+        <h4>热销排行 <em>按销量</em></h4>
+        <div class="rank" id="rank"></div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:14px">
+      <h4>营业明细</h4>
+      <div class="meta" id="meta"></div>
+    </div>
+
+    <p class="tips">数据存于本机浏览器 · 断网照常记账 · 每日零点自动切换新账页</p>
+  </section>
+
+  <!-- 菜品管理 -->
+  <section class="view" id="view-admin">
+    <div class="mbar">
+      <h2>菜品管理</h2>
+      <span>改价 · 估清 · 上架新品，保存后前台立即生效</span>
+      <div class="mstat">共 <b id="menuCount">0</b></div>
+    </div>
+    <div class="mgrid">
+      <div class="box">
+        <h4>全部菜品 <em>改完价格按回车或点空白处即保存</em></h4>
+        <div id="menuList"></div>
+      </div>
+      <div class="box">
+        <h4>上架新品 <em>填写后立即同步前台</em></h4>
+        <div class="mform">
+          <div class="fld"><label>菜品名称</label><input id="niName" maxlength="16" placeholder="例如：桂花酒酿拿铁"></div>
+          <div class="frow">
+            <div class="fld"><label>分类</label>
+              <select id="niCat"><option>咖啡</option><option selected>茶饮</option><option>烘焙</option><option>小食</option></select>
+            </div>
+            <div class="fld"><label>价格（元）</label><input id="niPrice" type="number" min="1" step="1" value="28"></div>
+          </div>
+          <div class="fld"><label>一句话描述</label><input id="niDesc" maxlength="20" placeholder="例如：桂花酒酿 · 米香回甘"></div>
+          <div class="fld"><label>杯型图标</label>
+            <select id="niArt">
+              <option value="osmanthus">酒酿杯</option>
+              <option value="latte">拿铁杯</option>
+              <option value="americano">美式杯</option>
+              <option value="cappuccino">卡布杯</option>
+              <option value="coldbrew">冷萃瓶</option>
+              <option value="coconutlatte">分层杯</option>
+              <option value="matcha">抹茶杯</option>
+              <option value="jasmine">冷泡瓶</option>
+              <option value="peachoolong">果茶杯</option>
+              <option value="roseblack">红茶杯</option>
+              <option value="croissant">可颂</option>
+              <option value="basque">芝士蛋糕</option>
+              <option value="bagel">贝果</option>
+            </select>
+          </div>
+          <button class="madd" id="addItemBtn">上 架 新 品</button>
+          <button class="mdemo" id="addDemoBtn">一键上架示例：桂花酒酿拿铁 ¥28</button>
+          <p class="mnote">改价、估清、上架都存到本机浏览器，刷新页面不丢；前台点单与后厨看板同步更新。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 点单弹窗 -->
+<div class="modal" id="modal">
+  <div class="mask" data-close></div>
+  <div class="sheet">
+    <div class="shhead" id="sheetHead"></div>
+    <div class="shbody" id="sheetBody"></div>
+    <div class="shfoot">
+      <div class="bigqty">
+        <button id="qMinus">−</button>
+        <em id="qNum">1</em>
+        <button id="qPlus">+</button>
+      </div>
+      <button class="addcart" id="addCart"><span>加入本单</span><b id="addPrice">¥0</b></button>
+    </div>
+  </div>
+</div>
+
+<!-- 收款弹窗 -->
+<div class="modal" id="payModal">
+  <div class="mask" data-payclose></div>
+  <div class="sheet paysheet">
+    <div class="payhead">
+      <h3>收款</h3>
+      <span class="amt" id="payAmt">¥0</span>
+      <button class="x" data-payclose aria-label="关闭">✕</button>
+    </div>
+    <div class="paysum" id="paySum"></div>
+    <div class="payseg" id="paySeg">
+      <button class="on" data-pay="wechat">微信</button>
+      <button data-pay="alipay">支付宝</button>
+      <button data-pay="cash">现金</button>
+    </div>
+    <div class="cashbox" id="cashBox">
+      <label>顾客实收现金</label>
+      <input class="cashinput" id="cashInput" type="number" inputmode="decimal" min="0" step="1" placeholder="输入收到的现金金额">
+      <div class="quickcash">
+        <button data-cash="20">20</button>
+        <button data-cash="50">50</button>
+        <button data-cash="100">100</button>
+        <button data-cash="exact">刚好</button>
+      </div>
+      <div class="changerow"><span>应找零</span><b id="changeAmt">—</b></div>
+      <div class="changehint" id="changeHint">输入顾客实付现金</div>
+    </div>
+    <div class="payfoot">
+      <button class="paybtn" id="payConfirm">确认收款</button>
+    </div>
+  </div>
+</div>
+
+<!-- 小票弹窗 -->
+<div class="modal" id="receiptModal">
+  <div class="mask" data-rclose></div>
+  <div class="sheet" style="max-width:370px">
+    <div class="payhead">
+      <h3>消费小票</h3>
+      <button class="x" data-rclose aria-label="关闭">✕</button>
+    </div>
+    <div class="receiptwrap" id="paperBox"></div>
+    <div class="receiptbar">
+      <button class="pbtn ghost" data-rclose>关闭</button>
+      <button class="pbtn dark" id="printBtn">打印小票</button>
+    </div>
+    <div class="paynote">80mm 热敏纸排版 · 点击打印直接出纸</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printWrap"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ========== 基础工具 ========== */
+var $ = function(s){ return document.querySelector(s); };
+var KEY = "shanye_pos_v2";
+var LATE_MS = 5 * 60 * 1000;
+
+function money(n){
+  n = Math.round(n * 100) / 100;
+  if(Number.isInteger(n)) return "¥" + n;
+  return "¥" + n.toFixed(2).replace(/0$/,"");
+}
+function money2(n){
+  n = Math.round((n || 0) * 100) / 100;
+  return n.toFixed(2);
+}
+function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+function pad3(n){ return n < 10 ? "00" + n : n < 100 ? "0" + n : "" + n; }
+function dayKey(d){ d = d || new Date(); return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()); }
+function fullDT(ts){ var d = new Date(ts); return dayKey(d) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+function hhmm(ts){ var d = new Date(ts); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+
+var toastTimer = null;
+function toast(msg){
+  var t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 1900);
+}
+function hideToast(){
+  clearTimeout(toastTimer);
+  $("#toast").classList.remove("on");
+}
+
+/* 收款叮咚 */
+var actx = null;
+function tone(t0, freq, dur, vol){
+  var o = actx.createOscillator(), g = actx.createGain();
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function ding(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    actx = actx || new AC();
+    if(actx.state === "suspended") actx.resume();
+    var t = actx.currentTime + 0.02;
+    tone(t, 988, 0.2, 0.35);
+    tone(t + 0.17, 1319, 0.3, 0.28);
+  }catch(e){}
+}
+
+/* ========== 矢量插画 ========== */
+var ART = {
+latte:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#F1E6D3"/><ellipse cx="61" cy="99" rx="36" ry="6.5" fill="#DECFB9"/><path d="M31 56h58l-5 32q-1 7-8 7h-32q-7 0-8-7z" fill="#FFFCF4" stroke="#DACBB6" stroke-width="1.2"/><ellipse cx="60" cy="56" rx="29" ry="9.5" fill="#7A4A28"/><ellipse cx="60" cy="56" rx="23" ry="7" fill="#F1E2C6"/><path d="M60 45.5c-4.4 3.6-6.9 6.8-6.9 10.8 0 3.9 3.1 6.4 6.9 6.4s6.9-2.5 6.9-6.4c0-4-2.5-7.2-6.9-10.8z" fill="#C2702D"/><path d="M88 64c10 2 8 15-4 14" fill="none" stroke="#DACBB6" stroke-width="4" stroke-linecap="round"/><g stroke="#CBBA9F" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"><path d="M50 40c-5-5 5-9 0-14"/><path d="M61 36c-5-5 5-9 0-14"/><path d="M72 40c-5-5 5-9 0-14"/></g></svg>',
+americano:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#E9E4DA"/><ellipse cx="60" cy="99" rx="32" ry="6" fill="#D5D0C6"/><path d="M37 46h46l-4 45q-.8 7-8 7h-22q-7.2 0-8-7z" fill="#F6F2E9" stroke="#D6D0C4" stroke-width="1.2"/><path d="M39.5 60h41l-3 31q-.6 5-5 5h-25q-4.4 0-5-5z" fill="#33200F"/><ellipse cx="60" cy="46" rx="23" ry="7.5" fill="#4A2E18"/><ellipse cx="60" cy="46" rx="18" ry="5.6" fill="#2B1A0C"/><path d="M76 55c11 3 9 15-3 14" fill="none" stroke="#D6D0C4" stroke-width="4" stroke-linecap="round"/></svg>',
+cappuccino:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#F3E8D6"/><ellipse cx="60" cy="99" rx="36" ry="6.5" fill="#DECFB9"/><path d="M30 55h60l-5 33q-1 7-8 7h-34q-7 0-8-7z" fill="#FFFCF4" stroke="#DACBB6" stroke-width="1.2"/><ellipse cx="60" cy="55" rx="30" ry="10" fill="#C99B63"/><ellipse cx="60" cy="53" rx="27.5" ry="9" fill="#F4E6CA"/><ellipse cx="60" cy="51" rx="17" ry="5.6" fill="#FCF3E0"/><g fill="#8A5C33" opacity=".75"><circle cx="51" cy="47" r="1.1"/><circle cx="61" cy="44" r="1.1"/><circle cx="69" cy="50" r="1.2"/><circle cx="55" cy="52" r="1"/><circle cx="47" cy="51" r="1"/></g><path d="M88 63c10 2 8 15-4 14" fill="none" stroke="#DACBB6" stroke-width="4" stroke-linecap="round"/></svg>',
+coldbrew:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#E7E8DE"/><ellipse cx="60" cy="102" rx="24" ry="5" fill="#D2D3C8"/><path d="M44 34h32l-3 62q-.5 6-7 6h-12q-6.5 0-7-6z" fill="#F2F0E6" stroke="#D3D2C6" stroke-width="1.2"/><path d="M46.5 56h27l-2.2 39q-.4 4-4.6 4h-13.4q-4.2 0-4.6-4z" fill="#4A2E17"/><g fill="#DCE6D8" opacity=".85"><rect x="50" y="58" width="9" height="9" rx="2" transform="rotate(-12 54 62)"/><rect x="62" y="63" width="9" height="9" rx="2" transform="rotate(14 66 67)"/><rect x="53" y="75" width="8" height="8" rx="2" transform="rotate(8 57 79)"/></g><ellipse cx="60" cy="34" rx="16" ry="5" fill="#5C3A1E"/><ellipse cx="60" cy="34" rx="12" ry="3.6" fill="#3B2410"/></svg>',
+coconutlatte:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#EDE6D8"/><path d="M40 38h40l-4 54q-.6 6-6.4 6h-22.8q-5.8 0-6.4-6z" fill="#F2F0E6" stroke="#D8D2C4" stroke-width="1.2"/><path d="M41.6 74h36.8l-.5 16q-.6 6-6.4 6h-22.8q-5.8 0-6.4-6z" fill="#FFF9EF"/><path d="M41.1 60h37.8l-.5 14h-36.8z" fill="#EFE2CB"/><path d="M40.6 40h38.8l-.5 20h-37.8z" fill="#7A4A28"/><g fill="#DCE6D8" opacity=".8"><rect x="52" y="43" width="9" height="9" rx="2" transform="rotate(-10 56 47)"/><rect x="64" y="49" width="8" height="8" rx="2" transform="rotate(12 68 53)"/></g><ellipse cx="60" cy="38" rx="19" ry="4.5" fill="#8A5430"/></svg>',
+macchiato:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#F2E4D2"/><ellipse cx="60" cy="99" rx="35" ry="6.5" fill="#DECCB4"/><path d="M30 55h60l-5 33q-1 7-8 7h-34q-7 0-8-7z" fill="#FFFCF4" stroke="#DACBB6" stroke-width="1.2"/><ellipse cx="60" cy="55" rx="30" ry="10" fill="#6B4020"/><ellipse cx="60" cy="55" rx="24" ry="7.5" fill="#A76B36"/><ellipse cx="55" cy="52" rx="11" ry="5" fill="#FBF1DE"/><path d="M64 47c8 2 12 6 12 11 0 4-3 6-8 7" fill="none" stroke="#C2702D" stroke-width="2.4" stroke-linecap="round"/><path d="M88 63c10 2 8 15-4 14" fill="none" stroke="#DACBB6" stroke-width="4" stroke-linecap="round"/></svg>',
+matcha:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#E8EDDD"/><path d="M40 36h40l-4 56q-.6 6-6.4 6h-22.8q-5.8 0-6.4-6z" fill="#F2F0E6" stroke="#D5D2C4" stroke-width="1.2"/><path d="M41.6 72h36.8l-.5 18q-.6 6-6.4 6h-22.8q-5.8 0-6.4-6z" fill="#FFFBF1"/><path d="M41.1 50h37.8l-1.6 22h-34.4z" fill="#7FA45B"/><path d="M40.6 38h38.8l-.6 12h-37.6z" fill="#5F8A46"/><ellipse cx="60" cy="38" rx="20" ry="4.5" fill="#F4F6EA"/><g fill="#4E7238" opacity=".3"><circle cx="54" cy="46" r="1.4"/><circle cx="66" cy="44" r="1.2"/><circle cx="60" cy="51" r="1"/></g></svg>',
+jasmine:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#EAF0E2"/><ellipse cx="60" cy="102" rx="23" ry="5" fill="#D4DBCB"/><path d="M45 32h30l-3 64q-.5 6-7 6h-10q-6.5 0-7-6z" fill="#F3F3E9" stroke="#D6D8C9" stroke-width="1.2"/><path d="M47 50h26l-2.2 46q-.4 4-4.6 4h-12q-4.2 0-4.6-4z" fill="#CFE0AE"/><g fill="#FFFDF2" opacity=".9"><rect x="51" y="54" width="8" height="8" rx="2" transform="rotate(-12 55 58)"/><rect x="61" y="60" width="8" height="8" rx="2" transform="rotate(10 65 64)"/></g><ellipse cx="60" cy="32" rx="15" ry="4.5" fill="#DDE7C5"/><path d="M42 40c6-8 12-10 18-10-3 6-8 9-14 10z" fill="#7DA35C"/><path d="M78 42c-6-8-12-10-18-10 3 6 8 9 14 10z" fill="#8FB268"/></svg>',
+peachoolong:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#F4E4D6"/><ellipse cx="60" cy="102" rx="23" ry="5" fill="#DFC9B6"/><path d="M45 32h30l-3 64q-.5 6-7 6h-10q-6.5 0-7-6z" fill="#F4F0E4" stroke="#D9CFBE" stroke-width="1.2"/><path d="M47 48h26l-2.2 48q-.4 4-4.6 4h-12q-4.2 0-4.6-4z" fill="#C87B45"/><g fill="#F6D8B8" opacity=".9"><rect x="52" y="52" width="8" height="8" rx="2" transform="rotate(-14 56 56)"/><rect x="62" y="58" width="7" height="7" rx="2" transform="rotate(12 65 61)"/></g><ellipse cx="60" cy="32" rx="16" ry="4.5" fill="#E5A87A"/><path d="M40 34c5-7 12-9 19-9-3 6-9 8-15 9z" fill="#8CB168"/><path d="M72 30c-2 8-6 12-11 14 5-1 9-4 12-9z" fill="#E78B5E"/></svg>',
+roseblack:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#F4E0DC"/><ellipse cx="60" cy="99" rx="36" ry="6.5" fill="#DEC9C2"/><path d="M31 55h58l-5 33q-1 7-8 7h-32q-7 0-8-7z" fill="#FFFCF4" stroke="#DCC9C4" stroke-width="1.2"/><ellipse cx="60" cy="55" rx="29" ry="9.5" fill="#7E2B2B"/><ellipse cx="60" cy="55" rx="23" ry="7" fill="#B05B4C"/><path d="M60 47c-3 2-5 5-5 7 0 3 2 5 5 5s5-2 5-5c0-2-2-5-5-7z" fill="#E8B0A6"/><path d="M84 66c10 2 8 15-3 14" fill="none" stroke="#DCC9C4" stroke-width="4" stroke-linecap="round"/><g stroke="#E3C7C1" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"><path d="M52 40c-5-5 5-9 0-14"/><path d="M66 38c-5-5 5-9 0-14"/></g></svg>',
+croissant:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#F2E5CC"/><path d="M30 88a42 42 0 0 1 54-64" fill="none" stroke="#D99B52" stroke-width="25" stroke-linecap="round"/><path d="M38 79a34 34 0 0 1 40-48" fill="none" stroke="#EEC58C" stroke-width="7" stroke-linecap="round" opacity=".75"/><g stroke="#B36F2B" stroke-width="2" opacity=".55" fill="none" stroke-linecap="round"><path d="M40 63l11 6"/><path d="M48 51l12 6"/><path d="M58 42l12 7"/><path d="M70 35l9 8"/></g><circle cx="30" cy="87" r="4.2" fill="#C9863C"/><circle cx="84" cy="23" r="3.8" fill="#C9863C"/><path d="M36 84a30 30 0 0 1 40-46" fill="none" stroke="#B9762F" stroke-width="1.4" opacity=".45" stroke-linecap="round"/></svg>',
+basque:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#EFE1CB"/><ellipse cx="60" cy="94" rx="38" ry="7" fill="#DCC8AE"/><path d="M34 44h52l3 42h-58z" fill="#F3DBAE" stroke="#D9BC8A" stroke-width="1.2"/><path d="M34 44h52l1 10h-54z" fill="#6B4526"/><path d="M31 87h58l-1 6h-56z" fill="#D8BE95"/><path d="M40 60c4 8 8 16 8 22" fill="none" stroke="#E2C393" stroke-width="2" opacity=".8"/><path d="M56 56c-3 10-2 20 0 28" fill="none" stroke="#E2C393" stroke-width="2" opacity=".8"/><path d="M72 58c2 8 4 16 6 24" fill="none" stroke="#E2C393" stroke-width="2" opacity=".8"/></svg>',
+bagel:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#F1E4D9"/><ellipse cx="60" cy="82" rx="38" ry="9" fill="#DEC8BC"/><ellipse cx="60" cy="66" rx="38" ry="26" fill="#B9773F" stroke="#9E6131" stroke-width="1.2"/><ellipse cx="60" cy="64" rx="34" ry="22" fill="#D08E4F"/><ellipse cx="60" cy="64" rx="12" ry="7" fill="#F1E4D9"/><g fill="#F6EBD5" opacity=".9"><ellipse cx="42" cy="52" rx="3.4" ry="1.6" transform="rotate(-25 42 52)"/><ellipse cx="52" cy="46" rx="3.2" ry="1.5" transform="rotate(15 52 46)"/><ellipse cx="66" cy="45" rx="3" ry="1.4" transform="rotate(-10 66 45)"/><ellipse cx="78" cy="52" rx="3.2" ry="1.5" transform="rotate(20 78 52)"/><ellipse cx="48" cy="76" rx="3" ry="1.5" transform="rotate(20 48 76)"/><ellipse cx="72" cy="78" rx="3" ry="1.5" transform="rotate(-15 72 78)"/></g><path d="M34 70c8 12 20 16 30 12" fill="none" stroke="#A96A38" stroke-width="1.4" opacity=".5"/></svg>',
+osmanthus:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" fill="#F6E7CE"/><ellipse cx="60" cy="99" rx="34" ry="6" fill="#E4CFB0"/><path d="M33 46h54l-5 45q-1 7-8 7h-28q-7 0-8-7z" fill="#FFFCF4" stroke="#DCCBB2" stroke-width="1.2"/><path d="M34.5 66h51l-4 24q-.8 5-5.6 5h-31.8q-4.8 0-5.6-5z" fill="#D89A3E"/><path d="M35.5 52h49l-1 13h-47z" fill="#F4E2C0"/><ellipse cx="60" cy="46" rx="27" ry="8" fill="#C98A35"/><ellipse cx="60" cy="45" rx="24" ry="6.6" fill="#F1D9AE"/><g fill="#E39A2E"><circle cx="48" cy="44" r="2.6"/><circle cx="60" cy="41" r="2.2"/><circle cx="72" cy="45" r="2.8"/><circle cx="55" cy="48" r="1.8"/><circle cx="66" cy="48" r="2"/></g><path d="M87 68c10 2 8 15-4 14" fill="none" stroke="#DCCBB2" stroke-width="4" stroke-linecap="round"/></svg>'
+};
+
+/* ========== 默认菜单 ========== */
+var DEFAULT_MENU = [
+  {id:"latte",      name:"燕麦拿铁",   cat:"咖啡", price:22, type:"drink",  desc:"双份浓缩 · 绵密奶泡", art:"latte"},
+  {id:"americano",  name:"美式咖啡",   cat:"咖啡", price:18, type:"drink",  desc:"坚果可可调 · 清爽回甘", art:"americano"},
+  {id:"cappuccino", name:"卡布奇诺",   cat:"咖啡", price:24, type:"drink",  desc:"厚奶泡 · 可可粉点缀", art:"cappuccino"},
+  {id:"coldbrew",   name:"冷萃咖啡",   cat:"咖啡", price:26, type:"drink",  desc:"12 小时慢萃 · 冰饮", art:"coldbrew"},
+  {id:"coconut",    name:"生椰拿铁",   cat:"咖啡", price:26, type:"drink",  desc:"椰乳分层 · 甜感柔和", art:"coconutlatte"},
+  {id:"matcha",     name:"抹茶拿铁",   cat:"茶饮", price:26, type:"drink",  desc:"石臼抹茶 · 微苦回甜", art:"matcha"},
+  {id:"jasmine",    name:"茉莉冷泡",   cat:"茶饮", price:20, type:"drink",  desc:"茉莉花香 · 零负担", art:"jasmine"},
+  {id:"peach",      name:"蜜桃乌龙",   cat:"茶饮", price:22, type:"drink",  desc:"果香乌龙 · 带果肉", art:"peachoolong"},
+  {id:"rose",       name:"玫瑰红茶",   cat:"茶饮", price:22, type:"drink",  desc:"玫瑰花瓣 · 温润", art:"roseblack"},
+  {id:"croissant",  name:"黄油可颂",   cat:"烘焙", price:16, type:"bakery", desc:"18 层起酥 · 现烤", art:"croissant"},
+  {id:"basque",     name:"巴斯克芝士", cat:"烘焙", price:28, type:"bakery", desc:"焦香表皮 · 半熟芯", art:"basque"},
+  {id:"bagel",      name:"碱水贝果",   cat:"烘焙", price:18, type:"bakery", desc:"麦香扎实 · 微咸", art:"bagel"}
+];
+
+var SIZES = [{n:"中杯",p:0},{n:"大杯",p:3}];
+var ICES  = ["正常冰","少冰","去冰","热饮"];
+var SUGARS= ["标准糖","半糖","微糖","无糖"];
+var ADDS  = [{n:"浓缩加浓",p:4},{n:"燕麦奶",p:3},{n:"焦糖酱",p:2},{n:"奶油顶",p:3},{n:"珍珠",p:3}];
+var HEATS = ["常温","加热"];
+
+/* ========== 数据 ========== */
+function menuDefault(){
+  return DEFAULT_MENU.map(function(m){
+    var o = {};
+    for(var k in m){ if(Object.prototype.hasOwnProperty.call(m, k)) o[k] = m[k]; }
+    o.off = false; o.tag = "";
+    return o;
+  });
+}
+function loadDb(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      if(d && d.orders && d.menu && d.menu.length) return d;
+    }
+  }catch(e){}
+  return {orders:[], seq:{}, menu:menuDefault(), seeded:false};
+}
+function saveDb(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch(e){ toast("本机存储不可用，数据无法保存"); }
+}
+var db = loadDb();
+if(!db.seeded){ seedDemo(); db.seeded = true; saveDb(); }
+
+/* 预置一条已超时的老单，方便直接体验催单 */
+function seedDemo(){
+  var k = dayKey(), now = Date.now();
+  if(!db.seq[k] || db.seq[k] < 6) db.seq[k] = 6;
+  var exists = db.orders.some(function(o){ return o.id === "demo1"; });
+  if(exists) return;
+  db.orders.push({
+    id:"demo1", day:k, no:"#006", seq:6,
+    items:[
+      {name:"燕麦拿铁", meta:"大杯 · 少冰 · 半糖", note:"", unit:25, qty:2},
+      {name:"黄油可颂", meta:"加热", note:"", unit:16, qty:1}
+    ],
+    subtotal:66, discount:0, rounded:0, total:66,
+    mode:"in", table:3, member:false, roundOff:false,
+    createdAt: now - 7 * 60 * 1000, startedAt:null, doneAt:null,
+    status:"wait", payMethod:"cash", cash:100, change:34, paid:true
+  });
+}
+
+function todayOrders(){
+  var k = dayKey();
+  return db.orders.filter(function(o){ return o.day === k; });
+}
+function findMenu(id){
+  var r = null;
+  db.menu.forEach(function(m){ if(m.id === id) r = m; });
+  return r;
+}
+
+/* ========== 界面状态 ========== */
+var view = "order";
+var cart = [];
+var mode = "in";
+var table = null;
+var memberOn = false;
+var roundOn = false;
+var cat = "全部";
+var keyword = "";
+var sheet = null;
+var pay = {method:"wechat", total:0};
+var voiceOn = true;
+
+/* ========== 渲染：分类 ========== */
+function catsAll(){
+  var arr = ["全部"];
+  db.menu.forEach(function(m){ if(arr.indexOf(m.cat) < 0) arr.push(m.cat); });
+  return arr;
+}
+function renderCats(){
+  var all = catsAll();
+  if(cat !== "全部" && all.indexOf(cat) < 0) cat = "全部";
+  $("#cats").innerHTML = all.map(function(c){
+    return '<button class="cat ' + (c === cat ? "on" : "") + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+  }).join("");
+}
+$("#cats").addEventListener("click", function(e){
+  var b = e.target.closest(".cat");
+  if(!b) return;
+  cat = b.dataset.cat;
+  renderCats(); renderMenu();
+});
+
+/* ========== 渲染：菜单卡 ========== */
+function renderMenu(){
+  var list = db.menu.filter(function(m){
+    if(cat !== "全部" && m.cat !== cat) return false;
+    if(keyword){
+      var k = keyword.toLowerCase();
+      return (m.name + m.desc + m.cat).toLowerCase().indexOf(k) >= 0;
+    }
+    return true;
+  });
+  if(!list.length){
+    $("#cards").innerHTML = '<div class="noresult" style="grid-column:1/-1">没有匹配的品项，换个词试试</div>';
+    return;
+  }
+  $("#cards").innerHTML = list.map(function(m){
+    var art = ART[m.art] || ART.latte;
+    return '<article class="card ' + (m.off ? "off" : "") + '" data-id="' + esc(m.id) + '">' +
+      (m.off ? '<span class="offtag">已估清</span>' : (m.tag ? '<span class="newtag">' + esc(m.tag) + '</span>' : '')) +
+      '<div class="artbox">' + art + '</div>' +
+      '<h4>' + esc(m.name) + '</h4>' +
+      '<p>' + esc(m.desc) + '</p>' +
+      '<div class="foot"><span class="price">' + money(m.price) + '<i>' + esc(m.cat) + '</i></span>' +
+      '<button class="add" data-id="' + esc(m.id) + '" aria-label="加入">+</button></div>' +
+    '</article>';
+  }).join("");
+}
+$("#cards").addEventListener("click", function(e){
+  var el = e.target.closest("[data-id]");
+  if(!el) return;
+  var item = findMenu(el.dataset.id);
+  if(!item) return;
+  if(item.off){ toast("「" + item.name + "」已估清，换一杯试试"); return; }
+  openSheet(item);
+});
+$("#search").addEventListener("input", function(e){
+  keyword = e.target.value.trim();
+  renderMenu();
+});
+
+/* ========== 点单弹窗 ========== */
+function openSheet(item){
+  hideToast();
+  sheet = {
+    item: item,
+    size: item.type === "drink" ? 0 : -1,
+    ice: item.type === "drink" ? 0 : -1,
+    sugar: item.type === "drink" ? 0 : -1,
+    heat: 0,
+    adds: [],
+    qty: 1,
+    note: ""
+  };
+  renderSheet();
+  $("#modal").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(){
+  $("#modal").classList.remove("show");
+  document.body.style.overflow = "";
+  sheet = null;
+}
+$("#modal").addEventListener("click", function(e){
+  if(e.target.hasAttribute("data-close")) closeSheet();
+  var chip = e.target.closest("[data-opt]");
+  if(chip && sheet){
+    var parts = chip.dataset.opt.split(":");
+    var kind = parts[0], idx = parseInt(parts[1], 10);
+    if(kind === "size") sheet.size = idx;
+    if(kind === "ice") sheet.ice = idx;
+    if(kind === "sugar") sheet.sugar = idx;
+    if(kind === "heat") sheet.heat = idx;
+    if(kind === "add"){
+      var i = sheet.adds.indexOf(idx);
+      if(i >= 0) sheet.adds.splice(i,1); else sheet.adds.push(idx);
+      sheet.adds.sort(function(a,b){ return a-b; });
+    }
+    renderSheet();
+  }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Escape") return;
+  if($("#receiptModal").classList.contains("show")){ closeReceipt(); return; }
+  if($("#payModal").classList.contains("show")){ closePay(); return; }
+  if(sheet) closeSheet();
+});
+
+function unitPrice(){
+  if(!sheet) return 0;
+  var p = sheet.item.price;
+  if(sheet.size > 0) p += SIZES[sheet.size].p;
+  sheet.adds.forEach(function(i){ p += ADDS[i].p; });
+  return p;
+}
+function renderSheet(){
+  var s = sheet, m = s.item, drink = m.type === "drink";
+  $("#sheetHead").innerHTML =
+    '<div class="thumb">' + (ART[m.art] || ART.latte) + '</div>' +
+    '<div><h3>' + esc(m.name) + '</h3><p>' + esc(m.desc) + ' · ' + money(m.price) + ' 起</p></div>' +
+    '<button class="x" data-close aria-label="关闭">✕</button>';
+
+  var html = "";
+  if(drink){
+    html += '<div class="group"><h5>杯型</h5><div class="chips">' +
+      SIZES.map(function(o,i){
+        return '<button class="chip ' + (s.size === i ? "on" : "") + '" data-opt="size:' + i + '">' + o.n + (o.p ? " +¥" + o.p : "") + '</button>';
+      }).join("") + '</div></div>';
+    html += '<div class="group"><h5>冰度</h5><div class="chips">' +
+      ICES.map(function(o,i){
+        return '<button class="chip ' + (s.ice === i ? "on" : "") + '" data-opt="ice:' + i + '">' + o + '</button>';
+      }).join("") + '</div></div>';
+    html += '<div class="group"><h5>糖度</h5><div class="chips">' +
+      SUGARS.map(function(o,i){
+        return '<button class="chip ' + (s.sugar === i ? "on" : "") + '" data-opt="sugar:' + i + '">' + o + '</button>';
+      }).join("") + '</div></div>';
+    html += '<div class="group"><h5>加料（可多选）</h5><div class="chips">' +
+      ADDS.map(function(o,i){
+        return '<button class="chip add ' + (s.adds.indexOf(i) >= 0 ? "on" : "") + '" data-opt="add:' + i + '">' + o.n + ' +¥' + o.p + '</button>';
+      }).join("") + '</div></div>';
+  }else{
+    html += '<div class="group"><h5>温度</h5><div class="chips">' +
+      HEATS.map(function(o,i){
+        return '<button class="chip ' + (s.heat === i ? "on" : "") + '" data-opt="heat:' + i + '">' + o + (i === 1 ? "（免费）" : "") + '</button>';
+      }).join("") + '</div></div>';
+  }
+  html += '<div class="group"><h5>备注</h5><textarea class="noteinput" id="noteInput" maxlength="60" placeholder="例如：少冰、不要吸管、杯套写名字">' + esc(s.note) + '</textarea></div>';
+  $("#sheetBody").innerHTML = html;
+
+  var ni = $("#noteInput");
+  if(ni){
+    ni.addEventListener("input", function(e){ if(sheet) sheet.note = e.target.value; });
+  }
+
+  $("#qNum").textContent = s.qty;
+  $("#addPrice").textContent = money(unitPrice() * s.qty);
+}
+$("#qMinus").addEventListener("click", function(){
+  if(!sheet) return;
+  sheet.qty = Math.max(1, sheet.qty - 1);
+  $("#qNum").textContent = sheet.qty;
+  $("#addPrice").textContent = money(unitPrice() * sheet.qty);
+});
+$("#qPlus").addEventListener("click", function(){
+  if(!sheet) return;
+  sheet.qty = Math.min(20, sheet.qty + 1);
+  $("#qNum").textContent = sheet.qty;
+  $("#addPrice").textContent = money(unitPrice() * sheet.qty);
+});
+
+function sheetMeta(){
+  var s = sheet;
+  if(s.item.type !== "drink") return HEATS[s.heat];
+  var arr = [SIZES[s.size].n, ICES[s.ice], SUGARS[s.sugar]];
+  s.adds.forEach(function(i){ arr.push(ADDS[i].n); });
+  return arr.join(" · ");
+}
+$("#addCart").addEventListener("click", function(){
+  if(!sheet) return;
+  var s = sheet;
+  var meta = sheetMeta();
+  var unit = unitPrice();
+  var key = s.item.id + "|" + meta + "|" + s.note;
+  var exist = cart.filter(function(c){ return c.key === key; })[0];
+  if(exist){
+    exist.qty = Math.min(99, exist.qty + s.qty);
+  }else{
+    cart.push({key:key, id:s.item.id, name:s.item.name, meta:meta, note:s.note, unit:unit, qty:s.qty, art:s.item.art});
+  }
+  closeSheet();
+  renderCart();
+  toast("已加入 " + s.item.name);
+});
+
+/* ========== 购物车 ========== */
+function renderCart(){
+  var count = cart.reduce(function(a,c){ return a + c.qty; }, 0);
+  $("#cartCount").textContent = count + " 件";
+  $("#cartEmpty").style.display = cart.length ? "none" : "block";
+  $("#cartList").innerHTML = cart.map(function(c,i){
+    return '<div class="cline">' +
+      '<div class="thumb">' + (ART[c.art] || ART.latte) + '</div>' +
+      '<div class="cmain"><b>' + esc(c.name) + '</b><span>' + esc(c.meta) + (c.note ? " · " + esc(c.note) : "") + '</span></div>' +
+      '<div class="cright"><div class="cmoney">' + money(c.unit * c.qty) + '</div>' +
+      '<div class="qty"><button data-cart="' + i + '" data-d="-1">−</button><em>' + c.qty + '</em><button data-cart="' + i + '" data-d="1">+</button></div></div>' +
+    '</div>';
+  }).join("");
+  renderTotals();
+}
+$("#cartList").addEventListener("click", function(e){
+  var b = e.target.closest("[data-cart]");
+  if(!b) return;
+  var i = parseInt(b.dataset.cart, 10);
+  var d = parseInt(b.dataset.d, 10);
+  if(!cart[i]) return;
+  cart[i].qty += d;
+  if(cart[i].qty <= 0) cart.splice(i,1);
+  renderCart();
+});
+
+function sums(){
+  var subtotal = cart.reduce(function(a,c){ return a + c.unit * c.qty; }, 0);
+  var disc = memberOn ? subtotal * 0.1 : 0;
+  var afterMember = subtotal - disc;
+  var final = roundOn ? Math.floor(afterMember) : afterMember;
+  var rounded = roundOn ? afterMember - final : 0;
+  return {
+    subtotal: Math.round(subtotal * 100) / 100,
+    disc: Math.round(disc * 100) / 100,
+    rounded: Math.round(rounded * 100) / 100,
+    final: Math.round(final * 100) / 100
+  };
+}
+function renderTotals(){
+  var s = sums();
+  var rows = '<div class="srow"><span>小计</span><span>' + money(s.subtotal) + '</span></div>';
+  if(memberOn) rows += '<div class="srow minus"><span>会员 9 折</span><span>-' + money(s.disc) + '</span></div>';
+  if(roundOn && s.rounded > 0.001) rows += '<div class="srow minus"><span>抹零</span><span>-' + money(s.rounded) + '</span></div>';
+  rows += '<div class="srow"><span>用餐方式</span><span>' + (mode === "in" ? (table ? "堂食 · " + table + " 号桌" : "堂食 · 未选桌") : "外带自提") + '</span></div>';
+  $("#sumBox").innerHTML = rows;
+  $("#grandTotal").textContent = money(s.final);
+}
+
+/* ========== 用餐方式 ========== */
+$("#modeSeg").addEventListener("click", function(e){
+  var b = e.target.closest("[data-mode]");
+  if(!b) return;
+  mode = b.dataset.mode;
+  Array.prototype.forEach.call($("#modeSeg").children, function(c){
+    c.classList.toggle("on", c.dataset.mode === mode);
+  });
+  $("#tables").style.display = mode === "in" ? "grid" : "none";
+  $("#pickup").hidden = mode === "in";
+  $("#modeHint").textContent = mode === "in" ? "堂食请选择桌号" : "出杯后到吧台自提";
+  renderTotals();
+});
+function renderTables(){
+  var html = "";
+  for(var i = 1; i <= 12; i++){
+    html += '<button class="tnum" data-table="' + i + '">' + i + '</button>';
+  }
+  $("#tables").innerHTML = html;
+}
+$("#tables").addEventListener("click", function(e){
+  var b = e.target.closest("[data-table]");
+  if(!b) return;
+  var n = parseInt(b.dataset.table, 10);
+  table = table === n ? null : n;
+  Array.prototype.forEach.call($("#tables").children, function(c){
+    c.classList.toggle("on", parseInt(c.dataset.table, 10) === table);
+  });
+  $("#modeHint").textContent = table ? "已选 " + table + " 号桌" : "堂食请选择桌号";
+  renderTotals();
+});
+$("#member").addEventListener("change", function(e){ memberOn = e.target.checked; renderTotals(); });
+$("#roundOff").addEventListener("change", function(e){ roundOn = e.target.checked; renderTotals(); });
+
+/* ========== 提交订单 → 打开收款 ========== */
+$("#submit").addEventListener("click", function(){
+  if(!cart.length){ toast("先选一杯再提交"); return; }
+  if(mode === "in" && !table){ toast("堂食请先选择桌号"); return; }
+  openPay();
+});
+
+function openPay(){
+  hideToast();
+  var s = sums();
+  pay.total = s.final;
+  pay.method = "wechat";
+  $("#payAmt").textContent = money(s.final);
+  var cnt = cart.reduce(function(a,c){ return a + c.qty; }, 0);
+  var modeText = mode === "in" ? (table ? "堂食 · " + table + " 号桌" : "堂食") : "外带自提";
+  $("#paySum").textContent = cnt + " 件 · " + modeText;
+  $("#cashInput").value = "";
+  renderPay();
+  $("#payModal").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closePay(){
+  $("#payModal").classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+function renderPay(){
+  Array.prototype.forEach.call($("#paySeg").children, function(b){
+    b.classList.toggle("on", b.dataset.pay === pay.method);
+  });
+  $("#cashBox").style.display = pay.method === "cash" ? "block" : "none";
+  updateChange();
+  var btn = $("#payConfirm");
+  if(pay.method === "cash"){
+    var cash = parseFloat($("#cashInput").value) || 0;
+    var enough = cash >= pay.total - 0.001;
+    btn.classList.toggle("dis", !enough);
+    btn.textContent = (enough && cash > 0) ? ("确认收款 · 找零 " + money(cash - pay.total)) : "确认收款";
+  }else{
+    btn.classList.remove("dis");
+    btn.textContent = "确认收款";
+  }
+}
+function updateChange(){
+  var total = pay.total;
+  var raw = $("#cashInput").value;
+  var cash = parseFloat(raw);
+  var el = $("#changeAmt"), hint = $("#changeHint");
+  if(!raw || isNaN(cash) || cash <= 0){
+    el.textContent = "—"; el.className = "";
+    hint.textContent = "输入顾客实付现金";
+    return;
+  }
+  var diff = Math.round((cash - total) * 100) / 100;
+  if(diff < 0){
+    el.textContent = "差 " + money(-diff);
+    el.className = "short";
+    hint.textContent = "现金还不够，请再确认";
+  }else{
+    el.textContent = money(diff);
+    el.className = "ok";
+    hint.textContent = diff > 0 ? "找零给顾客 " + money(diff) : "刚好，无需找零";
+  }
+}
+$("#cashInput").addEventListener("input", function(){ updateChange(); renderPay(); });
+$("#payModal").addEventListener("click", function(e){
+  if(e.target.hasAttribute("data-payclose")){ closePay(); return; }
+  var b = e.target.closest("[data-pay]");
+  if(b){ pay.method = b.dataset.pay; renderPay(); return; }
+  var q = e.target.closest("[data-cash]");
+  if(q){
+    var v = q.dataset.cash;
+    $("#cashInput").value = v === "exact" ? String(pay.total) : v;
+    updateChange();
+    renderPay();
+  }
+});
+$("#payConfirm").addEventListener("click", function(){
+  var cash = null, change = null;
+  if(pay.method === "cash"){
+    cash = parseFloat($("#cashInput").value) || 0;
+    if(cash < pay.total - 0.001){
+      toast("实收现金不足 " + money(pay.total - cash));
+      return;
+    }
+    change = Math.round((cash - pay.total) * 100) / 100;
+  }
+  finalizeOrder(pay.method, cash, change);
+});
+
+function finalizeOrder(method, cash, change){
+  var s = sums();
+  var k = dayKey();
+  var seq = (db.seq[k] || 0) + 1;
+  db.seq[k] = seq;
+  var order = {
+    id: "o" + Date.now() + Math.floor(Math.random() * 90),
+    day: k,
+    no: "#" + pad3(seq),
+    seq: seq,
+    items: cart.map(function(c){ return {name:c.name, meta:c.meta, note:c.note, unit:c.unit, qty:c.qty}; }),
+    subtotal: s.subtotal,
+    discount: s.disc,
+    rounded: s.rounded,
+    total: s.final,
+    mode: mode,
+    table: mode === "in" ? table : null,
+    member: memberOn,
+    roundOff: roundOn,
+    createdAt: Date.now(),
+    status: "wait",
+    startedAt: null,
+    doneAt: null,
+    payMethod: method,
+    cash: cash,
+    change: change,
+    paid: true
+  };
+  db.orders.push(order);
+  saveDb();
+  ding();
+  closePay();
+  resetOrderForm();
+  renderKitchen();
+  renderClose();
+  showReceipt(order);
+}
+
+function resetOrderForm(){
+  cart = [];
+  table = null;
+  memberOn = false;
+  roundOn = false;
+  $("#member").checked = false;
+  $("#roundOff").checked = false;
+  Array.prototype.forEach.call($("#tables").children, function(c){ c.classList.remove("on"); });
+  $("#modeHint").textContent = mode === "in" ? "堂食请选择桌号" : "出杯后到吧台自提";
+  renderCart();
+}
+
+/* ========== 小票 ========== */
+function receiptHtml(o){
+  var payText = o.payMethod === "cash" ? "现金" : o.payMethod === "wechat" ? "微信" : "支付宝";
+  var modeText = o.mode === "in" ? ("堂食 " + (o.table || "") + " 号桌") : "外带自提";
+  var cnt = o.items.reduce(function(a,it){ return a + it.qty; }, 0);
+  var items = o.items.map(function(it){
+    return '<div class="ritem"><div class="rn">' + esc(it.name) + '</div>' +
+      (it.meta ? '<div class="rm">' + esc(it.meta) + (it.note ? ' · ' + esc(it.note) : '') + '</div>' : '') +
+      '<div class="rc"><span>× ' + it.qty + '</span><b>' + money2(it.unit * it.qty) + '</b></div></div>';
+  }).join("");
+  var cashRows = "";
+  if(o.payMethod === "cash"){
+    cashRows = '<div class="rc"><span>实收现金</span><b>' + money2(o.cash || 0) + '</b></div>' +
+      '<div class="rc"><span>找零</span><b>' + money2(o.change || 0) + '</b></div>';
+  }
+  return '<div class="rshop">山野焙茶</div>' +
+    '<div class="rsub">门店点单 · 消费小票</div>' +
+    '<div class="rdash"></div>' +
+    '<div class="rbig"><b>' + pad3(o.seq) + '</b></div>' +
+    '<div class="rsub">取餐号</div>' +
+    '<div class="rdash"></div>' +
+    '<div class="rc"><span>单号</span><b>' + o.no + '</b></div>' +
+    '<div class="rc"><span>时间</span><b>' + fullDT(o.createdAt) + '</b></div>' +
+    '<div class="rc"><span>方式</span><b>' + modeText + '</b></div>' +
+    '<div class="rdash"></div>' + items +
+    '<div class="rdash"></div>' +
+    '<div class="rc"><span>小计</span><b>' + money2(o.subtotal) + '</b></div>' +
+    (o.discount ? '<div class="rc"><span>会员 9 折</span><b>-' + money2(o.discount) + '</b></div>' : '') +
+    (o.rounded ? '<div class="rc"><span>抹零</span><b>-' + money2(o.rounded) + '</b></div>' : '') +
+    '<div class="rtotal"><span>应收</span><b>' + money2(o.total) + '</b></div>' +
+    '<div class="rc"><span>支付</span><b>' + payText + '</b></div>' + cashRows +
+    '<div class="rdash"></div>' +
+    '<div class="rfoot">共 ' + cnt + ' 件 · 收银：门店<br>感谢光临 · 请凭取餐号到吧台取餐</div>';
+}
+function showReceipt(o){
+  hideToast();
+  var html = receiptHtml(o);
+  $("#paperBox").innerHTML = '<div class="paper">' + html + '</div>';
+  $("#printWrap").innerHTML = '<div class="paper">' + html + '</div>';
+  $("#receiptModal").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closeReceipt(){
+  $("#receiptModal").classList.remove("show");
+  $("#printWrap").innerHTML = "";
+  document.body.style.overflow = "";
+}
+$("#receiptModal").addEventListener("click", function(e){
+  if(e.target.hasAttribute("data-rclose")) closeReceipt();
+});
+$("#printBtn").addEventListener("click", function(){
+  try{ window.print(); }catch(e){ toast("当前环境不支持直接打印"); }
+});
+
+/* ========== 后厨看板 ========== */
+function statusList(st){
+  return todayOrders().filter(function(o){ return o.status === st; });
+}
+function fmtDur(ms){
+  if(ms < 0) ms = 0;
+  var s = Math.floor(ms / 1000);
+  var m = Math.floor(s / 60);
+  s = s % 60;
+  if(m > 99) return "99:59+";
+  return pad2(m) + ":" + pad2(s);
+}
+function kitchenCard(o){
+  var done = o.status === "done";
+  var modeText = o.mode === "in" ? ("堂食 · " + o.table + " 号桌") : "外带自提";
+  var items = o.items.map(function(it){
+    return '<li><b>' + it.qty + '</b><div>' + esc(it.name) + '<span>　' + esc(it.meta) + '</span></div></li>';
+  }).join("");
+  var noteArr = o.items.filter(function(it){ return it.note; }).map(function(it){ return it.note; });
+  var note = noteArr.length ? '<div class="knote">备注：' + esc(noteArr.join(" / ")) + '</div>' : "";
+
+  var foot = "";
+  if(o.status === "wait") foot = '<button class="kbtn" data-act="cook" data-id="' + o.id + '">开始制作</button>';
+  if(o.status === "cook") foot = '<button class="kbtn" data-act="done" data-id="' + o.id + '">制作完成</button><button class="kbtn ghost" data-act="back" data-id="' + o.id + '">退回</button>';
+  if(o.status === "done") foot = '<button class="kbtn ghost" data-act="recall" data-id="' + o.id + '">撤回重做</button>';
+
+  var doneLine = done ? '<div class="kdone">' + hhmm(o.doneAt || Date.now()) + ' 出餐 · 用时 ' + fmtDur((o.doneAt || Date.now()) - o.createdAt) + '</div>' : "";
+  var base = o.createdAt;
+  var cls = o.status === "cook" ? "cook" : done ? "done" : "";
+  var shown = done ? fmtDur((o.doneAt || Date.now()) - o.createdAt) : fmtDur(Date.now() - o.createdAt);
+
+  return '<article class="kcard ' + cls + '" data-st="' + o.status + '" data-ts="' + o.createdAt + '" data-base="' + base + '">' +
+    '<div class="khead"><span class="kno">' + o.no + '</span><span class="klate">催单</span><span class="kmode">' + modeText + '</span>' +
+    '<span class="ktime">' + shown + '</span></div>' +
+    '<ul class="kitems">' + items + '</ul>' + note +
+    '<div class="kfoot">' + foot + '</div>' + doneLine + '</article>';
+}
+function renderKitchen(){
+  var all = todayOrders();
+  $("#kToday").textContent = all.length;
+  ["wait","cook","done"].forEach(function(st){
+    var list = all.filter(function(o){ return o.status === st; });
+    $("#cnt-" + st).textContent = list.length;
+    $("#list-" + st).innerHTML = list.length ? list.map(kitchenCard).join("") :
+      '<div class="kempty">' + (st === "wait" ? "暂无新单" : st === "cook" ? "暂无制作中" : "还没有出餐记录") + '</div>';
+  });
+  tickKitchen();
+}
+function tickKitchen(){
+  var cards = document.querySelectorAll("#view-kitchen .kcard");
+  var late = 0;
+  Array.prototype.forEach.call(cards, function(c){
+    var st = c.dataset.st;
+    if(st === "done") return;
+    var base = parseInt(c.dataset.base, 10) || parseInt(c.dataset.ts, 10);
+    var ms = Date.now() - base;
+    var t = c.querySelector(".ktime");
+    if(t) t.textContent = fmtDur(Date.now() - parseInt(c.dataset.ts, 10));
+    var isLate = ms > LATE_MS;
+    c.classList.toggle("late", isLate);
+    if(isLate) late++;
+  });
+  var kl = $("#kLate");
+  if(kl) kl.textContent = late;
+}
+
+/* 语音叫号 */
+function speakCall(o){
+  if(!voiceOn) return;
+  if(!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") return;
+  try{
+    var synth = window.speechSynthesis;
+    synth.cancel();
+    var u = new window.SpeechSynthesisUtterance("请 " + o.seq + " 号顾客取餐");
+    u.lang = "zh-CN";
+    u.rate = 0.92;
+    u.pitch = 1.05;
+    u.volume = 1;
+    var vs = synth.getVoices ? synth.getVoices() : [];
+    for(var i = 0; i < vs.length; i++){
+      if(/zh|Chinese/i.test(vs[i].lang || "")){ u.voice = vs[i]; break; }
+    }
+    setTimeout(function(){ try{ synth.speak(u); }catch(e){} }, 80);
+  }catch(e){}
+}
+$("#voiceToggle").addEventListener("click", function(){
+  voiceOn = !voiceOn;
+  this.classList.toggle("on", voiceOn);
+  toast(voiceOn ? "语音叫号已开启" : "语音叫号已关闭");
+});
+
+$("#view-kitchen").addEventListener("click", function(e){
+  var b = e.target.closest("[data-act]");
+  if(!b) return;
+  var o = null;
+  db.orders.forEach(function(x){ if(x.id === b.dataset.id) o = x; });
+  if(!o) return;
+  var act = b.dataset.act;
+  if(act === "cook"){ o.status = "cook"; o.startedAt = Date.now(); }
+  if(act === "done"){ o.status = "done"; o.doneAt = Date.now(); }
+  if(act === "back"){ o.status = "wait"; o.startedAt = null; }
+  if(act === "recall"){ o.status = "cook"; o.doneAt = null; }
+  saveDb();
+  renderKitchen();
+  renderClose();
+  if(act === "done") speakCall(o);
+});
+
+/* ========== 打烊对账 ========== */
+function renderClose(){
+  var orders = todayOrders();
+  var d = new Date();
+  $("#closeDate").textContent = d.getFullYear() + " 年 " + (d.getMonth()+1) + " 月 " + d.getDate() + " 日 · 星期" + "日一二三四五六".charAt(d.getDay());
+
+  var revenue = orders.reduce(function(a,o){ return a + o.total; }, 0);
+  var disc = orders.reduce(function(a,o){ return a + (o.discount||0) + (o.rounded||0); }, 0);
+  var count = orders.length;
+  var avg = count ? revenue / count : 0;
+
+  $("#s-revenue").textContent = money(revenue);
+  $("#s-orders").innerHTML = count + '<i>单</i>';
+  $("#s-avg").textContent = money(avg);
+  $("#s-disc").textContent = money(disc);
+
+  var startH = 8, endH = 21;
+  var buckets = [];
+  for(var h = startH; h <= endH; h++){
+    var c = orders.filter(function(o){ return new Date(o.createdAt).getHours() === h; }).length;
+    buckets.push({h:h, c:c});
+  }
+  var maxC = Math.max.apply(null, buckets.map(function(b){ return b.c; }).concat([1]));
+  $("#bars").innerHTML = buckets.map(function(b){
+    var pct = maxC ? Math.round(b.c / maxC * 100) : 0;
+    return '<div class="bcol ' + (b.c ? "" : "empty") + '">' +
+      '<span class="bval">' + (b.c ? b.c : "") + '</span>' +
+      '<div class="btrack"><div class="bfill" style="height:' + (b.c ? Math.max(6, pct) : 2) + '%"></div></div>' +
+      '<span class="blabel">' + b.h + '</span></div>';
+  }).join("");
+
+  var map = {};
+  orders.forEach(function(o){
+    o.items.forEach(function(it){
+      if(!map[it.name]) map[it.name] = {qty:0, money:0};
+      map[it.name].qty += it.qty;
+      map[it.name].money += it.unit * it.qty;
+    });
+  });
+  var rank = Object.keys(map).map(function(k){ return {name:k, qty:map[k].qty, money:map[k].money}; })
+    .sort(function(a,b){ return b.qty - a.qty; }).slice(0, 8);
+  var maxQ = rank.length ? rank[0].qty : 1;
+  $("#rank").innerHTML = rank.length ? rank.map(function(r, i){
+    return '<div class="rrow"><span class="rno ' + (i < 3 ? "top" : "") + '">' + (i+1) + '</span>' +
+      '<div class="rbarwrap"><div class="rname">' + esc(r.name) + '</div><div class="rbar"><i style="width:' + Math.round(r.qty / maxQ * 100) + '%"></i></div></div>' +
+      '<span class="rqty">' + r.qty + ' 件</span>' +
+      '<span class="rmoney">' + money(r.money) + '</span></div>';
+  }).join("") : '<div class="bignum">今日还没有点单记录<br>完成第一单后这里会自动汇总</div>';
+
+  var inCount = orders.filter(function(o){ return o.mode === "in"; }).length;
+  var outCount = count - inCount;
+  var memberCount = orders.filter(function(o){ return o.member; }).length;
+  var itemsCount = orders.reduce(function(a,o){ return a + o.items.reduce(function(x,it){ return x + it.qty; }, 0); }, 0);
+  var first = orders.length ? hhmm(Math.min.apply(null, orders.map(function(o){ return o.createdAt; }))) : "—";
+  var last = orders.length ? hhmm(Math.max.apply(null, orders.map(function(o){ return o.createdAt; }))) : "—";
+  var cashSum = orders.filter(function(o){ return o.payMethod === "cash"; }).reduce(function(a,o){ return a + o.total; }, 0);
+
+  $("#meta").innerHTML =
+    '<div class="mrow"><span>订单原价合计</span><span>' + money(orders.reduce(function(a,o){ return a + o.subtotal; }, 0)) + '</span></div>' +
+    '<div class="mrow"><span>优惠合计（会员 + 抹零）</span><span>' + (disc > 0.001 ? '-' + money(disc) : money(0)) + '</span></div>' +
+    '<div class="mrow"><span>现金收款 / 扫码收款</span><span>' + money(cashSum) + ' / ' + money(revenue - cashSum) + '</span></div>' +
+    '<div class="mrow"><span>售出杯 / 件数</span><span>' + itemsCount + ' 件</span></div>' +
+    '<div class="mrow"><span>堂食 / 外带</span><span>' + inCount + ' 单 / ' + outCount + ' 单</span></div>' +
+    '<div class="mrow"><span>会员结算单</span><span>' + memberCount + ' 单</span></div>' +
+    '<div class="mrow"><span>首单 / 末单时间</span><span>' + first + ' / ' + last + '</span></div>';
+}
+
+/* ========== CSV 对账导出 ========== */
+function exportCsv(){
+  var orders = todayOrders().slice().sort(function(a,b){ return a.createdAt - b.createdAt; });
+  if(!orders.length){ toast("今天还没有订单可导出"); return; }
+  var rows = [["序号","单号","取餐号","下单时间","用餐方式","桌号","品项明细","件数","原价合计","优惠合计","实收金额","支付方式","出餐状态"]];
+  orders.forEach(function(o, i){
+    var cnt = o.items.reduce(function(a,it){ return a + it.qty; }, 0);
+    var detail = o.items.map(function(it){
+      return it.name + "×" + it.qty + (it.meta ? "(" + it.meta + ")" : "");
+    }).join("；");
+    var stText = o.status === "done" ? "已出餐" : o.status === "cook" ? "制作中" : "待制作";
+    var payText = o.payMethod === "cash" ? "现金" : o.payMethod === "wechat" ? "微信" : "支付宝";
+    rows.push([
+      i + 1, o.no, pad3(o.seq), fullDT(o.createdAt),
+      o.mode === "in" ? "堂食" : "外带",
+      o.mode === "in" ? (o.table || "") : "",
+      detail, cnt,
+      money2(o.subtotal),
+      money2((o.discount || 0) + (o.rounded || 0)),
+      money2(o.total), payText, stText
+    ]);
+  });
+  var csv = rows.map(function(r){
+    return r.map(function(c){ return '"' + String(c).replace(/"/g, '""') + '"'; }).join(",");
+  }).join("\r\n");
+  var blob = new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8;"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "山野焙茶_对账表_" + dayKey() + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  toast("已导出 " + orders.length + " 单 · 中文 CSV");
+}
+$("#exportCsv").addEventListener("click", exportCsv);
+
+/* ========== 菜品管理 ========== */
+function renderAdmin(){
+  $("#menuList").innerHTML = db.menu.map(function(m){
+    return '<div class="arow">' +
+      '<div class="athumb">' + (ART[m.art] || ART.latte) + '</div>' +
+      '<div class="amain"><b>' + esc(m.name) + '</b><span>' + esc(m.cat) + ' · ' + esc(m.desc || '') + '</span></div>' +
+      '<label class="aprice"><span>¥</span><input type="number" min="0" step="1" value="' + m.price + '" data-price="' + esc(m.id) + '" aria-label="改价"></label>' +
+      '<button class="aoff ' + (m.off ? "on" : "") + '" data-off="' + esc(m.id) + '">' + (m.off ? "已估清" : "估清") + '</button>' +
+    '</div>';
+  }).join("");
+  var offN = db.menu.filter(function(m){ return m.off; }).length;
+  $("#menuCount").textContent = db.menu.length + " 品 · 估清 " + offN;
+}
+$("#menuList").addEventListener("change", function(e){
+  var inp = e.target.closest("[data-price]");
+  if(!inp) return;
+  var m = findMenu(inp.dataset.price);
+  if(!m) return;
+  var v = parseFloat(inp.value);
+  if(isNaN(v) || v < 0){
+    toast("价格无效，已还原");
+    inp.value = m.price;
+    return;
+  }
+  m.price = Math.round(v * 10) / 10;
+  saveDb();
+  renderMenu(); renderAdmin(); renderCart();
+  toast(m.name + " 已改价 " + money(m.price));
+});
+$("#menuList").addEventListener("click", function(e){
+  var b = e.target.closest("[data-off]");
+  if(!b) return;
+  var m = findMenu(b.dataset.off);
+  if(!m) return;
+  m.off = !m.off;
+  saveDb();
+  renderMenu(); renderAdmin();
+  toast(m.off ? "已估清：" + m.name : "已恢复上架：" + m.name);
+});
+function addMenuItem(name, cat, price, desc, art){
+  name = String(name || "").trim();
+  if(!name){ toast("请填写菜品名称"); return false; }
+  if(isNaN(price) || price <= 0){ toast("请填写正确的价格"); return false; }
+  if(db.menu.some(function(m){ return m.name === name; })){
+    toast("菜单里已有「" + name + "」");
+    return false;
+  }
+  db.menu.push({
+    id: "n" + Date.now(),
+    name: name,
+    cat: cat,
+    price: Math.round(price * 10) / 10,
+    type: (cat === "咖啡" || cat === "茶饮") ? "drink" : "bakery",
+    desc: desc || "门店现制",
+    art: art,
+    off: false,
+    tag: "新品"
+  });
+  saveDb();
+  renderCats(); renderMenu(); renderAdmin();
+  toast("已上架「" + name + "」 · 前台同步");
+  return true;
+}
+$("#addItemBtn").addEventListener("click", function(){
+  var name = $("#niName").value;
+  var cat = $("#niCat").value;
+  var price = parseFloat($("#niPrice").value);
+  var desc = $("#niDesc").value;
+  var art = $("#niArt").value;
+  if(addMenuItem(name, cat, price, desc, art)){
+    $("#niName").value = "";
+    $("#niDesc").value = "";
+  }
+});
+$("#addDemoBtn").addEventListener("click", function(){
+  addMenuItem("桂花酒酿拿铁", "茶饮", 28, "桂花酒酿 · 米香回甘", "osmanthus");
+});
+
+/* ========== 视图切换 ========== */
+function setView(v){
+  view = v;
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
+    t.classList.toggle("on", t.dataset.view === v);
+  });
+  ["order","kitchen","close","admin"].forEach(function(k){
+    $("#view-" + k).classList.toggle("on", k === v);
+  });
+  document.body.classList.toggle("dark", v === "kitchen");
+  if(v === "kitchen") renderKitchen();
+  if(v === "close") renderClose();
+  if(v === "admin") renderAdmin();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+$("#tabs").addEventListener("click", function(e){
+  var b = e.target.closest(".tab");
+  if(b) setView(b.dataset.view);
+});
+
+/* ========== 实时同步 ========== */
+window.addEventListener("storage", function(e){
+  if(e.key === KEY){
+    db = loadDb();
+    renderCats(); renderMenu(); renderCart(); renderKitchen(); renderClose(); renderAdmin();
+    toast("已同步其他窗口的新单");
+  }
+});
+setInterval(function(){
+  if(view === "kitchen") tickKitchen();
+}, 1000);
+
+/* ========== 启动 ========== */
+renderCats();
+renderMenu();
+renderTables();
+renderCart();
+renderKitchen();
+renderClose();
+renderAdmin();
+
+})();
+</script>
+</body>
+</html>
