@@ -1,4 +1,59 @@
 {
+  "redirects": [
+    { "source": "/wiki", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/wiki/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/wiki/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/daily", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/daily/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/daily/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/doubao", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/doubao/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/doubao/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/huidong", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/huidong/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/huidong/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/intel", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/intel/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/intel/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/lp", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/lp/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/lp/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/preview-home", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/preview-home/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/preview-home/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/projects", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/projects/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/projects/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/rensheng", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/rensheng/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/rensheng/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/resource", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/resource/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/resource/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/shijue", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/shijue/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/shijue/index.html", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/shijue/data.js", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/shijue/motion-packs/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/stats", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/stats/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/stats/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/tools", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/tools/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/tools/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/workbench-demo", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/workbench-demo/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/workbench-demo/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/workflow", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/workflow/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/workflow/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/biz", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/biz/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/biz/*", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/vip", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/vip/", "destination": "/locked.html", "statusCode": 302 },
+    { "source": "/vip/*", "destination": "/locked.html", "statusCode": 302 }
+  ],
   "headers": [
     {
       "source": "/*",
@@ -106,6 +161,32 @@
     },
     {
       "source": "/api/*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/locked.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/assets/site-guard.js",
       "headers": [
         {
           "key": "Cache-Control",

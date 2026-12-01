@@ -20,6 +20,20 @@
       location.replace('https://guijiyeren.com/');
       return;
     }
+    // 全站临时锁死模式（除首页外全部拦回 /locked.html，并清除旧版 7 天知识库免密缓存）
+    var isLiveHost = location.protocol.indexOf('http') === 0 && h !== 'localhost' && h !== '127.0.0.1' && h !== '';
+    if (isLiveHost) {
+      try {
+        localStorage.removeItem('guiji_wiki_session_v1');
+        sessionStorage.removeItem('guiji_wiki_session_v1');
+      } catch (_) {}
+      var p = (location.pathname || '/');
+      var isHomeOrLock = (p === '/' || p === '/index.html' || p === '/locked.html' || p === '/locked');
+      if (!isHomeOrLock) {
+        location.replace('/locked.html');
+        return;
+      }
+    }
     if (window.top !== window.self && window.top.location.origin !== window.location.origin) {
       window.top.location = window.self.location;
     }

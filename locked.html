@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>该板块已锁定升级中 · 硅基野人</title>
+<link rel="icon" href="/assets/logo.png">
+<script>
+(function () {
+  try {
+    ['guiji_wiki_session_v1', 'guiji_wiki_session_v2'].forEach(function (k) {
+      localStorage.removeItem(k);
+      sessionStorage.removeItem(k);
+    });
+    var saved = localStorage.getItem('guiji_theme');
+    var h = new Date().getHours();
+    document.documentElement.setAttribute('data-theme', saved || ((h >= 7 && h < 19) ? 'day' : 'night'));
+  } catch (e) {}
+})();
+</script>
+<script src="/assets/site-guard.js?v=3"></script>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --surface: #ffffff;
+    --surface2: #f1f5f9;
+    --ink: #0f172a;
+    --ink2: #475569;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+  }
+  html[data-theme="night"] {
+    --bg: #070b16;
+    --surface: #0f172a;
+    --surface2: #111c33;
+    --ink: #f1f5f9;
+    --ink2: #94a3b8;
+    --muted: #64748b;
+    --line: #243247;
+    --blue: #60a5fa;
+    --blue-soft: rgba(37, 99, 235, 0.16);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background:
+      radial-gradient(880px 440px at 85% 0%, rgba(37, 99, 235, 0.16), transparent 62%),
+      radial-gradient(680px 400px at 10% 100%, rgba(14, 165, 233, 0.12), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    width: min(490px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 32px 28px 28px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+    text-align: center;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .brand img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid rgba(37, 99, 235, 0.3);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 22px;
+    line-height: 1.35;
+    margin-bottom: 12px;
+    letter-spacing: 0.2px;
+  }
+  p {
+    font-size: 14px;
+    color: var(--ink2);
+    margin-bottom: 24px;
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 13px 18px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary {
+    color: #ffffff;
+    background: linear-gradient(135deg, #1e40af, #2563eb);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+  }
+  .btn-ghost {
+    color: var(--ink2);
+    background: var(--surface2);
+    border: 1px solid var(--line);
+  }
+  .foot {
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <img src="/assets/opt/logo-160.webp" alt="硅基野人" width="48" height="48">
+    </div>
+    <div><span class="pill">🔒 全站子页已锁定 · 会员权益升级中</span></div>
+    <h1>该内容暂不对外开放</h1>
+    <p>实战知识库、互动体验馆与工具模块正在统一整理并并入会员专属权益；当前仅保留官网首页对外展示，开放后将统一通知。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">← 返回硅基野人官网首页</a>
+      <a class="btn btn-ghost" href="/#message">有合作或会员咨询？去首页留言 →</a>
+    </div>
+    <div class="foot">© 2026 硅基野人 · guijiyeren.com</div>
+  </main>
+</body>
+</html>

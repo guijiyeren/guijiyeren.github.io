@@ -1,9 +1,20 @@
 User-agent: *
-Allow: /
-Disallow: /resource/
-Disallow: /stats/
+Allow: /$
+Disallow: /locked.html
 Disallow: /wiki/
-Disallow: /preview-home/
+Disallow: /daily/
+Disallow: /doubao/
+Disallow: /huidong/
+Disallow: /intel/
 Disallow: /lp/
-
-Sitemap: https://guijiyeren.com/sitemap.txt
+Disallow: /preview-home/
+Disallow: /projects/
+Disallow: /rensheng/
+Disallow: /resource/
+Disallow: /shijue/
+Disallow: /stats/
+Disallow: /tools/
+Disallow: /workbench-demo/
+Disallow: /workflow/
+Disallow: /biz/
+Disallow: /vip/

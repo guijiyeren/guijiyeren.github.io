@@ -2,8 +2,12 @@
 (function (win) {
   'use strict';
 
-  var SESSION_KEY = 'guiji_wiki_session_v1';
+  var SESSION_KEY = 'guiji_wiki_session_v2';
   var DEFAULT_TTL_MS = 7 * 24 * 3600 * 1000;
+  try {
+    sessionStorage.removeItem('guiji_wiki_session_v1');
+    localStorage.removeItem('guiji_wiki_session_v1');
+  } catch (e) {}
 
   function toB64(bytes) {
     var bin = '';
