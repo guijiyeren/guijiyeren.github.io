@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>AI变现九步阶段自测 · 硅基野人</title>
+<style>
+:root { --bg: #151126; --fg: #fdf2f8; --muted: #f9a8d4; --acc: #f472b6; --acc-soft: rgba(244,114,182,0.18); --acc-bd: rgba(244,114,182,0.4); --card: rgba(38,24,58,0.75); --card2: rgba(25,16,40,0.9); --bd: rgba(244,114,182,0.24); }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
+body {
+  background: var(--bg, #0b1120);
+  color: var(--fg, #f1f5f9);
+  padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 28px; }
+.hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.hdr h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.25; }
+.hdr .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted, #94a3b8); }
+.brand-pill { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--acc-soft, rgba(56,189,248,0.16)); color: var(--acc, #38bdf8); border: 1px solid var(--acc-bd, rgba(56,189,248,0.35)); }
+.card { background: var(--card, rgba(255,255,255,0.06)); border: 1px solid var(--bd, rgba(148,163,184,0.2)); border-radius: 14px; padding: 13px 14px; margin-bottom: 12px; }
+.card-title { font-size: 13px; font-weight: 700; margin: 0 0 10px; color: var(--fg, #f1f5f9); display: flex; justify-content: space-between; align-items: center; }
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.kpi { background: var(--card2, rgba(255,255,255,0.05)); border: 1px solid var(--bd, rgba(148,163,184,0.2)); border-radius: 12px; padding: 11px 12px; }
+.kpi .k-lb { font-size: 11px; color: var(--muted, #94a3b8); margin-bottom: 4px; }
+.kpi .k-val { font-size: 22px; font-weight: 800; line-height: 1.15; color: var(--acc, #38bdf8); font-variant-numeric: tabular-nums; }
+.kpi .k-sub { font-size: 10.5px; color: var(--muted, #94a3b8); margin-top: 3px; }
+.kpi.is-danger .k-val { color: #f87171; }
+.kpi.is-good .k-val { color: #34d399; }
+.kpi.is-warn .k-val { color: #fbbf24; }
+.ctl { margin-bottom: 11px; }
+.ctl:last-child { margin-bottom: 0; }
+.ctl-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 12.5px; }
+.ctl-val { font-weight: 700; color: var(--acc, #38bdf8); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; height: 6px; -webkit-appearance: none; appearance: none; background: rgba(148,163,184,0.28); border-radius: 999px; outline: none; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--acc, #38bdf8); border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.35); cursor: pointer; }
+.btn-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+.btn { border: 1px solid var(--bd, rgba(148,163,184,0.3)); background: rgba(255,255,255,0.06); color: var(--fg, #f1f5f9); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.btn.active, .btn.primary { background: var(--acc, #38bdf8); color: #090d16; border-color: var(--acc, #38bdf8); font-weight: 700; }
+.btn.full { width: 100%; border-radius: 11px; padding: 11px; font-size: 14px; text-align: center; }
+.banner { padding: 10px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; line-height: 1.45; }
+.banner.good { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+.banner.warn { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+.banner.bad { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+canvas.viz { width: 100%; height: 175px; display: block; border-radius: 10px; background: rgba(0,0,0,0.2); }
+.q-box { font-size: 14.5px; font-weight: 700; line-height: 1.5; margin-bottom: 12px; }
+.opt-list { display: flex; flex-direction: column; gap: 8px; }
+.opt-btn { text-align: left; border: 1px solid var(--bd, rgba(148,163,184,0.28)); background: rgba(255,255,255,0.05); color: var(--fg, #f1f5f9); border-radius: 11px; padding: 11px 13px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+.opt-btn.picked { border-color: var(--acc, #38bdf8); background: var(--acc-soft, rgba(56,189,248,0.18)); font-weight: 700; }
+.prog-bar { height: 6px; border-radius: 999px; background: rgba(148,163,184,0.22); overflow: hidden; margin-bottom: 10px; }
+.prog-fill { height: 100%; background: var(--acc, #38bdf8); transition: width 0.2s ease; }
+.list-item { padding: 9px 11px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--bd, rgba(148,163,184,0.18)); margin-bottom: 7px; font-size: 12.5px; line-height: 1.5; }
+.gy-copy { margin-top: 16px; padding-top: 11px; border-top: 1px dashed rgba(148,163,184,0.22); text-align: center; font-size: 11px; color: var(--muted, #94a3b8); letter-spacing: 0.04em; }
+.gy-copy b { color: var(--acc, #38bdf8); font-weight: 700; }
+
+</style>
+<style id="gjyr-brand-footer-style">
+#gjyr-brand-bar, #gjyr-brand-bar * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+#gjyr-brand-bar {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px 10px;
+  font-size: 12px; line-height: 1.4; color: rgba(226, 232, 240, 0.88); pointer-events: auto !important;
+}
+#gjyr-brand-bar .gjyr-id { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+#gjyr-brand-bar .gjyr-av { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 auto; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.15); }
+#gjyr-brand-bar strong { color: #ffffff; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+#gjyr-brand-bar .gjyr-links { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+#gjyr-brand-bar a.gjyr-lnk {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.15); color: #7dd3fc !important; border: 1px solid rgba(125, 211, 252, 0.36);
+  text-decoration: none !important; font-size: 11px; font-weight: 600; white-space: nowrap;
+  transition: background .15s, color .15s; pointer-events: auto !important; cursor: pointer;
+}
+#gjyr-brand-bar a.gjyr-lnk:hover { background: rgba(56, 189, 248, 0.30); color: #ffffff !important; }
+
+#gjyr-brand-bar.gjyr-flow {
+  width: auto; max-width: 100%; margin: 20px auto 0; padding: 14px 16px 18px;
+  background: rgba(10, 14, 24, 0.88); border-top: 1px solid rgba(255, 255, 255, 0.15); text-align: center;
+}
+#gjyr-brand-bar.gjyr-flow .gjyr-id { flex-wrap: wrap; justify-content: center; }
+#gjyr-brand-bar.gjyr-flow .gjyr-copy-short { display: none; }
+@media (max-width: 640px) {
+  #gjyr-brand-bar.gjyr-flow { padding: 12px 10px 16px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div><h1>AI 变现九步 · 阶段自测仪</h1><p class="sub">8 道实话测试，一眼看出你卡在哪一步、下一步干啥</p></div>
+    <span class="brand-pill">硅基野人</span>
+  </div>
+  <div id="quizCard" class="card">
+    <div class="prog-bar"><div id="pFill" class="prog-fill" style="width:12%"></div></div>
+    <div id="qNum" style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">第 1 / 8 题</div>
+    <div id="qText" class="q-box"></div>
+    <div id="optBox" class="opt-list"></div>
+  </div>
+  <div id="resCard" style="display:none;">
+    <div class="card" style="border-color:var(--acc);">
+      <div class="card-title"><span id="rStage">你的当前阶段</span><span id="rScore"></span></div>
+      <div id="rTitle" style="font-size:20px;font-weight:800;color:#fff;margin-bottom:8px;"></div>
+      <div id="rDesc" style="font-size:13px;line-height:1.6;color:#fbcfe8;margin-bottom:10px;"></div>
+      <div id="rActions"></div>
+    </div>
+    <button id="btnAgain" type="button" class="btn primary full">重新测一次</button>
+  </div>
+  </div>
+<script>
+(function(){
+  var QS=[
+    {q:'你现在平时怎么用 AI？',o:[['只刷教程收藏，很少动手',1],['偶尔聊天问问题/润色文案',2],['每天固定用来帮工作提效',3],['已经搭出多步自动化工作流',4]]},
+    {q:'你有没有一个明确想服务的垂直场景或人群？',o:[['没有，觉得 AI 啥都能干',1],['大概有想法，还没验证需求',2],['选定了具体细分痛点（如电商/职场）',3],['已经有人愿意为这个痛点付费',4]]},
+    {q:'你目前用 AI 产出的作品/工具，公开展示过吗？',o:[['还没发过，怕不够完美',1],['发过几条，没坚持更新',2],['稳定公开发内容/晒实测结果',3],['已有爆款引流和精准咨询',4]]},
+    {q:'别人找你解决同类问题时，你有固定交付物吗？',o:[['每次临时现聊现做',1],['有零散模板和提示词',2],['有标准化SOP/小工具/成品包',3],['有一键复用的产品化系统',4]]},
+    {q:'过去 30 天，你靠 AI 省下时间或赚到钱了吗？',o:[['还没产生真实收益',1],['省了时间但还没收过钱',2],['收到过第一笔零星付费/商单',3],['已有稳定复购或持续进账',4]]},
+    {q:'遇到 AI 翻车或输出不稳定时，你通常怎么处理？',o:[['觉得 AI 不行就放弃了',1],['反复换提示词凭运气碰',2],['拆步骤+加核验清单固定质量',3],['用多AI交叉质检兜底',4]]},
+    {q:'你对“发内容吃流量”和“做工具承接”的关系怎么看？',o:[['还没想过两者怎么配合',1],['只埋头做工具没人看',2],['发干货视频吸引同频人群',3],['爆款视频+互动小工具+成交闭环',4]]},
+    {q:'接下来 30 天，你最想先拿到什么结果？',o:[['先挑1个工具每天用起来',1],['先跑通第一条真实爆款内容',2],['先赚到第一笔 AI 实打实收入',3],['把一人公司流程做成可复制产线',4]]}
+  ];
+  var STAGES=[
+    {min:8,max:13,step:'第 1~2 步 · 收藏围观期',t:'别再囤教程了，先挑 1 件每天必干的杂活动手！',d:'你对 AI 有兴趣，但卡在「看得太多、动手太少」。现在最值钱的不是学 100 个新词，而是今天就用 AI 解决 1 个真实小痛点。',a:['停掉收藏新课 7 天，只选 1 个主力 AI 每天用 15 分钟','把你每天最烦的 1 件重复活写下来让 AI 帮干','把第一次跑出的真实结果发一条公开笔记留痕']},
+    {min:14,max:19,step:'第 3~4 步 · 提效尝鲜期',t:'你已经跑赢 70% 的人，下一步是把经验「晒出去」！',d:'你已经能靠 AI 帮自己省时间，但还没把这份效率变成别人看得见的「作品」和「信任」。',a:['选一个你最熟的真实场景（比如电商/办公/带娃），连续公开晒 5 个实测','每个作品都亮出「前后耗时/结果对比」，不讲虚概念','顺手把常用模板整理成一个别人点开就能用的小工具']},
+    {min:20,max:25,step:'第 5~6 步 · 破冰变现期',t:'已有稳定产出，差临门一脚：做出「标准化交付」！',d:'你已经能稳定产出并吸引精准关注，现在最怕陷入“一单一单累死自己”，该把高频需求封装成标准化小工具、模板或服务包了。',a:['梳理问你最多的问题，做成 1 个明码标价的轻交付产品','多平台分发同步吃官方投流活动，放大精准曝光','沉淀固定质检清单，把返工时间砍掉一半']},
+    {min:26,max:32,step:'第 7~9 步 · 一人公司杠杆期',t:'高手玩家！重点从「亲手干」升级为「管 AI 产线」！',d:'你已经具备完整的商业闭环意识，下一阶段的翻倍杠杆来自：多 AI 协同分工、数据自动回流、产品化复购。',a:['把最耗时的重复环节彻底脚本化/自动化交由 AI 接力','用爆款内容 + 互动小工具双轮拉新，积累高复购私域资产','每周只盯关键转化指标，砍掉低投入产出比的杂事']}
+  ];
+  var cur=0, sum=0;
+  function showQ(){
+    document.getElementById('quizCard').style.display='block';
+    document.getElementById('resCard').style.display='none';
+    document.getElementById('pFill').style.width=Math.round((cur+1)/QS.length*100)+'%';
+    document.getElementById('qNum').textContent='第 '+(cur+1)+' / '+QS.length+' 题';
+    document.getElementById('qText').textContent=QS[cur].q;
+    var ob=document.getElementById('optBox'); ob.innerHTML='';
+    QS[cur].o.forEach(function(opt){
+      var b=document.createElement('button'); b.type='button'; b.className='opt-btn'; b.textContent=opt[0];
+      b.addEventListener('click',function(){
+        sum+=opt[1]; cur++;
+        if(cur<QS.length) showQ(); else showRes();
+      });
+      ob.appendChild(b);
+    });
+  }
+  function showRes(){
+    document.getElementById('quizCard').style.display='none';
+    document.getElementById('resCard').style.display='block';
+    var st=STAGES[0];
+    for(var i=0;i<STAGES.length;i++){if(sum>=STAGES[i].min&&sum<=STAGES[i].max){st=STAGES[i];break;}}
+    document.getElementById('rStage').textContent=st.step;
+    document.getElementById('rScore').textContent='实战分 '+sum+'/32';
+    document.getElementById('rTitle').textContent=st.t;
+    document.getElementById('rDesc').textContent=st.d;
+    var ra=document.getElementById('rActions'); ra.innerHTML='';
+    st.a.forEach(function(t,idx){
+      var d=document.createElement('div'); d.className='list-item'; d.textContent='破局第 '+(idx+1)+' 步：'+t;
+      ra.appendChild(d);
+    });
+  }
+  document.getElementById('btnAgain').addEventListener('click',function(){cur=0;sum=0;showQ();});
+  showQ();
+})();
+
+</script>
+
+<div id="gjyr-brand-bar" class="gjyr-flow" role="contentinfo"><span class="gjyr-id"><img class="gjyr-av" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAANQklEQVR42u1YeXBV13n/nXPvfe/ed9+m97TvAkkghBYQmBQDgmCBcb2SSMQ2tptMYnecpK5bp07TYKF27GmmoZk4bh0gSe3GWyVil4aCAYNNDIhVZdOChNCCkJ7eorfct9/l9A9BhD0mteM4k87km7kz58ycO/d3vu/3fb/vfsAf7Q/MWgH6h4uO/HpFrz14t7GRZ62tFAAYQNiNpz5rY63TIFgrKANI16Ky20JfrnwGwjWw3A1n2QywG9efPUgGcqoBAgD80DZ76b6qEnagoeL9X86ae7C/oeJU4pE5W9iuxnoAGFqbU8pY6++HAqy9mQt8oaj6+r69HZzy1YzqLVn27d+VZe/jso29XFDCRurKWOzrNYy9ueyZn+VI3zi9uug4Y9+ysWZw1yPw8VjzcYE1g0MH2Pvls56qXix+xXWHdb1nmz83pKY2w0o+F1fJROdI7LBXsaypc1qcGVpU54kqLPxiJvVO4eHo2fS/V7dk/AP39KlnPhmtP0GWtgHGi7kl7zhltrrYRYJ9Y1pGgcOKUjsMQQRVFB3vjceYSJhxW6mTTMVjTOaTJGRwarYucO6y9Cb586W7x057k7N/PtT/uwRIALCD1ZW3ng8o/zQUid/iSWt0njuLOYiqdwcDNIvnsNwtMzMH+l+eCCqtZtxZ7sa4EmfhhMG5bXq4qsnROXJZtw2f8X/39o2xw0CrAbSBtMH4rQAygG4DuIYGYDyZtwqx+MO64Lo7rYmyrqeNyWSCjiQUWCQJBSYOGaAolEUQksZ/j/lxT4EMajYj22FjaSTgzjFxUU47W/JXVX9Bluz+1afyIAMIAdiN77DvFN679y31lR1DEZMscEQ0yeTO/HwUciqOeifBm2SsKXaiXwlgLBwDkilIBqBRDrJJRFI19EInJ8zakA9rnfVnuHv2ZvVvD2YLC0fPkBboHxvgdb4dqK9f6jZFnqi41zlsqVTPel8J/WTrobA0CbPuoDwpsmdgiRV4xzOC1/0xbCovxZQSRLsnjNt5oHyOC2ReCYYG/TCNBbEwywmbWTCIoBNdUrmMHDOQSP1H3s6J+ztaQFs6ZkDy/wc4NtyUU3Z54tKeC5PM3vNSCHNyOBwfZhAll9EkieR8MIBsXoNHCaArFEcO4RCLTwE1Ljx2RxXyBAHVK6phd7kxeXQAh/7zOPaMelFmFajJzLFQJDUsnGEXS0Xz03kE6P5gtG4OEK0A2sASfMRdnK993ulSH7w8IX7zRL9bSxmKoCBOjsS8GFYJqnQTxuMJBM08lszJQnahA4231SIV0MA7LEgLAvZ846ewpVRUua24ZOLgT6rGMtlEZ92be869veHLhHRMzbDqt8ji0Dr3A4PBzJ8euxwSzkdDxA8BWQIPv6phuVtGhh7FZFUObs3MQuSCFym/wtLROBEzJax87h6c23sGVBJQOL8AgxcDePu1YyjLtesVTBVK54v7ynZ41no2ZOfkvuGdvF4trov6Te3Uo9MSFvqb/L+7mhRfvTgR5E4HvSTMibgrJx/zJTMyOYZDgTA8uoGGXAe6h4Po9wVAFrmIvXkuqh5dDLOZYNH6hfjxcApeKuLWpio0Fjqw5r5Z3IjVok/500sjX6vcq3noRgBgjTMqzv+mRoC0UZV1Lqvoea7n74/1RI0Q02lFNoWNEzEQ8mAgomC2LGFS03AkQVBv4tHQVI7iglr4dYLH/+0c/mWBBB4GUpoZPOUxMBTAgmVlsDdUQhqaRNH8HLbvlTPJ5BRv4VX2KgMIDs0kCb1ZA7AZQO9G4wvDW97f0dnpZ5NmzagtkIgEEd6oAh9voGFxCXxuE6yCgAWSBQYnIi/XDpddhs0iQjdS8EQ0aCwDPJGw/durse6WIvhe6kRFvogkg1EiafyiVYWnbz3rXb6kx+e5xjv2Gz3Y0dJM2zo69Jatm5cZcaU2OLY3LQX6eItNxEBPBD4z8Nh982EnEZTnutB3Og45GkcsnIRBBcRSGgR/Ei83ViLmTaI78D8QTUmwSBLSpTAMbxwJ6CiocVBFiakrl7nXsi/mfpM8evJHaG+maOm4eZlhrJUS0qazgReqRy7pf2m21GJ5wxrOs3croq++CTUF2DNkzCmWkYoCvZenwFIazAJFeDwCJZyEf/9lxC54IBIdIAxhLYWYpiFtMFicVlyMxTAaTqLYq6DQLFL2jl+fv9L6LNtTs4+s67g4Ta9p2eM+DHDz5kMAWulsvVsYOn0ydeSX7ebhwprCi/d9jdVd6SaaKMKrqFCJjurKfFzo8iFDI3CLZiT8KvTBcSSuTOGyHsfJeAQBuwRTZRGEhfNAly3ErlASYRrH7fWF0MbjmF+bRfxhXUtOJCzB7pi8fSixcyXAvTwyDZD/KHFrayNGG3CVsbf3lx3yLYwlncwyMcn4J39A5nIMiteLU4ffw4sH34bmUZDF8bAIGZBMKZz3+UF1Axl5Ilaunou2NweQcyWMwqiO6NFevHduBD/61koUqwZ8qTFYDYYl69xc/xm/Ojme7AUAX/YMB8mHwwtsZlCez0RUf9UIZDb1T2TD7Mw1XDYOV0cHceTEcZzr60c0GoPLLEHt68UCJYpSiwx/PAy3xcRsMEiU6qi7pxrDFgHd+wZRKcpwOW1IFMgoX5yNfT84AN2bwNwc2XBkE16sEkYy/3HBbEI69Bv1/6OShBgs6xVqpJouXbWliEXifMPH6Lb9nXjt2AD8/iB4xQ/uT9fBtO42rJj0gYeKQWUKBZIZgUSchAkHB+XR+fpZ1K0qR82XGpDSKdRkGjw0jLzehYyQjjEQBGMpemVQU/WhdMna8PFGAAfRDIpreszPeK+dI6RFj8crG6k/sGaim6bT1lkCr0aw6623cFrIg3Pbv4Lt2In0Sz+BWZYw/5GHcO7kSeTuOAcqmDAcU1iZRSK1dhH+WAIuq4x01ySOn7wKq8xDCSeQwXOIgsFuE5Ef1zEcSbBcm1kYCGH48OFQZLqMzIR4pg6+100AQFLT6wwvZb/qjUJPhtDbdxGdZy9jwuHCn3yuDov//GGkiooQ278fwpnzcNTX45w/griqo9iWQRgBKFSoBEymDBGigWfAhDcOnjfBJAqwO3gElAgsAs+GYyphuq4sT7tWrboQOcUASjDTuPLT3mOEEKIx31dsh8/6vpRQ5pLahmzqG+sCSU6hbyqG8L6DqOkdQG1VBY6XFoFdHcKxB+6HDQYq51XC5fcjkIggpGnIJBzOKSpOBMMoFE2odliR0g1E0kl4lSTqc2VEdB2JRAKyxGHYaaDwWWk9u6/1eULatBs5eL3M0EOHDrHlTtPc8QH/t3ezLKNABLFMjUK2WnDF40X/+V4E+gdw6rV2pE8fR6aFYK5LxlMbmpBKxHC+qw8WnkADgUgMjMbTROQ4zLOKSKVVmCnDVFrFlVgK2SKPo74kJtIaGSlkYLNlcyJF1g4cOVX7xIP5u4t3BtJtbdMJTK5LGyFgLz+32l06GRp8Vyu3+uqX60u6DvCW4jJkZWdja8dujE8EkOm0YmFNBRbNK0F91WyokSlseOp7CHl8qJBERMNpFJl55PIEosCjVKAgzMBgSke+iYOZI0iCYKceR1mNDHu+HXmZZt0qUs0XDLU6ZW3buBhU2trAALBfl5n25maupaNDb//qwtaL85s2X41T2A7s0guq6/RF1RXEKguEUVC7oMFqtUOJRtHZ1Y09x48ilAhgWX4uIkocXk8cii8JNZyGR2dYbTOhiKfYF0zhziwJvVEdY5k6spfaWJ5V1q/60jSa1Lhb6pzEbsauBzcN3tXcDK7jw1nc0tFhtLaCtrR1tX3vO7N85T3HN8i5WGGnAW5iFOApB9mMdL8SoedHJlln3yAX1YOsptZB8tMuOMwiDBuHqsJMXAqGMDIaAqY0HJxKokbnkOQIelQdZwoMVNXbIFEzJ1ksnMmiofdC6J81NfbWrELbxmvR1G/asJIbWlr288rV756lLYN+s11FtO7iRLTqkieMkWAS4KHNm5dF66pdWjqZJGGvxq1z5ePsRADjsgaLyEATjB3ui5BQTIXDRFCcK+juXAn5LhPXc0nxBoLaL+qrrXfMLuSb/mzTlcGP/VfX3t7MtbS0G9PDqGl79Hb8MBiHu9BFqi+Nk9E0THfnlWRqVSUi3305honBiJZp4xnLlGh+hplYLdSwSBwfimiGd0rTrRYCJZIQ8txmWK3UcFjJ019/dvT7dy1BjktEOJ4Ntb0dBiGfoOVn7eCAZmx75zJ9bFuXSinwxqYqU0ayR3p71PkLlZdX65q25eSJycX2TNMKnTNhTqkdPGVqtsskpNJ6fGw8ITkzrMRlJzjR5ftxjptWlRRbGwmllfrZq0Nth6D9LicL9BoD2NYnM2rOX1GXvrAjupXngPtXiA/54/oDeQXyLKtVqDSbuE7fVOyRE6cVec5s66L8HPPjL7z24uL1S1vcRSWOh55/I7zlhu+zz2xU2d78wZbtrx9wrH9io2v7k82QPuJy9NPMhT7xXLB5Btz19Qc+2jo9XqPNH7wE+dD+9z8IvgaMfNpJ2v8L+1/F7BQpZrJq3wAAAABJRU5ErkJggg==" alt="硅基野人"><strong>© 2026 硅基野人</strong><span class="gjyr-copy-long">· 原创实战作品 · 仅供个人学习体验，未经授权禁止去标商用</span><span class="gjyr-copy-short">· 禁商用</span></span><span class="gjyr-links"><a class="gjyr-lnk" href="https://guijiyeren.com/" target="_blank" rel="noopener noreferrer">官网主页 ↗</a><a class="gjyr-lnk" href="https://guijiyeren.feishu.cn/wiki/LJ5UwgCwziAVUpkqYKTcTsbXnwg" target="_blank" rel="noopener noreferrer">飞书知识库 ↗</a></span></div>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>视频同款互动网页成品体验馆 · 硅基野人</title>
+  <title>视频同款互动网页成品体验馆（全 40 款） · 硅基野人</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -11,55 +11,99 @@
       background: #F6F3EC;
       color: #18181B;
       line-height: 1.65;
-      padding: 28px 16px 60px;
+      padding: 24px 16px 40px;
     }
-    .wrap { max-width: 960px; margin: 0 auto; }
+    .wrap { max-width: 1040px; margin: 0 auto; }
     .top {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 22px; font-size: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 16px;
+      margin-bottom: 18px; font-size: 14px;
     }
     .top a { color: #B41E1E; text-decoration: none; font-weight: 700; }
+    .top a:hover { text-decoration: underline; }
     .hero {
       background: #FFFFFF; border: 1px solid #E3DDD2; border-top: 4px solid #B41E1E;
-      border-radius: 12px; padding: 26px 24px; margin-bottom: 24px;
+      border-radius: 14px; padding: 24px 24px 20px; margin-bottom: 18px;
       box-shadow: 0 6px 20px rgba(24,24,27,0.06);
     }
-    .hero h1 { font-size: 26px; margin-bottom: 8px; line-height: 1.35; }
-    .hero p { color: #52525B; font-size: 15.5px; }
+    .hero h1 { font-size: 24px; margin-bottom: 8px; line-height: 1.35; }
+    .hero p { color: #52525B; font-size: 14.5px; margin-bottom: 14px; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab {
+      border: 1px solid #DDD6C8; background: #FAF8F3; color: #3F3F46;
+      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all .15s;
+    }
+    .tab:hover { border-color: #B41E1E; color: #B41E1E; }
+    .tab.active { background: #B41E1E; border-color: #B41E1E; color: #FFFFFF; }
+    .search {
+      flex: 1 1 200px; max-width: 280px; min-width: 160px;
+      border: 1px solid #DDD6C8; border-radius: 999px; padding: 7px 14px;
+      font-size: 13.5px; background: #FAF8F3; color: #18181B; outline: none;
+    }
+    .search:focus { border-color: #B41E1E; background: #FFFFFF; }
+    .count-tip { font-size: 13px; color: #71717A; margin: 0 0 12px 2px; }
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 15px;
     }
     .card {
       display: flex; flex-direction: column; justify-content: space-between;
       background: #FFFFFF; border: 1px solid #E3DDD2; border-radius: 12px;
-      padding: 20px; text-decoration: none; color: inherit;
+      padding: 18px 20px; text-decoration: none; color: inherit;
       transition: transform .15s, box-shadow .15s, border-color .15s;
     }
+    .card.hidden { display: none; }
     .card:hover {
       transform: translateY(-2px); border-color: #B41E1E;
       box-shadow: 0 10px 24px rgba(180,30,30,0.10);
     }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .badge {
-      font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
-      background: #F3EFE6; color: #52525B;
+      font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 99px;
+      background: #F3EFE6; color: #52525B; white-space: nowrap;
     }
     .badge.hot { background: #FDF2F2; color: #B41E1E; }
-    .sz { font-size: 12px; color: #71717A; }
-    .card h3 { font-size: 17.5px; margin-bottom: 8px; color: #18181B; line-height: 1.4; }
-    .card p { font-size: 14px; color: #52525B; margin-bottom: 14px; flex: 1; }
-    .go { font-size: 14px; font-weight: 800; color: #B41E1E; }
+    .badge.mini { background: #EFF6FF; color: #1D4ED8; }
+    .sz { font-size: 12px; color: #71717A; white-space: nowrap; }
+    .card h3 { font-size: 16.5px; margin-bottom: 7px; color: #18181B; line-height: 1.4; }
+    .card p { font-size: 13.5px; color: #52525B; margin-bottom: 14px; flex: 1; }
+    .go { font-size: 13.5px; font-weight: 800; color: #B41E1E; }
     .cta {
       margin-top: 28px; background: #FFFDF5; border: 1.5px dashed #B41E1E;
-      border-radius: 12px; padding: 22px; text-align: center;
+      border-radius: 12px; padding: 22px 20px; text-align: center;
     }
-    .cta h2 { font-size: 19px; margin-bottom: 8px; color: #18181B; }
-    .cta p { font-size: 14.5px; color: #52525B; margin-bottom: 14px; }
+    .cta h2 { font-size: 18.5px; margin-bottom: 8px; color: #18181B; }
+    .cta p { font-size: 14px; color: #52525B; margin-bottom: 14px; }
+    .cta-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .cta a {
       display: inline-block; background: #B41E1E; color: #FFFFFF;
-      text-decoration: none; font-weight: 800; padding: 11px 24px;
-      border-radius: 8px; font-size: 15px;
+      text-decoration: none; font-weight: 800; padding: 10px 22px;
+      border-radius: 8px; font-size: 14.5px;
+    }
+    .cta a.sec {
+      background: #FFFFFF; color: #B41E1E; border: 1.5px solid #B41E1E;
+    }
+    .brand-foot {
+      margin-top: 26px; padding: 16px 12px 4px; border-top: 1px solid #E3DDD2;
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px;
+      font-size: 12.5px; color: #52525B; text-align: center;
+    }
+    .brand-foot img { width: 20px; height: 20px; border-radius: 50%; vertical-align: middle; }
+    .brand-foot strong { color: #18181B; }
+    .brand-foot a {
+      display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: rgba(180,30,30,0.08); color: #B41E1E; border: 1px solid rgba(180,30,30,0.25); text-decoration: none;
+    }
+    .brand-foot a:hover { background: #B41E1E; color: #FFFFFF; }
+    @media (max-width: 640px) {
+      body { padding: 16px 12px 32px; }
+      .hero { padding: 18px 16px; }
+      .hero h1 { font-size: 20px; }
+      .grid { grid-template-columns: 1fr; }
+      .search { max-width: 100%; }
     }
   </style>
 </head>
@@ -67,119 +111,428 @@
   <div class="wrap">
     <div class="top">
       <a href="../">← 返回硅基野人官网</a>
-      <a href="https://guijiyeren.feishu.cn/wiki/XdPUw8iY2icAYYkQMFtc4CpInbf" target="_blank" rel="noopener">查看完整实战总仓说明 →</a>
+      <a href="https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj" target="_blank" rel="noopener">去飞书下载离线源码与 80 款技能 →</a>
     </div>
     <section class="hero">
-      <h1>硅基野人 · 视频同款互动网页成品体验馆（共 11 款）</h1>
-      <p>以下均为我用 AI 一句话真机实产并校验过的单文件互动网页成品，全部免费免登录直接在线试玩（电脑与手机均适配）。</p>
+      <h1>硅基野人 · 视频同款互动网页成品体验馆（全 40 款）</h1>
+      <p>以下均为我用 AI 真机实产并全量离线校验过的单文件互动网页成品（含 27 款视频同款主成品＋13 款互动算账自测小工具），全部免费免登录直接在线试玩，电脑与手机均已适配。</p>
+      <div class="toolbar">
+        <div class="tabs" id="catTabs">
+          <button type="button" class="tab active" data-cat="all">全部（40）</button>
+          <button type="button" class="tab" data-cat="3d">3D 与小游戏（14）</button>
+          <button type="button" class="tab" data-cat="biz">效率与算账工具（13）</button>
+          <button type="button" class="tab" data-cat="mini">13 款精选小工具（13）</button>
+        </div>
+        <input type="search" class="search" id="searchBox" placeholder="搜编号或关键词，如 泡泡堂 / 退休 / 电商…">
+      </div>
     </section>
-    <section class="grid">
-      
-    <a class="card" href="./53-ecom-profit.html" target="_blank" rel="noopener">
+    <div class="count-tip" id="countTip">当前展示 40 款成品（按最新编号倒序排列）</div>
+    <section class="grid" id="cardGrid">
+    <a class="card" data-cat="biz" data-kw="77 打工人提前退休模拟器 拖 4 个滑块实时推演双轨复利曲线与风险压力测试，算清提前收工底气。" href="./77-fire-simulator.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">最新成品</span>
+        <span class="sz">63 KB · 免登录直玩</span>
+      </div>
+      <h3>77｜打工人提前退休模拟器</h3>
+      <p>拖 4 个滑块实时推演双轨复利曲线与风险压力测试，算清提前收工底气。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="76 3D 上帝造岛沙盒·野人荒岛 鼠标抬山挖海实时变雪山森林，一键切换日出极光、盖灯塔导出纪念海报。" href="./76-3d-island-sandbox.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">最新成品</span>
+        <span class="sz">74 KB · 免登录直玩</span>
+      </div>
+      <h3>76｜3D 上帝造岛沙盒·野人荒岛</h3>
+      <p>鼠标抬山挖海实时变雪山森林，一键切换日出极光、盖灯塔导出纪念海报。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="75 按空格秒变报表·野人解压馆 赛博木鱼＋无限泡泡纸解压，按一下空格键瞬间切回仿真业务报表。" href="./75-boss-key-relax.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">最新成品</span>
+        <span class="sz">75 KB · 免登录直玩</span>
+      </div>
+      <h3>75｜按空格秒变报表·野人解压馆</h3>
+      <p>赛博木鱼＋无限泡泡纸解压，按一下空格键瞬间切回仿真业务报表。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="74 3D 小机器人核心爆炸拆解展厅 把蓝眼小机器人做成 3D 交互拆解展厅，三材质秒切＋逐件核心解说。" href="./74-3d-bot-exploded.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">最新成品</span>
+        <span class="sz">66 KB · 免登录直玩</span>
+      </div>
+      <h3>74｜3D 小机器人核心爆炸拆解展厅</h3>
+      <p>把蓝眼小机器人做成 3D 交互拆解展厅，三材质秒切＋逐件核心解说。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="73 3D 街机球馆·乒羽网三合一 乒乓、羽毛球、网球三套独立 3D 物理手感一键切换，打开网页直接开打。" href="./73-3d-arcade-sports.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">最新成品</span>
+        <span class="sz">110 KB · 免登录直玩</span>
+      </div>
+      <h3>73｜3D 街机球馆·乒羽网三合一</h3>
+      <p>乒乓、羽毛球、网球三套独立 3D 物理手感一键切换，打开网页直接开打。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="72 硅基野人版经典泡泡堂 野人与小机器人双人对战泡泡堂街机，带跑鞋水瓶道具与手机虚拟摇杆。" href="./72-bomberman.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">最新成品</span>
+        <span class="sz">112 KB · 免登录直玩</span>
+      </div>
+      <h3>72｜硅基野人版经典泡泡堂</h3>
+      <p>野人与小机器人双人对战泡泡堂街机，带跑鞋水瓶道具与手机虚拟摇杆。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="71 新手 7 天 AI 实操打卡表与派活模板 配套新手 7 天路线：本机自动存进度打卡＋三套常用 AI 派活指令一键复制。" href="./71-day7-checklist.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">新手必拿</span>
+        <span class="sz">15 KB · 免登录直玩</span>
+      </div>
+      <h3>71｜新手 7 天 AI 实操打卡表与派活模板</h3>
+      <p>配套新手 7 天路线：本机自动存进度打卡＋三套常用 AI 派活指令一键复制。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="70 2027 年会 3D 粒子抽奖大屏 黑金 3D 粒子旋转星云抽奖大屏，支持自定义名单与一键切换跨年邀请函。" href="./70-2027-lottery.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">最新成品</span>
+        <span class="sz">102 KB · 免登录直玩</span>
+      </div>
+      <h3>70｜2027 年会 3D 粒子抽奖大屏</h3>
+      <p>黑金 3D 粒子旋转星云抽奖大屏，支持自定义名单与一键切换跨年邀请函。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="69 人生指南 3D 太阳系星云（开源二开版） 11 套 3D 星云皮肤＋774 张插画＋3D 小机器人导航＋767 条全库检索与打勾进度环。" href="../rensheng/graph.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">开源二开</span>
+        <span class="sz">774 张插画 · 3D 满血直玩</span>
+      </div>
+      <h3>69｜人生指南 3D 太阳系星云（开源二开版）</h3>
+      <p>11 套 3D 星云皮肤＋774 张插画＋3D 小机器人导航＋767 条全库检索与打勾进度环。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="68 家庭闯关学习机 游戏化闯关式知识复习与打卡练习网页，电脑手机即开即练。" href="./68-study-quest.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">实战成品</span>
+        <span class="sz">141 KB · 免登录直玩</span>
+      </div>
+      <h3>68｜家庭闯关学习机</h3>
+      <p>游戏化闯关式知识复习与打卡练习网页，电脑手机即开即练。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="67 星云资产复盘台 用星云交互图谱梳理个人内容资产与业务进度的可视化复盘看板。" href="./67-nebula-assets.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">实战成品</span>
+        <span class="sz">127 KB · 免登录直玩</span>
+      </div>
+      <h3>67｜星云资产复盘台</h3>
+      <p>用星云交互图谱梳理个人内容资产与业务进度的可视化复盘看板。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="66 个人 AI 中控台 单人指挥多 AI 员工协作任务与日常进度的可视化总控面板。" href="./66-ai-hub.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">实战成品</span>
+        <span class="sz">101 KB · 免登录直玩</span>
+      </div>
+      <h3>66｜个人 AI 中控台</h3>
+      <p>单人指挥多 AI 员工协作任务与日常进度的可视化总控面板。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="65 电商选品上架台 电商差评选品评估、全口径利润核算与上架前合规排查四步工作台。" href="./65-ecom-scout.html" target="_blank" rel="noopener">
       <div class="card-top">
         <span class="badge hot">抖音已发</span>
-        <span class="sz">68 KB · 免登录直玩</span>
+        <span class="sz">120 KB · 免登录直玩</span>
       </div>
-      <h3>53｜电商盈利指挥舱（算账神器）</h3>
-      <p>拉动退货率滑块秒算毛利、投产比与盈亏红线，支持 3 款备选品横向对比。</p>
+      <h3>65｜电商选品上架台</h3>
+      <p>电商差评选品评估、全口径利润核算与上架前合规排查四步工作台。</p>
       <div class="go">点击直接在线体验 →</div>
     </a>
-    <a class="card" href="./54-startup-arcade.html" target="_blank" rel="noopener">
+    <a class="card" data-cat="3d" data-kw="64 赛博视频剪辑控制台 5 轨波形时间轴、40 个动效积木、6 规则自动质检修复与 390px 手机审片。" href="./64-cyber-editor.html" target="_blank" rel="noopener">
       <div class="card-top">
         <span class="badge hot">抖音已发</span>
-        <span class="sz">86 KB · 免登录直玩</span>
-      </div>
-      <h3>54｜创业避坑像素街机</h3>
-      <p>把 10 年创业真实踩坑做成可玩复古像素闯关街机，边玩边排创业雷。</p>
-      <div class="go">点击直接在线体验 →</div>
-    </a>
-    <a class="card" href="./55-web-3d-lab.html" target="_blank" rel="noopener">
-      <div class="card-top">
-        <span class="badge hot">抖音已发</span>
-        <span class="sz">79 KB · 免登录直玩</span>
-      </div>
-      <h3>55｜AI 做网页 3D 原理拆解仪</h3>
-      <p>交互式拆解一句话变网页的 HTML / CSS / JS 三层底层原理，一眼看懂。</p>
-      <div class="go">点击直接在线体验 →</div>
-    </a>
-    <a class="card" href="./56a-metronome.html" target="_blank" rel="noopener">
-      <div class="card-top">
-        <span class="badge">硬核实测</span>
-        <span class="sz">39 KB · 免登录直玩</span>
-      </div>
-      <h3>56A｜硬核极客节拍器</h3>
-      <p>三连压力实测成品之一：真实音频引擎实时打拍、变速与重音可视化。</p>
-      <div class="go">点击直接在线体验 →</div>
-    </a>
-    <a class="card" href="./56b-promo-wall.html" target="_blank" rel="noopener">
-      <div class="card-top">
-        <span class="badge">硬核实测</span>
-        <span class="sz">36 KB · 免登录直玩</span>
-      </div>
-      <h3>56B｜电商大促作战大屏</h3>
-      <p>三连压力实测成品之二：模拟大促实时成交、转化与异常监控大屏。</p>
-      <div class="go">点击直接在线体验 →</div>
-    </a>
-    <a class="card" href="./59-shop-pos.html" target="_blank" rel="noopener">
-      <div class="card-top">
-        <span class="badge">实战成品</span>
-        <span class="sz">85 KB · 免登录直玩</span>
-      </div>
-      <h3>59｜实体店点单＋后厨看板系统</h3>
-      <p>支持点单找零小票、后厨 KDS 超时提醒与导出 CSV，手机电脑都能点。</p>
-      <div class="go">点击直接在线体验 →</div>
-    </a>
-    <a class="card" href="./60-3d-home-decor.html" target="_blank" rel="noopener">
-      <div class="card-top">
-        <span class="badge">实战成品</span>
-        <span class="sz">81 KB · 免登录直玩</span>
-      </div>
-      <h3>60｜3D 户型装修模拟器</h3>
-      <p>3 套户型自由摆家具、红框防碰撞、预算超支实时红警与明细导出。</p>
-      <div class="go">点击直接在线体验 →</div>
-    </a>
-    <a class="card" href="./61-pitch-deck.html" target="_blank" rel="noopener">
-      <div class="card-top">
-        <span class="badge">实战成品</span>
-        <span class="sz">98 KB · 免登录直玩</span>
-      </div>
-      <h3>61｜交互式方案书生成器</h3>
-      <p>3 套皮肤与模板、互动档位报价曲线、案例筛选与沉浸式全屏演示。</p>
-      <div class="go">点击直接在线体验 →</div>
-    </a>
-    <a class="card" href="./62-lease-radar.html" target="_blank" rel="noopener">
-      <div class="card-top">
-        <span class="badge">实战成品</span>
-        <span class="sz">65 KB · 免登录直玩</span>
-      </div>
-      <h3>62｜租房合同避坑排雷台</h3>
-      <p>红绿对照逐条排雷霸王条款，附礼貌谈判沟通话术模板直接套用。</p>
-      <div class="go">点击直接在线体验 →</div>
-    </a>
-    <a class="card" href="./63-3d-shop-sim.html" target="_blank" rel="noopener">
-      <div class="card-top">
-        <span class="badge">实战成品</span>
-        <span class="sz">77 KB · 免登录直玩</span>
-      </div>
-      <h3>63｜3D 微缩开店 30 天模拟器</h3>
-      <p>30 天街角小店经营模拟：灯笼伞座升级、夜雨天气、探店博主事件与战报卡。</p>
-      <div class="go">点击直接在线体验 →</div>
-    </a>
-    <a class="card" href="./64-cyber-editor.html" target="_blank" rel="noopener">
-      <div class="card-top">
-        <span class="badge">实战成品</span>
-        <span class="sz">125 KB · 免登录直玩</span>
+        <span class="sz">142 KB · 免登录直玩</span>
       </div>
       <h3>64｜赛博视频剪辑控制台</h3>
       <p>5 轨波形时间轴、40 个动效积木、6 规则自动质检修复与 390px 手机审片。</p>
       <div class="go">点击直接在线体验 →</div>
     </a>
+    <a class="card" data-cat="3d" data-kw="63 3D 微缩开店 30 天模拟器 30 天街角小店经营模拟：灯笼伞座升级、夜雨天气、探店博主事件与战报卡。" href="./63-3d-shop-sim.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">实战成品</span>
+        <span class="sz">93 KB · 免登录直玩</span>
+      </div>
+      <h3>63｜3D 微缩开店 30 天模拟器</h3>
+      <p>30 天街角小店经营模拟：灯笼伞座升级、夜雨天气、探店博主事件与战报卡。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="62 租房合同避坑排雷台 红绿对照逐条排雷霸王条款，附礼貌谈判沟通话术模板直接套用。" href="./62-lease-radar.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">实战成品</span>
+        <span class="sz">74 KB · 免登录直玩</span>
+      </div>
+      <h3>62｜租房合同避坑排雷台</h3>
+      <p>红绿对照逐条排雷霸王条款，附礼貌谈判沟通话术模板直接套用。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="61 交互式方案书生成器 3 套皮肤与模板、互动档位报价曲线、案例筛选与沉浸式全屏演示。" href="./61-pitch-deck.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">实战成品</span>
+        <span class="sz">113 KB · 免登录直玩</span>
+      </div>
+      <h3>61｜交互式方案书生成器</h3>
+      <p>3 套皮肤与模板、互动档位报价曲线、案例筛选与沉浸式全屏演示。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="60 3D 户型装修模拟器 3 套户型自由摆家具、红框防碰撞、预算超支实时红警与明细导出。" href="./60-3d-home-decor.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">实战成品</span>
+        <span class="sz">97 KB · 免登录直玩</span>
+      </div>
+      <h3>60｜3D 户型装修模拟器</h3>
+      <p>3 套户型自由摆家具、红框防碰撞、预算超支实时红警与明细导出。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="59 实体店点单＋后厨看板系统 支持点单找零小票、后厨 KDS 超时提醒与导出 CSV，手机电脑都能点。" href="./59-shop-pos.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">实战成品</span>
+        <span class="sz">100 KB · 免登录直玩</span>
+      </div>
+      <h3>59｜实体店点单＋后厨看板系统</h3>
+      <p>支持点单找零小票、后厨 KDS 超时提醒与导出 CSV，手机电脑都能点。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="56C 重力物理画板 三连压力实测第 3 弹：点击抛霓虹积木，实时调节重力方向与物理弹性。" href="./56c-gravity-canvas.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">硬核实测</span>
+        <span class="sz">33 KB · 免登录直玩</span>
+      </div>
+      <h3>56C｜重力物理画板</h3>
+      <p>三连压力实测第 3 弹：点击抛霓虹积木，实时调节重力方向与物理弹性。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="56B 电商大促作战大屏 三连压力实测第 2 弹：模拟大促实时成交、转化与投产比异常监控大屏。" href="./56b-promo-wall.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">硬核实测</span>
+        <span class="sz">51 KB · 免登录直玩</span>
+      </div>
+      <h3>56B｜电商大促作战大屏</h3>
+      <p>三连压力实测第 2 弹：模拟大促实时成交、转化与投产比异常监控大屏。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="56A 硬核极客节拍器 三连压力实测第 1 弹：真实音频引擎实时打拍、机械摆锤与重音可视化。" href="./56a-metronome.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">硬核实测</span>
+        <span class="sz">54 KB · 免登录直玩</span>
+      </div>
+      <h3>56A｜硬核极客节拍器</h3>
+      <p>三连压力实测第 1 弹：真实音频引擎实时打拍、机械摆锤与重音可视化。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="55 AI 做网页 3D 原理拆解仪 交互式 3D 分层拆解一句话变网页的骨架、样式与交互底层原理，一眼看懂。" href="./55-web-3d-lab.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">抖音已发</span>
+        <span class="sz">94 KB · 免登录直玩</span>
+      </div>
+      <h3>55｜AI 做网页 3D 原理拆解仪</h3>
+      <p>交互式 3D 分层拆解一句话变网页的骨架、样式与交互底层原理，一眼看懂。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="3d" data-kw="54 创业避坑像素街机 把 10 年创业真实踩坑做成可玩复古像素闯关街机，边玩边排创业大雷。" href="./54-startup-arcade.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">抖音已发</span>
+        <span class="sz">101 KB · 免登录直玩</span>
+      </div>
+      <h3>54｜创业避坑像素街机</h3>
+      <p>把 10 年创业真实踩坑做成可玩复古像素闯关街机，边玩边排创业大雷。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="53 电商盈利指挥舱（算账神器） 拉动退货率滑块秒算毛利、投产比与盈亏红线，支持多款备选品横向对比。" href="./53-ecom-profit.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge hot">抖音已发</span>
+        <span class="sz">83 KB · 免登录直玩</span>
+      </div>
+      <h3>53｜电商盈利指挥舱（算账神器）</h3>
+      <p>拉动退货率滑块秒算毛利、投产比与盈亏红线，支持多款备选品横向对比。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="43 207 条 AI 落地速查表 收录 207 条普通人可落地的 AI 实操场景，按行业与关键词秒查。" href="./43-ai-207-cases.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">干货速查</span>
+        <span class="sz">103 KB · 免登录直玩</span>
+      </div>
+      <h3>43｜207 条 AI 落地速查表</h3>
+      <p>收录 207 条普通人可落地的 AI 实操场景，按行业与关键词秒查。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="biz" data-kw="39 一句话做商业官网（完整落地页） 一句话让 AI 生成的高颜值商业品牌官网完整实产页（全高清配图离线版）。" href="./39-ai-brand-site.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge">实战成品</span>
+        <span class="sz">1.8 MB · 免登录直玩</span>
+      </div>
+      <h3>39｜一句话做商业官网（完整落地页）</h3>
+      <p>一句话让 AI 生成的高颜值商业品牌官网完整实产页（全高清配图离线版）。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具09 高性价比人生星云图谱 767 条高性价比人生法则交互星云检索与分类浏览。" href="./mini/09-life-nebula.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">156 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具09｜高性价比人生星云图谱</h3>
+      <p>767 条高性价比人生法则交互星云检索与分类浏览。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具10 AI自媒体成本算账器 算清配音、生图、剪辑单条成本与回本播放门槛。" href="./mini/10-media-cost.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">17 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具10｜AI自媒体成本算账器</h3>
+      <p>算清配音、生图、剪辑单条成本与回本播放门槛。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具11 电商投流ROI保本算账 结合退货率与毛利秒算保本投产比与亏损曲线。" href="./mini/11-ecom-roi.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">18 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具11｜电商投流ROI保本算账</h3>
+      <p>结合退货率与毛利秒算保本投产比与亏损曲线。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具12 电商满减防亏定价器 叠满减和优惠券前先算底价与 15% 净利安全标价。" href="./mini/12-promo-price.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">17 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具12｜电商满减防亏定价器</h3>
+      <p>叠满减和优惠券前先算底价与 15% 净利安全标价。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具13 老板时间黑洞自测表 盘清每天被琐事吞掉的时间，找出最该交给 AI 的环节。" href="./mini/13-time-audit.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">16 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具13｜老板时间黑洞自测表</h3>
+      <p>盘清每天被琐事吞掉的时间，找出最该交给 AI 的环节。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具14 福格15秒微习惯配方 把难坚持的大目标拆成 15 秒就能启动的微习惯配方。" href="./mini/14-tiny-habits.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">17 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具14｜福格15秒微习惯配方</h3>
+      <p>把难坚持的大目标拆成 15 秒就能启动的微习惯配方。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具15 AI变现九步阶段自测 测出你当前处在 AI 变现 9 步里的哪一关与下一步动作。" href="./mini/15-ai-stage.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">19 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具15｜AI变现九步阶段自测</h3>
+      <p>测出你当前处在 AI 变现 9 步里的哪一关与下一步动作。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具16 未来十年25项技能盘 25 项高杠杆能力雷达盘点，看清长板与补课顺序。" href="./mini/16-future-skills.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">17 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具16｜未来十年25项技能盘</h3>
+      <p>25 项高杠杆能力雷达盘点，看清长板与补课顺序。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具17 个人复利四能力评估 从表达、交付、系统、杠杆四维评估个人复利增速。" href="./mini/17-compound-ability.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">16 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具17｜个人复利四能力评估</h3>
+      <p>从表达、交付、系统、杠杆四维评估个人复利增速。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具18 亲密关系依恋自测仪 趣味互动自测依恋倾向与沟通相处避坑提醒。" href="./mini/18-attachment-test.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">19 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具18｜亲密关系依恋自测仪</h3>
+      <p>趣味互动自测依恋倾向与沟通相处避坑提醒。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具19 讨好型人格边界自测 测测你的心理边界感，附日常礼貌拒绝话术建议。" href="./mini/19-boundary-test.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">16 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具19｜讨好型人格边界自测</h3>
+      <p>测测你的心理边界感，附日常礼貌拒绝话术建议。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具20 散户投资防亏模拟器 对比追涨杀跌与纪律定投 100 天走势，直观排坑。" href="./mini/20-investor-sim.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">17 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具20｜散户投资防亏模拟器</h3>
+      <p>对比追涨杀跌与纪律定投 100 天走势，直观排坑。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
+    <a class="card" data-cat="mini" data-kw="小工具21 宇宙138亿年压缩历 把宇宙 138 亿年压缩成一年 365 天，感受时间尺度。" href="./mini/21-cosmic-calendar.html" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="badge mini">互动小工具</span>
+        <span class="sz">18 KB · 免登录直玩</span>
+      </div>
+      <h3>小工具21｜宇宙138亿年压缩历</h3>
+      <p>把宇宙 138 亿年压缩成一年 365 天，感受时间尺度。</p>
+      <div class="go">点击直接在线体验 →</div>
+    </a>
     </section>
     <section class="cta">
-      <h2>想拿走这些成品背后的完整提示词、避坑清单与 113+ 页全套实战总仓？</h2>
-      <p>包含电商全自动化、自媒体全自动、个人 AI 工作台、AI 穿搭四大业务线全部复盘与弹药包。</p>
-      <a href="https://guijiyeren.feishu.cn/wiki/XdPUw8iY2icAYYkQMFtc4CpInbf" target="_blank" rel="noopener">查看完整总仓与创始早鸟说明 →</a>
+      <h2>想拿走这些成品背后的完整提示词、实战复盘与离线源码包？</h2>
+      <p>免费离线单文件全部放在飞书公开库《02｜视频同款成品》；四大业务线完整实战复盘与持续更新总仓见实战进阶说明。</p>
+      <div class="cta-btns">
+        <a href="https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj" target="_blank" rel="noopener">去飞书免费下源码 →</a>
+        <a class="sec" href="https://guijiyeren.feishu.cn/wiki/NwGJwGp7DiD4pCkAsCWcgqWtnb5" target="_blank" rel="noopener">查看实战进阶说明 →</a>
+      </div>
     </section>
+    <footer class="brand-foot">
+      <img src="data:image/png;base64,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" alt="硅基野人">
+      <span><strong>© 2026 硅基野人</strong> · 原创实战作品 · 仅供个人学习体验，未经授权禁止去标商用</span>
+      <a href="https://guijiyeren.com/" target="_blank" rel="noopener noreferrer">官网主页 ↗</a>
+      <a href="https://guijiyeren.feishu.cn/wiki/LJ5UwgCwziAVUpkqYKTcTsbXnwg" target="_blank" rel="noopener noreferrer">飞书知识库 ↗</a>
+    </footer>
   </div>
+  <script>
+    (function() {
+      var curCat = 'all';
+      var tabs = document.querySelectorAll('#catTabs .tab');
+      var cards = document.querySelectorAll('#cardGrid .card');
+      var box = document.getElementById('searchBox');
+      var tip = document.getElementById('countTip');
+      function apply() {
+        var kw = (box.value || '').trim().toLowerCase();
+        var shown = 0;
+        cards.forEach(function(c) {
+          var okCat = (curCat === 'all' || c.getAttribute('data-cat') === curCat);
+          var okKw = (!kw || (c.getAttribute('data-kw') || '').toLowerCase().indexOf(kw) !== -1);
+          var vis = okCat && okKw;
+          c.classList.toggle('hidden', !vis);
+          if (vis) shown++;
+        });
+        tip.textContent = '当前展示 ' + shown + ' 款成品' + (kw ? '（关键词：' + box.value.trim() + '）' : '（按最新编号倒序排列）');
+      }
+      tabs.forEach(function(b) {
+        b.addEventListener('click', function() {
+          tabs.forEach(function(x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          curCat = b.getAttribute('data-cat');
+          apply();
+        });
+      });
+      box.addEventListener('input', apply);
+    })();
+  </script>
 </body>
 </html>

@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>2027 黑金粒子年会抽奖大屏 终版</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#000}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Heiti SC",sans-serif;
+    color:#e9d9ab;-webkit-font-smoothing:antialiased;user-select:none;
+  }
+  #stage{position:fixed;inset:0;overflow:hidden;background:#000}
+  #scene{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+
+  /* 斜向防盗水印 */
+  #watermark{position:absolute;inset:-10%;pointer-events:none;z-index:4;opacity:.035;background-repeat:repeat}
+
+  /* 左上角品牌 */
+  #brand{position:fixed;top:clamp(10px,1.6vh,20px);left:clamp(10px,2vw,30px);
+    z-index:30;display:flex;align-items:center;gap:10px;pointer-events:none}
+  #brandMark{width:clamp(28px,2.6vw,44px);height:clamp(28px,2.6vw,44px);flex:0 0 auto;
+    filter:drop-shadow(0 0 10px rgba(224,178,74,.45))}
+  #brandText{line-height:1.2;white-space:nowrap}
+  #brandName{font-size:clamp(10px,.92vw,14px);letter-spacing:.14em;color:#e8c67c;font-weight:600}
+  #brandSub{font-size:clamp(7px,.6vw,10px);letter-spacing:.2em;color:rgba(205,176,110,.5);margin-top:4px}
+
+  /* 顶部工具区 */
+  #toolbar{position:fixed;top:clamp(10px,1.6vh,20px);right:clamp(8px,1.6vw,26px);
+    z-index:31;display:flex;align-items:center;gap:8px}
+  .seg{display:flex;border:1px solid rgba(224,178,74,.3);background:rgba(10,9,6,.6);border-radius:2px;overflow:hidden}
+  .seg button{
+    font-family:inherit;border:0;background:transparent;cursor:pointer;color:rgba(226,201,146,.66);
+    font-size:clamp(10px,.92vw,13px);letter-spacing:.1em;padding:7px clamp(8px,.9vw,14px);
+    transition:.22s;white-space:nowrap;
+  }
+  .seg button.on{color:#1b1204;background:linear-gradient(180deg,#f8e3ae,#dfb35c 60%,#c39437);font-weight:700}
+  .seg button:hover{color:#ffe8b8}
+  .seg button.on:hover{color:#1b1204}
+  #toolbar .ghostBtn{
+    font-family:inherit;cursor:pointer;border:1px solid rgba(224,178,74,.28);border-radius:2px;
+    background:rgba(10,9,6,.6);color:rgba(226,201,146,.72);
+    font-size:clamp(10px,.92vw,13px);letter-spacing:.1em;padding:7px clamp(8px,.9vw,14px);
+    transition:.22s;white-space:nowrap;
+  }
+  #toolbar .ghostBtn:hover{color:#ffe8b8;border-color:rgba(255,206,110,.65);box-shadow:0 0 16px rgba(224,178,74,.25)}
+
+  /* 标题 */
+  #titleWrap{position:fixed;top:clamp(8px,1.4vh,18px);left:50%;transform:translateX(-50%);
+    z-index:20;text-align:center;pointer-events:none;width:min(92vw,900px)}
+  #mainTitle{font-family:"Songti SC","SimSun","STSong",serif;font-weight:700;
+    font-size:clamp(19px,2.4vw,40px);letter-spacing:.15em;
+    background:linear-gradient(180deg,#fff8e4 0%,#f0d190 38%,#d9ab4c 66%,#8f6719 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 16px rgba(224,178,74,.42))}
+  #subTitle{margin-top:6px;font-size:clamp(8.5px,.74vw,12px);letter-spacing:.42em;
+    color:rgba(216,186,124,.6);padding-left:.42em}
+
+  /* 奖项档位 */
+  #tierBar{position:fixed;top:clamp(70px,10.2vh,116px);left:50%;transform:translateX(-50%);
+    z-index:21;display:flex;gap:clamp(5px,.9vw,14px);justify-content:center;flex-wrap:wrap;
+    width:min(94vw,860px);pointer-events:auto}
+  .tier{position:relative;display:flex;align-items:baseline;gap:5px;
+    padding:7px clamp(8px,1.06vw,18px);border:1px solid rgba(224,178,74,.28);
+    background:linear-gradient(180deg,rgba(28,23,12,.72),rgba(8,7,5,.66));
+    color:rgba(226,201,146,.72);border-radius:2px;cursor:pointer;
+    font-family:inherit;font-size:clamp(10.5px,.94vw,14px);letter-spacing:.12em;
+    transition:color .22s,border-color .22s,box-shadow .22s,background .22s,transform .18s}
+  .tier .tc{font-size:.78em;letter-spacing:.04em;color:rgba(255,224,160,.5)}
+  .tier:hover{color:#ffe8b8;border-color:rgba(255,206,110,.6);transform:translateY(-1px)}
+  .tier.on{color:#1b1204;border-color:#f3d68f;
+    background:linear-gradient(180deg,#f8e3ae,#dfb35c 55%,#c39437);
+    box-shadow:0 0 22px rgba(232,186,86,.55),0 0 46px rgba(232,186,86,.22)}
+  .tier.on .tc{color:rgba(46,30,4,.62)}
+  .tier[disabled]{cursor:not-allowed;opacity:.45;transform:none}
+
+  /* 底部主控 */
+  #controlBar{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(clamp(40px,5.4vh,58px) + env(safe-area-inset-bottom,0px));
+    z-index:21;display:flex;flex-direction:column;align-items:center;gap:9px;
+    pointer-events:none;width:min(94vw,540px)}
+  #mainBtn{pointer-events:auto;position:relative;overflow:hidden;
+    width:clamp(208px,20vw,320px);height:clamp(46px,5.2vh,62px);
+    border:1px solid rgba(255,232,178,.55);border-radius:2px;cursor:pointer;
+    font-family:inherit;font-weight:700;font-size:clamp(14px,1.28vw,20px);
+    letter-spacing:.32em;padding-left:.32em;color:#201605;
+    background:linear-gradient(180deg,#fff2cd 0%,#f2d494 30%,#dfb257 62%,#b98a2d 100%);
+    box-shadow:0 0 26px rgba(232,186,86,.45),0 10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6);
+    transition:transform .16s ease,box-shadow .25s ease,filter .25s ease}
+  #mainBtn::after{content:"";position:absolute;top:-40%;left:-60%;width:40%;height:180%;
+    background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0));
+    transform:rotate(18deg);animation:sweep 3.4s ease-in-out infinite}
+  @keyframes sweep{0%{left:-60%}55%{left:130%}100%{left:130%}}
+  #mainBtn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(255,205,110,.65),0 14px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7)}
+  #mainBtn:active{transform:translateY(1px) scale(.995)}
+  #mainBtn.rolling{color:#fff0c8;background:linear-gradient(180deg,#3a2410,#1b1006 60%,#0d0803);
+    border-color:rgba(255,206,110,.85);
+    box-shadow:0 0 34px rgba(255,180,70,.55),inset 0 0 26px rgba(255,180,70,.22);
+    animation:breathe 1.05s ease-in-out infinite}
+  @keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+  #hint{font-size:clamp(9.5px,.72vw,12px);letter-spacing:.14em;color:rgba(216,186,124,.55);
+    text-align:center;line-height:1.8;text-shadow:0 0 12px rgba(0,0,0,.85)}
+  #hint b{color:rgba(255,222,158,.9);font-weight:600}
+
+  /* 版权条 */
+  #copyrightBar{position:fixed;left:0;right:0;bottom:0;z-index:32;
+    padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));
+    text-align:center;font-size:clamp(8.5px,.7vw,12px);
+    letter-spacing:.05em;line-height:1.65;color:rgba(214,190,130,.48);
+    background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.74) 34%,rgba(4,4,4,.95));
+    border-top:1px solid rgba(224,178,74,.12)}
+
+  /* 抽奖模式容器 */
+  #lotteryView{position:fixed;inset:0;z-index:15;opacity:1;transition:opacity .4s ease;pointer-events:none}
+  #lotteryView.off{opacity:0;pointer-events:none}
+
+  /* 中奖大卡 */
+  #winnerLayer{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    padding:16px;opacity:0;pointer-events:none;transition:opacity .3s ease;
+    background:radial-gradient(ellipse at 50% 46%,rgba(46,33,8,.52),rgba(0,0,0,.86) 68%)}
+  #winnerLayer.show{opacity:1;pointer-events:auto}
+  #winnerCard{position:relative;width:min(940px,92vw);max-height:90vh;overflow:hidden;
+    padding:clamp(18px,3vh,40px) clamp(16px,3.4vw,54px) clamp(16px,2.6vh,30px);
+    background:linear-gradient(158deg,#100d07 0%,#1c1608 36%,#120e08 72%,#0a0805 100%);
+    border:1px solid rgba(224,178,74,.5);
+    box-shadow:0 0 60px rgba(224,178,74,.26),0 0 160px rgba(224,178,74,.14),inset 0 0 90px rgba(224,178,74,.07);
+    opacity:0;transform:translateY(26px) scale(.93);
+    transition:transform .52s cubic-bezier(.16,.9,.26,1),opacity .42s ease}
+  #winnerLayer.show #winnerCard{opacity:1;transform:none}
+  #winnerCard::before{content:"";position:absolute;inset:7px;border:1px solid rgba(224,178,74,.16);pointer-events:none}
+  .cn{position:absolute;width:clamp(18px,2vw,30px);height:clamp(18px,2vw,30px);border:2px solid rgba(246,214,144,.9);pointer-events:none}
+  .cn.tl{top:-1px;left:-1px;border-right:0;border-bottom:0}
+  .cn.tr{top:-1px;right:-1px;border-left:0;border-bottom:0}
+  .cn.bl{bottom:-1px;left:-1px;border-right:0;border-top:0}
+  .cn.br{bottom:-1px;right:-1px;border-left:0;border-top:0}
+  #cardShine{position:absolute;top:-30%;left:-40%;width:34%;height:160%;pointer-events:none;
+    background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,240,200,.15),rgba(255,240,200,0));
+    transform:rotate(16deg);animation:cardSweep 3.6s ease-in-out infinite}
+  @keyframes cardSweep{0%{left:-45%}60%{left:125%}100%{left:125%}}
+  .cardTop{text-align:center;font-size:clamp(9.5px,.8vw,12px);letter-spacing:.4em;
+    color:rgba(214,186,124,.62);padding-left:.4em}
+  #cardTier{margin-top:clamp(6px,1.1vh,14px);text-align:center;
+    font-family:"Songti SC","SimSun","STSong",serif;font-weight:700;
+    font-size:clamp(30px,4.9vw,68px);letter-spacing:.24em;padding-left:.24em;
+    background:linear-gradient(180deg,#fffaea 0%,#ffe9b4 32%,#ecbe60 62%,#a5761f 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 24px rgba(240,200,120,.55));line-height:1.2}
+  #cardDivider{display:flex;align-items:center;justify-content:center;gap:12px;margin:clamp(6px,1.2vh,14px) 0 0}
+  #cardDivider span{height:1px;width:min(26vw,170px);background:linear-gradient(90deg,rgba(224,178,74,0),rgba(224,178,74,.75))}
+  #cardDivider span:last-child{background:linear-gradient(90deg,rgba(224,178,74,.75),rgba(224,178,74,0))}
+  #cardDivider i{width:7px;height:7px;transform:rotate(45deg);background:#f3d68f;box-shadow:0 0 14px rgba(243,214,143,.9)}
+  #cardCount{margin-top:clamp(5px,.9vh,10px);text-align:center;
+    font-size:clamp(9.5px,.84vw,13px);letter-spacing:.22em;color:rgba(216,188,128,.66)}
+  #cardNames{display:flex;flex-wrap:wrap;justify-content:center;
+    gap:clamp(8px,1.5vh,20px) clamp(18px,3.2vw,52px);
+    margin:clamp(10px,2vh,24px) 0 clamp(12px,2.2vh,26px);
+    max-height:40vh;overflow:auto;scrollbar-width:none}
+  #cardNames::-webkit-scrollbar{display:none}
+  .winItem{display:flex;flex-direction:column;align-items:center;gap:5px;animation:nameIn .5s cubic-bezier(.2,.9,.3,1) both}
+  @keyframes nameIn{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+  .winName{font-family:"Songti SC","SimSun","STSong",serif;font-weight:700;
+    font-size:clamp(24px,3.2vw,46px);letter-spacing:.1em;line-height:1.12;
+    background:linear-gradient(180deg,#fffdf3 0%,#ffeec4 34%,#eec06a 66%,#ab7c22 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 18px rgba(240,205,125,.5))}
+  .winDept{font-size:clamp(9.5px,.9vw,12px);letter-spacing:.2em;color:rgba(214,190,130,.6)}
+  #cardNames[data-count="3"] .winName,#cardNames[data-count="5"] .winName{font-size:clamp(26px,3.9vw,54px)}
+  #cardNames[data-count="10"] .winName{font-size:clamp(19px,2.4vw,34px)}
+  .cardActions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .cardActions button{font-family:inherit;cursor:pointer;border-radius:2px;
+    padding:clamp(8px,1.2vh,12px) clamp(14px,1.8vw,28px);
+    font-size:clamp(11px,.95vw,13px);letter-spacing:.18em;
+    border:1px solid rgba(224,178,74,.36);background:rgba(16,13,8,.7);color:rgba(230,205,150,.86);
+    transition:.22s;white-space:nowrap}
+  .cardActions button:hover{border-color:rgba(255,212,120,.8);color:#ffeec4;box-shadow:0 0 20px rgba(224,178,74,.28)}
+  #againBtn{background:linear-gradient(180deg,#ffeec0,#e5ba63 55%,#bd8f31);color:#1e1403;border-color:#f6dda2;font-weight:700}
+  #againBtn:hover{color:#1e1403;box-shadow:0 0 26px rgba(240,200,120,.6)}
+
+  /* 抽屉 */
+  #drawerMask{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s}
+  #drawerMask.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,92vw);z-index:45;
+    background:linear-gradient(160deg,#0d0b07,#17130b 46%,#080706);
+    border-left:1px solid rgba(224,178,74,.3);box-shadow:-22px 0 60px rgba(0,0,0,.7);
+    transform:translateX(104%);transition:transform .38s cubic-bezier(.22,.9,.28,1);
+    display:flex;flex-direction:column}
+  .drawer.on{transform:none}
+  .drawerHead{display:flex;align-items:center;justify-content:space-between;
+    padding:16px 16px 12px;border-bottom:1px solid rgba(224,178,74,.16)}
+  .drawerHead h3{font-family:"Songti SC","SimSun",serif;font-size:16px;letter-spacing:.18em;
+    color:#f0d193;font-weight:700}
+  .xBtn{width:30px;height:30px;line-height:1;border:1px solid rgba(224,178,74,.3);
+    background:transparent;color:rgba(240,214,160,.8);border-radius:2px;cursor:pointer;
+    font-size:18px;font-family:inherit;transition:.2s}
+  .xBtn:hover{color:#fff0c8;border-color:rgba(255,212,120,.8)}
+  .drawerBody{padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;flex:1}
+  .dTip{font-size:11.5px;line-height:1.8;color:rgba(206,184,138,.6);letter-spacing:.04em;margin-bottom:10px}
+  #rosterInput{width:100%;height:min(40vh,300px);resize:vertical;padding:10px 12px;
+    background:rgba(0,0,0,.5);border:1px solid rgba(224,178,74,.25);color:#f1e0b6;
+    font-family:inherit;font-size:12.5px;line-height:1.85;outline:none;border-radius:2px}
+  #rosterInput:focus{border-color:rgba(255,206,110,.6)}
+  .dStats{display:flex;gap:18px;margin:12px 0;font-size:12px;color:rgba(214,190,130,.7);letter-spacing:.06em}
+  .dStats b{color:#f6d68f;font-size:14px;margin:0 2px}
+  .dActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .btnGold{font-family:inherit;cursor:pointer;border:1px solid #f6dda2;border-radius:2px;
+    background:linear-gradient(180deg,#ffeec0,#e5ba63 55%,#bd8f31);color:#1e1403;font-weight:700;
+    padding:9px 16px;font-size:12.5px;letter-spacing:.16em;transition:.2s}
+  .btnGold:hover{box-shadow:0 0 20px rgba(240,200,120,.55)}
+  .btnGhost{font-family:inherit;cursor:pointer;border:1px solid rgba(224,178,74,.3);border-radius:2px;
+    background:rgba(12,10,7,.7);color:rgba(230,205,150,.82);padding:9px 14px;
+    font-size:12.5px;letter-spacing:.12em;transition:.2s}
+  .btnGhost:hover{color:#ffeec4;border-color:rgba(255,212,120,.7)}
+  .wonList{display:flex;flex-direction:column;gap:8px}
+  .wonEmpty{text-align:center;padding:40px 0;font-size:12.5px;color:rgba(200,178,130,.4);letter-spacing:.16em}
+  .wonGroup{border:1px solid rgba(224,178,74,.16);background:rgba(255,214,130,.03);padding:10px 12px;border-radius:2px}
+  .wonGroup h4{font-size:12px;letter-spacing:.16em;color:#efce8c;margin-bottom:8px;font-weight:600}
+  .wonRow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    padding:5px 0;border-bottom:1px dashed rgba(224,178,74,.1);font-size:12.5px}
+  .wonRow:last-child{border-bottom:0}
+  .wonRow .wn{color:#f4e2b8;letter-spacing:.06em}
+  .wonRow .wd{color:rgba(200,178,130,.5);font-size:11px}
+
+  /* 提示条 */
+  #toast{position:fixed;left:50%;top:14%;transform:translate(-50%,-8px);z-index:70;
+    padding:10px 20px;background:rgba(10,9,6,.92);border:1px solid rgba(224,178,74,.5);
+    color:#f6e2b4;font-size:12.5px;letter-spacing:.1em;border-radius:2px;
+    opacity:0;pointer-events:none;transition:opacity .26s,transform .26s;
+    box-shadow:0 0 30px rgba(224,178,74,.2);max-width:86vw;text-align:center}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ===== 邀请函 ===== */
+  #inviteView{position:fixed;inset:0;z-index:16;opacity:0;pointer-events:none;
+    transition:opacity .45s ease;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+  #inviteView.on{opacity:1;pointer-events:auto}
+  .inviteScroll{max-width:1180px;margin:0 auto;
+    padding:clamp(64px,10vh,104px) clamp(14px,4vw,54px) calc(58px + env(safe-area-inset-bottom,0px));
+    display:flex;flex-direction:column;gap:clamp(16px,2.4vh,30px)}
+  .inviteHero{text-align:center;padding:clamp(6px,1.4vh,18px) 0 0}
+  .inviteKicker{font-size:clamp(8px,.72vw,11px);letter-spacing:.46em;color:rgba(214,186,124,.5);padding-left:.46em}
+  .inviteTitle{margin-top:10px;font-family:"Songti SC","SimSun","STSong",serif;font-weight:700;
+    font-size:clamp(28px,4.4vw,60px);letter-spacing:.14em;
+    background:linear-gradient(180deg,#fffaea,#f2d69c 40%,#d3a44a 70%,#8f6719 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 24px rgba(224,178,74,.45))}
+  .inviteSub{margin-top:9px;font-size:clamp(9.5px,.84vw,13px);letter-spacing:.26em;color:rgba(216,186,124,.62)}
+  .countdown{display:flex;justify-content:center;gap:clamp(6px,1.3vw,18px);margin-top:clamp(14px,2.6vh,28px)}
+  .cdBox{min-width:clamp(58px,6.4vw,92px);padding:clamp(7px,1.2vh,14px) clamp(4px,.8vw,12px);
+    background:linear-gradient(180deg,rgba(26,21,11,.78),rgba(8,7,5,.66));
+    border:1px solid rgba(224,178,74,.26);border-radius:2px;
+    box-shadow:inset 0 0 26px rgba(224,178,74,.07),0 6px 20px rgba(0,0,0,.4)}
+  .cdBox b{display:block;font-family:"Songti SC","SimSun",serif;font-weight:700;
+    font-size:clamp(22px,3.2vw,42px);color:#f7dda8;line-height:1.1;font-variant-numeric:tabular-nums;
+    text-shadow:0 0 18px rgba(240,200,120,.4)}
+  .cdBox span{display:block;margin-top:4px;font-size:clamp(8px,.68vw,11px);
+    letter-spacing:.2em;color:rgba(214,186,124,.5)}
+  .cdTip{margin-top:12px;font-size:clamp(9px,.72vw,11.5px);letter-spacing:.2em;color:rgba(200,178,130,.45)}
+  .inviteGrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.8vw,24px)}
+  .panel{position:relative;padding:clamp(14px,1.8vw,24px);
+    background:linear-gradient(160deg,rgba(19,16,10,.86),rgba(8,7,5,.74));
+    border:1px solid rgba(224,178,74,.2);border-radius:2px;
+    box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 0 60px rgba(224,178,74,.04)}
+  .panel h2{font-family:"Songti SC","SimSun",serif;font-size:clamp(13px,1.1vw,16px);
+    letter-spacing:.26em;color:#eac97f;font-weight:700;margin-bottom:clamp(10px,1.6vh,16px)}
+  .panelTip{font-size:clamp(10px,.8vw,12px);line-height:1.75;color:rgba(200,178,130,.55);margin-bottom:12px}
+  .timeline{list-style:none;position:relative;padding-left:20px}
+  .timeline::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:1px;
+    background:linear-gradient(180deg,rgba(224,178,74,.04),rgba(224,178,74,.55),rgba(224,178,74,.04))}
+  .timeline li{position:relative;padding-bottom:clamp(10px,1.5vh,16px)}
+  .timeline li:last-child{padding-bottom:0}
+  .timeline li::before{content:"";position:absolute;left:-19.5px;top:6px;width:6px;height:6px;
+    transform:rotate(45deg);background:#e0b24a;box-shadow:0 0 10px rgba(224,178,74,.85)}
+  .tlTime{font-size:clamp(10.5px,.88vw,13px);color:#f0d190;letter-spacing:.14em}
+  .tlTitle{margin-top:3px;font-size:clamp(12px,.95vw,15px);color:rgba(242,230,198,.92);letter-spacing:.06em}
+  .tlDesc{margin-top:3px;font-size:clamp(9.5px,.78vw,12px);line-height:1.7;color:rgba(196,174,128,.5)}
+  .inputRow{display:flex;gap:8px}
+  .inputRow input{flex:1;min-width:0;padding:10px 12px;outline:none;font-family:inherit;
+    font-size:13px;color:#f3e2b6;background:rgba(0,0,0,.46);border:1px solid rgba(224,178,74,.28);border-radius:2px}
+  .inputRow input::placeholder{color:rgba(200,178,130,.32)}
+  .inputRow input:focus{border-color:rgba(255,206,110,.62)}
+  .receiptCard{position:relative;margin-top:14px;padding:clamp(14px,1.6vw,22px);
+    border:1px solid rgba(224,178,74,.4);border-radius:2px;overflow:hidden;
+    background:radial-gradient(circle at 82% 16%,rgba(224,178,74,.13),rgba(0,0,0,0) 62%),
+      linear-gradient(150deg,#13110a,#0a0805 70%);
+    box-shadow:inset 0 0 50px rgba(224,178,74,.06)}
+  .receiptCard::before{content:"";position:absolute;inset:6px;border:1px solid rgba(224,178,74,.14);pointer-events:none}
+  .rcTop{font-size:clamp(8.5px,.7vw,10.5px);letter-spacing:.3em;color:rgba(214,186,124,.55)}
+  .rcName{margin-top:8px;font-family:"Songti SC","SimSun",serif;font-weight:700;
+    font-size:clamp(22px,2.6vw,34px);letter-spacing:.1em;
+    background:linear-gradient(180deg,#fffaea,#f2d69c 46%,#c9983c 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .rcMeta{display:flex;gap:10px;margin-top:7px;font-size:clamp(9.5px,.8vw,12px);color:rgba(200,178,130,.55)}
+  .rcMeta b{color:rgba(244,226,182,.9);font-weight:600;letter-spacing:.06em}
+  .rcLine{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(224,178,74,.2);
+    font-size:clamp(9px,.74vw,11px);letter-spacing:.14em;color:rgba(200,178,130,.45)}
+  .rcSeal{position:absolute;right:clamp(10px,1.4vw,20px);bottom:clamp(10px,1.4vw,20px);
+    width:clamp(62px,6.4vw,92px);opacity:.92;transform:rotate(-9deg)}
+  .receiptActions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .inviteFoot{text-align:center;font-size:clamp(9px,.72vw,11px);letter-spacing:.24em;
+    color:rgba(200,178,130,.32);margin-top:4px}
+
+  /* 移动端整体 */
+  @media (max-width:640px){
+    #brand{top:10px;left:10px;gap:7px}
+    #brandMark{width:26px;height:26px}
+    #brandName{font-size:10px;letter-spacing:.1em}
+    #brandSub{font-size:7px;letter-spacing:.14em;margin-top:2px}
+    #toolbar{top:8px;right:8px;gap:5px}
+    .seg button{font-size:9.5px;padding:6px 7px;letter-spacing:.04em}
+    #toolbar .ghostBtn{font-size:9.5px;padding:6px 7px;letter-spacing:.04em}
+    #titleWrap{top:46px;width:96vw}
+    #mainTitle{font-size:18px;letter-spacing:.09em}
+    #subTitle{font-size:8px;letter-spacing:.28em;margin-top:4px}
+    #tierBar{top:88px;gap:5px;width:96vw}
+    .tier{padding:5px 8px;gap:3px;font-size:10px;letter-spacing:.06em}
+    #controlBar{bottom:calc(42px + env(safe-area-inset-bottom,0px));gap:7px}
+    #mainBtn{width:206px;height:45px;font-size:14px;letter-spacing:.26em}
+    #hint{font-size:9px;letter-spacing:.08em;line-height:1.7}
+    #copyrightBar{font-size:8.5px;letter-spacing:.01em;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+    #winnerCard{padding:18px 14px 16px}
+    #cardTier{font-size:30px;letter-spacing:.14em;padding-left:.14em}
+    #cardNames{gap:8px 16px;max-height:44vh}
+    .winName{font-size:22px}
+    #cardNames[data-count="3"] .winName,#cardNames[data-count="5"] .winName{font-size:26px}
+    #cardNames[data-count="10"] .winName{font-size:18px}
+    .cardActions button{padding:8px 12px;font-size:11px;letter-spacing:.1em}
+    #drawerMask{display:block}
+    .drawer{top:auto;left:0;right:0;bottom:0;width:100%;max-height:48vh;
+      border-left:0;border-top:1px solid rgba(224,178,74,.35);
+      border-radius:12px 12px 0 0;transform:translateY(104%)}
+    .drawer.on{transform:none}
+    .drawerHead{padding:12px 14px 10px}
+    .drawerHead h3{font-size:14px}
+    .drawerBody{padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+    #rosterInput{height:min(26vh,180px);font-size:12px}
+    .inviteScroll{padding:56px 12px calc(52px + env(safe-area-inset-bottom,0px));gap:14px}
+    .inviteHero{padding-top:2px}
+    .inviteTitle{font-size:27px;letter-spacing:.1em}
+    .inviteSub{font-size:9px;letter-spacing:.18em}
+    .countdown{gap:5px;margin-top:14px}
+    .cdBox{min-width:0;flex:1;padding:8px 2px}
+    .cdBox b{font-size:22px}
+    .cdBox span{font-size:8px;letter-spacing:.1em}
+    .inviteGrid{grid-template-columns:1fr;gap:12px}
+    .panel{padding:13px}
+    .receiptCard{padding:13px}
+  }
+  @media (max-width:860px){
+    .inviteGrid{grid-template-columns:1fr}
+  }
+  @media (min-width:641px){
+    #drawerMask{display:none}
+  }
+  @media (max-height:520px){
+    #subTitle{display:none}
+    #tierBar{top:62px}
+  }
+</style>
+<style id="gjyr-brand-footer-style">
+#gjyr-brand-bar, #gjyr-brand-bar * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+#gjyr-brand-bar {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px 10px;
+  font-size: 12px; line-height: 1.4; color: rgba(226, 232, 240, 0.88); pointer-events: auto !important;
+}
+#gjyr-brand-bar .gjyr-id { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+#gjyr-brand-bar .gjyr-av { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 auto; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.15); }
+#gjyr-brand-bar strong { color: #ffffff; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+#gjyr-brand-bar .gjyr-links { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+#gjyr-brand-bar a.gjyr-lnk {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.15); color: #7dd3fc !important; border: 1px solid rgba(125, 211, 252, 0.36);
+  text-decoration: none !important; font-size: 11px; font-weight: 600; white-space: nowrap;
+  transition: background .15s, color .15s; pointer-events: auto !important; cursor: pointer;
+}
+#gjyr-brand-bar a.gjyr-lnk:hover { background: rgba(56, 189, 248, 0.30); color: #ffffff !important; }
+
+#gjyr-brand-bar.gjyr-inline {
+  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px;
+  font-size: 11px; pointer-events: auto !important; max-width: 100%;
+}
+#gjyr-brand-bar.gjyr-inline .gjyr-av { width: 15px; height: 15px; }
+#gjyr-brand-bar.gjyr-inline .gjyr-copy-short { display: none; }
+@media (max-width: 680px) {
+  #gjyr-brand-bar.gjyr-inline .gjyr-copy-long { display: none; }
+  #gjyr-brand-bar.gjyr-inline .gjyr-copy-short { display: inline; }
+  #gjyr-brand-bar.gjyr-inline a.gjyr-lnk { padding: 1px 6px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="scene"></canvas>
+  <div id="watermark"></div>
+
+  <div id="brand">
+    <svg id="brandMark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <radialGradient id="logoBg" cx="50%" cy="38%" r="66%">
+          <stop offset="0" stop-color="#1d1709"/>
+          <stop offset="1" stop-color="#070603"/>
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="30" fill="url(#logoBg)" stroke="#e0b24a" stroke-width="1.4"/>
+      <circle cx="32" cy="32" r="26" fill="none" stroke="#e0b24a" stroke-width="0.7" opacity="0.32"/>
+      <path d="M17 27 L15 12 L23 19 L27 8 L33 18 L39 9 L41 20 L49 15 L47 28 Z" fill="#c8402f"/>
+      <path d="M32 16 q9 -8 14 -6 q-3 8 -13 8 Z" fill="#4fb06a"/>
+      <path d="M30 17 q-9 -8 -14 -6 q3 8 13 8 Z" fill="#3d9457"/>
+      <circle cx="32" cy="35" r="13" fill="#f7c9a1"/>
+      <circle cx="27" cy="34" r="2" fill="#2a1a12"/>
+      <circle cx="37" cy="34" r="2" fill="#2a1a12"/>
+      <path d="M27 40 q5 4.5 10 0" stroke="#2a1a12" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M21 48 q11 9 22 0" stroke="#e0b24a" stroke-width="1.3" fill="none" opacity="0.6"/>
+    </svg>
+    <div id="brandText">
+      <div id="brandName">硅基野人原创演示</div>
+      <div id="brandSub">SILICON WILDMAN</div>
+    </div>
+  </div>
+
+  <div id="toolbar">
+    <div class="seg">
+      <button id="modeLottery" class="on" type="button">抽奖大屏</button>
+      <button id="modeInvite" type="button">跨年邀请函</button>
+    </div>
+    <button id="btnRoster" class="ghostBtn" type="button">名单</button>
+    <button id="btnWinners" class="ghostBtn" type="button">榜单</button>
+  </div>
+
+  <div id="lotteryView">
+    <div id="titleWrap">
+      <div id="mainTitle">2027 年会荣耀之夜</div>
+      <div id="subTitle">黑金粒子抽奖盛典</div>
+    </div>
+    <div id="tierBar"></div>
+    <div id="controlBar">
+      <button id="mainBtn" type="button">开始抽奖</button>
+      <div id="hint"></div>
+    </div>
+  </div>
+
+  <div id="inviteView">
+    <div class="inviteScroll">
+      <div class="inviteHero">
+        <div class="inviteKicker">2027 SILICON WILDMAN NEW YEAR</div>
+        <div class="inviteTitle">硅基野人跨年盛典</div>
+        <div class="inviteSub">星光粒子之夜 · 与你共赴 2027</div>
+        <div class="countdown">
+          <div class="cdBox"><b id="cdD">00</b><span>天</span></div>
+          <div class="cdBox"><b id="cdH">00</b><span>时</span></div>
+          <div class="cdBox"><b id="cdM">00</b><span>分</span></div>
+          <div class="cdBox"><b id="cdS">00</b><span>秒</span></div>
+        </div>
+        <div class="cdTip" id="cdTip">距离 2027 元旦跨年时刻</div>
+      </div>
+
+      <div class="inviteGrid">
+        <section class="panel">
+          <h2>活动议程</h2>
+          <ul class="timeline">
+            <li>
+              <div class="tlTime">19:30</div>
+              <div class="tlTitle">星光签到 · 留影墙</div>
+              <div class="tlDesc">领取专属席位卡，与野人和小机器人合影</div>
+            </li>
+            <li>
+              <div class="tlTime">20:00</div>
+              <div class="tlTitle">开场致辞 · 年度回顾</div>
+              <div class="tlDesc">回望一年里每一个被点亮的瞬间</div>
+            </li>
+            <li>
+              <div class="tlTime">20:45</div>
+              <div class="tlTitle">荣耀抽奖 · 黑金时刻</div>
+              <div class="tlDesc">四档奖项依次揭晓，见证全场欢呼</div>
+            </li>
+            <li>
+              <div class="tlTime">21:40</div>
+              <div class="tlTitle">自由交流 · 星光派对</div>
+              <div class="tlDesc">轻食与音乐，和老朋友聊点新的</div>
+            </li>
+            <li>
+              <div class="tlTime">23:59</div>
+              <div class="tlTitle">跨年倒数 · 共迎 2027</div>
+              <div class="tlDesc">灯光压暗，倒数声响，一起走进新的一年</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="panel">
+          <h2>电子回执</h2>
+          <p class="panelTip">填写称谓后生成专属电子回执卡，可导出为带品牌印章的高清纪念图。</p>
+          <div class="inputRow">
+            <input id="guestName" type="text" maxlength="12" placeholder="请输入您的称谓" />
+            <button id="genReceipt" class="btnGold" type="button">生成回执</button>
+          </div>
+          <div class="receiptCard" id="receiptCard">
+            <div class="rcTop">硅基野人 · 2027 跨年盛典</div>
+            <div class="rcName" id="rcName">尊贵嘉宾</div>
+            <div class="rcMeta"><span>席位</span><b id="rcSeat">星光席 A 区 08 号</b></div>
+            <div class="rcMeta"><span>编号</span><b id="rcCode">SWM-000000</b></div>
+            <div class="rcLine">2027.01.01 00:00 · 星光之门</div>
+            <img class="rcSeal" id="rcSeal" alt="硅基野人原创演示品牌印章" />
+          </div>
+          <div class="receiptActions">
+            <button id="exportReceipt" class="btnGhost" type="button">导出纪念图</button>
+            <button id="goLottery" class="btnGhost" type="button">返回抽奖大屏</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="inviteFoot">到场即赠 2027 年度限定纪念礼 · 席位有限 敬请回执</div>
+    </div>
+  </div>
+
+  <div id="copyrightBar" style="pointer-events:auto!important;z-index:9999;"><span id="gjyr-brand-bar" class="gjyr-inline"><span class="gjyr-id"><img class="gjyr-av" src="data:image/png;base64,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" alt="硅基野人"><strong>© 2026 硅基野人</strong><span class="gjyr-copy-long">· 原创实战作品 · 仅供个人学习体验，未经授权禁止去标商用</span><span class="gjyr-copy-short">· 禁商用</span></span><span class="gjyr-links"><a class="gjyr-lnk" href="https://guijiyeren.com/" target="_blank" rel="noopener noreferrer">官网主页 ↗</a><a class="gjyr-lnk" href="https://guijiyeren.feishu.cn/wiki/LJ5UwgCwziAVUpkqYKTcTsbXnwg" target="_blank" rel="noopener noreferrer">飞书知识库 ↗</a></span></span></div>
+
+  <div id="winnerLayer">
+    <div id="winnerCard">
+      <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+      <div id="cardShine"></div>
+      <div class="cardTop">硅基野人 · 2027 年会</div>
+      <div id="cardTier">特等奖</div>
+      <div id="cardDivider"><span></span><i></i><span></span></div>
+      <div id="cardCount">1 位幸运伙伴</div>
+      <div id="cardNames" data-count="1"></div>
+      <div class="cardActions">
+        <button id="againBtn" type="button">继续抽奖</button>
+        <button id="exportPoster" type="button">导出纪念图</button>
+        <button id="closeBtn" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="drawerMask"></div>
+
+  <aside id="rosterDrawer" class="drawer">
+    <div class="drawerHead">
+      <h3>自定义名单</h3>
+      <button class="xBtn" data-close="1" type="button">×</button>
+    </div>
+    <div class="drawerBody">
+      <p class="dTip">每行一位，可写 部门,姓名 或只写姓名，系统会自动去重，已中奖人员不再进入奖池。</p>
+      <textarea id="rosterInput" spellcheck="false"></textarea>
+      <div class="dStats">
+        <span>奖池 <b id="statPool">0</b> 人</span>
+        <span>已中奖 <b id="statWon">0</b> 人</span>
+      </div>
+      <div class="dActions">
+        <button id="applyRoster" class="btnGold" type="button">应用名单</button>
+        <button id="resetRoster" class="btnGhost" type="button">恢复演示名单</button>
+        <button id="clearWon" class="btnGhost" type="button">清空中奖记录</button>
+      </div>
+    </div>
+  </aside>
+
+  <aside id="winnerDrawer" class="drawer">
+    <div class="drawerHead">
+      <h3>已中奖榜单</h3>
+      <button class="xBtn" data-close="1" type="button">×</button>
+    </div>
+    <div class="drawerBody">
+      <div id="wonList" class="wonList"></div>
+      <div class="dActions" style="margin-top:14px">
+        <button id="exportCSV" class="btnGold" type="button">导出 CSV 名单</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var PI2 = Math.PI * 2;
+
+  /* ================= 演示名单 ================= */
+  var DEMO = [
+    ['产品中心','陈嘉禾'],['技术中心','林知远'],['设计中心','苏晚晴'],['市场部','周慕白'],
+    ['品牌部','何书瑶'],['运营部','赵启明'],['供应链部','沈亦舟'],['财务部','江雨桐'],
+    ['人力资源部','许安然'],['客户成功部','郑叙白'],['内容中心','唐若薇'],['直播电商部','高见山'],
+    ['AI 实验室','温子墨'],['数据中台','罗清和'],['品质部','叶南乔'],['物流部','韩沐阳'],
+    ['产品中心','白露微'],['技术中心','顾长风'],['设计中心','邵星野'],['市场部','崔听澜'],
+    ['品牌部','傅明轩'],['运营部','常思远'],['供应链部','卢映雪'],['财务部','秦望舒'],
+    ['人力资源部','尹柏舟'],['客户成功部','石念初'],['内容中心','孟秋池'],['直播电商部','万景行'],
+    ['AI 实验室','岑清越'],['数据中台','曲流觞'],['品质部','严知微'],['物流部','侯景明'],
+    ['产品中心','简书白'],['技术中心','池砚舟'],['设计中心','阮青梧'],['市场部','冉以宁'],
+    ['品牌部','洪叙安'],['运营部','倪见川'],['供应链部','华雨眠'],['财务部','应清欢'],
+    ['人力资源部','鄂云舟'],['客户成功部','席文昭'],['内容中心','蔺晴川'],['直播电商部','商砚青'],
+    ['AI 实验室','归南星'],['数据中台','燕知许'],['品质部','单明澈'],['物流部','敖子谦'],
+    ['产品中心','米亦柔'],['技术中心','贺兰亭'],['设计中心','邬清野'],['市场部','汤沐言'],
+    ['品牌部','舒映山'],['运营部','檀叙白'],['供应链部','井知夏'],['财务部','屈南笺'],
+    ['人力资源部','谷雨声'],['客户成功部','薄砚辞'],['内容中心','班清和'],['直播电商部','骆听雪'],
+    ['AI 实验室','郝明川'],['数据中台','褚云开'],['品质部','苗思齐'],['物流部','费景初'],
+    ['产品中心','闵照野'],['技术中心','奚若谷'],['设计中心','伍青临'],['市场部','荆南泽'],
+    ['品牌部','冷月白'],['运营部','鲁叙川'],['供应链部','逄知远'],['财务部','牧清川'],
+    ['人力资源部','童未眠'],['客户成功部','欧阳澈'],['内容中心','司马青'],['直播电商部','上官岚'],
+    ['AI 实验室','端木晴'],['数据中台','皇甫川'],['品质部','南宫悦'],['物流部','东方晓']
+  ];
+
+  var TIERS = [
+    { name:'特等奖', count:1 },
+    { name:'一等奖', count:3 },
+    { name:'二等奖', count:5 },
+    { name:'三等奖', count:10 }
+  ];
+
+  /* ================= DOM ================= */
+  var canvas    = document.getElementById('scene');
+  var ctx       = canvas.getContext('2d', { alpha:false });
+  var wmEl      = document.getElementById('watermark');
+  var tierBar   = document.getElementById('tierBar');
+  var mainBtn   = document.getElementById('mainBtn');
+  var hintEl    = document.getElementById('hint');
+  var layer     = document.getElementById('winnerLayer');
+  var cardTier  = document.getElementById('cardTier');
+  var cardCount = document.getElementById('cardCount');
+  var cardNames = document.getElementById('cardNames');
+  var againBtn  = document.getElementById('againBtn');
+  var closeBtn  = document.getElementById('closeBtn');
+  var exportPosterBtn = document.getElementById('exportPoster');
+  var toastEl   = document.getElementById('toast');
+  var maskEl    = document.getElementById('drawerMask');
+  var rosterDrawer = document.getElementById('rosterDrawer');
+  var winnerDrawer = document.getElementById('winnerDrawer');
+  var rosterInput  = document.getElementById('rosterInput');
+  var statPool  = document.getElementById('statPool');
+  var statWon   = document.getElementById('statWon');
+  var wonListEl = document.getElementById('wonList');
+  var lotteryView = document.getElementById('lotteryView');
+  var inviteView  = document.getElementById('inviteView');
+  var modeLotteryBtn = document.getElementById('modeLottery');
+  var modeInviteBtn  = document.getElementById('modeInvite');
+  var cdD = document.getElementById('cdD');
+  var cdH = document.getElementById('cdH');
+  var cdM = document.getElementById('cdM');
+  var cdS = document.getElementById('cdS');
+  var cdTip = document.getElementById('cdTip');
+  var guestName = document.getElementById('guestName');
+  var rcName = document.getElementById('rcName');
+  var rcSeat = document.getElementById('rcSeat');
+  var rcCode = document.getElementById('rcCode');
+  var rcSeal = document.getElementById('rcSeal');
+
+  /* ================= 状态 ================= */
+  var APP = {
+    mode:'lottery',
+    roster: [],
+    plates: [],
+    pool: [],
+    won: [],
+    wonSet: {},
+    round: []
+  };
+
+  var S = {
+    w:0, h:0, dpr:1, cx:0, cy:0, R:1, baseFont:14,
+    ax:-0.16, ay:0.4, vax:0, vay:0,
+    spin:1, targetSpin:1, dragging:false, px:0, py:0,
+    t:0, pulse:1, state:'idle', tier:0,
+    hiIdx:-1, hiTimer:0, sprayTimer:0, fwTimer:0,
+    winnerIdx:[], revealT:0, showed:false, cheer:0, flash:0,
+    robotX:0, robotY:0, robotSize:100,
+    wildX:0, wildY:0, wildScale:1,
+    shiftEase:0, drawerOpen:false, modeFade:0
+  };
+
+  var FX = [], CONF = [], SHOCK = [], DUST = [], STARS = [];
+  var bgCanvas = null, inviteBg = null;
+
+  /* ================= 工具 ================= */
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+  function pad2(n){ return n<10 ? '0'+n : ''+n; }
+  function nowStr(){
+    var d = new Date();
+    return d.getFullYear()+'.'+pad2(d.getMonth()+1)+'.'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+  }
+  function rr(x,y,w,h,r){
+    var rad = Math.min(r, Math.abs(w)/2, Math.abs(h)/2);
+    ctx.beginPath();
+    ctx.moveTo(x+rad,y);
+    ctx.lineTo(x+w-rad,y);
+    ctx.quadraticCurveTo(x+w,y,x+w,y+rad);
+    ctx.lineTo(x+w,y+h-rad);
+    ctx.quadraticCurveTo(x+w,y+h,x+w-rad,y+h);
+    ctx.lineTo(x+rad,y+h);
+    ctx.quadraticCurveTo(x,y+h,x,y+h-rad);
+    ctx.lineTo(x,y+rad);
+    ctx.quadraticCurveTo(x,y,x+rad,y);
+    ctx.closePath();
+  }
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2200);
+  }
+
+  /* ================= 品牌印章 ================= */
+  function drawSeal(g, cx, cy, r, color){
+    var i;
+    g.save();
+    g.translate(cx, cy);
+    g.strokeStyle = color;
+    g.lineWidth = Math.max(1.6, r*0.052);
+    g.beginPath(); g.arc(0,0, r*0.95, 0, PI2); g.stroke();
+    g.lineWidth = Math.max(1, r*0.018);
+    g.beginPath(); g.arc(0,0, r*0.81, 0, PI2); g.stroke();
+
+    var chars = '硅基野人原创演示'.split('');
+    var step = 0.205;
+    var startA = -(chars.length-1)*step/2;
+    g.font = '700 ' + Math.round(r*0.185) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillStyle = color;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for(i=0;i<chars.length;i++){
+      g.save();
+      g.rotate(startA + i*step);
+      g.translate(0, -r*0.7);
+      g.fillText(chars[i], 0, 0);
+      g.restore();
+    }
+
+    g.font = '700 ' + Math.round(r*0.23) + 'px "Songti SC","SimSun",serif';
+    g.fillText('硅基野人', 0, -r*0.05);
+    g.font = '700 ' + Math.round(r*0.155) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('2027', 0, r*0.28);
+
+    g.beginPath();
+    g.moveTo(-r*0.5, r*0.46); g.lineTo(r*0.5, r*0.46);
+    g.lineWidth = Math.max(1, r*0.014);
+    g.stroke();
+    g.restore();
+  }
+
+  function makeSealCanvas(size){
+    var c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    var g = c.getContext('2d');
+    drawSeal(g, size/2, size/2, size*0.47, '#cf4433');
+    return c;
+  }
+
+  /* ================= 水印 ================= */
+  function buildWatermark(){
+    var c = document.createElement('canvas');
+    c.width = 340; c.height = 210;
+    var g = c.getContext('2d');
+    g.translate(170, 105);
+    g.rotate(-0.36);
+    g.font = '600 15px "Microsoft YaHei","PingFang SC",sans-serif';
+    g.fillStyle = '#e0b24a';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('硅基野人原创演示', 0, 0);
+    wmEl.style.backgroundImage = 'url(' + c.toDataURL() + ')';
+    wmEl.style.backgroundSize = '340px 210px';
+  }
+
+  /* ================= 尺寸 ================= */
+  function resize(){
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    S.w = w; S.h = h;
+    S.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.round(w * S.dpr);
+    canvas.height = Math.round(h * S.dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(S.dpr,0,0,S.dpr,0,0);
+
+    var mobile = w < 640;
+    S.baseFont = clamp(Math.min(w,h) / 58, 9.6, 15.5);
+    S.robotSize = mobile ? 62 : clamp(Math.min(w,h)/900*104, 84, 118);
+    S.robotX = w * 0.815;
+    S.robotY = mobile ? h*0.235 : h*0.325;
+    S.wildScale = mobile ? 0.60 : clamp(Math.min(w,h)/900, 0.82, 1.16);
+    S.wildX = mobile ? w*0.175 : w*0.135;
+    S.wildY = h - (mobile ? 76 : 62);
+
+    buildBackground();
+    buildInviteBg();
+    buildStars();
+    if(APP.roster.length) rebuildPlates();
+  }
+
+  function sceneLayout(){
+    var mobile = S.w < 640;
+    var baseCx = S.w * 0.5;
+    var baseCy = S.h * (mobile ? 0.56 : 0.55);
+    var baseR  = mobile ? Math.min(S.w*0.455, S.h*0.30) : Math.min(S.w*0.285, S.h*0.335);
+    var e = S.shiftEase;
+    if(APP.mode === 'lottery'){
+      S.cx = baseCx - (mobile ? 0 : 130*e);
+      S.cy = baseCy - (mobile ? S.h*0.19*e : 0);
+      S.R  = baseR * (1 - (mobile ? 0.28*e : 0.15*e));
+    } else {
+      S.cx = baseCx; S.cy = baseCy; S.R = baseR;
+    }
+  }
+
+  /* ================= 背景 ================= */
+  function buildBackground(){
+    var w = S.w, h = S.h, dpr = S.dpr;
+    var c = document.createElement('canvas');
+    c.width = Math.round(w*dpr); c.height = Math.round(h*dpr);
+    var g = c.getContext('2d');
+    g.setTransform(dpr,0,0,dpr,0,0);
+
+    var bg = g.createLinearGradient(0,0,0,h);
+    bg.addColorStop(0,'#03040a');
+    bg.addColorStop(0.40,'#070609');
+    bg.addColorStop(0.72,'#0a0806');
+    bg.addColorStop(1,'#050403');
+    g.fillStyle = bg; g.fillRect(0,0,w,h);
+
+    var warm = g.createRadialGradient(w*0.5,h*0.5,0,w*0.5,h*0.5,Math.max(w,h)*0.62);
+    warm.addColorStop(0,'rgba(126,92,26,0.20)');
+    warm.addColorStop(0.45,'rgba(74,52,14,0.10)');
+    warm.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle = warm; g.fillRect(0,0,w,h);
+
+    var hz = h * 0.60;
+    var fg = g.createLinearGradient(0,hz,0,h);
+    fg.addColorStop(0,'rgba(0,0,0,0)');
+    fg.addColorStop(0.40,'rgba(52,38,12,0.16)');
+    fg.addColorStop(1,'rgba(14,10,4,0.44)');
+    g.fillStyle = fg; g.fillRect(0,hz,w,h-hz);
+
+    g.save();
+    g.beginPath(); g.rect(0,hz,w,h-hz); g.clip();
+    var vpx = w*0.5, vpy = hz - h*0.15;
+    var i, k, t, y, xb;
+    for(i=-16;i<=16;i++){
+      xb = w*0.5 + i*(w*0.95/16);
+      g.beginPath(); g.moveTo(vpx,vpy); g.lineTo(xb, h*1.06);
+      g.strokeStyle = 'rgba(216,178,90,' + (0.045 + 0.05*(1-Math.abs(i)/16)).toFixed(3) + ')';
+      g.lineWidth = 1; g.stroke();
+    }
+    for(k=1;k<=14;k++){
+      t = k/14;
+      y = hz + (h*1.06-hz) * Math.pow(t, 2.3);
+      g.beginPath(); g.moveTo(0,y); g.lineTo(w,y);
+      g.strokeStyle = 'rgba(216,178,90,' + (0.025 + 0.06*t).toFixed(3) + ')';
+      g.lineWidth = 1; g.stroke();
+    }
+    g.restore();
+
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    var eg = g.createRadialGradient(w*0.5,h*0.76,0,w*0.5,h*0.76,w*0.5);
+    eg.addColorStop(0,'rgba(224,178,74,0.11)');
+    eg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle = eg;
+    g.beginPath(); g.ellipse(w*0.5,h*0.76,w*0.42,h*0.15,0,0,PI2); g.fill();
+    g.restore();
+
+    var vg = g.createRadialGradient(w*0.5,h*0.5,Math.min(w,h)*0.24,w*0.5,h*0.5,Math.max(w,h)*0.80);
+    vg.addColorStop(0,'rgba(0,0,0,0)');
+    vg.addColorStop(1,'rgba(0,0,0,0.80)');
+    g.fillStyle = vg; g.fillRect(0,0,w,h);
+
+    bgCanvas = c;
+  }
+
+  function buildInviteBg(){
+    var w = S.w, h = S.h, dpr = S.dpr;
+    var c = document.createElement('canvas');
+    c.width = Math.round(w*dpr); c.height = Math.round(h*dpr);
+    var g = c.getContext('2d');
+    g.setTransform(dpr,0,0,dpr,0,0);
+
+    var bg = g.createLinearGradient(0,0,w*0.3,h);
+    bg.addColorStop(0,'#05060d');
+    bg.addColorStop(0.5,'#07060a');
+    bg.addColorStop(1,'#04040a');
+    g.fillStyle = bg; g.fillRect(0,0,w,h);
+
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    var n1 = g.createRadialGradient(w*0.22,h*0.16,0,w*0.22,h*0.16,Math.max(w,h)*0.62);
+    n1.addColorStop(0,'rgba(40,90,140,0.30)');
+    n1.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle = n1; g.fillRect(0,0,w,h);
+
+    var n2 = g.createRadialGradient(w*0.82,h*0.72,0,w*0.82,h*0.72,Math.max(w,h)*0.66);
+    n2.addColorStop(0,'rgba(130,94,28,0.26)');
+    n2.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle = n2; g.fillRect(0,0,w,h);
+
+    var n3 = g.createRadialGradient(w*0.5,h*0.92,0,w*0.5,h*0.92,w*0.55);
+    n3.addColorStop(0,'rgba(60,130,150,0.16)');
+    n3.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle = n3; g.fillRect(0,0,w,h);
+    g.restore();
+
+    var vg = g.createRadialGradient(w*0.5,h*0.5,Math.min(w,h)*0.22,w*0.5,h*0.5,Math.max(w,h)*0.86);
+    vg.addColorStop(0,'rgba(0,0,0,0)');
+    vg.addColorStop(1,'rgba(0,0,0,0.78)');
+    g.fillStyle = vg; g.fillRect(0,0,w,h);
+
+    inviteBg = c;
+  }
+
+  function buildStars(){
+    STARS = [];
+    var n = S.w < 640 ? 130 : 230;
+    for(var i=0;i<n;i++){
+      STARS.push({
+        x: Math.random()*S.w,
+        y: Math.random()*S.h,
+        r: rnd(0.5, 1.9),
+        ph: Math.random()*PI2,
+        sp: rnd(0.25, 1.1),
+        vy: rnd(-9, -2)
+      });
+    }
+  }
+
+  /* ================= 球体 ================= */
+  function measurePlates(){
+    ctx.font = '700 ' + S.baseFont.toFixed(1) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    for(var i=0;i<APP.plates.length;i++){
+      APP.plates[i].tw = ctx.measureText(APP.plates[i].name).width;
+    }
+  }
+
+  function rebuildPlates(){
+    var n = APP.roster.length;
+    var golden = 2.399963229728653;
+    APP.plates = [];
+    for(var i=0;i<n;i++){
+      var y = n > 1 ? 1 - (i/(n-1))*2 : 0;
+      var r = Math.sqrt(Math.max(0, 1-y*y));
+      var th = i * golden;
+      var rad = 1 + ((i%7)-3)*0.011;
+      APP.plates.push({
+        idx:i, name:APP.roster[i].name, dept:APP.roster[i].dept,
+        x:Math.cos(th)*r*rad, y:y*rad, z:Math.sin(th)*r*rad, tw:0
+      });
+    }
+    ctx.font = '700 ' + S.baseFont.toFixed(1) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    for(var j=0;j<APP.plates.length;j++){
+      APP.plates[j].tw = ctx.measureText(APP.plates[j].name).width;
+    }
+    DUST = [];
+    var dcount = S.w < 640 ? 230 : 520;
+    for(var d=0; d<dcount; d++){
+      var u = Math.random()*2-1;
+      var pp = Math.random()*PI2;
+      var rr2 = Math.sqrt(Math.max(0,1-u*u)) * rnd(1.0, 1.26);
+      DUST.push({
+        x:Math.cos(pp)*rr2, y:u*rnd(1.0,1.24), z:Math.sin(pp)*rr2,
+        size: rnd(0.7, 1.9),
+        a: rnd(0.25, 0.95),
+        color: Math.random()<0.16 ? 'rgba(140,232,255,1)' : (Math.random()<0.5?'rgba(246,214,138,1)':'rgba(224,178,74,1)'),
+        ph: Math.random()*PI2
+      });
+    }
+    refreshPool();
+  }
+
+  function refreshPool(){
+    APP.pool = [];
+    for(var i=0;i<APP.plates.length;i++){
+      if(!APP.wonSet[APP.plates[i].name]) APP.pool.push(i);
+    }
+    updateStats();
+  }
+
+  function project(p){
+    var ca = Math.cos(S.ay), sa = Math.sin(S.ay);
+    var cb = Math.cos(S.ax), sb = Math.sin(S.ax);
+    var x1 = p.x*ca + p.z*sa;
+    var z1 = -p.x*sa + p.z*ca;
+    var y2 = p.y*cb - z1*sb;
+    var z2 = p.y*sb + z1*cb;
+    var persp = 2.7 / (2.7 - z2);
+    return { sx: S.cx + x1*S.R*persp, sy: S.cy + y2*S.R*persp, z: z2, scale: persp };
+  }
+
+  /* ================= 舞台光 ================= */
+  function beam(x0,y0,x1,y1,w1,w2,r,g,b,a){
+    var dx = x1-x0, dy = y1-y0;
+    var len = Math.sqrt(dx*dx+dy*dy) || 1;
+    var px = -dy/len, py = dx/len;
+    var grad = ctx.createLinearGradient(x0,y0,x1,y1);
+    grad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + a.toFixed(3) + ')');
+    grad.addColorStop(0.55, 'rgba(' + r + ',' + g + ',' + b + ',' + (a*0.45).toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+    ctx.beginPath();
+    ctx.moveTo(x0+px*w1, y0+py*w1);
+    ctx.lineTo(x0-px*w1, y0-py*w1);
+    ctx.lineTo(x1-px*w2, y1-py*w2);
+    ctx.lineTo(x1+px*w2, y1+py*w2);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  function drawStage(){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    beam(0, -S.h*0.06, S.cx*0.62, S.cy + S.R*0.9, S.w*0.02, S.R*0.92, 224,178,74, 0.05 + 0.02*S.pulse);
+    beam(S.w, -S.h*0.06, S.w - S.cx*0.62, S.cy + S.R*0.9, S.w*0.02, S.R*0.92, 224,178,74, 0.05 + 0.02*S.pulse);
+
+    var rx = S.robotX, ry = S.robotY + S.robotSize*0.42;
+    var tx = S.cx - (S.robotX - S.cx)*0.28;
+    var ty = S.cy + S.R*0.75;
+    beam(rx, ry, tx, ty, S.robotSize*0.12, S.R*0.68, 96,226,255, 0.1 + 0.05*S.pulse);
+
+    var rg = ctx.createRadialGradient(S.cx,S.cy,0,S.cx,S.cy,S.R*1.3);
+    rg.addColorStop(0, 'rgba(224,178,74,' + (0.10*S.pulse).toFixed(3) + ')');
+    rg.addColorStop(0.6, 'rgba(160,116,34,' + (0.05*S.pulse).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(S.cx,S.cy,S.R*1.3,0,PI2); ctx.fill();
+
+    var pg = ctx.createRadialGradient(S.cx,S.cy + S.R*1.02,0,S.cx,S.cy + S.R*1.02,S.R*0.95);
+    pg.addColorStop(0,'rgba(90,220,255,' + (0.06*S.pulse).toFixed(3) + ')');
+    pg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.ellipse(S.cx, S.cy + S.R*1.02, S.R*0.95, S.R*0.28, 0, 0, PI2); ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawOrbit(radius, tilt, rgb, alpha, lw){
+    ctx.beginPath();
+    for(var i=0;i<=96;i++){
+      var a = i/96*PI2;
+      var q = project({
+        x:Math.cos(a)*radius,
+        y:Math.sin(a)*radius*Math.sin(tilt),
+        z:Math.sin(a)*radius*Math.cos(tilt)
+      });
+      if(i===0) ctx.moveTo(q.sx,q.sy); else ctx.lineTo(q.sx,q.sy);
+    }
+    ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha.toFixed(3) + ')';
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  }
+
+  function drawPlate(p, q, isHi, isWin){
+    var depth = (q.z + 1) / 2;
+    var fs = Math.max(8.4, S.baseFont * q.scale);
+    var w = p.tw * q.scale + fs*1.2;
+    var h = fs*1.74;
+    var isWon = !!APP.wonSet[p.name];
+    var alpha = 0.14 + 0.86*Math.pow(depth, 1.45);
+    if(isWon && !isWin) alpha *= 0.42;
+    var sc = isWin ? 1.2 : (isHi ? 1.14 : 1);
+
+    ctx.save();
+    ctx.translate(q.sx, q.sy);
+    ctx.scale(sc, sc);
+    ctx.globalAlpha = (isHi||isWin) ? 1 : alpha;
+
+    if(isWin || isHi){
+      ctx.shadowColor = 'rgba(255,216,130,0.95)';
+      ctx.shadowBlur = isWin ? 30 : 22;
+    } else if(q.z > 0.35 && S.w >= 700 && !isWon){
+      ctx.shadowColor = 'rgba(224,178,74,0.55)';
+      ctx.shadowBlur = 10 * S.pulse;
+    }
+
+    rr(-w/2, -h/2, w, h, Math.min(h/2, 4 + 4*q.scale));
+    if(isWin || isHi){
+      var gg = ctx.createLinearGradient(-w/2, 0, w/2, 0);
+      gg.addColorStop(0,'#f9e3ac');
+      gg.addColorStop(0.5,'#e9c069');
+      gg.addColorStop(1,'#c99a34');
+      ctx.fillStyle = gg;
+    } else {
+      var g2 = ctx.createLinearGradient(0, -h/2, 0, h/2);
+      g2.addColorStop(0,'rgba(30,25,13,0.94)');
+      g2.addColorStop(1,'rgba(8,7,5,0.88)');
+      ctx.fillStyle = g2;
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.lineWidth = Math.max(0.7, 1.05*q.scale);
+    ctx.strokeStyle = (isWin||isHi)
+      ? 'rgba(255,246,214,0.95)'
+      : (isWon ? 'rgba(196,102,72,' + (0.18 + 0.35*depth).toFixed(3) + ')'
+               : 'rgba(224,178,74,' + (0.14 + 0.52*depth).toFixed(3) + ')');
+    ctx.stroke();
+
+    if(isWin){
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(w,h)*0.72, 0, PI2);
+      ctx.strokeStyle = 'rgba(255,226,150,' + (0.28 + 0.22*Math.sin(S.t*4)).toFixed(3) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    ctx.font = '700 ' + fs.toFixed(1) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = (isWin||isHi)
+      ? '#1b1305'
+      : 'rgba(246,228,184,' + (0.5 + 0.5*depth).toFixed(3) + ')';
+    ctx.fillText(p.name, 0, 0.5);
+    ctx.restore();
+  }
+
+  function drawDust(){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for(var i=0;i<DUST.length;i++){
+      var d = DUST[i];
+      var q = project(d);
+      var depth = (q.z+1)/2;
+      var tw = 0.6 + 0.4*Math.sin(S.t*3 + d.ph);
+      ctx.globalAlpha = (0.10 + 0.72*depth) * d.a * tw;
+      ctx.fillStyle = d.color;
+      ctx.beginPath();
+      ctx.arc(q.sx, q.sy, Math.max(0.35, d.size*q.scale*0.95), 0, PI2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawSphere(){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    drawOrbit(1.26, 0.62, '224,178,74', 0.16, 1.1);
+    drawOrbit(1.10, -0.95, '120,222,255', 0.10, 0.9);
+    ctx.restore();
+
+    drawDust();
+
+    var arr = new Array(APP.plates.length);
+    for(var i=0;i<APP.plates.length;i++){
+      var p = APP.plates[i];
+      var q = project(p);
+      arr[i] = { p:p, q:q, z:q.z };
+    }
+    arr.sort(function(a,b){ return a.z - b.z; });
+
+    for(var k=0;k<arr.length;k++){
+      var it = arr[k];
+      drawPlate(it.p, it.q, S.hiIdx === it.p.idx, S.winnerIdx.indexOf(it.p.idx) >= 0);
+    }
+  }
+
+  /* ================= 小机器人 ================= */
+  function drawRobot(){
+    var t = S.t;
+    var s = S.robotSize / 100;
+    var bob = Math.sin(t*1.6)*6 + (S.cheer>0 ? Math.abs(Math.sin(t*7))*6*S.cheer : 0);
+    var x = S.robotX;
+    var y = S.robotY + bob;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var hg = ctx.createRadialGradient(0, 46*s, 0, 0, 46*s, 66*s);
+    hg.addColorStop(0,'rgba(120,232,255,' + (0.22 + 0.12*S.pulse).toFixed(3) + ')');
+    hg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.ellipse(0, 46*s, 66*s, 20*s, 0, 0, PI2); ctx.fill();
+    ctx.restore();
+
+    ctx.scale(s, s);
+
+    ctx.beginPath();
+    ctx.moveTo(0,-24); ctx.lineTo(0,-42);
+    ctx.strokeStyle = 'rgba(178,200,220,0.9)';
+    ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.beginPath();
+    ctx.arc(0,-45, 4.2, 0, PI2);
+    ctx.fillStyle = 'rgba(246,214,138,1)';
+    ctx.shadowColor = 'rgba(246,214,138,0.9)';
+    ctx.shadowBlur = 12 + 6*S.pulse;
+    ctx.fill();
+    ctx.restore();
+
+    rr(-33,-12, 7, 17, 3); ctx.fillStyle = '#d8b263'; ctx.fill();
+    rr(26,-12, 7, 17, 3);  ctx.fillStyle = '#d8b263'; ctx.fill();
+
+    var bg = ctx.createLinearGradient(-26,-26, 26, 34);
+    bg.addColorStop(0,'#ffffff');
+    bg.addColorStop(0.45,'#eef3f9');
+    bg.addColorStop(1,'#bcc9d8');
+    rr(-27,-24, 54, 58, 15);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(150,175,200,0.75)';
+    ctx.stroke();
+
+    rr(-21,-18, 42, 30, 10);
+    var sg = ctx.createLinearGradient(0,-18,0,12);
+    sg.addColorStop(0,'#0a1522');
+    sg.addColorStop(1,'#061019');
+    ctx.fillStyle = sg; ctx.fill();
+
+    var eye = 0.9 + 0.1*Math.sin(t*5);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.shadowColor = 'rgba(110,230,255,0.95)';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = 'rgba(126,236,255,1)';
+    ctx.beginPath(); ctx.ellipse(-10,-3, 5.4*eye, 6.4*eye, 0, 0, PI2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse( 10,-3, 5.4*eye, 6.4*eye, 0, 0, PI2); ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(0, 5, 6, 0.15*Math.PI, 0.85*Math.PI);
+    ctx.strokeStyle = 'rgba(126,236,255,0.85)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    var armL = -0.35 - S.cheer*1.5;
+    var armR =  0.35 + S.cheer*1.5;
+    ctx.save();
+    ctx.translate(-27,-6); ctx.rotate(armL);
+    rr(-4.5, 0, 9, 24, 4.5); ctx.fillStyle = '#dfe7f0'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(27,-6); ctx.rotate(armR);
+    rr(-4.5, 0, 9, 24, 4.5); ctx.fillStyle = '#dfe7f0'; ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(0, 22, 5.5, 0, PI2);
+    ctx.strokeStyle = 'rgba(224,178,74,0.85)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 22, 1.8, 0, PI2);
+    ctx.fillStyle = 'rgba(224,178,74,0.9)';
+    ctx.fill();
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var fg2 = ctx.createLinearGradient(0,30,0,52);
+    fg2.addColorStop(0,'rgba(120,232,255,0.55)');
+    fg2.addColorStop(1,'rgba(120,232,255,0)');
+    ctx.beginPath();
+    ctx.moveTo(-9,30); ctx.lineTo(9,30); ctx.lineTo(0,44 + Math.sin(t*12)*4);
+    ctx.closePath();
+    ctx.fillStyle = fg2; ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  /* ================= 硅基野人 ================= */
+  function drawWildman(){
+    var t = S.t;
+    var s = S.wildScale;
+    var jump = S.cheer > 0 ? Math.abs(Math.sin(t*7.2))*17*S.cheer : 0;
+
+    ctx.save();
+    ctx.translate(S.wildX, S.wildY + 4);
+    ctx.globalAlpha = clamp(0.42 - jump*0.012, 0.1, 0.45);
+    var sg = ctx.createRadialGradient(0,0,0,0,0,52*s);
+    sg.addColorStop(0,'rgba(0,0,0,0.75)');
+    sg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.ellipse(0,0,52*s,14*s,0,0,PI2); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(S.wildX, S.wildY - jump);
+    ctx.scale(s,s);
+
+    rr(-18,-54, 15, 54, 7.5); ctx.fillStyle = '#1f6b46'; ctx.fill();
+    rr(3,-54, 15, 54, 7.5);   ctx.fillStyle = '#1f6b46'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-10.5,-3, 17, 8, 0, 0, PI2); ctx.fillStyle = '#123a28'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10.5,-3, 17, 8, 0, 0, PI2); ctx.fill();
+
+    var bgr = ctx.createLinearGradient(-36,-120, 36,-44);
+    bgr.addColorStop(0,'#4aa66b');
+    bgr.addColorStop(0.5,'#358a58');
+    bgr.addColorStop(1,'#236845');
+    rr(-36,-120, 72, 78, 24);
+    ctx.fillStyle = bgr; ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-14,-118); ctx.lineTo(0,-104); ctx.lineTo(14,-118);
+    ctx.strokeStyle = 'rgba(190,240,205,0.55)'; ctx.lineWidth = 2.4; ctx.stroke();
+
+    rr(-33,-66, 66, 10, 5);
+    ctx.fillStyle = 'rgba(232,190,102,0.92)'; ctx.fill();
+    rr(-7,-69, 14, 16, 3);
+    ctx.fillStyle = '#f7e0a6'; ctx.fill();
+
+    ctx.save();
+    ctx.translate(-34,-104);
+    ctx.rotate(0.26 + (S.cheer>0 ? -0.9*S.cheer : 0));
+    rr(-8,0, 16, 50, 8);
+    ctx.fillStyle = '#2f8f5b'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0,54, 10, 0, PI2);
+    ctx.fillStyle = '#f7c9a1'; ctx.fill();
+    ctx.restore();
+
+    var armAng = -2.35 - S.cheer*0.5;
+    ctx.save();
+    ctx.translate(32,-102);
+    ctx.rotate(armAng);
+    rr(-9,0, 18, 54, 9);
+    ctx.fillStyle = '#3d9963'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0,56, 11, 0, PI2);
+    ctx.fillStyle = '#f7c9a1'; ctx.fill();
+    ctx.restore();
+
+    var hx = 32 - 56*Math.sin(armAng);
+    var hy = -102 + 56*Math.cos(armAng);
+    var tubeAng = armAng + Math.PI/2;
+
+    ctx.save();
+    ctx.translate(hx,hy);
+    ctx.rotate(tubeAng);
+    var tg = ctx.createLinearGradient(0,-9,0,9);
+    tg.addColorStop(0,'#ffeec4');
+    tg.addColorStop(0.5,'#e8bd63');
+    tg.addColorStop(1,'#a97b26');
+    rr(-6,-9, 56, 18, 8);
+    ctx.fillStyle = tg; ctx.fill();
+    rr(-6,-9, 12, 18, 6);
+    ctx.fillStyle = '#b23e2e'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(50,0, 6, 10, 0, 0, PI2);
+    ctx.fillStyle = '#fff3cf'; ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(-34,-166); ctx.lineTo(-40,-186); ctx.lineTo(-26,-180);
+    ctx.lineTo(-18,-198); ctx.lineTo(-8,-182); ctx.lineTo(2,-200);
+    ctx.lineTo(12,-182); ctx.lineTo(24,-196); ctx.lineTo(30,-178);
+    ctx.lineTo(40,-182); ctx.lineTo(36,-162);
+    ctx.closePath();
+    ctx.fillStyle = '#c8402f'; ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0,-156, 39, 0, PI2);
+    ctx.fillStyle = '#c8402f'; ctx.fill();
+
+    ctx.beginPath(); ctx.arc(-33,-148, 7.5, 0, PI2); ctx.fillStyle = '#f2bd93'; ctx.fill();
+    ctx.beginPath(); ctx.arc(33,-148, 7.5, 0, PI2); ctx.fill();
+
+    ctx.beginPath(); ctx.arc(0,-147, 33, 0, PI2);
+    var fgr = ctx.createRadialGradient(-8,-158, 4, 0,-147, 34);
+    fgr.addColorStop(0,'#ffd9b6');
+    fgr.addColorStop(1,'#f0bb92');
+    ctx.fillStyle = fgr; ctx.fill();
+
+    ctx.save();
+    ctx.translate(-4,-182);
+    ctx.rotate(-0.5);
+    ctx.beginPath();
+    ctx.moveTo(0,0); ctx.quadraticCurveTo(16,-16, 34,-8);
+    ctx.quadraticCurveTo(16,8, 0,0);
+    ctx.fillStyle = '#4fb06a'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(2,-1); ctx.lineTo(30,-7);
+    ctx.strokeStyle = '#2f7d49'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(8,-186);
+    ctx.rotate(0.35);
+    ctx.beginPath();
+    ctx.moveTo(0,0); ctx.quadraticCurveTo(14,-14, 30,-4);
+    ctx.quadraticCurveTo(14,10, 0,0);
+    ctx.fillStyle = '#3d9457'; ctx.fill();
+    ctx.restore();
+
+    var blink = (Math.sin(t*1.1) > 0.985) ? 0.15 : 1;
+    ctx.fillStyle = '#2a1a12';
+    ctx.beginPath(); ctx.ellipse(-12,-150, 4.6, 5.2*blink, 0, 0, PI2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse( 12,-150, 4.6, 5.2*blink, 0, 0, PI2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath(); ctx.arc(-13.6,-152.4, 1.5, 0, PI2); ctx.fill();
+    ctx.beginPath(); ctx.arc( 10.4,-152.4, 1.5, 0, PI2); ctx.fill();
+
+    ctx.fillStyle = 'rgba(226,120,108,0.32)';
+    ctx.beginPath(); ctx.ellipse(-22,-138, 7, 4.6, 0, 0, PI2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse( 22,-138, 7, 4.6, 0, 0, PI2); ctx.fill();
+
+    ctx.beginPath();
+    if(S.cheer > 0.35){
+      ctx.ellipse(0,-134, 7, 8.5, 0, 0, PI2);
+      ctx.fillStyle = '#5b2b21'; ctx.fill();
+    } else {
+      ctx.arc(0,-138, 10, 0.18*Math.PI, 0.82*Math.PI);
+      ctx.strokeStyle = '#5b2b21'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  /* ================= 粒子特效 ================= */
+  var PAL = ['#fff4d2','#f7d98d','#e8bd5f','#d99a26','#ffffff','#8ceaff'];
+  var PAL_W = ['#fffaf0','#ffe7ae','#f6cf7a','#ffd98a'];
+
+  function pushFX(o){ if(FX.length < 1300) FX.push(o); }
+
+  function emitSpray(){
+    var x = S.robotX + rnd(-S.robotSize*0.28, S.robotSize*0.28);
+    var y = S.robotY + S.robotSize*0.36;
+    var a = Math.PI*0.5 + rnd(-0.6, 0.6);
+    var sp = rnd(80, 240);
+    pushFX({
+      x:x, y:y,
+      vx:Math.cos(a)*sp, vy:Math.sin(a)*sp*0.75,
+      life:0, max:rnd(0.6,1.3), size:rnd(1,2.4),
+      color: Math.random()<0.55 ? '#8ceaff' : '#f5d38a',
+      g:200
+    });
+  }
+
+  function burst(x,y,n,power,palette){
+    for(var i=0;i<n;i++){
+      var a = Math.random()*PI2;
+      var sp = power * rnd(0.28, 1.0);
+      pushFX({
+        x:x, y:y,
+        vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - power*0.12,
+        life:0, max:rnd(0.9,1.9), size:rnd(1.4,3.4),
+        color: palette[(Math.random()*palette.length)|0],
+        g:300
+      });
+    }
+  }
+
+  function randomBurst(){
+    var x = rnd(S.w*0.12, S.w*0.88);
+    var y = rnd(S.h*0.10, S.h*0.62);
+    burst(x, y, 46, rnd(240, 460), Math.random()<0.3 ? PAL_W : PAL);
+    SHOCK.push({ x:x, y:y, r:6, life:0, max:0.75, w:2.4 });
+  }
+
+  function confettiBurst(x,y,n){
+    for(var i=0;i<n;i++){
+      var a = -Math.PI*0.5 + rnd(-0.9, 0.9);
+      var sp = rnd(200, 520);
+      CONF.push({
+        x:x, y:y,
+        vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+        life:0, max:rnd(1.6,2.8),
+        w:rnd(4,9), h:rnd(2,5), rot:Math.random()*PI2, vr:rnd(-7,7),
+        color: Math.random()<0.6 ? '#e8bd5f' : (Math.random()<0.5 ? '#c8402f' : '#4fb06a')
+      });
+    }
+  }
+
+  function updateFX(dt){
+    var i, p;
+    for(i=FX.length-1;i>=0;i--){
+      p = FX[i];
+      p.life += dt;
+      if(p.life >= p.max){ FX.splice(i,1); continue; }
+      p.vy += p.g*dt;
+      p.vx *= Math.pow(0.985, dt*60);
+      p.vy *= Math.pow(0.988, dt*60);
+      p.x += p.vx*dt;
+      p.y += p.vy*dt;
+    }
+    for(i=CONF.length-1;i>=0;i--){
+      p = CONF[i];
+      p.life += dt;
+      if(p.life >= p.max){ CONF.splice(i,1); continue; }
+      p.vy += 460*dt;
+      p.vx *= Math.pow(0.975, dt*60);
+      p.x += p.vx*dt;
+      p.y += p.vy*dt;
+      p.rot += p.vr*dt;
+    }
+    for(i=SHOCK.length-1;i>=0;i--){
+      p = SHOCK[i];
+      p.life += dt;
+      if(p.life >= p.max){ SHOCK.splice(i,1); continue; }
+      p.r += 900*dt*(1 - p.life/p.max*0.5);
+    }
+  }
+
+  function drawFX(){
+    var i, p, a, lw;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for(i=0;i<SHOCK.length;i++){
+      p = SHOCK[i];
+      a = 1 - p.life/p.max;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, PI2);
+      ctx.strokeStyle = 'rgba(255,232,170,' + (a*0.55).toFixed(3) + ')';
+      ctx.lineWidth = p.w*a + 0.4;
+      ctx.stroke();
+    }
+    for(i=0;i<FX.length;i++){
+      p = FX[i];
+      a = 1 - p.life/p.max;
+      lw = p.size * (0.4 + a*0.9);
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(p.x - p.vx*0.016, p.y - p.vy*0.016);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.save();
+    for(i=0;i<CONF.length;i++){
+      p = CONF[i];
+      a = 1 - Math.pow(p.life/p.max, 2.4);
+      ctx.globalAlpha = a;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h*(0.55 + 0.45*Math.abs(Math.cos(p.rot))));
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* ================= 抽奖流程 ================= */
+  function setBtn(label){ mainBtn.textContent = label; }
+
+  function updateStats(){
+    if(statPool) statPool.textContent = String(APP.pool.length);
+    if(statWon) statWon.textContent = String(APP.won.length);
+  }
+
+  function hintText(){
+    var n = TIERS[S.tier].count;
+    return '当前奖项 <b>' + TIERS[S.tier].name + ' · ' + n + ' 名</b> ｜ 奖池 <b>' + APP.pool.length + '</b> 人<br>点击按钮 或 按下空格键';
+  }
+
+  function setTierDisabled(v){
+    var bs = tierBar.querySelectorAll('.tier');
+    for(var i=0;i<bs.length;i++){ bs[i].disabled = v; }
+  }
+
+  function startRoll(){
+    if(S.state === 'rolling') return;
+    if(APP.pool.length === 0){
+      toast('奖池已抽空，请在名单面板恢复演示名单或清空中奖记录');
+      return;
+    }
+    S.state = 'rolling';
+    S.targetSpin = 12.5;
+    S.winnerIdx = [];
+    APP.round = [];
+    S.showed = false;
+    S.revealT = 0;
+    S.hiTimer = 0;
+    S.flash = 0.22;
+    setBtn('立即定格');
+    mainBtn.classList.add('rolling');
+    setTierDisabled(true);
+    hintEl.innerHTML = '高速旋转中 ｜ 再次按下即可定格';
+
+    var y0 = S.cy + S.R*0.15;
+    burst(S.cx, y0, 40, 380, PAL);
+    SHOCK.push({ x:S.cx, y:y0, r:10, life:0, max:0.8, w:2.2 });
+  }
+
+  function stopRoll(){
+    if(S.state !== 'rolling') return;
+    S.state = 'reveal';
+    S.spin = 0;
+    S.targetSpin = 0;
+    S.vax = 0; S.vay = 0;
+
+    var want = Math.min(TIERS[S.tier].count, APP.pool.length);
+    var picks = [];
+    var bag = APP.pool.slice();
+    for(var i=0;i<want;i++){
+      var k = (Math.random()*bag.length)|0;
+      picks.push(bag[k]);
+      bag.splice(k,1);
+    }
+    S.winnerIdx = picks;
+
+    var tierName = TIERS[S.tier].name;
+    APP.round = [];
+    for(var j=0;j<picks.length;j++){
+      var pl = APP.plates[picks[j]];
+      if(!pl) continue;
+      APP.round.push({ name:pl.name, dept:pl.dept });
+      APP.won.push({ tier:tierName, name:pl.name, dept:pl.dept, ts:nowStr() });
+      APP.wonSet[pl.name] = true;
+    }
+    refreshPool();
+    renderWinnerList();
+
+    S.revealT = 0;
+    S.showed = false;
+    S.flash = 1;
+    S.fwTimer = 0;
+    setBtn('再来一轮');
+    mainBtn.classList.remove('rolling');
+    hintEl.innerHTML = '荣耀揭晓 ｜ 点击按钮开启新一轮';
+
+    burst(S.cx, S.cy, 150, 720, PAL);
+    burst(S.cx, S.cy, 70, 460, PAL_W);
+    SHOCK.push({ x:S.cx, y:S.cy, r:12, life:0, max:1.05, w:4 });
+    SHOCK.push({ x:S.cx, y:S.cy, r:6,  life:0, max:0.8,  w:2 });
+
+    var wx = S.wildX + 78*S.wildScale;
+    var wy = S.wildY - 168*S.wildScale;
+    confettiBurst(wx, wy, 90);
+    burst(wx, wy, 40, 380, PAL);
+
+    if(want < TIERS[S.tier].count){
+      toast('奖池人数不足，本轮已抽出 ' + want + ' 位');
+    }
+  }
+
+  function showCard(){
+    var tier = TIERS[S.tier];
+    cardTier.textContent = tier.name;
+    cardCount.textContent = APP.round.length + ' 位幸运伙伴';
+    cardNames.setAttribute('data-count', String(Math.min(APP.round.length,10)));
+    var html = '';
+    for(var i=0;i<APP.round.length;i++){
+      html += '<div class="winItem" style="animation-delay:' + (i*0.07).toFixed(2) + 's">'
+            + '<span class="winName">' + APP.round[i].name + '</span>'
+            + '<span class="winDept">' + APP.round[i].dept + '</span>'
+            + '</div>';
+    }
+    cardNames.innerHTML = html;
+    layer.classList.add('show');
+  }
+
+  function closeCard(){
+    layer.classList.remove('show');
+    S.state = 'idle';
+    S.targetSpin = 1;
+    S.winnerIdx = [];
+    S.revealT = 0;
+    S.showed = false;
+    setBtn('开始抽奖');
+    mainBtn.classList.remove('rolling');
+    setTierDisabled(false);
+    hintEl.innerHTML = hintText();
+  }
+
+  function toggle(){
+    if(S.state === 'idle') startRoll();
+    else if(S.state === 'rolling') stopRoll();
+    else if(S.state === 'reveal') closeCard();
+  }
+
+  /* ================= 名单管理 ================= */
+  function rosterToText(){
+    var out = [];
+    for(var i=0;i<APP.roster.length;i++){
+      out.push(APP.roster[i].dept ? (APP.roster[i].dept + ',' + APP.roster[i].name) : APP.roster[i].name);
+    }
+    return out.join('\n');
+  }
+
+  function parseRoster(text){
+    var lines = String(text || '').split(/\r?\n/);
+    var seen = {};
+    var out = [];
+    for(var i=0;i<lines.length;i++){
+      var raw = lines[i].replace(/^\s+|\s+$/g,'');
+      if(!raw) continue;
+      var parts = raw.split(/[,，、;；\t]+/).filter(function(x){ return x && x.replace(/\s/g,'') !== ''; });
+      if(parts.length < 2){
+        var sp = raw.split(/\s+/).filter(Boolean);
+        if(sp.length >= 2) parts = sp;
+      }
+      var dept = '嘉宾';
+      var name = '';
+      if(parts.length >= 2){
+        dept = parts[0].replace(/\s+/g,'');
+        name = parts[parts.length-1].replace(/\s+/g,'');
+      } else {
+        name = parts[0] ? parts[0].replace(/\s+/g,'') : '';
+      }
+      if(!name) continue;
+      if(seen[name]) continue;
+      seen[name] = true;
+      out.push({ dept: dept || '嘉宾', name: name });
+      if(out.length >= 600) break;
+    }
+    return out;
+  }
+
+  function applyRoster(){
+    var list = parseRoster(rosterInput.value);
+    if(!list.length){
+      toast('未识别到有效姓名，请每行写一位');
+      return;
+    }
+    APP.roster = list;
+    rebuildPlates();
+    if(S.state === 'reveal') closeCard();
+    updateStats();
+    rosterInput.value = rosterToText();
+    toast('名单已更新，共 ' + list.length + ' 人，奖池 ' + APP.pool.length + ' 人');
+  }
+
+  function resetRoster(){
+    APP.roster = DEMO.map(function(x){ return { dept:x[0], name:x[1] }; });
+    rebuildPlates();
+    if(S.state === 'reveal') closeCard();
+    rosterInput.value = rosterToText();
+    toast('已恢复演示名单，共 ' + APP.roster.length + ' 人');
+  }
+
+  function clearWon(){
+    APP.won = [];
+    APP.wonSet = {};
+    refreshPool();
+    renderWinnerList();
+    if(layer.classList.contains('show')) closeCard();
+    toast('中奖记录已清空，全员回到奖池');
+  }
+
+  /* ================= 榜单 ================= */
+  function renderWinnerList(){
+    if(!wonListEl) return;
+    if(!APP.won.length){
+      wonListEl.innerHTML = '<div class="wonEmpty">暂无中奖记录</div>';
+      return;
+    }
+    var groups = {};
+    var order = [];
+    for(var i=0;i<APP.won.length;i++){
+      var w = APP.won[i];
+      if(!groups[w.tier]){ groups[w.tier] = []; order.push(w.tier); }
+      groups[w.tier].push(w);
+    }
+    var html = '';
+    for(var k=0;k<order.length;k++){
+      var t = order[k];
+      html += '<div class="wonGroup"><h4>' + t + ' · ' + groups[t].length + ' 位</h4>';
+      for(var j=0;j<groups[t].length;j++){
+        var it = groups[t][j];
+        html += '<div class="wonRow"><span class="wn">' + it.name + '</span><span class="wd">' + it.dept + '</span></div>';
+      }
+      html += '</div>';
+    }
+    wonListEl.innerHTML = html;
+  }
+
+  /* ================= 导出 ================= */
+  function downloadBlob(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      if(a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+  }
+
+  function exportCSV(){
+    if(!APP.won.length){
+      toast('暂无中奖记录可导出');
+      return;
+    }
+    var rows = [['序号','奖项','姓名','部门','中奖时间']];
+    for(var i=0;i<APP.won.length;i++){
+      var w = APP.won[i];
+      rows.push([String(i+1), w.tier, w.name, w.dept, w.ts]);
+    }
+    var csv = rows.map(function(r){
+      return r.map(function(c){
+        return '"' + String(c).replace(/"/g, '""') + '"';
+      }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\ufeff' + csv], { type:'text/csv;charset=utf-8' });
+    downloadBlob(blob, '硅基野人2027年会中奖名单.csv');
+    toast('名单已导出，共 ' + APP.won.length + ' 条');
+  }
+
+  function drawSpaced(g, text, x, y, sp, align){
+    var i, w = 0;
+    for(i=0;i<text.length;i++){ w += g.measureText(text[i]).width + (i ? sp : 0); }
+    var sx = x;
+    if(align === 'center') sx = x - w/2;
+    else if(align === 'right') sx = x - w;
+    g.textAlign = 'left';
+    for(i=0;i<text.length;i++){
+      g.fillText(text[i], sx, y);
+      sx += g.measureText(text[i]).width + sp;
+    }
+  }
+
+  function drawPosterWatermark(g, W, H){
+    g.save();
+    g.globalAlpha = 0.045;
+    g.fillStyle = '#e0b24a';
+    g.font = '600 22px "Microsoft YaHei","PingFang SC",sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.rotate(-0.32);
+    var stepX = 420, stepY = 190;
+    for(var y=-H; y<H*2; y+=stepY){
+      for(var x=-W; x<W*2; x+=stepX){
+        g.fillText('硅基野人原创演示', x, y);
+      }
+    }
+    g.restore();
+  }
+
+  function exportWinnerPoster(){
+    var list = APP.round;
+    if(!list || !list.length){
+      toast('当前没有中奖记录');
+      return;
+    }
+    var tierName = TIERS[S.tier].name;
+    var W = 1600, H = 1120, pad = 74;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+
+    var bg = g.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,'#0b0906');
+    bg.addColorStop(0.42,'#16110a');
+    bg.addColorStop(1,'#070605');
+    g.fillStyle = bg; g.fillRect(0,0,W,H);
+
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    var glow = g.createRadialGradient(W*0.5,H*0.22,0,W*0.5,H*0.22,W*0.72);
+    glow.addColorStop(0,'rgba(190,142,52,0.26)');
+    glow.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle = glow; g.fillRect(0,0,W,H);
+    var glow2 = g.createRadialGradient(W*0.5,H*0.86,0,W*0.5,H*0.86,W*0.6);
+    glow2.addColorStop(0,'rgba(90,190,220,0.12)');
+    glow2.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle = glow2; g.fillRect(0,0,W,H);
+    g.restore();
+
+    g.strokeStyle = 'rgba(224,178,74,0.62)';
+    g.lineWidth = 2;
+    g.strokeRect(pad, pad, W-pad*2, H-pad*2);
+    g.strokeStyle = 'rgba(224,178,74,0.22)';
+    g.lineWidth = 1;
+    g.strokeRect(pad+14, pad+14, W-pad*2-28, H-pad*2-28);
+
+    g.fillStyle = 'rgba(224,178,74,0.72)';
+    g.font = '600 26px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.textBaseline = 'alphabetic';
+    drawSpaced(g, '硅基野人 · 2027 年会荣耀之夜', W/2, 176, 8, 'center');
+
+    var tg = g.createLinearGradient(0, 210, 0, 330);
+    tg.addColorStop(0,'#fffaea');
+    tg.addColorStop(0.5,'#f0cd7d');
+    tg.addColorStop(1,'#a5761f');
+    g.fillStyle = tg;
+    g.font = '700 104px "Songti SC","SimSun",serif';
+    drawSpaced(g, tierName, W/2, 318, 22, 'center');
+
+    g.strokeStyle = 'rgba(224,178,74,0.5)';
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(W/2-250, 362); g.lineTo(W/2-20, 362); g.stroke();
+    g.beginPath(); g.moveTo(W/2+20, 362); g.lineTo(W/2+250, 362); g.stroke();
+    g.save();
+    g.translate(W/2, 362); g.rotate(Math.PI/4);
+    g.fillStyle = '#f3d68f';
+    g.fillRect(-7,-7,14,14);
+    g.restore();
+
+    g.fillStyle = 'rgba(216,188,128,0.7)';
+    g.font = '500 26px "PingFang SC","Microsoft YaHei",sans-serif';
+    drawSpaced(g, '共 ' + list.length + ' 位幸运伙伴', W/2, 414, 6, 'center');
+
+    var cnt = list.length;
+    var cols = cnt <= 3 ? cnt : 5;
+    var rows = Math.ceil(cnt / cols);
+    var areaTop = 470, areaW = W - pad*2 - 100;
+    var cellW = areaW / cols;
+    var rowH = rows > 1 ? 190 : 210;
+    var nameFont = cols >= 5 ? 78 : (cols === 3 ? 104 : 128);
+    var deptFont = 24;
+
+    for(var i=0;i<cnt;i++){
+      var r = Math.floor(i / cols);
+      var cc = i % cols;
+      var rowCount = Math.min(cols, cnt - r*cols);
+      var offsetX = (cols - rowCount) * cellW / 2;
+      var x = pad + 50 + offsetX + cellW*cc + cellW/2;
+      var y = areaTop + r*rowH;
+
+      var ng = g.createLinearGradient(0, y, 0, y + nameFont);
+      ng.addColorStop(0,'#fffdf3');
+      ng.addColorStop(0.42,'#ffeec4');
+      ng.addColorStop(0.72,'#eec06a');
+      ng.addColorStop(1,'#ab7c22');
+      g.fillStyle = ng;
+      g.font = '700 ' + nameFont + 'px "Songti SC","SimSun",serif';
+      drawSpaced(g, list[i].name, x, y + nameFont*0.86, 4, 'center');
+
+      g.fillStyle = 'rgba(206,184,138,0.62)';
+      g.font = '500 ' + deptFont + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+      drawSpaced(g, list[i].dept, x, y + nameFont*0.86 + 48, 4, 'center');
+    }
+
+    drawSeal(g, W - 210, H - 232, 106, '#cf4433');
+
+    g.fillStyle = 'rgba(200,178,130,0.5)';
+    g.font = '500 22px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.textAlign = 'left';
+    g.fillText('生成时间 ' + nowStr(), pad + 52, H - 150);
+    g.fillText('2027.01.01 · 星光之门', pad + 52, H - 112);
+
+    drawPosterWatermark(g, W, H);
+
+    g.fillStyle = 'rgba(200,178,130,0.42)';
+    g.font = '500 20px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.textAlign = 'center';
+    g.fillText('© 硅基野人原创演示 · 豆包工作实测作品 · 仅供个人学习体验，未经授权禁止去标商用', W/2, H - 52);
+
+    if(c.toBlob){
+      c.toBlob(function(blob){
+        if(blob) downloadBlob(blob, '硅基野人2027年会中奖纪念图.png');
+        else toast('图片生成失败，请重试');
+      }, 'image/png');
+    } else {
+      toast('当前环境不支持图片导出');
+    }
+  }
+
+  function exportReceiptPoster(){
+    var W = 1080, H = 1440, pad = 64;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+
+    var bg = g.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,'#0a0a10');
+    bg.addColorStop(0.45,'#100d09');
+    bg.addColorStop(1,'#06050a');
+    g.fillStyle = bg; g.fillRect(0,0,W,H);
+
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    var n1 = g.createRadialGradient(W*0.2,H*0.12,0,W*0.2,H*0.12,W*0.9);
+    n1.addColorStop(0,'rgba(70,140,190,0.20)');
+    n1.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle = n1; g.fillRect(0,0,W,H);
+    var n2 = g.createRadialGradient(W*0.85,H*0.45,0,W*0.85,H*0.45,W*0.85);
+    n2.addColorStop(0,'rgba(190,142,52,0.22)');
+    n2.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle = n2; g.fillRect(0,0,W,H);
+    g.restore();
+
+    g.strokeStyle = 'rgba(224,178,74,0.6)';
+    g.lineWidth = 2;
+    g.strokeRect(pad, pad, W-pad*2, H-pad*2);
+    g.strokeStyle = 'rgba(224,178,74,0.2)';
+    g.lineWidth = 1;
+    g.strokeRect(pad+12, pad+12, W-pad*2-24, H-pad*2-24);
+
+    g.fillStyle = 'rgba(224,178,74,0.7)';
+    g.font = '500 20px "PingFang SC","Microsoft YaHei",sans-serif';
+    drawSpaced(g, 'SILICON WILDMAN · 2027 NEW YEAR', W/2, 168, 5, 'center');
+
+    var tg = g.createLinearGradient(0, 210, 0, 300);
+    tg.addColorStop(0,'#fffaea');
+    tg.addColorStop(0.5,'#f0cd7d');
+    tg.addColorStop(1,'#a5761f');
+    g.fillStyle = tg;
+    g.font = '700 68px "Songti SC","SimSun",serif';
+    drawSpaced(g, '电子回执', W/2, 288, 14, 'center');
+
+    g.fillStyle = 'rgba(206,184,138,0.55)';
+    g.font = '500 22px "PingFang SC","Microsoft YaHei",sans-serif';
+    drawSpaced(g, '硅基野人跨年盛典 · 星光粒子之夜', W/2, 342, 4, 'center');
+
+    g.strokeStyle = 'rgba(224,178,74,0.35)';
+    g.beginPath(); g.moveTo(pad+90, 392); g.lineTo(W-pad-90, 392); g.stroke();
+
+    var name = (rcName.textContent || '尊贵嘉宾');
+    g.fillStyle = 'rgba(206,184,138,0.5)';
+    g.font = '500 24px "PingFang SC","Microsoft YaHei",sans-serif';
+    drawSpaced(g, '嘉宾称谓', W/2, 468, 6, 'center');
+
+    var ng = g.createLinearGradient(0, 500, 0, 620);
+    ng.addColorStop(0,'#fffdf3');
+    ng.addColorStop(0.5,'#ffeec4');
+    ng.addColorStop(1,'#cf9c40');
+    g.fillStyle = ng;
+    g.font = '700 84px "Songti SC","SimSun",serif';
+    drawSpaced(g, name, W/2, 596, 8, 'center');
+
+    var rowsDef = [
+      ['出席场次', '2027 跨年盛典 · 星光之门'],
+      ['席位', rcSeat.textContent || '星光席 A 区'],
+      ['回执编号', rcCode.textContent || 'SWM-000000'],
+      ['签到时间', '2026.12.31 19:30']
+    ];
+    var top = 690;
+    for(var i=0;i<rowsDef.length;i++){
+      var y = top + i*86;
+      g.fillStyle = 'rgba(200,178,130,0.5)';
+      g.font = '500 22px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.textAlign = 'left';
+      g.fillText(rowsDef[i][0], pad+96, y);
+      g.fillStyle = 'rgba(246,231,190,0.92)';
+      g.font = '600 26px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.textAlign = 'right';
+      g.fillText(rowsDef[i][1], W-pad-96, y);
+      g.strokeStyle = 'rgba(224,178,74,0.14)';
+      g.beginPath(); g.moveTo(pad+96, y+28); g.lineTo(W-pad-96, y+28); g.stroke();
+    }
+
+    drawSeal(g, W/2 + 250, 1170, 108, '#cf4433');
+
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(200,178,130,0.45)';
+    g.font = '500 20px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('凭此回执入场 · 现场领取年度限定纪念礼', pad+96, 1178);
+    g.fillText('生成时间 ' + nowStr(), pad+96, 1216);
+
+    drawPosterWatermark(g, W, H);
+
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(200,178,130,0.4)';
+    g.font = '500 18px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('© 硅基野人原创演示 · 豆包工作实测作品 · 仅供个人学习体验，未经授权禁止去标商用', W/2, H-48);
+
+    if(c.toBlob){
+      c.toBlob(function(blob){
+        if(blob) downloadBlob(blob, '硅基野人2027跨年盛典回执.png');
+        else toast('图片生成失败，请重试');
+      }, 'image/png');
+    } else {
+      toast('当前环境不支持图片导出');
+    }
+  }
+
+  /* ================= 邀请函 ================= */
+  function tickCountdown(){
+    if(!cdD) return;
+    var target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    var diff = target - Date.now();
+    if(diff < 0) diff = 0;
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor((diff % 86400000) / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    var s = Math.floor((diff % 60000) / 1000);
+    cdD.textContent = pad2(d);
+    cdH.textContent = pad2(h);
+    cdM.textContent = pad2(m);
+    cdS.textContent = pad2(s);
+    if(cdTip){
+      cdTip.textContent = diff > 0 ? '距离 2027 元旦跨年时刻' : '跨年时刻已经开启，星光与你同在';
+    }
+  }
+
+  function genReceipt(){
+    var name = (guestName.value || '').replace(/^\s+|\s+$/g,'');
+    if(!name) name = '尊贵嘉宾';
+    if(name.length > 12) name = name.slice(0,12);
+    rcName.textContent = name;
+    var zones = ['A','B','C'];
+    var z = zones[(Math.random()*zones.length)|0];
+    rcSeat.textContent = '星光席 ' + z + ' 区 ' + pad2(1 + Math.floor(Math.random()*20)) + ' 号';
+    rcCode.textContent = 'SWM-' + String(Date.now()).slice(-6);
+    toast('电子回执已生成');
+  }
+
+  /* ================= 模式与抽屉 ================= */
+  function setMode(m){
+    if(m === APP.mode) return;
+    if(S.state === 'rolling'){
+      toast('请先完成本轮抽奖');
+      return;
+    }
+    APP.mode = m;
+    closeDrawers();
+    if(m === 'invite'){
+      lotteryView.classList.add('off');
+      inviteView.classList.add('on');
+      modeLotteryBtn.classList.remove('on');
+      modeInviteBtn.classList.add('on');
+      tickCountdown();
+    } else {
+      inviteView.classList.remove('on');
+      lotteryView.classList.remove('off');
+      modeLotteryBtn.classList.add('on');
+      modeInviteBtn.classList.remove('on');
+      hintEl.innerHTML = hintText();
+    }
+  }
+
+  function openDrawer(which){
+    var mob = S.w < 640;
+    closeDrawers(true);
+    S.drawerOpen = true;
+    if(which === 'roster'){
+      rosterInput.value = rosterToText();
+      updateStats();
+      rosterDrawer.classList.add('on');
+    } else {
+      renderWinnerList();
+      winnerDrawer.classList.add('on');
+    }
+    if(mob) maskEl.classList.add('on');
+  }
+
+  function closeDrawers(silent){
+    rosterDrawer.classList.remove('on');
+    winnerDrawer.classList.remove('on');
+    maskEl.classList.remove('on');
+    S.drawerOpen = false;
+    if(!silent) updateStats();
+  }
+
+  function toggleDrawer(which){
+    var panel = which === 'roster' ? rosterDrawer : winnerDrawer;
+    if(panel.classList.contains('on')){
+      closeDrawers();
+      return;
+    }
+    openDrawer(which);
+  }
+
+  /* ================= 主循环 ================= */
+  function update(dt){
+    S.pulse = 0.72 + 0.28*Math.sin(S.t*1.9);
+
+    var target = S.drawerOpen ? 1 : 0;
+    S.shiftEase += (target - S.shiftEase) * Math.min(1, dt*5.5);
+    sceneLayout();
+
+    var rate = S.state === 'rolling' ? 3.4 : (S.state === 'reveal' ? 14 : 2.2);
+    S.spin += (S.targetSpin - S.spin) * Math.min(1, dt*rate);
+
+    if(!S.dragging){
+      S.ay += 0.34 * S.spin * dt;
+    }
+    S.ay += S.vay*dt;
+    S.ax = clamp(S.ax + S.vax*dt, -1.28, 1.28);
+    var dcy = Math.pow(0.9, dt*60);
+    S.vay *= dcy; S.vax *= dcy;
+
+    if(S.state === 'rolling'){
+      S.hiTimer -= dt;
+      if(S.hiTimer <= 0){
+        S.hiTimer = 0.055 + Math.random()*0.055;
+        if(APP.pool.length){ S.hiIdx = APP.pool[(Math.random()*APP.pool.length)|0]; }
+      }
+      S.sprayTimer -= dt;
+      if(S.sprayTimer <= 0){ S.sprayTimer = 0.028; emitSpray(); }
+    } else {
+      S.hiIdx = -1;
+    }
+
+    if(S.state === 'reveal'){
+      S.revealT += dt;
+      if(!S.showed && S.revealT > 0.18){ S.showed = true; showCard(); }
+      if(S.revealT < 2.6){
+        S.fwTimer -= dt;
+        if(S.fwTimer <= 0){ S.fwTimer = 0.13 + Math.random()*0.1; randomBurst(); }
+      }
+    }
+
+    S.cheer += ((S.state === 'reveal' ? 1 : 0) - S.cheer) * Math.min(1, dt*4.2);
+
+    updateFX(dt);
+    S.flash *= Math.pow(0.015, dt);
+
+    if(APP.mode === 'invite'){
+      S.cdTick = (S.cdTick || 0) + dt;
+      if(S.cdTick > 0.25){ S.cdTick = 0; tickCountdown(); }
+    }
+  }
+
+  function drawInviteScene(){
+    ctx.globalCompositeOperation = 'source-over';
+    if(inviteBg) ctx.drawImage(inviteBg, 0, 0, S.w, S.h);
+    else { ctx.fillStyle = '#05060d'; ctx.fillRect(0,0,S.w,S.h); }
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for(var i=0;i<STARS.length;i++){
+      var st = STARS[i];
+      st.y += st.vy * 0.016;
+      if(st.y < -6){ st.y = S.h + 6; st.x = Math.random()*S.w; }
+      var tw = 0.35 + 0.65*Math.abs(Math.sin(S.t*st.sp + st.ph));
+      ctx.globalAlpha = tw * 0.85;
+      ctx.fillStyle = i % 9 === 0 ? 'rgba(150,235,255,1)' : (i % 5 === 0 ? 'rgba(246,214,138,1)' : 'rgba(226,232,255,1)');
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r * (0.7 + 0.5*tw), 0, PI2);
+      ctx.fill();
+      if(i % 17 === 0){
+        ctx.globalAlpha = tw * 0.32;
+        ctx.strokeStyle = 'rgba(210,230,255,1)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(st.x - 7, st.y); ctx.lineTo(st.x + 7, st.y);
+        ctx.moveTo(st.x, st.y - 7); ctx.lineTo(st.x, st.y + 7);
+        ctx.stroke();
+      }
+    }
+
+    var orb = ctx.createRadialGradient(S.w*0.5, S.h*0.1, 0, S.w*0.5, S.h*0.1, S.w*0.55);
+    orb.addColorStop(0,'rgba(90,180,220,' + (0.10*S.pulse).toFixed(3) + ')');
+    orb.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = orb;
+    ctx.fillRect(0,0,S.w,S.h*0.7);
+    ctx.restore();
+  }
+
+  function render(){
+    ctx.setTransform(S.dpr,0,0,S.dpr,0,0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+
+    if(APP.mode === 'invite'){
+      drawInviteScene();
+      if(S.flash > 0.004){
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = 'rgba(255,240,205,' + (S.flash*0.4).toFixed(3) + ')';
+        ctx.fillRect(0,0,S.w,S.h);
+        ctx.restore();
+      }
+      return;
+    }
+
+    if(bgCanvas) ctx.drawImage(bgCanvas, 0, 0, S.w, S.h);
+    else { ctx.fillStyle = '#000'; ctx.fillRect(0,0,S.w,S.h); }
+
+    drawStage();
+    drawSphere();
+    drawFX();
+    drawRobot();
+    drawWildman();
+
+    if(S.flash > 0.004){
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(255,240,205,' + (S.flash*0.55).toFixed(3) + ')';
+      ctx.fillRect(0,0,S.w,S.h);
+      ctx.restore();
+    }
+  }
+
+  var lastT = 0;
+  function frame(now){
+    var dt = (now - lastT) / 1000;
+    if(!lastT || dt <= 0 || dt > 0.06) dt = 0.016;
+    lastT = now;
+    S.t += dt;
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= 交互 ================= */
+  function onDown(e){
+    S.dragging = true;
+    S.px = (e.touches ? e.touches[0].clientX : e.clientX);
+    S.py = (e.touches ? e.touches[0].clientY : e.clientY);
+    if(canvas.setPointerCapture && e.pointerId !== undefined){
+      try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+    }
+  }
+  function onMove(e){
+    if(!S.dragging) return;
+    var x = (e.touches ? e.touches[0].clientX : e.clientX);
+    var y = (e.touches ? e.touches[0].clientY : e.clientY);
+    var dx = x - S.px, dy = y - S.py;
+    S.px = x; S.py = y;
+    S.ay += dx * 0.0065;
+    S.ax = clamp(S.ax + dy*0.005, -1.28, 1.28);
+    S.vay = dx * 0.26;
+    S.vax = dy * 0.16;
+  }
+  function onUp(){ S.dragging = false; }
+
+  if(window.PointerEvent){
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
+  } else {
+    canvas.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    canvas.addEventListener('touchstart', onDown, {passive:true});
+    canvas.addEventListener('touchmove', onMove, {passive:true});
+    canvas.addEventListener('touchend', onUp);
+  }
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === ' ' || e.code === 'Space' || e.key === 'Spacebar'){
+      if(document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+      if(document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      e.preventDefault();
+      if(layer.classList.contains('show')){ closeCard(); return; }
+      if(S.drawerOpen){ closeDrawers(); return; }
+      if(APP.mode !== 'lottery') return;
+      toggle();
+    } else if(e.key === 'Escape'){
+      if(layer.classList.contains('show')) closeCard();
+      else if(S.drawerOpen) closeDrawers();
+    }
+  });
+
+  mainBtn.addEventListener('click', function(){
+    if(S.state === 'reveal'){
+      closeCard();
+      setTimeout(startRoll, 60);
+      return;
+    }
+    toggle();
+  });
+
+  againBtn.addEventListener('click', function(){
+    closeCard();
+    setTimeout(startRoll, 60);
+  });
+  closeBtn.addEventListener('click', closeCard);
+  exportPosterBtn.addEventListener('click', exportWinnerPoster);
+  layer.addEventListener('click', function(e){
+    if(e.target === layer) closeCard();
+  });
+
+  document.getElementById('btnRoster').addEventListener('click', function(){
+    toggleDrawer('roster');
+  });
+  document.getElementById('btnWinners').addEventListener('click', function(){
+    toggleDrawer('winners');
+  });
+  maskEl.addEventListener('click', closeDrawers);
+  var closeBtns = document.querySelectorAll('[data-close]');
+  for(var ci=0; ci<closeBtns.length; ci++){
+    closeBtns[ci].addEventListener('click', function(){ closeDrawers(); });
+  }
+
+  document.getElementById('applyRoster').addEventListener('click', applyRoster);
+  document.getElementById('resetRoster').addEventListener('click', resetRoster);
+  document.getElementById('clearWon').addEventListener('click', clearWon);
+  document.getElementById('exportCSV').addEventListener('click', exportCSV);
+
+  modeLotteryBtn.addEventListener('click', function(){ setMode('lottery'); });
+  modeInviteBtn.addEventListener('click', function(){ setMode('invite'); });
+  document.getElementById('goLottery').addEventListener('click', function(){ setMode('lottery'); });
+  document.getElementById('genReceipt').addEventListener('click', genReceipt);
+  document.getElementById('exportReceipt').addEventListener('click', exportReceiptPoster);
+
+  /* ================= 档位 ================= */
+  function buildTiers(){
+    var html = '';
+    for(var i=0;i<TIERS.length;i++){
+      html += '<button class="tier' + (i===0 ? ' on' : '') + '" type="button" data-i="' + i + '">'
+            + '<span class="tn">' + TIERS[i].name + '</span>'
+            + '<span class="tc">' + TIERS[i].count + ' 名</span>'
+            + '</button>';
+    }
+    tierBar.innerHTML = html;
+    tierBar.addEventListener('click', function(e){
+      var btn = e.target && e.target.closest ? e.target.closest('.tier') : null;
+      if(!btn) return;
+      if(S.state === 'rolling') return;
+      var i = parseInt(btn.getAttribute('data-i'), 10);
+      S.tier = i;
+      var all = tierBar.querySelectorAll('.tier');
+      for(var k=0;k<all.length;k++){ all[k].classList.toggle('on', k === i); }
+      if(S.state === 'idle') hintEl.innerHTML = hintText();
+    });
+  }
+
+  /* ================= 启动 ================= */
+  buildWatermark();
+  buildTiers();
+  APP.roster = DEMO.map(function(x){ return { dept:x[0], name:x[1] }; });
+  APP.won = [];
+  APP.wonSet = {};
+  resize();
+  hintEl.innerHTML = hintText();
+  setBtn('开始抽奖');
+
+  rcSeal.src = makeSealCanvas(240).toDataURL('image/png');
+  genReceipt();
+  tickCountdown();
+  renderWinnerList();
+
+  window.addEventListener('resize', function(){ resize(); });
+  window.addEventListener('orientationchange', function(){ setTimeout(resize, 220); });
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

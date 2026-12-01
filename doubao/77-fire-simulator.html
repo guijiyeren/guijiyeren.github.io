@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>硅基野人算账舱 · 打工人提前退休推演模拟器</title>
+<style>
+:root{
+  --porcelain:#F4F2ED;
+  --card:#FBFAF8;
+  --ink:#17191A;
+  --ink-2:#3C4145;
+  --muted:#71767B;
+  --faint:#9AA0A6;
+  --line:#E1DCD2;
+  --line-2:#EDE9E1;
+  --jade:#0E8C6A;
+  --jade-2:#39B892;
+  --red:#B23A2E;
+  --amber:#D98A2B;
+  --blue:#2F6BFF;
+  --shadow:0 10px 30px rgba(23,25,26,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Helvetica Neue',Arial,'HarmonyOS Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--porcelain);
+  color:var(--ink);
+  height:100vh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* ===== 全屏斜向水印 ===== */
+.wm{
+  position:fixed;
+  top:-25%;left:-25%;width:150%;height:150%;
+  display:flex;flex-wrap:wrap;
+  gap:78px 62px;
+  transform:rotate(-28deg);
+  pointer-events:none;
+  user-select:none;
+  z-index:0;
+  opacity:.035;
+  overflow:hidden;
+}
+.wm span{
+  display:block;
+  font-size:13px;
+  letter-spacing:4px;
+  color:#17191A;
+  white-space:nowrap;
+  font-weight:600;
+}
+
+/* ===== 顶部合规条 ===== */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:#17191A;
+  color:#F1EEE7;
+  font-size:13px;
+  letter-spacing:.3px;
+  padding:10px 20px;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  text-align:center;
+  flex:0 0 auto;
+  line-height:1.4;
+}
+.topbar .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:#D8564A;flex:0 0 auto;
+  box-shadow:0 0 0 3px rgba(216,86,74,.2);
+}
+.topbar span{min-width:0}
+
+/* ===== 页头 ===== */
+.masthead{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;
+  padding:11px 22px;
+  border-bottom:1px solid var(--line);
+  background:rgba(251,250,248,.92);
+  flex:0 0 auto;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .mark{width:44px;height:44px;flex:0 0 auto;display:block}
+.brand-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.brand-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:.4px;line-height:1.1}
+.brand-tag{
+  font-size:10.5px;color:var(--jade);
+  border:1px solid rgba(14,140,106,.32);
+  background:rgba(14,140,106,.07);
+  border-radius:999px;padding:2px 8px;letter-spacing:.4px;
+  white-space:nowrap;
+}
+.brand-sub{font-size:12px;color:var(--muted);letter-spacing:.5px}
+
+/* ===== 搭档卡片 ===== */
+.partner{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:8px 16px 8px 10px;
+  box-shadow:var(--shadow);
+  max-width:560px;
+  min-width:0;
+}
+.avatar{width:88px;height:44px;flex:0 0 auto;position:relative}
+.face{position:absolute;inset:0;width:100%;height:100%;display:none}
+.partner[data-state="a"] .face-a,
+.partner[data-state="b"] .face-b,
+.partner[data-state="c"] .face-c{display:block}
+.p-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.p-name{font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.3px}
+.p-msg{font-size:12px;color:var(--muted);line-height:1.55}
+.partner[data-state="a"] .p-msg{color:#0B7A5C}
+.partner[data-state="c"] .p-msg{color:#9C3529}
+
+/* ===== 主区域 ===== */
+.shell{
+  position:relative;z-index:2;
+  flex:1 1 auto;min-height:0;
+  display:grid;
+  grid-template-columns:380px minmax(0,1fr);
+  gap:16px;
+  padding:16px 22px 14px;
+}
+
+/* ===== 左侧控制舱 ===== */
+.console{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px 16px 14px;
+  display:flex;flex-direction:column;gap:14px;
+  overflow-y:auto;
+  box-shadow:var(--shadow);
+  min-height:0;
+}
+.console::-webkit-scrollbar{width:7px}
+.console::-webkit-scrollbar-thumb{background:#DDD7CB;border-radius:4px}
+.c-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.c-title{font-size:13.5px;font-weight:800;letter-spacing:.6px}
+.c-note{font-size:10.5px;color:var(--faint);letter-spacing:.2px}
+
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ctrl-label{font-size:12.5px;color:var(--ink-2);letter-spacing:.3px;font-weight:600}
+.ctrl-val{
+  font-size:12.5px;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  background:#EFEBE3;
+  border-radius:7px;
+  padding:3px 9px;
+  letter-spacing:.3px;
+  white-space:nowrap;
+}
+.rng-wrap{position:relative;height:24px;display:flex;align-items:center}
+.rng-track{
+  position:absolute;left:0;right:0;height:5px;border-radius:3px;
+  background:#E2DDD3;overflow:hidden;
+}
+.rng-fill{
+  height:100%;width:0;border-radius:3px;
+  background:linear-gradient(90deg,var(--jade),var(--jade-2));
+}
+.rng{
+  position:absolute;left:0;top:0;width:100%;height:24px;margin:0;
+  -webkit-appearance:none;appearance:none;background:transparent;
+  cursor:pointer;z-index:2;touch-action:pan-y;
+}
+.rng:focus{outline:none}
+.rng:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(14,140,106,.18)}
+.rng::-webkit-slider-runnable-track{height:5px;background:transparent;border-radius:3px}
+.rng::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:20px;height:20px;border-radius:50%;
+  background:#FFFFFF;border:2px solid var(--jade);
+  margin-top:-7.5px;
+  box-shadow:0 2px 6px rgba(23,25,26,.18);
+}
+.rng::-moz-range-track{height:5px;background:transparent;border:none}
+.rng::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;
+  background:#FFFFFF;border:2px solid var(--jade);
+  box-shadow:0 2px 6px rgba(23,25,26,.18);
+}
+.ctrl-foot{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--faint);letter-spacing:.2px}
+
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
+.chip{
+  flex:1 1 0;min-width:96px;
+  border:1px solid var(--line);
+  background:#FFFFFF;
+  border-radius:10px;
+  padding:8px 4px;
+  font-size:11px;color:var(--ink-2);
+  cursor:pointer;transition:.18s ease;font-family:inherit;
+  letter-spacing:.2px;line-height:1.3;
+}
+.chip:hover{border-color:rgba(14,140,106,.5);color:var(--jade)}
+.chip:active{transform:translateY(1px)}
+.chip.active{border-color:rgba(14,140,106,.55);background:rgba(14,140,106,.08);color:var(--jade);font-weight:700}
+
+.btn-primary{
+  width:100%;border:none;border-radius:12px;
+  background:linear-gradient(135deg,#0E8C6A,#12A67E);
+  color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:1px;
+  padding:12px;cursor:pointer;font-family:inherit;
+  box-shadow:0 8px 18px rgba(14,140,106,.22);
+  transition:.18s ease;
+}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-primary:active{transform:translateY(1px)}
+.p-reset{
+  align-self:flex-start;
+  background:none;border:none;padding:0;
+  color:var(--faint);font-size:11.5px;font-family:inherit;
+  cursor:pointer;text-decoration:underline;text-underline-offset:3px;
+}
+.p-reset:hover{color:var(--jade)}
+.c-foot{
+  margin-top:auto;
+  border-top:1px dashed var(--line);
+  padding-top:9px;
+  font-size:10.5px;color:var(--faint);line-height:1.6;letter-spacing:.2px;
+}
+
+/* ===== 右侧舞台 ===== */
+.stage{
+  display:flex;flex-direction:column;gap:12px;
+  min-height:0;min-width:0;
+  overflow-y:auto;
+  padding-right:2px;
+}
+.stage::-webkit-scrollbar{width:7px}
+.stage::-webkit-scrollbar-thumb{background:#DDD7CB;border-radius:4px}
+
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  flex:0 0 auto;
+}
+.metric{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:11px 14px;
+  display:flex;flex-direction:column;gap:5px;
+  box-shadow:var(--shadow);
+  min-width:0;
+  transition:border-color .2s ease,background .2s ease;
+}
+.m-label{font-size:11.5px;color:var(--muted);letter-spacing:.3px;white-space:nowrap}
+.m-value{
+  font-size:24px;font-weight:800;letter-spacing:-.6px;line-height:1.12;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.m-value em{font-size:12px;font-weight:600;font-style:normal;color:var(--muted);margin-left:2px;letter-spacing:0}
+.metric.key .m-value{color:var(--jade)}
+.metric.stress-mode{border-color:rgba(217,138,43,.45);background:#FCF6EC}
+.metric.stress-mode.key .m-value{color:#B56F17}
+.m-note{font-size:10.5px;color:var(--faint);letter-spacing:.1px;white-space:nowrap}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:var(--shadow);
+  display:flex;flex-direction:column;
+  min-height:0;min-width:0;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+  padding:12px 16px 4px;
+  flex:0 0 auto;
+}
+.card-title{font-size:13.5px;font-weight:800;letter-spacing:.5px}
+.card-note{font-size:10.5px;color:var(--faint);letter-spacing:.2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#4A5055;letter-spacing:.2px}
+.legend i{
+  display:inline-block;width:20px;height:0;
+  border-top:2px dashed #8D979B;
+  margin-right:6px;vertical-align:3px;
+}
+.legend i.solid{border-top:2.6px solid var(--jade)}
+.legend i.dash{border-top:1.3px dashed var(--red)}
+.legend i.amber{border-top:2.2px dotted var(--amber)}
+.legend .lg-stress{display:none}
+.legend .lg-stress.show{display:inline}
+
+.chart-card{flex:1 1 auto;min-height:300px}
+#chartBox{position:relative;flex:1 1 auto;min-height:230px;min-width:0}
+#chart{display:block;width:100%;height:100%}
+
+.stress-bar{
+  display:flex;align-items:center;gap:8px;
+  margin:6px 16px 2px;padding:7px 10px;
+  background:rgba(217,138,43,.09);
+  border-left:3px solid var(--amber);
+  border-radius:8px;
+  font-size:11px;color:#8A5A18;letter-spacing:.2px;line-height:1.5;
+  flex:0 0 auto;
+}
+.stress-bar[hidden]{display:none}
+
+.scn-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  flex:0 0 auto;
+}
+.scn{
+  text-align:left;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:10px 12px;
+  cursor:pointer;
+  font-family:inherit;
+  display:flex;flex-direction:column;gap:6px;
+  transition:.18s ease;
+  min-width:0;
+  box-shadow:var(--shadow);
+}
+.scn:hover{border-color:rgba(217,138,43,.5)}
+.scn:active{transform:translateY(1px)}
+.scn-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.scn-name{
+  font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.scn-sw{
+  width:26px;height:14px;border-radius:99px;background:#E2DDD3;
+  position:relative;flex:0 0 auto;transition:.2s ease;
+}
+.scn-sw::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:10px;height:10px;border-radius:50%;
+  background:#FFFFFF;box-shadow:0 1px 2px rgba(23,25,26,.25);
+  transition:.2s ease;
+}
+.scn.on{border-color:rgba(217,138,43,.65);background:#FCF4E9}
+.scn.on .scn-sw{background:var(--amber)}
+.scn.on .scn-sw::after{left:14px}
+.scn-desc{font-size:10.5px;color:var(--muted);line-height:1.45}
+
+.table-card{flex:0 0 182px;max-height:182px;min-height:0}
+.tbl-wrap{flex:1 1 auto;min-height:0;overflow:auto;padding:0 6px 6px}
+.tbl-wrap::-webkit-scrollbar{width:7px;height:7px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:#DDD7CB;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:7px 12px;text-align:left;border-bottom:1px solid var(--line-2);white-space:nowrap}
+th{
+  font-weight:700;color:var(--muted);font-size:10.5px;
+  background:var(--card);position:sticky;top:0;z-index:2;
+  letter-spacing:.4px;
+}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.strong{color:var(--jade);font-weight:700}
+td.stress-col{color:#B56F17;font-weight:700}
+table:not(.with-stress) .stress-col{display:none}
+tr.hit td{background:rgba(14,140,106,.07)}
+tr.hit td:first-child{box-shadow:inset 3px 0 0 var(--jade)}
+
+/* ===== 底栏 ===== */
+.legal{
+  flex:0 0 auto;
+  position:relative;z-index:2;
+  background:rgba(23,25,26,.92);
+  color:#C9C6BE;
+  font-size:11.5px;
+  text-align:center;
+  padding:9px 16px;
+  letter-spacing:.4px;
+  line-height:1.5;
+}
+
+/* ===== 轻提示 ===== */
+.toast{
+  position:fixed;left:50%;bottom:70px;
+  transform:translateX(-50%) translateY(10px);
+  background:rgba(23,25,26,.93);
+  color:#F4F2ED;
+  font-size:12px;letter-spacing:.4px;
+  padding:10px 18px;border-radius:999px;
+  opacity:0;transition:.26s ease;
+  z-index:99;pointer-events:none;
+  max-width:82vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== 移动端 390 竖屏 ===== */
+@media (max-width:900px){
+  body{height:auto;min-height:100vh;overflow:auto;display:block}
+  .topbar{font-size:11.5px;padding:8px 12px;line-height:1.55;gap:7px}
+  .masthead{padding:10px 14px;gap:10px}
+  .brand .mark{width:38px;height:38px}
+  .brand-name{font-size:15px}
+  .brand-sub{font-size:11px}
+  .partner{max-width:none;width:100%;padding:8px 12px 8px 8px;gap:8px}
+  .avatar{width:74px;height:38px}
+  .p-msg{font-size:11.5px}
+  .shell{display:block;padding:12px}
+  .console{margin-bottom:12px;overflow:visible}
+  .stage{overflow:visible;padding-right:0;gap:10px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .m-value{font-size:20px}
+  .m-label{font-size:10.5px;white-space:normal}
+  .m-note{white-space:normal;font-size:10px}
+  .chart-card{min-height:0}
+  #chartBox{height:280px;min-height:280px}
+  .scn-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .scn{padding:9px 10px}
+  .scn-name{font-size:11.5px}
+  .scn-desc{font-size:10px}
+  .table-card{flex:0 0 auto;max-height:none}
+  .tbl-wrap{max-height:250px}
+  .legal{font-size:10.5px;padding:10px 14px;line-height:1.7}
+  .toast{bottom:24px}
+}
+@media (max-width:400px){
+  .shell{padding:10px}
+  .console{padding:14px 12px 12px}
+  .brand-name{font-size:14px}
+  .brand-tag{font-size:9.5px;padding:2px 6px}
+  .m-value{font-size:18px}
+  .chip{min-width:0;font-size:10.5px}
+  .legend{font-size:10px;gap:10px}
+  .card-head{padding:10px 12px 2px}
+  .stress-bar{margin:4px 12px 2px;font-size:10.5px}
+}
+</style>
+<style id="gjyr-brand-footer-style">
+#gjyr-brand-bar, #gjyr-brand-bar * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+#gjyr-brand-bar {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px 10px;
+  font-size: 12px; line-height: 1.4; color: #3f3f46; pointer-events: auto !important;
+}
+#gjyr-brand-bar .gjyr-id { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+#gjyr-brand-bar .gjyr-av { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 auto; object-fit: cover; border: 1px solid rgba(24, 24, 27, 0.13); }
+#gjyr-brand-bar strong { color: #18181b; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+#gjyr-brand-bar .gjyr-links { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+#gjyr-brand-bar a.gjyr-lnk {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(180, 30, 30, 0.08); color: #b41e1e !important; border: 1px solid rgba(180, 30, 30, 0.28);
+  text-decoration: none !important; font-size: 11px; font-weight: 600; white-space: nowrap;
+  transition: background .15s, color .15s; pointer-events: auto !important; cursor: pointer;
+}
+#gjyr-brand-bar a.gjyr-lnk:hover { background: #b41e1e; color: #ffffff !important; }
+
+#gjyr-brand-bar.gjyr-inline {
+  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px;
+  font-size: 11px; pointer-events: auto !important; max-width: 100%;
+}
+#gjyr-brand-bar.gjyr-inline .gjyr-av { width: 15px; height: 15px; }
+#gjyr-brand-bar.gjyr-inline .gjyr-copy-short { display: none; }
+@media (max-width: 680px) {
+  #gjyr-brand-bar.gjyr-inline .gjyr-copy-long { display: none; }
+  #gjyr-brand-bar.gjyr-inline .gjyr-copy-short { display: inline; }
+  #gjyr-brand-bar.gjyr-inline a.gjyr-lnk { padding: 1px 6px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wm" id="wm" aria-hidden="true"></div>
+
+<!-- 顶部合规提示条 -->
+<div class="topbar" role="note">
+  <span class="dot" aria-hidden="true"></span>
+  <span>纯数学公式储蓄推演演示，仅供个人规划参考，不构成任何理财或投资建议。</span>
+</div>
+
+<!-- 页头 -->
+<header class="masthead">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="1" y="1" width="46" height="46" rx="13" fill="#FBFAF8" stroke="#E1DCD2"/>
+      <path d="M11 26 L14 12 L19 20 L24 9 L29 20 L34 12 L37 26 Z" fill="#B23A2E"/>
+      <path d="M33 16 C39 11 44 13 45 17 C41 21 35 21 33 16 Z" fill="#0E8C6A"/>
+      <circle cx="24" cy="29" r="10" fill="#F3E3C8" stroke="#DCC7A6" stroke-width="1.2"/>
+      <circle cx="20" cy="28" r="1.7" fill="#17191A"/>
+      <circle cx="28" cy="28" r="1.7" fill="#17191A"/>
+      <path d="M20 33 Q24 36.5 28 33" fill="none" stroke="#17191A" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+    <div class="brand-txt">
+      <div class="brand-row">
+        <span class="brand-name">硅基野人算账舱</span>
+        <span class="brand-tag">硅基野人原创演示</span>
+      </div>
+      <span class="brand-sub">打工人提前退休推演模拟器</span>
+    </div>
+  </div>
+
+  <div class="partner" id="partner" data-state="b">
+    <div class="avatar" aria-hidden="true">
+      <svg class="face face-a" viewBox="0 0 96 48">
+        <path d="M6 19 L10 4 L15 13 L19 2 L23 13 L28 4 L31 19 Z" fill="#B23A2E"/>
+        <path d="M25 13 C31 8 37 9 38 13 C34 17 28 17 25 13 Z" fill="#0E8C6A"/>
+        <circle cx="18.5" cy="25" r="11.5" fill="#F3E3C8" stroke="#DCC7A6"/>
+        <path d="M12.5 24 q3 -4 6 0" fill="none" stroke="#17191A" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M20.5 24 q3 -4 6 0" fill="none" stroke="#17191A" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M14 30 Q18.5 35 23 30" fill="none" stroke="#17191A" stroke-width="1.9" stroke-linecap="round"/>
+        <g transform="translate(52,0)">
+          <rect x="4" y="1" width="9" height="4" rx="2" fill="#CBD6E4"/>
+          <rect x="0" y="5" width="41" height="32" rx="10" fill="#EEF3F9" stroke="#0E8C6A" stroke-width="1.4"/>
+          <circle cx="20.5" cy="22" r="8.6" fill="#FFFFFF" stroke="#BFCDDE" stroke-width="1.2"/>
+          <circle cx="20.5" cy="22" r="4.6" fill="#2F6BFF"/>
+          <circle cx="18.8" cy="20.4" r="1.6" fill="#FFFFFF" opacity="0.9"/>
+          <path d="M8 39 h6" stroke="#C6D2E1" stroke-width="3" stroke-linecap="round"/>
+          <path d="M27 39 h6" stroke="#C6D2E1" stroke-width="3" stroke-linecap="round"/>
+          <path d="M6 12 l-4 -4 M35 12 l4 -4" stroke="#0E8C6A" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+        <circle cx="88" cy="9" r="5.4" fill="#0E8C6A"/>
+        <path d="M88 6.2 L89.1 8.4 L88 10.6 L86.9 8.4 Z" fill="#FFFFFF"/>
+      </svg>
+      <svg class="face face-b" viewBox="0 0 96 48">
+        <path d="M6 19 L10 4 L15 13 L19 2 L23 13 L28 4 L31 19 Z" fill="#B23A2E"/>
+        <path d="M25 13 C31 8 37 9 38 13 C34 17 28 17 25 13 Z" fill="#0E8C6A"/>
+        <circle cx="18.5" cy="25" r="11.5" fill="#F3E3C8" stroke="#DCC7A6"/>
+        <circle cx="14.5" cy="24" r="1.8" fill="#17191A"/>
+        <circle cx="22.5" cy="24" r="1.8" fill="#17191A"/>
+        <path d="M14.5 31 h8" fill="none" stroke="#17191A" stroke-width="1.9" stroke-linecap="round"/>
+        <g transform="translate(52,0)">
+          <rect x="4" y="1" width="9" height="4" rx="2" fill="#CBD6E4"/>
+          <rect x="0" y="5" width="41" height="32" rx="10" fill="#EEF3F9" stroke="#C6D2E1" stroke-width="1.4"/>
+          <circle cx="20.5" cy="22" r="8.6" fill="#FFFFFF" stroke="#BFCDDE" stroke-width="1.2"/>
+          <circle cx="20.5" cy="22" r="4.6" fill="#2F6BFF"/>
+          <circle cx="18.8" cy="20.4" r="1.6" fill="#FFFFFF" opacity="0.9"/>
+          <path d="M8 39 h6" stroke="#C6D2E1" stroke-width="3" stroke-linecap="round"/>
+          <path d="M27 39 h6" stroke="#C6D2E1" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(88,10)">
+          <rect x="-6" y="-4" width="12" height="9" rx="2" fill="#E4E9F0"/>
+          <path d="M-3 -1 h6 M-3 2 h4" stroke="#8FA3BC" stroke-width="1.2" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <svg class="face face-c" viewBox="0 0 96 48">
+        <path d="M6 19 L10 4 L15 13 L19 2 L23 13 L28 4 L31 19 Z" fill="#B23A2E"/>
+        <path d="M25 13 C31 8 37 9 38 13 C34 17 28 17 25 13 Z" fill="#0E8C6A"/>
+        <circle cx="18.5" cy="25" r="11.5" fill="#F3E3C8" stroke="#DCC7A6"/>
+        <ellipse cx="14.5" cy="24" rx="1.9" ry="2.7" fill="#17191A"/>
+        <ellipse cx="22.5" cy="24" rx="1.9" ry="2.7" fill="#17191A"/>
+        <circle cx="18.5" cy="31.5" r="1.9" fill="#17191A"/>
+        <g transform="translate(52,0)">
+          <rect x="4" y="1" width="9" height="4" rx="2" fill="#CBD6E4"/>
+          <rect x="0" y="5" width="41" height="32" rx="10" fill="#EEF3F9" stroke="#B23A2E" stroke-width="1.4"/>
+          <circle cx="20.5" cy="22" r="8.6" fill="#FFFFFF" stroke="#B23A2E" stroke-width="1.2"/>
+          <circle cx="20.5" cy="22" r="4.6" fill="#2F6BFF"/>
+          <circle cx="18.8" cy="20.4" r="1.6" fill="#FFFFFF" opacity="0.9"/>
+          <path d="M8 39 h6" stroke="#C6D2E1" stroke-width="3" stroke-linecap="round"/>
+          <path d="M27 39 h6" stroke="#C6D2E1" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(88,9)">
+          <circle cx="0" cy="0" r="5.6" fill="#B23A2E"/>
+          <rect x="-0.9" y="-3.2" width="1.8" height="4" rx="0.9" fill="#FFFFFF"/>
+          <circle cx="0" cy="2.4" r="0.95" fill="#FFFFFF"/>
+        </g>
+      </svg>
+    </div>
+    <div class="p-txt">
+      <span class="p-name">精算搭档 · 硅基野人与蓝眼小机器人</span>
+      <span class="p-msg" id="pMsg">钱包在稳步长肉，节奏先守住，结果会自己说话。</span>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- 控制舱 -->
+  <section class="console" aria-label="控制舱">
+    <div class="c-head">
+      <span class="c-title">控制舱</span>
+      <span class="c-note">拖动滑块 结果实时刷新</span>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="ctrl-label">现有储备金</span>
+        <span class="ctrl-val" id="vAssets">30.0 万</span>
+      </div>
+      <div class="rng-wrap">
+        <div class="rng-track"><div class="rng-fill" id="fAssets"></div></div>
+        <input class="rng" id="sAssets" type="range" min="0" max="3000000" step="10000" value="300000" aria-label="现有储备金"/>
+      </div>
+      <div class="ctrl-foot"><span>0</span><span>300 万</span></div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="ctrl-label">每月储蓄额</span>
+        <span class="ctrl-val" id="vSave">6,000 元</span>
+      </div>
+      <div class="rng-wrap">
+        <div class="rng-track"><div class="rng-fill" id="fSave"></div></div>
+        <input class="rng" id="sSave" type="range" min="0" max="50000" step="500" value="6000" aria-label="每月储蓄额"/>
+      </div>
+      <div class="ctrl-foot"><span>0</span><span>5 万</span></div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="ctrl-label">月度刚性开销</span>
+        <span class="ctrl-val" id="vCost">8,000 元</span>
+      </div>
+      <div class="rng-wrap">
+        <div class="rng-track"><div class="rng-fill" id="fCost"></div></div>
+        <input class="rng" id="sCost" type="range" min="2000" max="50000" step="500" value="8000" aria-label="月度刚性开销"/>
+      </div>
+      <div class="ctrl-foot"><span>2,000</span><span>5 万</span></div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="ctrl-label">业余月增收</span>
+        <span class="ctrl-val" id="vSide">2,000 元</span>
+      </div>
+      <div class="rng-wrap">
+        <div class="rng-track"><div class="rng-fill" id="fSide"></div></div>
+        <input class="rng" id="sSide" type="range" min="0" max="30000" step="500" value="2000" aria-label="业余月增收"/>
+      </div>
+      <div class="ctrl-foot"><span>0</span><span>3 万</span></div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="ctrl-label">保守年化参数</span>
+        <span class="ctrl-val" id="vRate">3.0 %</span>
+      </div>
+      <div class="rng-wrap">
+        <div class="rng-track"><div class="rng-fill" id="fRate"></div></div>
+        <input class="rng" id="sRate" type="range" min="0" max="6" step="0.1" value="3" aria-label="保守年化参数"/>
+      </div>
+      <div class="ctrl-foot"><span>0 %</span><span>6 %</span></div>
+    </div>
+
+    <div class="presets" id="presets">
+      <button class="chip" type="button" data-stage="start">职场起步储蓄版</button>
+      <button class="chip active" type="button" data-stage="family">家庭双薪稳健版</button>
+      <button class="chip" type="button" data-stage="free">轻资产自由职业版</button>
+    </div>
+    <button class="p-reset" type="button" id="btnReset">恢复示例数值</button>
+
+    <button class="btn-primary" type="button" id="btnExport">导出规划图</button>
+
+    <div class="c-foot">以上数值均为通用示例，可换成自己的情况。年化参数只做纯数学复利演示，不指向任何具体产品。</div>
+  </section>
+
+  <!-- 舞台 -->
+  <section class="stage">
+    <div class="metrics">
+      <div class="metric key" id="tileYears">
+        <span class="m-label">达成目标所需年数</span>
+        <span class="m-value" id="mYears">15.8 年</span>
+        <span class="m-note" id="nYears">按加速轨推演</span>
+      </div>
+      <div class="metric" id="tileMargin">
+        <span class="m-label">安全边际倍数</span>
+        <span class="m-value" id="mMargin">33.0 倍</span>
+        <span class="m-note" id="nMargin">20 年末资产除以年开销</span>
+      </div>
+      <div class="metric">
+        <span class="m-label">目标储备金</span>
+        <span class="m-value" id="mTarget">240.0 万</span>
+        <span class="m-note">25 倍年开销</span>
+      </div>
+      <div class="metric" id="tileEnd">
+        <span class="m-label">20 年末资产</span>
+        <span class="m-value" id="mEnd">317.3 万</span>
+        <span class="m-note" id="nEnd">叠加增收后的余额</span>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="card-head">
+        <span class="card-title">20 年双轨复利推演</span>
+        <div class="legend">
+          <span><i class="solid"></i>叠加增收加速轨</span>
+          <span><i></i>主业储蓄轨</span>
+          <span class="lg-stress" id="lgStress"><i class="amber"></i>压力测试轨</span>
+          <span><i class="dash"></i>25 倍年开销安全线</span>
+        </div>
+        <span class="card-note">横轴 年数 · 纵轴 万元</span>
+      </div>
+      <div class="stress-bar" id="stressBar" hidden>
+        <span id="stressText">压力叠加 · 冲击峰值 0 万 · 回血 0 个月</span>
+      </div>
+      <div id="chartBox"><canvas id="chart" role="img" aria-label="20 年双轨资产曲线"></canvas></div>
+    </div>
+
+    <div class="scn-grid" id="scnGrid">
+      <button class="scn" type="button" data-scn="gap" aria-pressed="false">
+        <span class="scn-top"><span class="scn-name">职业空窗 6 个月</span><span class="scn-sw"></span></span>
+        <span class="scn-desc">第 2 年起半年无主业进账，开销照付</span>
+      </button>
+      <button class="scn" type="button" data-scn="crash" aria-pressed="false">
+        <span class="scn-top"><span class="scn-name">突发应急支出</span><span class="scn-sw"></span></span>
+        <span class="scn-desc">第 5 年一次性支出 12 万</span>
+      </button>
+      <button class="scn" type="button" data-scn="boost" aria-pressed="false">
+        <span class="scn-top"><span class="scn-name">业余增收突破</span><span class="scn-sw"></span></span>
+        <span class="scn-desc">第 3 年起月增收再抬一档</span>
+      </button>
+      <button class="scn" type="button" data-scn="infl" aria-pressed="false">
+        <span class="scn-top"><span class="scn-name">通胀上浮测试</span><span class="scn-sw"></span></span>
+        <span class="scn-desc">开销年涨 2.5 %，目标线随之上移</span>
+      </button>
+    </div>
+
+    <div class="card table-card">
+      <div class="card-head">
+        <span class="card-title">年度资产表</span>
+        <span class="card-note">单位 万元 · 复利按月折算</span>
+      </div>
+      <div class="tbl-wrap">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th><span>年份</span></th>
+              <th class="num"><span>主业储蓄轨</span></th>
+              <th class="num"><span>叠加增收轨</span></th>
+              <th class="num stress-col"><span>压力测试轨</span></th>
+              <th class="num"><span>安全倍数</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="legal" style="pointer-events:auto!important;z-index:9999;"><span id="gjyr-brand-bar" class="gjyr-inline"><span class="gjyr-id"><img class="gjyr-av" src="data:image/png;base64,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" alt="硅基野人"><strong>© 2026 硅基野人</strong><span class="gjyr-copy-long">· 原创实战作品 · 仅供个人学习体验，未经授权禁止去标商用</span><span class="gjyr-copy-short">· 禁商用</span></span><span class="gjyr-links"><a class="gjyr-lnk" href="https://guijiyeren.com/" target="_blank" rel="noopener noreferrer">官网主页 ↗</a><a class="gjyr-lnk" href="https://guijiyeren.feishu.cn/wiki/LJ5UwgCwziAVUpkqYKTcTsbXnwg" target="_blank" rel="noopener noreferrer">飞书知识库 ↗</a></span></span></footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ========== 水印 ========== */
+  (function buildWatermark(){
+    var box = document.getElementById('wm');
+    if(!box) return;
+    var frag = document.createDocumentFragment();
+    for(var i=0;i<150;i++){
+      var s = document.createElement('span');
+      s.textContent = '硅基野人原创演示';
+      frag.appendChild(s);
+    }
+    box.appendChild(frag);
+  })();
+
+  /* ========== 状态 ========== */
+  var SPAN = 20;
+  var S = { assets:300000, save:6000, cost:8000, side:2000, rate:3 };
+  var SC = { gap:false, crash:false, boost:false, infl:false };
+
+  var STAGES = {
+    start:  { assets:50000,  save:3000, cost:5000, side:0,    rate:2.5 },
+    family: { assets:300000, save:6000, cost:8000, side:2000, rate:3.0 },
+    free:   { assets:600000, save:9000, cost:7000, side:6000, rate:3.5 }
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var cvs = $('chart');
+  var ctx = cvs.getContext('2d');
+  var box = $('chartBox');
+  var partner = $('partner');
+  var pMsg = $('pMsg');
+  var tbody = $('tbody');
+  var tbl = $('tbl');
+  var stressBar = $('stressBar');
+  var stressText = $('stressText');
+  var lgStress = $('lgStress');
+  var toastEl = $('toast');
+
+  var W = 0, H = 0, sim = null;
+
+  var SLIDERS = [
+    { key:'assets', input:'sAssets', val:'vAssets', fill:'fAssets', fmt:function(v){ return wan(v) + ' 万'; } },
+    { key:'save',   input:'sSave',   val:'vSave',   fill:'fSave',   fmt:function(v){ return money(v) + ' 元'; } },
+    { key:'cost',   input:'sCost',   val:'vCost',   fill:'fCost',   fmt:function(v){ return money(v) + ' 元'; } },
+    { key:'side',   input:'sSide',   val:'vSide',   fill:'fSide',   fmt:function(v){ return money(v) + ' 元'; } },
+    { key:'rate',   input:'sRate',   val:'vRate',   fill:'fRate',   fmt:function(v){ return v.toFixed(1) + ' %'; } }
+  ];
+
+  /* ========== 工具 ========== */
+  function money(v){
+    return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function wan(v){
+    return (v/10000).toFixed(1);
+  }
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast.t);
+    showToast.t = setTimeout(function(){ toastEl.classList.remove('show'); }, 1800);
+  }
+
+  /* ========== 推演 ========== */
+  function simulate(){
+    var annual = S.cost * 12;
+    var target = annual * 25;
+    var r = S.rate / 100 / 12;
+    var M = 240;
+
+    var gapOn = SC.gap, crashOn = SC.crash, boostOn = SC.boost, inflOn = SC.infl;
+    var anyShock = gapOn || crashOn || boostOn || inflOn;
+
+    var bA = S.assets, bB = S.assets, bC = S.assets;
+    var hA = null, hB = null, hC = null;
+    if(bA >= target) hA = 0;
+    if(bB >= target) hB = 0;
+    if(bC >= target) hC = 0;
+
+    var yA = [S.assets], yB = [S.assets], yC = [S.assets];
+    var mA = [S.assets], mB = [S.assets], mC = [S.assets];
+    var deepest = 0;
+
+    for(var m=1;m<=M;m++){
+      var inflF = inflOn ? Math.pow(1.025, m/12) : 1;
+      var goal = target * inflF;
+
+      bA = bA * (1 + r) + S.save;
+      if(hA === null && bA >= target) hA = m;
+
+      bB = bB * (1 + r) + S.save + S.side;
+      if(hB === null && bB >= target) hB = m;
+
+      var saveM = S.save / inflF;
+      var sideM = S.side / inflF;
+      if(boostOn && m >= 25) sideM += Math.max(3000, S.side * 0.8);
+
+      if(gapOn && m >= 13 && m <= 18){
+        bC = bC * (1 + r) - S.cost;
+      }else{
+        bC = bC * (1 + r) + saveM + sideM;
+      }
+      if(crashOn && m === 61) bC -= 120000;
+      if(hC === null && bC >= goal) hC = m;
+
+      var d = bC - bB;
+      if(d < deepest) deepest = d;
+
+      mA.push(bA); mB.push(bB); mC.push(bC);
+      if(m % 12 === 0){ yA.push(bA); yB.push(bB); yC.push(bC); }
+    }
+
+    var lastShock = 0;
+    if(gapOn) lastShock = Math.max(lastShock, 18);
+    if(boostOn) lastShock = Math.max(lastShock, 24);
+    if(crashOn) lastShock = Math.max(lastShock, 61);
+
+    var recoverStart = 0, recoverEnd = null;
+    if(anyShock && lastShock > 0){
+      recoverStart = lastShock;
+      for(var k=lastShock+1;k<=M;k++){
+        if(mC[k] >= mB[k]){ recoverEnd = k; break; }
+      }
+    }
+
+    return {
+      anyShock:anyShock,
+      annual:annual, target:target,
+      a:yA, b:yB, c:yC,
+      mA:mA, mB:mB, mC:mC,
+      hitA:hA, hitB:hB, hitC:hC,
+      deepest:deepest,
+      recoverStart:recoverStart,
+      recoverEnd:recoverEnd,
+      endA:bA, endB:bB, endC:bC
+    };
+  }
+
+  /* ========== 控件 ========== */
+  function syncControls(){
+    for(var i=0;i<SLIDERS.length;i++){
+      var cfg = SLIDERS[i];
+      var el = $(cfg.input);
+      var v = parseFloat(el.value);
+      S[cfg.key] = v;
+      $(cfg.val).textContent = cfg.fmt(v);
+      var min = parseFloat(el.min), max = parseFloat(el.max);
+      var pct = max > min ? (v - min) / (max - min) * 100 : 0;
+      $(cfg.fill).style.width = pct.toFixed(2) + '%';
+    }
+  }
+
+  /* ========== 指标 ========== */
+  function renderMetrics(){
+    var useStress = sim.anyShock;
+    var hit = useStress ? sim.hitC : sim.hitB;
+    var endV = useStress ? sim.endC : sim.endB;
+
+    var yearsEl = $('mYears');
+    if(hit === 0){
+      yearsEl.textContent = '已达标';
+    }else if(hit === null){
+      yearsEl.textContent = '20 年以上';
+    }else{
+      yearsEl.innerHTML = (hit/12).toFixed(1) + ' <em>年</em>';
+    }
+
+    $('mMargin').innerHTML = (endV / Math.max(1, sim.annual)).toFixed(1) + ' <em>倍</em>';
+    $('mTarget').innerHTML = wan(sim.target) + ' <em>万</em>';
+    $('mEnd').innerHTML = wan(endV) + ' <em>万</em>';
+
+    $('nYears').textContent = useStress ? '含压力测试' : '按加速轨推演';
+    $('nEnd').textContent = useStress ? '压力测试后余额' : '叠加增收后的余额';
+
+    $('tileYears').classList.toggle('stress-mode', useStress);
+    $('tileMargin').classList.toggle('stress-mode', useStress);
+    $('tileEnd').classList.toggle('stress-mode', useStress);
+  }
+
+  /* ========== 搭档 ========== */
+  function renderPartner(){
+    var state, msg;
+    var hit = sim.anyShock ? sim.hitC : sim.hitB;
+
+    if(hit === 0){
+      state = 'a';
+      msg = '现在就站上 25 倍年开销这条线了，后面的推演只是看看余量还能长多厚。';
+    }else if(hit === null){
+      state = 'c';
+      msg = '这个组合推到 20 年还没到线，先把月度刚性开销压下来，再谈提前收工。';
+    }else if(hit <= 8*12){
+      state = 'a';
+      msg = '照这个节奏，第 ' + (hit/12).toFixed(1) + ' 年就能攒够 25 倍年开销，可以开始琢磨收工后的日子了。';
+    }else if(hit <= 16*12){
+      state = 'b';
+      msg = '钱包在稳步长肉，第 ' + (hit/12).toFixed(1) + ' 年能到线，中途别让大额开销插队。';
+    }else{
+      state = 'c';
+      msg = '到线时间被拖到第 ' + (hit/12).toFixed(1) + ' 年，开销这头偏重，得给自己留点缓冲。';
+    }
+
+    if(sim.anyShock && sim.recoverEnd === null && hit !== null){
+      state = 'c';
+      msg = '压力叠加后 20 年内没回血，先把应急垫子加厚一层再说。';
+    }
+
+    partner.setAttribute('data-state', state);
+    pMsg.textContent = msg;
+  }
+
+  /* ========== 压力摘要 ========== */
+  function renderStress(){
+    if(!sim.anyShock){
+      stressBar.hidden = true;
+      lgStress.classList.remove('show');
+      tbl.classList.remove('with-stress');
+      return;
+    }
+    stressBar.hidden = false;
+    lgStress.classList.add('show');
+    tbl.classList.add('with-stress');
+
+    var parts = [];
+    parts.push('冲击峰值 ' + (sim.deepest < 0 ? '-' : '') + wan(Math.abs(sim.deepest)) + ' 万');
+    if(sim.recoverEnd === null){
+      parts.push('回血 20 年以上');
+    }else{
+      parts.push('回血 ' + Math.max(1, sim.recoverEnd - sim.recoverStart) + ' 个月');
+    }
+    if(sim.hitC === null){
+      parts.push('压力后 20 年未达标');
+    }else if(sim.hitC === 0){
+      parts.push('压力后已达标');
+    }else{
+      parts.push('压力后 ' + (sim.hitC/12).toFixed(1) + ' 年达标');
+    }
+    stressText.textContent = '压力叠加 · ' + parts.join(' · ');
+  }
+
+  /* ========== 年度表 ========== */
+  function renderTable(){
+    var hitYear = sim.hitB === null ? -1 : Math.ceil(sim.hitB/12);
+    var html = '';
+    for(var y=0;y<=SPAN;y++){
+      html += '<tr' + (y === hitYear ? ' class="hit"' : '') + '>' +
+        '<td><span>第 ' + y + ' 年</span></td>' +
+        '<td class="num"><span>' + wan(sim.a[y]) + '</span></td>' +
+        '<td class="num strong"><span>' + wan(sim.b[y]) + '</span></td>' +
+        '<td class="num stress-col"><span>' + wan(Math.max(0, sim.c[y])) + '</span></td>' +
+        '<td class="num"><span>' + (sim.b[y]/sim.annual).toFixed(1) + '</span></td>' +
+      '</tr>';
+    }
+    tbody.innerHTML = html;
+  }
+
+  /* ========== 画布尺寸 ========== */
+  function resize(){
+    var w = box.clientWidth;
+    var h = box.clientHeight;
+    if(!w || !h) return;
+    if(w === W && h === H) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = w; H = h;
+    cvs.width = Math.round(w * dpr);
+    cvs.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /* ========== 刻度 ========== */
+  function niceStep(raw){
+    if(!isFinite(raw) || raw <= 0) return 1;
+    var pow = Math.pow(10, Math.floor(Math.log(raw)/Math.LN10));
+    var n = raw / pow;
+    var m = 10;
+    if(n <= 1) m = 1;
+    else if(n <= 2) m = 2;
+    else if(n <= 2.5) m = 2.5;
+    else if(n <= 5) m = 5;
+    return m * pow;
+  }
+  function tickLabel(v){
+    if(v === 0) return '0';
+    var w = v/10000;
+    return (Math.abs(w - Math.round(w)) < 0.001 ? String(Math.round(w)) : w.toFixed(1)) + ' 万';
+  }
+  function rgba(hex, a){
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n>>16)&255) + ',' + ((n>>8)&255) + ',' + (n&255) + ',' + a + ')';
+  }
+
+  /* ========== 绘制 ========== */
+  function dot(x, y, color){
+    ctx.beginPath();
+    ctx.arc(x, y, 3.4, 0, Math.PI*2);
+    ctx.fillStyle = '#FBFAF8';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  function pulse(x, y, color){
+    var rings = [[7, 0.5], [13, 0.28], [19, 0.14]];
+    for(var i=0;i<rings.length;i++){
+      ctx.beginPath();
+      ctx.arc(x, y, rings[i][0], 0, Math.PI*2);
+      ctx.strokeStyle = rgba(color, rings[i][1]);
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, 3.2, 0, Math.PI*2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function paint(){
+    if(!W || !H || !sim) return;
+
+    var narrow = W < 520;
+    var padL = narrow ? 46 : 62;
+    var padR = narrow ? 12 : 20;
+    var padT = narrow ? 32 : 28;
+    var padB = 40;
+    var plotW = Math.max(10, W - padL - padR);
+    var plotH = Math.max(10, H - padT - padB);
+
+    var peakV = Math.max(sim.endA, sim.endB, sim.target);
+    if(sim.anyShock) peakV = Math.max(peakV, sim.endC);
+    var step = niceStep(peakV * 1.1 / 4);
+    var yMax = step * 4;
+
+    var yOf = function(v){ return padT + plotH * (1 - Math.max(0, v)/yMax); };
+    var xOf = function(t){ return padL + plotW * (t/SPAN); };
+
+    ctx.clearRect(0, 0, W, H);
+
+    /* 网格 */
+    ctx.font = '11px "Helvetica Neue",Arial,sans-serif';
+    ctx.textBaseline = 'middle';
+    for(var i=0;i<=4;i++){
+      var gv = step * i;
+      var gy = Math.round(yOf(gv)) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, gy);
+      ctx.lineTo(padL + plotW, gy);
+      ctx.strokeStyle = i === 0 ? '#CFC8BC' : '#E6E1D7';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#9AA0A6';
+      ctx.textAlign = 'right';
+      ctx.fillText(tickLabel(gv), padL - 10, gy);
+    }
+
+    /* 横轴 */
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9AA0A6';
+    for(var t=0;t<=SPAN;t+=5){
+      ctx.fillText(String(t), xOf(t), padT + plotH + 18);
+    }
+
+    /* 回血区 */
+    if(sim.anyShock && sim.recoverEnd !== null && sim.recoverStart > 0){
+      var bx1 = xOf(sim.recoverStart/12);
+      var bx2 = xOf(Math.min(SPAN, sim.recoverEnd/12));
+      ctx.fillStyle = 'rgba(217,138,43,0.07)';
+      ctx.fillRect(bx1, padT, Math.max(2, bx2 - bx1), plotH);
+      ctx.fillStyle = 'rgba(181,111,23,0.85)';
+      ctx.font = '600 10px "Helvetica Neue",Arial,sans-serif';
+      ctx.textAlign = 'left';
+      if(bx2 - bx1 > 62) ctx.fillText('回血区', bx1 + 6, padT + 12);
+    }
+
+    /* 加速轨面积 */
+    var grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, 'rgba(14,140,106,0.18)');
+    grad.addColorStop(1, 'rgba(14,140,106,0)');
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(sim.b[0]));
+    for(var k=1;k<=SPAN;k++) ctx.lineTo(xOf(k), yOf(sim.b[k]));
+    ctx.lineTo(xOf(SPAN), yOf(0));
+    ctx.lineTo(xOf(0), yOf(0));
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    /* 主业轨 */
+    ctx.beginPath();
+    for(var k2=0;k2<=SPAN;k2++){
+      var ax = xOf(k2), ay = yOf(sim.a[k2]);
+      if(k2 === 0) ctx.moveTo(ax, ay); else ctx.lineTo(ax, ay);
+    }
+    ctx.setLineDash([6,6]);
+    ctx.strokeStyle = '#8D979B';
+    ctx.lineWidth = 1.8;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* 加速轨 */
+    ctx.beginPath();
+    for(var k3=0;k3<=SPAN;k3++){
+      var bx = xOf(k3), by = yOf(sim.b[k3]);
+      if(k3 === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+    }
+    ctx.strokeStyle = '#0E8C6A';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    /* 压力轨 */
+    if(sim.anyShock){
+      ctx.beginPath();
+      for(var k4=0;k4<=SPAN;k4++){
+        var cx2 = xOf(k4), cy2 = yOf(sim.c[k4]);
+        if(k4 === 0) ctx.moveTo(cx2, cy2); else ctx.lineTo(cx2, cy2);
+      }
+      ctx.setLineDash([2,5]);
+      ctx.strokeStyle = '#D98A2B';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    /* 端点 */
+    dot(xOf(SPAN), yOf(sim.a[SPAN]), '#8D979B');
+    dot(xOf(SPAN), yOf(sim.b[SPAN]), '#0E8C6A');
+    if(sim.anyShock) dot(xOf(SPAN), yOf(sim.c[SPAN]), '#D98A2B');
+
+    /* 25 倍安全线 */
+    var ty = Math.round(yOf(sim.target)) + 0.5;
+    ctx.setLineDash([5,5]);
+    ctx.beginPath();
+    ctx.moveTo(padL, ty);
+    ctx.lineTo(padL + plotW, ty);
+    ctx.strokeStyle = 'rgba(178,58,46,0.78)';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    var label = '25 倍年开销安全线';
+    ctx.font = '11px "Helvetica Neue",Arial,sans-serif';
+    var tw = ctx.measureText(label).width;
+    var lx = padL + 10;
+    var ly = ty - 14;
+    if(ly < padT + 12) ly = ty + 16;
+    ctx.fillStyle = 'rgba(244,242,237,0.92)';
+    ctx.fillRect(lx - 6, ly - 9, tw + 12, 18);
+    ctx.fillStyle = '#B23A2E';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, lx, ly);
+
+    /* 冲击脉冲 */
+    if(sim.anyShock){
+      if(SC.gap){
+        var gm = 13;
+        pulse(xOf(gm/12), yOf(sim.mC[gm]), '#D98A2B');
+      }
+      if(SC.crash){
+        pulse(xOf(61/12), yOf(sim.mC[61]), '#B23A2E');
+      }
+      if(SC.boost){
+        pulse(xOf(25/12), yOf(sim.mC[25]), '#0E8C6A');
+      }
+    }
+
+    /* 达标标记 */
+    var hitM = sim.anyShock ? sim.hitC : sim.hitB;
+    if(hitM !== null && hitM > 0 && hitM <= SPAN*12){
+      var tt = hitM / 12;
+      var hx = xOf(tt);
+      var hy = yOf(sim.target);
+      ctx.setLineDash([3,4]);
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx, padT + plotH);
+      ctx.strokeStyle = sim.anyShock ? 'rgba(217,138,43,0.4)' : 'rgba(14,140,106,0.3)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(hx, hy, 3.6, 0, Math.PI*2);
+      ctx.fillStyle = sim.anyShock ? '#D98A2B' : '#0E8C6A';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#FBFAF8';
+      ctx.stroke();
+
+      ctx.fillStyle = sim.anyShock ? '#B56F17' : '#0E8C6A';
+      ctx.font = '600 10px "Helvetica Neue",Arial,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('达标', hx, hy - 13);
+    }
+  }
+
+  /* ========== 刷新 ========== */
+  function update(){
+    syncControls();
+    sim = simulate();
+    renderMetrics();
+    renderPartner();
+    renderStress();
+    renderTable();
+    resize();
+    paint();
+  }
+
+  /* ========== 事件 ========== */
+  for(var i=0;i<SLIDERS.length;i++){
+    (function(cfg){
+      $(cfg.input).addEventListener('input', update);
+      $(cfg.input).addEventListener('change', update);
+    })(SLIDERS[i]);
+  }
+
+  function applyStage(key){
+    var p = STAGES[key];
+    if(!p) return;
+    $('sAssets').value = p.assets;
+    $('sSave').value = p.save;
+    $('sCost').value = p.cost;
+    $('sSide').value = p.side;
+    $('sRate').value = p.rate;
+    var chips = document.querySelectorAll('#presets .chip');
+    for(var i2=0;i2<chips.length;i2++){
+      chips[i2].classList.toggle('active', chips[i2].getAttribute('data-stage') === key);
+    }
+    update();
+  }
+
+  var chipNodes = document.querySelectorAll('#presets .chip');
+  for(var c=0;c<chipNodes.length;c++){
+    (function(btn){
+      btn.addEventListener('click', function(){ applyStage(btn.getAttribute('data-stage')); });
+    })(chipNodes[c]);
+  }
+
+  $('btnReset').addEventListener('click', function(){ applyStage('family'); });
+
+  var scnNodes = document.querySelectorAll('.scn');
+  for(var s2=0;s2<scnNodes.length;s2++){
+    (function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.getAttribute('data-scn');
+        SC[key] = !SC[key];
+        btn.classList.toggle('on', SC[key]);
+        btn.setAttribute('aria-pressed', SC[key] ? 'true' : 'false');
+        update();
+      });
+    })(scnNodes[s2]);
+  }
+
+  /* ========== 导出规划图 ========== */
+  function roundRect(g, x, y, w, h, r){
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y);
+    g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r);
+    g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h);
+    g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r);
+    g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+
+  function drawLogo(g, x, y, s){
+    var k = s / 48;
+    g.save();
+    g.translate(x, y);
+    roundRect(g, 0, 0, s, s, 13*k);
+    g.fillStyle = '#FBFAF8';
+    g.fill();
+    g.strokeStyle = '#E1DCD2';
+    g.lineWidth = 1.5;
+    g.stroke();
+
+    g.beginPath();
+    g.moveTo(11*k, 26*k);
+    g.lineTo(14*k, 12*k);
+    g.lineTo(19*k, 20*k);
+    g.lineTo(24*k, 9*k);
+    g.lineTo(29*k, 20*k);
+    g.lineTo(34*k, 12*k);
+    g.lineTo(37*k, 26*k);
+    g.closePath();
+    g.fillStyle = '#B23A2E';
+    g.fill();
+
+    g.save();
+    g.translate(38*k, 15*k);
+    g.rotate(-0.35);
+    g.beginPath();
+    g.ellipse(0, 0, 7*k, 4*k, 0, 0, Math.PI*2);
+    g.fillStyle = '#0E8C6A';
+    g.fill();
+    g.restore();
+
+    g.beginPath();
+    g.arc(24*k, 29*k, 10*k, 0, Math.PI*2);
+    g.fillStyle = '#F3E3C8';
+    g.fill();
+    g.strokeStyle = '#DCC7A6';
+    g.lineWidth = 1.2*k;
+    g.stroke();
+
+    g.fillStyle = '#17191A';
+    g.beginPath(); g.arc(20*k, 28*k, 1.7*k, 0, Math.PI*2); g.fill();
+    g.beginPath(); g.arc(28*k, 28*k, 1.7*k, 0, Math.PI*2); g.fill();
+
+    g.beginPath();
+    g.moveTo(20*k, 33*k);
+    g.quadraticCurveTo(24*k, 36.5*k, 28*k, 33*k);
+    g.strokeStyle = '#17191A';
+    g.lineWidth = 1.7*k;
+    g.lineCap = 'round';
+    g.stroke();
+    g.restore();
+  }
+
+  function drawSeal(g, cx, cy, r){
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(-0.13);
+    g.strokeStyle = 'rgba(178,58,46,0.9)';
+    g.lineWidth = 3;
+    g.beginPath(); g.arc(0, 0, r, 0, Math.PI*2); g.stroke();
+    g.lineWidth = 1.2;
+    g.beginPath(); g.arc(0, 0, r - 9, 0, Math.PI*2); g.stroke();
+    g.fillStyle = 'rgba(178,58,46,0.92)';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = '700 ' + Math.round(r*0.32) + 'px "Helvetica Neue",Arial,sans-serif';
+    g.fillText('硅基野人', 0, -r*0.2);
+    g.font = '700 ' + Math.round(r*0.26) + 'px "Helvetica Neue",Arial,sans-serif';
+    g.fillText('原创演示', 0, r*0.26);
+    g.restore();
+  }
+
+  function drawMiniChart(g, x, y, w, h){
+    var padL = 58, padR = 26, padT = 22, padB = 36;
+    var pw = w - padL - padR;
+    var ph = h - padT - padB;
+
+    var peakV = Math.max(sim.endA, sim.endB, sim.target);
+    if(sim.anyShock) peakV = Math.max(peakV, sim.endC);
+    var step = niceStep(peakV * 1.1 / 4);
+    var yMax = step * 4;
+    var yOf = function(v){ return y + padT + ph * (1 - Math.max(0, v)/yMax); };
+    var xOf = function(t){ return x + padL + pw * (t/SPAN); };
+
+    roundRect(g, x, y, w, h, 14);
+    g.fillStyle = '#FBFAF8';
+    g.fill();
+    g.strokeStyle = '#E5E0D6';
+    g.lineWidth = 1;
+    g.stroke();
+
+    g.font = '15px "Helvetica Neue",Arial,sans-serif';
+    g.textBaseline = 'middle';
+    for(var i=0;i<=4;i++){
+      var gy = Math.round(yOf(step*i)) + 0.5;
+      g.beginPath();
+      g.moveTo(x + padL, gy);
+      g.lineTo(x + padL + pw, gy);
+      g.strokeStyle = i === 0 ? '#CFC8BC' : '#E9E4DA';
+      g.lineWidth = 1;
+      g.stroke();
+      g.fillStyle = '#9AA0A6';
+      g.textAlign = 'right';
+      g.fillText(tickLabel(step*i), x + padL - 12, gy);
+    }
+
+    g.textAlign = 'center';
+    g.fillStyle = '#9AA0A6';
+    for(var t=0;t<=SPAN;t+=5){
+      g.fillText(String(t), xOf(t), y + padT + ph + 22);
+    }
+
+    // 安全线
+    var ty = Math.round(yOf(sim.target)) + 0.5;
+    g.setLineDash([6,6]);
+    g.beginPath();
+    g.moveTo(x + padL, ty);
+    g.lineTo(x + padL + pw, ty);
+    g.strokeStyle = 'rgba(178,58,46,0.7)';
+    g.lineWidth = 1.4;
+    g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#B23A2E';
+    g.textAlign = 'left';
+    g.font = '15px "Helvetica Neue",Arial,sans-serif';
+    g.fillText('25 倍年开销安全线', x + padL + 10, ty - 14);
+
+    // 主业轨
+    g.beginPath();
+    for(var k=0;k<=SPAN;k++){
+      var ax = xOf(k), ay = yOf(sim.a[k]);
+      if(k === 0) g.moveTo(ax, ay); else g.lineTo(ax, ay);
+    }
+    g.setLineDash([7,7]);
+    g.strokeStyle = '#8D979B';
+    g.lineWidth = 2;
+    g.stroke();
+    g.setLineDash([]);
+
+    // 加速轨
+    g.beginPath();
+    for(var k2=0;k2<=SPAN;k2++){
+      var bx = xOf(k2), by = yOf(sim.b[k2]);
+      if(k2 === 0) g.moveTo(bx, by); else g.lineTo(bx, by);
+    }
+    g.strokeStyle = '#0E8C6A';
+    g.lineWidth = 3;
+    g.lineJoin = 'round';
+    g.stroke();
+
+    // 压力轨
+    if(sim.anyShock){
+      g.beginPath();
+      for(var k3=0;k3<=SPAN;k3++){
+        var cx2 = xOf(k3), cy2 = yOf(sim.c[k3]);
+        if(k3 === 0) g.moveTo(cx2, cy2); else g.lineTo(cx2, cy2);
+      }
+      g.setLineDash([3,6]);
+      g.strokeStyle = '#D98A2B';
+      g.lineWidth = 2.4;
+      g.stroke();
+      g.setLineDash([]);
+    }
+  }
+
+  function exportCard(){
+    try{
+      var CW = 1080, CH = 1440;
+      var c = document.createElement('canvas');
+      c.width = CW;
+      c.height = CH;
+      var g = c.getContext('2d');
+
+      g.fillStyle = '#F4F2ED';
+      g.fillRect(0, 0, CW, CH);
+
+      // 斜向水印
+      g.save();
+      g.globalAlpha = 0.045;
+      g.fillStyle = '#17191A';
+      g.font = '600 20px "Helvetica Neue",Arial,sans-serif';
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      g.translate(CW/2, CH/2);
+      g.rotate(-0.48);
+      for(var i=-9;i<=9;i++){
+        for(var j=-9;j<=9;j++){
+          g.fillText('硅基野人原创演示', i*300, j*112);
+        }
+      }
+      g.restore();
+
+      // 外框
+      g.strokeStyle = '#DDD8CE';
+      g.lineWidth = 2;
+      g.strokeRect(40, 40, CW - 80, CH - 80);
+
+      // 页头
+      drawLogo(g, 72, 66, 80);
+      g.fillStyle = '#17191A';
+      g.textAlign = 'left';
+      g.textBaseline = 'alphabetic';
+      g.font = '800 38px "Helvetica Neue",Arial,sans-serif';
+      g.fillText('硅基野人算账舱', 176, 106);
+      g.font = '400 19px "Helvetica Neue",Arial,sans-serif';
+      g.fillStyle = '#71767B';
+      g.fillText('打工人提前退休推演模拟器', 176, 140);
+      g.font = '600 15px "Helvetica Neue",Arial,sans-serif';
+      g.fillStyle = '#0E8C6A';
+      g.fillText('硅基野人原创演示', 176, 168);
+
+      g.beginPath();
+      g.moveTo(72, 216);
+      g.lineTo(CW - 72, 216);
+      g.strokeStyle = '#DDD8CE';
+      g.lineWidth = 1;
+      g.stroke();
+
+      // 结论
+      var useStress = sim.anyShock;
+      var hit = useStress ? sim.hitC : sim.hitB;
+      var endV = useStress ? sim.endC : sim.endB;
+
+      var headLine;
+      if(hit === 0) headLine = '当前参数已经站在 25 倍年开销这条线上';
+      else if(hit === null) headLine = '按当前参数推演，20 年内暂未到线';
+      else headLine = '按当前参数推演，第 ' + (hit/12).toFixed(1) + ' 年攒够 25 倍年开销';
+
+      g.fillStyle = '#71767B';
+      g.font = '400 17px "Helvetica Neue",Arial,sans-serif';
+      g.fillText('测算结论', 72, 262);
+
+      g.fillStyle = '#0E8C6A';
+      g.font = '800 34px "Helvetica Neue",Arial,sans-serif';
+      g.fillText(headLine, 72, 312);
+
+      g.fillStyle = '#3C4145';
+      g.font = '400 20px "Helvetica Neue",Arial,sans-serif';
+      g.fillText('安全边际 ' + (endV/sim.annual).toFixed(1) + ' 倍 · 20 年末资产 ' + wan(endV) + ' 万 · 目标储备 ' + wan(sim.target) + ' 万', 72, 354);
+
+      // 曲线
+      drawMiniChart(g, 72, 392, CW - 144, 400);
+
+      // 参数
+      g.fillStyle = '#71767B';
+      g.font = '400 17px "Helvetica Neue",Arial,sans-serif';
+      var params = '储备 ' + wan(S.assets) + ' 万 · 月储 ' + money(S.save) + ' 元 · 月开销 ' + money(S.cost) + ' 元 · 月增收 ' + money(S.side) + ' 元 · 年化 ' + S.rate.toFixed(1) + ' %';
+      g.fillText(params, 72, 838);
+
+      if(useStress){
+        var shockLine = '压力叠加 · 最深冲击 ' + (sim.deepest < 0 ? '-' : '') + wan(Math.abs(sim.deepest)) + ' 万 · ' + (sim.recoverEnd === null ? '20 年内未回血' : '回血 ' + Math.max(1, sim.recoverEnd - sim.recoverStart) + ' 个月');
+        g.fillStyle = '#B56F17';
+        g.font = '600 17px "Helvetica Neue",Arial,sans-serif';
+        g.fillText(shockLine, 72, 876);
+      }
+
+      // 合规声明
+      roundRect(g, 72, 926, CW - 144, 132, 14);
+      g.fillStyle = 'rgba(23,25,26,0.045)';
+      g.fill();
+      g.fillStyle = '#3C4145';
+      g.font = '400 18px "Helvetica Neue",Arial,sans-serif';
+      g.fillText('纯数学公式储蓄推演演示，仅供个人规划参考，', 100, 972);
+      g.fillText('不构成任何理财或投资建议。', 100, 1008);
+      g.fillStyle = '#9AA0A6';
+      g.font = '400 15px "Helvetica Neue",Arial,sans-serif';
+      g.fillText('本图由本地浏览器离线生成，数值随滑块参数实时变化。', 100, 1040);
+
+      // 印章
+      drawSeal(g, 900, 1120, 78);
+
+      g.fillStyle = '#71767B';
+      g.font = '400 16px "Helvetica Neue",Arial,sans-serif';
+      g.textAlign = 'left';
+      g.fillText('硅基野人 · 算账舱', 72, 1100);
+      g.fillText('生成时间 ' + new Date().toLocaleDateString('zh-CN'), 72, 1130);
+
+      g.textAlign = 'center';
+      g.fillStyle = '#9AA0A6';
+      g.font = '400 16px "Helvetica Neue",Arial,sans-serif';
+      g.fillText('© 硅基野人原创演示 · 豆包工作实测作品 · 仅供个人学习体验，未经授权禁止去标商用', CW/2, 1340);
+
+      var url = c.toDataURL('image/png');
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '硅基野人算账舱_规划纪念卡.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('规划图已生成');
+    }catch(e){
+      showToast('当前环境不支持生成，请用新版浏览器打开');
+    }
+  }
+
+  $('btnExport').addEventListener('click', exportCard);
+
+  /* ========== 尺寸监听 ========== */
+  if(window.ResizeObserver){
+    new ResizeObserver(function(){
+      resize();
+      paint();
+    }).observe(box);
+  }
+  window.addEventListener('resize', function(){
+    resize();
+    paint();
+  });
+  window.addEventListener('orientationchange', function(){
+    setTimeout(function(){ resize(); paint(); }, 180);
+  });
+
+  /* ========== 启动 ========== */
+  update();
+  setTimeout(function(){ resize(); paint(); }, 120);
+})();
+</script>
+</body>
+</html>

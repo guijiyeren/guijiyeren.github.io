@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05070b">
+<title>硅基野人 · 3D 核心爆炸拆解展厅</title>
+<style>
+:root{--cy:#3fd0ff;--cy2:#7ae6ff;--ink:#e8f1fa;--dim:rgba(148,178,206,.62);}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100vh;overflow:hidden;background:#05070b;}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+#stage{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;opacity:0;animation:fin .9s ease forwards;}
+@keyframes fin{to{opacity:1}}
+#cv{position:absolute;left:0;top:0;right:0;bottom:0;display:block;touch-action:none;cursor:grab;}
+#cv.dragging{cursor:grabbing;}
+.vig{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;
+  background:radial-gradient(115% 88% at 50% 46%,rgba(0,0,0,0) 36%,rgba(0,0,0,.5) 76%,rgba(0,0,0,.88));}
+.wm{position:absolute;left:-15%;top:-15%;width:130%;height:130%;pointer-events:none;opacity:.028;
+  background-repeat:repeat;background-size:300px 176px;}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:absolute;left:0;top:0;right:0;height:60px;display:flex;align-items:center;gap:12px;
+  padding:0 16px;z-index:24;pointer-events:none;}
+.topbar>*{pointer-events:auto;}
+.brand{display:flex;align-items:center;gap:9px;padding:7px 14px 7px 8px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(20,32,46,.74),rgba(9,15,24,.54));
+  border:1px solid rgba(88,178,238,.20);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);}
+.logo{width:30px;height:30px;display:block;filter:drop-shadow(0 0 6px rgba(240,90,60,.32));}
+.bname{font-size:13px;font-weight:600;letter-spacing:1.2px;color:#dceaf7;white-space:nowrap;}
+
+.modes{display:flex;gap:3px;padding:4px;border-radius:12px;
+  background:rgba(9,17,27,.62);border:1px solid rgba(80,170,235,.16);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.mbtn{font-family:inherit;font-size:12px;letter-spacing:.8px;color:#93b1c9;cursor:pointer;
+  padding:7px 14px;border:0;border-radius:9px;background:transparent;white-space:nowrap;
+  transition:color .16s,background .16s,box-shadow .16s;}
+.mbtn:hover{color:#d5ebfa;}
+.mbtn.on{color:#052030;background:linear-gradient(180deg,#8fe8ff,#3fc6f5);font-weight:600;
+  box-shadow:0 0 16px rgba(63,200,250,.45);}
+
+.acts{margin-left:auto;display:flex;gap:8px;}
+.btn{font-family:inherit;font-size:11.5px;letter-spacing:.6px;color:#a9c8e2;white-space:nowrap;
+  padding:7px 13px;border-radius:999px;cursor:pointer;
+  background:rgba(24,42,60,.66);border:1px solid rgba(84,170,230,.24);
+  transition:color .18s,border-color .18s,background .18s,box-shadow .18s;}
+.btn:hover{color:#dff3ff;border-color:rgba(90,210,255,.5);background:rgba(30,58,82,.82);}
+.btn.on{color:#8fe9ff;border-color:rgba(80,220,255,.62);background:rgba(18,64,88,.78);
+  box-shadow:0 0 16px rgba(60,200,255,.32),inset 0 0 12px rgba(60,200,255,.14);}
+
+/* ---------- 右侧零件目录 ---------- */
+.panel{position:absolute;right:16px;top:72px;bottom:58px;width:276px;z-index:22;
+  display:flex;flex-direction:column;overflow:hidden;border-radius:16px;
+  background:linear-gradient(180deg,rgba(17,27,40,.86),rgba(8,13,21,.78));
+  border:1px solid rgba(80,170,235,.16);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 14px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);}
+.p-head{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px 10px;border-bottom:1px solid rgba(90,170,230,.10);}
+.p-title{font-size:12px;letter-spacing:2.4px;color:#cfe6f6;}
+.p-count{font-size:10.5px;color:rgba(130,175,205,.6);letter-spacing:.5px;}
+.p-detail{padding:11px 14px 12px;border-bottom:1px solid rgba(90,170,230,.10);display:none;}
+.p-detail.on{display:block;}
+.p-name{font-size:14px;font-weight:600;color:#bfeeff;letter-spacing:.6px;margin-bottom:7px;}
+.p-row{display:flex;gap:7px;margin-bottom:6px;font-size:11.5px;line-height:1.6;}
+.p-key{flex:0 0 30px;color:rgba(120,165,195,.72);}
+.p-val{flex:1;color:#b9d2e4;}
+.p-empty{padding:14px;font-size:11.5px;line-height:1.7;color:rgba(130,165,195,.6);}
+.p-list{flex:1;overflow-y:auto;padding:6px;overscroll-behavior:contain;}
+.p-list::-webkit-scrollbar{width:5px;}
+.p-list::-webkit-scrollbar-thumb{background:rgba(80,180,240,.28);border-radius:3px;}
+.p-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;
+  cursor:pointer;font-size:12px;color:#9dbacc;transition:background .14s,color .14s;}
+.p-item:hover{background:rgba(60,150,220,.12);color:#dcefff;}
+.p-item.on{background:rgba(58,180,255,.16);color:#9fe7ff;box-shadow:inset 0 0 0 1px rgba(80,210,255,.34);}
+.p-idx{font-size:9.5px;color:rgba(120,165,195,.55);font-variant-numeric:tabular-nums;min-width:16px;}
+.p-dot{width:5px;height:5px;border-radius:50%;background:#4fc3f7;opacity:.7;flex:0 0 auto;}
+
+/* ---------- 野人点评 ---------- */
+.savage{position:absolute;left:16px;bottom:44px;width:308px;z-index:20;padding:11px 13px 12px;
+  border-radius:14px;opacity:.55;transform:translateY(4px);
+  background:linear-gradient(180deg,rgba(16,30,44,.82),rgba(8,14,22,.72));
+  border:1px solid rgba(80,180,240,.18);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 12px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
+  transition:opacity .3s,transform .3s,border-color .3s;}
+.savage.on{opacity:1;transform:none;border-color:rgba(80,220,255,.4);}
+.sv-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.sv-ico{width:26px;height:26px;flex:0 0 auto;}
+.sv-name{font-size:10.5px;letter-spacing:1.8px;color:#7fdcff;}
+.sv-tag{font-size:9.5px;color:rgba(130,175,205,.55);letter-spacing:.6px;}
+.sv-txt{font-size:12.5px;line-height:1.68;color:#c9e0f0;min-height:34px;}
+.sv-txt b{color:#9ff0ff;font-weight:600;}
+
+/* ---------- 底部控制台 ---------- */
+.dock{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(44px + env(safe-area-inset-bottom,0px));
+  width:min(620px,92vw);z-index:21;display:flex;flex-direction:column;align-items:stretch;
+  border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(17,27,40,.86),rgba(8,13,21,.76));
+  border:1px solid rgba(80,170,235,.16);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 14px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);}
+.dock-handle{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:13px 18px 0;cursor:default;}
+.dlabel{font-size:11.5px;letter-spacing:2px;color:var(--dim);}
+.dval{font-variant-numeric:tabular-nums;}
+.dval b{font-size:17px;font-weight:600;letter-spacing:.5px;color:#bff0ff;text-shadow:0 0 14px rgba(60,205,255,.55);}
+.dval i{font-style:normal;font-size:10px;letter-spacing:1px;color:rgba(140,175,205,.55);margin-left:4px;}
+.chev{display:none;font-size:10.5px;color:rgba(140,180,210,.65);letter-spacing:1px;}
+.dock-body{padding:0 18px 13px;}
+.rng{-webkit-appearance:none;appearance:none;width:auto;height:28px;display:block;
+  background:transparent;margin:2px 0 4px;cursor:pointer;outline:none;}
+.rng::-webkit-slider-runnable-track{height:5px;border-radius:4px;
+  background:linear-gradient(90deg,rgba(63,208,255,.95) 0%,rgba(63,208,255,.95) var(--p,55%),rgba(255,255,255,.10) var(--p,55%),rgba(255,255,255,.10));
+  box-shadow:0 0 12px rgba(63,208,255,.22);}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#ffffff 0%,#9beeff 42%,#17a4d8);
+  border:1px solid rgba(255,255,255,.65);box-shadow:0 0 14px rgba(64,210,255,.9),0 2px 8px rgba(0,0,0,.6);}
+.rng::-moz-range-track{height:5px;border-radius:4px;background:rgba(255,255,255,.10);}
+.rng::-moz-range-progress{height:5px;border-radius:4px;background:rgba(63,208,255,.95);}
+.rng::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.65);
+  background:radial-gradient(circle at 34% 30%,#ffffff,#9beeff 42%,#17a4d8);box-shadow:0 0 14px rgba(64,210,255,.9);}
+.dbot{display:flex;align-items:center;gap:8px;margin-top:4px;}
+.tip{margin-left:auto;font-size:10.5px;letter-spacing:1px;color:rgba(130,165,195,.5);white-space:nowrap;}
+
+.copy{position:absolute;left:0;right:0;bottom:0;height:30px;line-height:30px;text-align:center;z-index:23;
+  font-size:10.5px;letter-spacing:.5px;color:rgba(150,175,200,.55);
+  background:linear-gradient(180deg,rgba(4,7,11,0) 0%,rgba(3,5,9,.94) 70%,rgba(3,5,9,.98));
+  border-top:1px solid rgba(70,130,180,.10);padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.panel-tg{display:none;}
+.toast{position:absolute;left:50%;top:78px;transform:translate(-50%,-8px);z-index:40;
+  padding:9px 16px;border-radius:999px;font-size:12px;letter-spacing:.8px;color:#c8f2ff;
+  background:rgba(14,52,74,.9);border:1px solid rgba(80,220,255,.45);
+  box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 20px rgba(60,200,255,.25);
+  opacity:0;pointer-events:none;transition:opacity .26s,transform .26s;}
+.toast.on{opacity:1;transform:translate(-50%,0);}
+
+/* ---------- 移动端 ---------- */
+@media (min-width:901px) and (max-width:1120px){
+  .savage{display:none;}
+  .dock{width:min(560px,86vw);}
+}
+@media (max-width:900px){
+  .topbar{height:auto;display:grid;grid-template-columns:1fr auto;align-items:center;padding:8px 10px;gap:7px 6px;}
+  .brand{padding:5px 10px 5px 5px;border-radius:11px;gap:6px;grid-column:1;grid-row:1;justify-self:start;}
+  .logo{width:24px;height:24px;}
+  .bname{font-size:11px;letter-spacing:.5px;}
+  .acts{gap:6px;grid-column:2;grid-row:1;justify-self:end;}
+  .acts .btn{font-size:10px;padding:5px 9px;letter-spacing:.2px;}
+  .modes{grid-column:1 / -1;grid-row:2;width:auto;gap:3px;padding:3px;}
+  .mbtn{flex:1;text-align:center;font-size:11px;padding:6px 0;letter-spacing:.3px;}
+
+  .panel-tg{display:block;position:absolute;right:10px;top:103px;z-index:26;
+    font-family:inherit;font-size:10.5px;letter-spacing:1px;color:#a9c8e2;
+    padding:5px 11px;border-radius:999px;cursor:pointer;
+    background:rgba(24,42,60,.7);border:1px solid rgba(84,170,230,.28);}
+  .panel{left:0;right:0;top:auto;bottom:0;width:auto;height:min(64vh,470px);
+    border-radius:18px 18px 0 0;transform:translateY(104%);transition:transform .34s cubic-bezier(.22,.9,.28,1);
+    z-index:31;padding-bottom:env(safe-area-inset-bottom,0px);}
+  .panel.open{transform:translateY(0);}
+  .p-list{padding-bottom:14px;}
+
+  .savage{left:10px;right:10px;bottom:calc(102px + env(safe-area-inset-bottom,0px));width:auto;
+    padding:9px 11px 10px;border-radius:12px;}
+  .sv-txt{font-size:11.5px;min-height:0;line-height:1.6;}
+
+  .dock{left:10px;right:10px;width:auto;transform:none;bottom:calc(46px + env(safe-area-inset-bottom,0px));border-radius:14px;}
+  .dock-handle{padding:11px 14px;cursor:pointer;}
+  .chev{display:block;}
+  .dock-body{max-height:0;overflow:hidden;padding:0 14px;transition:max-height .3s ease,padding .3s ease;}
+  .dock.open .dock-body{max-height:160px;padding-bottom:12px;}
+  .dval b{font-size:15px;}
+  .dbot{flex-wrap:wrap;}
+  .dbot .btn{font-size:10.5px;padding:6px 10px;letter-spacing:.2px;}
+  .tip{display:none;}
+  .copy{height:auto;line-height:1.5;font-size:9.5px;letter-spacing:.2px;white-space:normal;padding:6px 10px 7px;}
+  .toast{top:auto;bottom:calc(120px + env(safe-area-inset-bottom,0px));font-size:11px;}
+}
+</style>
+<style id="gjyr-brand-footer-style">
+#gjyr-brand-bar, #gjyr-brand-bar * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+#gjyr-brand-bar {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px 10px;
+  font-size: 12px; line-height: 1.4; color: rgba(226, 232, 240, 0.88); pointer-events: auto !important;
+}
+#gjyr-brand-bar .gjyr-id { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+#gjyr-brand-bar .gjyr-av { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 auto; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.15); }
+#gjyr-brand-bar strong { color: #ffffff; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+#gjyr-brand-bar .gjyr-links { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+#gjyr-brand-bar a.gjyr-lnk {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.15); color: #7dd3fc !important; border: 1px solid rgba(125, 211, 252, 0.36);
+  text-decoration: none !important; font-size: 11px; font-weight: 600; white-space: nowrap;
+  transition: background .15s, color .15s; pointer-events: auto !important; cursor: pointer;
+}
+#gjyr-brand-bar a.gjyr-lnk:hover { background: rgba(56, 189, 248, 0.30); color: #ffffff !important; }
+
+#gjyr-brand-bar.gjyr-inline {
+  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px;
+  font-size: 11px; pointer-events: auto !important; max-width: 100%;
+}
+#gjyr-brand-bar.gjyr-inline .gjyr-av { width: 15px; height: 15px; }
+#gjyr-brand-bar.gjyr-inline .gjyr-copy-short { display: none; }
+@media (max-width: 680px) {
+  #gjyr-brand-bar.gjyr-inline .gjyr-copy-long { display: none; }
+  #gjyr-brand-bar.gjyr-inline .gjyr-copy-short { display: inline; }
+  #gjyr-brand-bar.gjyr-inline a.gjyr-lnk { padding: 1px 6px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div class="vig"></div>
+  <div class="wm" id="wm"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f4583c"/><stop offset="1" stop-color="#a8241a"/>
+          </linearGradient>
+          <linearGradient id="faceG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#db9f62"/><stop offset="1" stop-color="#b97a41"/>
+          </linearGradient>
+        </defs>
+        <circle cx="24" cy="27" r="11.6" fill="url(#faceG)"/>
+        <path d="M12 21 L7 6 L17 13 L20 3.5 L24 11 L28 3.5 L31 13 L41 6 L36 21 Z" fill="url(#hairG)"/>
+        <path d="M25.5 12.5 C31 5.5 42 7.5 43 16.5 C35 17.5 28 16.5 25.5 12.5 Z" fill="#2fa84f"/>
+        <path d="M25 12.6 L27 7.4" stroke="#2fa84f" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="19.8" cy="26" r="1.7" fill="#1b1b1f"/>
+        <circle cx="28.2" cy="26" r="1.7" fill="#1b1b1f"/>
+        <path d="M18.4 33 Q24 37.6 29.6 33 Q24 35.4 18.4 33 Z" fill="#8c3a1c"/>
+      </svg>
+      <span class="bname">硅基野人原创演示</span>
+    </div>
+
+    <div class="modes" id="modes">
+      <button class="mbtn on" data-mode="solid" type="button">钛金实感</button>
+      <button class="mbtn" data-mode="wire" type="button">科幻线框</button>
+      <button class="mbtn" data-mode="xray" type="button">X光透视</button>
+    </div>
+
+    <div class="acts">
+      <button class="btn" id="tourBtn" type="button">自动巡展</button>
+      <button class="btn" id="expBtn" type="button">导出蓝图海报</button>
+    </div>
+  </header>
+
+  <button class="panel-tg" id="panelTg" type="button">零件目录</button>
+
+  <aside class="panel" id="panel">
+    <div class="p-head">
+      <span class="p-title">零件目录</span>
+      <span class="p-count" id="pCount">0 件</span>
+    </div>
+    <div class="p-detail" id="pDetail"></div>
+    <div class="p-list" id="pList"></div>
+  </aside>
+
+  <div class="savage" id="savage">
+    <div class="sv-head">
+      <svg class="sv-ico" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="13" cy="13" r="8.5" fill="none" stroke="#6fe0ff" stroke-width="1.6" opacity=".9"/>
+        <circle cx="13" cy="13" r="8.5" fill="rgba(70,200,255,.10)"/>
+        <path d="M9 10 A5 5 0 0 1 14 8.4" fill="none" stroke="#c8f6ff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+        <path d="M19.2 19.2 L27 27" stroke="#6fe0ff" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="sv-name">硅基野人 · 全息放大镜</div>
+        <div class="sv-tag" id="svTag">待选中零件</div>
+      </div>
+    </div>
+    <div class="sv-txt" id="svTxt">点我身上的任意一个零件，我给你翻译成人话。</div>
+  </div>
+
+  <div class="dock" id="dock">
+    <div class="dock-handle" id="dockHandle">
+      <span class="dlabel">爆炸拆解进度</span>
+      <span class="dval"><b id="val">55</b><i>刻度</i></span>
+      <span class="chev" id="chev">展开</span>
+    </div>
+    <div class="dock-body">
+      <input id="slider" class="rng" type="range" min="0" max="100" step="1" value="55" aria-label="爆炸拆解进度">
+      <div class="dbot">
+        <button class="btn" id="modeBtn" type="button">回弹模式 已关</button>
+        <button class="btn" id="resetBtn" type="button">回到预设</button>
+        <span class="tip">点选零件聚焦 · 拖拽旋转 · 滚轮缩放</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="copy" id="copy" style="pointer-events:auto!important;z-index:9999;"><span id="gjyr-brand-bar" class="gjyr-inline"><span class="gjyr-id"><img class="gjyr-av" src="data:image/png;base64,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" alt="硅基野人"><strong>© 2026 硅基野人</strong><span class="gjyr-copy-long">· 原创实战作品 · 仅供个人学习体验，未经授权禁止去标商用</span><span class="gjyr-copy-short">· 禁商用</span></span><span class="gjyr-links"><a class="gjyr-lnk" href="https://guijiyeren.com/" target="_blank" rel="noopener noreferrer">官网主页 ↗</a><a class="gjyr-lnk" href="https://guijiyeren.feishu.cn/wiki/LJ5UwgCwziAVUpkqYKTcTsbXnwg" target="_blank" rel="noopener noreferrer">飞书知识库 ↗</a></span></span></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var cv=document.getElementById('cv');
+var ctx=cv.getContext('2d',{alpha:false});
+var wmEl=document.getElementById('wm');
+var slider=document.getElementById('slider');
+var valEl=document.getElementById('val');
+var modeBtn=document.getElementById('modeBtn');
+var resetBtn=document.getElementById('resetBtn');
+var modesEl=document.getElementById('modes');
+var tourBtn=document.getElementById('tourBtn');
+var expBtn=document.getElementById('expBtn');
+var panel=document.getElementById('panel');
+var pList=document.getElementById('pList');
+var pDetail=document.getElementById('pDetail');
+var pCount=document.getElementById('pCount');
+var panelTg=document.getElementById('panelTg');
+var savage=document.getElementById('savage');
+var svTxt=document.getElementById('svTxt');
+var svTag=document.getElementById('svTag');
+var dock=document.getElementById('dock');
+var dockHandle=document.getElementById('dockHandle');
+var chev=document.getElementById('chev');
+var toastEl=document.getElementById('toast');
+
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+
+/* ================= 三维基础构件 ================= */
+function cenZ(f){var s=0;for(var i=0;i<f.length;i++)s+=f[i][2];return s/f.length;}
+function cenX(f){var s=0;for(var i=0;i<f.length;i++)s+=f[i][0];return s/f.length;}
+function cenY(f){var s=0;for(var i=0;i<f.length;i++)s+=f[i][1];return s/f.length;}
+
+function buildSphere(r,su,sv){
+  var out=[],rings=[],i,j;
+  for(i=0;i<=sv;i++){
+    var phi=i/sv*Math.PI,sp=Math.sin(phi),cp=Math.cos(phi),row=[];
+    for(j=0;j<=su;j++){
+      var th=j/su*Math.PI*2;
+      row.push([r*sp*Math.cos(th),r*cp,r*sp*Math.sin(th)]);
+    }
+    rings.push(row);
+  }
+  for(i=0;i<sv;i++){
+    for(j=0;j<su;j++){
+      var A=rings[i][j],B=rings[i][j+1],C=rings[i+1][j+1],E=rings[i+1][j];
+      if(i===0) out.push([A,C,E]);
+      else if(i===sv-1) out.push([A,B,C]);
+      else out.push([A,B,C,E]);
+    }
+  }
+  return out;
+}
+
+function buildCyl(r1,r2,h,su,caps){
+  var out=[],top=[],bot=[],j;
+  for(j=0;j<su;j++){
+    var th=j/su*Math.PI*2,c=Math.cos(th),s=Math.sin(th);
+    bot.push([r1*c,-h/2,r1*s]);
+    top.push([r2*c,h/2,r2*s]);
+  }
+  for(j=0;j<su;j++){var k=(j+1)%su;out.push([bot[j],bot[k],top[k],top[j]]);}
+  if(caps!==false){
+    for(j=0;j<su;j++){var k2=(j+1)%su;out.push([[0,h/2,0],top[k2],top[j]]);}
+    for(j=0;j<su;j++){var k3=(j+1)%su;out.push([[0,-h/2,0],bot[j],bot[k3]]);}
+  }
+  return out;
+}
+
+function buildTorus(Rr,rr,su,sv){
+  var out=[],grid=[],i,j;
+  for(i=0;i<su;i++){
+    var u=i/su*Math.PI*2,row=[];
+    for(j=0;j<sv;j++){
+      var v=j/sv*Math.PI*2;
+      row.push([(Rr+rr*Math.cos(v))*Math.cos(u),rr*Math.sin(v),(Rr+rr*Math.cos(v))*Math.sin(u)]);
+    }
+    grid.push(row);
+  }
+  for(i=0;i<su;i++){
+    var i2=(i+1)%su;
+    for(j=0;j<sv;j++){
+      var j2=(j+1)%sv;
+      out.push([grid[i][j],grid[i2][j],grid[i2][j2],grid[i][j2]]);
+    }
+  }
+  return out;
+}
+
+function buildBox(w,h,d){
+  var x=w/2,y=h/2,z=d/2;
+  var v=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
+  var f=[[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[4,5,1,0],[3,2,6,7]];
+  var out=[];
+  for(var i=0;i<f.length;i++){out.push([v[f[i][0]],v[f[i][1]],v[f[i][2]],v[f[i][3]]]);}
+  return out;
+}
+
+function buildLathe(prof,su){
+  var out=[],rows=[],i,j;
+  for(i=0;i<prof.length;i++){
+    var rr=prof[i][0],yy=prof[i][1],row=[];
+    for(j=0;j<su;j++){
+      var th=j/su*Math.PI*2;
+      row.push([rr*Math.cos(th),yy,rr*Math.sin(th)]);
+    }
+    rows.push(row);
+  }
+  for(i=0;i<prof.length-1;i++){
+    for(j=0;j<su;j++){var k=(j+1)%su;out.push([rows[i][j],rows[i][k],rows[i+1][k],rows[i+1][j]]);}
+  }
+  return out;
+}
+
+function buildRing2D(r1,r2,y,su){
+  var out=[];
+  for(var j=0;j<su;j++){
+    var t0=j/su*Math.PI*2,t1=(j+1)/su*Math.PI*2;
+    out.push([
+      [r1*Math.cos(t0),y,r1*Math.sin(t0)],
+      [r1*Math.cos(t1),y,r1*Math.sin(t1)],
+      [r2*Math.cos(t1),y,r2*Math.sin(t1)],
+      [r2*Math.cos(t0),y,r2*Math.sin(t0)]
+    ]);
+  }
+  return out;
+}
+
+function buildDisc(r,y,su,axis){
+  var out=[];
+  for(var j=0;j<su;j++){
+    var t0=j/su*Math.PI*2,t1=(j+1)/su*Math.PI*2;
+    if(axis==='x'){
+      out.push([[0,y,r*Math.cos(t0)],[0,y,r*Math.cos(t1)],[0,y,r*Math.sin(t1)],[0,y,r*Math.sin(t0)]]);
+    }else{
+      out.push([[r*Math.cos(t0),r*Math.sin(t0),y],[r*Math.cos(t1),r*Math.sin(t1),y],[0,0,y]]);
+    }
+  }
+  return out;
+}
+
+function buildLatheCut(prof,off){
+  var out=[];
+  for(var i=0;i<prof.length-1;i++){
+    var r1=prof[i][0],y1=prof[i][1],r2=prof[i+1][0],y2=prof[i+1][1];
+    out.push([[off,y1,r1],[off,y2,r2],[off,y2,-r2],[off,y1,-r1]]);
+  }
+  return out;
+}
+
+function mapPts(faces,fn){
+  var out=[];
+  for(var i=0;i<faces.length;i++){
+    var f=faces[i],g=[];
+    for(var j=0;j<f.length;j++){g.push(fn(f[j]));}
+    out.push(g);
+  }
+  return out;
+}
+function rotX90(p){return [p[0],-p[2],p[1]];}
+
+/* ================= 材质 ================= */
+var MAT={
+  ti:    {c:[204,214,226],s:0.95,sh:54,rim:0.34,rc:[140,200,250],e:0},
+  tiDark:{c:[126,138,154],s:0.90,sh:40,rim:0.30,rc:[120,180,240],e:0},
+  obs:   {c:[26,28,36],   s:1.70,sh:86,rim:0.66,rc:[70,170,235], e:0},
+  gold:  {c:[214,170,90], s:1.70,sh:74,rim:0.50,rc:[255,215,150],e:0},
+  steel: {c:[132,144,160],s:1.30,sh:62,rim:0.38,rc:[150,205,255],e:0},
+  dark:  {c:[56,64,78],   s:1.10,sh:40,rim:0.32,rc:[100,180,245],e:0},
+  cyanE: {c:[122,238,255],s:0.60,sh:24,rim:0.10,rc:[0,0,0],e:1},
+  blueE: {c:[136,184,255],s:0.60,sh:24,rim:0.10,rc:[0,0,0],e:1},
+  halo:  {c:[70,205,255], s:0.00,sh:10,rim:0.00,rc:[0,0,0],e:1,a:0.17}
+};
+
+/* ================= 零件解说词 ================= */
+var INFO={
+'头部前壳':['钛白玻纤复合壳','包裹主控与视觉模组，抗刮擦并导流头部热量','脸面工程，磕一下都不带皱的'],
+'头部后壳':['钛白玻纤复合壳','内置配重块与后向散热鳍片，平衡头部重心','后脑勺里装的是配重，不是委屈'],
+'黑曜石面罩':['微晶黑曜石玻璃','一体弧面护罩，抑制眩光与杂散光进入视觉腔','帅是顺带的，防反光才是本职'],
+'左电子眼':['青光量子点发光体','双目深度感知阵列左半，负责近场测距','左眼负责看路'],
+'右电子眼':['青光量子点发光体','与左眼构成视差对，输出毫米级三维点云','右眼负责看你'],
+'左眼护圈':['阳极氧化铝','固定镜组并屏蔽侧向杂光，兼作眼部缓冲','眼睛的睫毛膏，还是金属的'],
+'右眼护圈':['阳极氧化铝','成对装配，让两侧光轴严格一致','对称强迫症的胜利'],
+'天线基座':['不锈钢精铸件','承接天线并做阻抗匹配，减少信号回损','信号好不好，先看地基牢不牢'],
+'信号天线':['镀金铍铜杆','全向收发，与调度站保持链路心跳','全身上下就它话多'],
+'天线信号点':['青光指示晶体','呼吸式缓闪表示在线，急促连闪表示重连','社恐的指示灯，全靠闪'],
+'颈部转轴':['谐波减速不锈钢','双轴云台，支持俯仰与偏航的微幅追踪','点头如捣蒜，而且永远不累'],
+'胸腔左壳':['钛白玻纤复合壳','左半腔体，承载左臂驱动与冷却回路','左边是左撇子的地盘'],
+'胸腔右壳':['钛白玻纤复合壳','右半腔体，承载主供电母线与右臂驱动','右边管电，自然说话更响'],
+'胸前面板':['磨砂黑聚碳酸酯','触控与状态显示区，兼作腔体前密封盖','门面担当，还得兼职密封条'],
+'算力量子核心':['蓝光量子算力晶格','全机算力中枢，负责感知融合与动作规划','全机的脑子，就在这一小团蓝光里'],
+'陀螺仪环甲':['钛合金轴承环','三环陀螺甲轴，提供横滚姿态基准','转得比谁都稳，也从不晕'],
+'陀螺仪环乙':['钛合金轴承环','第二轴，负责俯仰姿态的零漂校正','二哥的活儿是不让机身乱点头'],
+'陀螺仪环丙':['钛合金轴承环','第三轴，锁定偏航方向并抑制高频抖动','三弟专治手抖'],
+'金色散热环':['镀金无氧铜','环形均热结构，把核心热量导向外壳','金光闪闪不为好看，只为导热快'],
+'聚能金环':['镀金无氧铜','腰部分流环，稳定大电流并做电磁屏蔽','腰好，整机才扛得住'],
+'能源舱左壳':['钛白玻纤复合壳','左半能源腔，护住电芯与均衡电路','电池的左护法'],
+'能源舱右壳':['钛白玻纤复合壳','右半能源腔，走线并承担跌落缓冲','电池的右护法，还顺手管走线'],
+'腹部能源带':['青光柔性发光带','电量与负载的可视化灯带，随功耗变色','饿不饿，看这条腰带就知道'],
+'肩关节左':['精密钢球关节','左臂三自由度旋转基座，内置力矩传感','肩膀一沉，活儿就来了'],
+'上臂左':['碳纤维加强管','左臂主承力段，中空结构走线减重','空心的，但很能扛'],
+'肘关节左':['精密钢球关节','左臂屈伸枢纽，回差压到极小','拐弯的地方爱出岔子'],
+'前臂左':['碳纤维加强管','左臂末端段，配合手部完成精细夹取','手稳不稳，靠的就是这一节'],
+'机械手左':['不锈钢指节组','左爪，支持三指捏合与柔性抓取','捏得住螺丝，也捏得稳鸡蛋'],
+'肩关节右':['精密钢球关节','右臂主旋转基座，与左肩成对校准','右肩总比左肩多干一点活'],
+'上臂右':['碳纤维加强管','右臂主承力段，走动力母线与信号线','既当骨架，又当电缆沟'],
+'肘关节右':['精密钢球关节','右臂屈伸枢纽，带过载保护','掰太狠，它会自己松手'],
+'前臂右':['碳纤维加强管','右臂末端段，末端配快换接口','换工具比人换手还快'],
+'机械手右':['不锈钢指节组','右爪，主操作手，支持工具快换','惯用手，脏活累活都是它'],
+'底盘承台':['钛白玻纤复合壳','承托全机重量，向上传递悬浮反作用力','全机的腰盘子，默默挨压'],
+'悬浮芯座':['阻尼合金座体','磁悬浮线圈安装基座，抑制结构共振','抖不抖，就看它压不压得住'],
+'磁悬浮光环':['青光超导环','形成环形磁场，实现无接触悬停与姿态微调','脚下那圈光，就是它不落地的底气'],
+'底部能量幕':['等离子光幕','悬浮场的可视化投影，兼作离地距离提示','全机唯一一个纯粹为了好看的零件']
+};
+
+/* ================= 部件装配 ================= */
+var EXP=0.75;
+var PARTS=[];
+function addPart(name,pos,dir,faces,mat,opt){
+  var sc=(opt&&opt.exp!==undefined)?opt.exp:EXP;
+  var d=[dir[0]*sc,dir[1]*sc,dir[2]*sc];
+  var p={
+    name:name,pos:pos,dir:d,faces:faces,mat:mat,
+    dirLen:Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]),
+    spin:null,sa:0,glow:null,rad:0.3,
+    info:INFO[name]||['钛合金结构件','精密装配单元','别小看这一块，缺了它整机都得歇']
+  };
+  if(opt){for(var k in opt){if(k!=='exp')p[k]=opt[k];}}
+  PARTS.push(p);
+  return p;
+}
+
+function buildModel(){
+  var i;
+  var HS=buildSphere(0.50,22,11);
+  var hf=[],hb=[];
+  for(i=0;i<HS.length;i++){ if(cenZ(HS[i])>=0) hf.push(HS[i]); else hb.push(HS[i]); }
+  addPart('头部前壳',[0,0.80,0],[0,0.26,1.15],hf.concat(buildDisc(0.498,-0.03,22)),MAT.ti,{exp:0.88});
+  addPart('头部后壳',[0,0.80,0],[0,0.18,-1.15],hb.concat(buildDisc(0.498,0.03,22)),MAT.ti,{exp:0.88});
+
+  var VS=buildSphere(0.515,22,11),vis=[];
+  for(i=0;i<VS.length;i++){
+    var f=VS[i];
+    if(cenZ(f)>0.11 && cenY(f)>-0.22 && cenY(f)<0.21){vis.push(f);}
+  }
+  addPart('黑曜石面罩',[0,0.80,0],[0,0.04,1.44],vis,MAT.obs,{exp:0.88});
+
+  var eyeGeo=mapPts(buildSphere(0.075,9,6),function(p){return [p[0],p[1],p[2]*0.72];});
+  var eyeRing=mapPts(buildTorus(0.098,0.016,14,4),rotX90);
+  addPart('左电子眼',[-0.17,0.82,0.455],[-0.34,0.05,1.86],eyeGeo,MAT.cyanE,{exp:0.86,glow:{r:0.17,a:0.62,spr:1}});
+  addPart('右电子眼',[ 0.17,0.82,0.455],[ 0.34,0.05,1.86],eyeGeo,MAT.cyanE,{exp:0.86,glow:{r:0.17,a:0.62,spr:1}});
+  addPart('左眼护圈',[-0.17,0.82,0.452],[-0.34,0.05,1.96],eyeRing,MAT.dark,{exp:0.86});
+  addPart('右眼护圈',[ 0.17,0.82,0.452],[ 0.34,0.05,1.96],eyeRing,MAT.dark,{exp:0.86});
+
+  addPart('天线基座',[0,1.33,0],[0,0.62,0],buildCyl(0.062,0.036,0.10,12),MAT.steel);
+  addPart('信号天线',[0,1.53,0],[0,1.06,0],buildCyl(0.017,0.017,0.30,8),MAT.steel);
+  addPart('天线信号点',[0,1.70,0],[0,1.46,0],buildSphere(0.042,8,5),MAT.cyanE,{glow:{r:0.16,a:0.55,spr:1}});
+
+  addPart('颈部转轴',[0,0.22,0],[0,0.22,0],buildCyl(0.15,0.18,0.18,16),MAT.steel);
+
+  var torsoProf=[[0,0.25],[0.27,0.24],[0.35,0.16],[0.39,0.02],[0.375,-0.12],[0,-0.14]];
+  var torso=buildLathe(torsoProf,24),tl=[],tr=[];
+  for(i=0;i<torso.length;i++){ if(cenX(torso[i])<=0) tl.push(torso[i]); else tr.push(torso[i]); }
+  addPart('胸腔左壳',[0,0,0],[-0.90,0.06,0],tl.concat(buildLatheCut(torsoProf,-0.012)),MAT.ti);
+  addPart('胸腔右壳',[0,0,0],[ 0.90,0.06,0],tr.concat(buildLatheCut(torsoProf,0.012)),MAT.ti);
+
+  addPart('胸前面板',[0,0.07,0.385],[0,0.10,0.78],buildBox(0.32,0.24,0.055),MAT.dark);
+
+  addPart('算力量子核心',[0,0.02,0],[0,0.02,0.05],buildSphere(0.155,12,7),MAT.blueE,{glow:{r:0.50,a:0.60,spr:2}});
+
+  var g1=buildTorus(0.255,0.013,16,4);
+  var g2=mapPts(g1,function(p){return [p[0],-p[2],p[1]];});
+  var g3=mapPts(g1,function(p){return [p[2],p[1],-p[0]];});
+  addPart('陀螺仪环甲',[0,0.02,0],[-0.32,0.36,0.30],g1,MAT.steel,{spin:{ax:'y',sp:0.38}});
+  addPart('陀螺仪环乙',[0,0.02,0],[ 0.36,-0.32,0.26],g2,MAT.steel,{spin:{ax:'z',sp:-0.52}});
+  addPart('陀螺仪环丙',[0,0.02,0],[ 0,0.02,0.68],g3,MAT.steel,{spin:{ax:'x',sp:0.44}});
+
+  addPart('金色散热环',[0,0.20,0],[0,0.68,0],buildTorus(0.315,0.042,20,5),MAT.gold);
+  addPart('聚能金环',[0,-0.56,0],[0,-0.40,0],buildTorus(0.365,0.046,20,5),MAT.gold);
+
+  var abdProf=[[0,-0.14],[0.375,-0.15],[0.335,-0.27],[0.315,-0.40],[0.355,-0.50],[0.30,-0.60],[0,-0.62]];
+  var abd=buildLathe(abdProf,24),al=[],ar=[];
+  for(i=0;i<abd.length;i++){ if(cenX(abd[i])<=0) al.push(abd[i]); else ar.push(abd[i]); }
+  addPart('能源舱左壳',[0,0,0],[-0.82,-0.06,0],al.concat(buildLatheCut(abdProf,-0.012)),MAT.ti);
+  addPart('能源舱右壳',[0,0,0],[ 0.82,-0.06,0],ar.concat(buildLatheCut(abdProf,0.012)),MAT.ti);
+
+  addPart('腹部能源带',[0,-0.33,0],[0,-0.10,0.34],buildTorus(0.335,0.028,18,4),MAT.cyanE,{glow:{r:0.55,a:0.34,spr:1}});
+
+  var sides=[-1,1];
+  for(var s=0;s<2;s++){
+    var sg=sides[s],sfx=sg<0?'左':'右';
+    addPart('肩关节'+sfx,[sg*0.44,0.10,0],[sg*1.02,0.22,0],buildSphere(0.135,10,6),MAT.steel);
+    addPart('上臂'+sfx,[sg*0.45,-0.10,0],[sg*1.20,-0.02,0],buildCyl(0.078,0.072,0.26,12),MAT.tiDark);
+    addPart('肘关节'+sfx,[sg*0.455,-0.28,0],[sg*1.36,-0.12,0],buildSphere(0.085,10,6),MAT.steel);
+    addPart('前臂'+sfx,[sg*0.46,-0.44,0],[sg*1.54,-0.20,0],buildCyl(0.068,0.056,0.24,12),MAT.tiDark);
+    addPart('机械手'+sfx,[sg*0.465,-0.60,0],[sg*1.74,-0.28,0],buildBox(0.13,0.14,0.13),MAT.steel);
+  }
+
+  addPart('底盘承台',[0,0,0],[0,-0.55,0],
+    buildLathe([[0,-0.62],[0.34,-0.63],[0.45,-0.72],[0.44,-0.80],[0,-0.81]],24),MAT.ti);
+  addPart('悬浮芯座',[0,-0.86,0],[0,-0.80,0],buildCyl(0.28,0.24,0.10,20),MAT.dark);
+  addPart('磁悬浮光环',[0,-0.95,0],[0,-1.12,0],buildTorus(0.50,0.048,20,5),MAT.cyanE,{glow:{r:0.72,a:0.42,spr:1}});
+  addPart('底部能量幕',[0,0,0],[0,-1.30,0],buildRing2D(0.20,0.92,-1.00,24),MAT.halo);
+
+  for(i=0;i<PARTS.length;i++){
+    var p=PARTS[i],mx=0;
+    for(var j=0;j<p.faces.length;j++){
+      var fc=p.faces[j];
+      for(var k=0;k<fc.length;k++){
+        var d=Math.sqrt(fc[k][0]*fc[k][0]+fc[k][1]*fc[k][1]+fc[k][2]*fc[k][2]);
+        if(d>mx) mx=d;
+      }
+    }
+    p.rad=mx;
+  }
+}
+buildModel();
+
+/* ================= 顶点池与自适应构图 ================= */
+var VXa=[],VYa=[],VZa=[],VPa=[];
+(function collect(){
+  for(var i=0;i<PARTS.length;i++){
+    var p=PARTS[i];
+    for(var j=0;j<p.faces.length;j++){
+      var f=p.faces[j];
+      for(var k=0;k<f.length;k++){
+        VXa.push(f[k][0]);VYa.push(f[k][1]);VZa.push(f[k][2]);VPa.push(i);
+      }
+    }
+  }
+})();
+var VN=VXa.length;
+
+var D_CAM=6.0;
+var fitCache={};
+function computeFit(t,w,h,ins){
+  var key=w+'|'+h+'|'+ins.top+'|'+ins.bottom+'|'+ins.left+'|'+ins.right+'|'+t.toFixed(2);
+  if(fitCache[key]) return fitCache[key];
+
+  var yaws=[0,0.7854,1.5708,2.3562,3.1416,3.927,4.7124,5.4978];
+  var pitches=[0.16,0.56];
+  var mnX=1e9,mxX=-1e9,mnY=1e9,mxY=-1e9;
+
+  var pxA=[],pyA=[],pzA=[];
+  for(var i=0;i<PARTS.length;i++){
+    var p=PARTS[i];
+    pxA[i]=p.pos[0]+p.dir[0]*t;
+    pyA[i]=p.pos[1]+p.dir[1]*t;
+    pzA[i]=p.pos[2]+p.dir[2]*t;
+  }
+
+  for(var yi=0;yi<yaws.length;yi++){
+    var cyw=Math.cos(yaws[yi]),syw=Math.sin(yaws[yi]);
+    for(var qi=0;qi<pitches.length;qi++){
+      var cpi=Math.cos(pitches[qi]),spi=Math.sin(pitches[qi]);
+      var m0=cyw,m2=syw,m3=spi*syw,m4=cpi,m5=-spi*cyw,m6=-cpi*syw,m7=spi,m8=cpi*cyw;
+      for(var v=0;v<VN;v+=2){
+        var pi=VPa[v];
+        var x=VXa[v]+pxA[pi],y=VYa[v]+pyA[pi],z=VZa[v]+pzA[pi];
+        var vx=m0*x+m2*z;
+        var vy=m3*x+m4*y+m5*z;
+        var vz=m6*x+m7*y+m8*z;
+        var dep=D_CAM-vz;
+        if(dep<0.5) continue;
+        var sx=vx/dep,sy=vy/dep;
+        if(sx<mnX)mnX=sx; if(sx>mxX)mxX=sx;
+        if(sy<mnY)mnY=sy; if(sy>mxY)mxY=sy;
+      }
+    }
+  }
+
+  var bw=Math.max(1e-4,mxX-mnX),bh=Math.max(1e-4,mxY-mnY);
+  var availW=Math.max(40,w-ins.left-ins.right);
+  var availH=Math.max(40,h-ins.top-ins.bottom);
+  var f=Math.min(availW*0.94/bw,availH*0.94/bh);
+  var res={
+    f:f,
+    ox:ins.left+availW/2-((mnX+mxX)/2)*f,
+    oy:ins.top+availH/2+((mnY+mxY)/2)*f
+  };
+  fitCache[key]=res;
+  return res;
+}
+
+/* ================= 相机 ================= */
+var G=null,VW=1,VH=1,VOX=0,VOY=0,VF=1000;
+var M0=1,M2=0,M3=0,M4=1,M5=0,M6=0,M7=0,M8=0;
+var LX=-0.42,LY=0.62,LZ=0.66;
+var HX=-0.23,HY=0.339,HZ=0.907;
+var PX=0,PY=0,PD=1;
+
+var yaw=0.62,pitch=0.16,zoom=1,zoomT=1,lensK=1,lensT=1;
+var flick=0,camT=[0,0,0],camTT=[0,0,0];
+var focusMode=false,tYaw=0,tPitch=0.16;
+var clock=0;
+
+function setCam(){
+  var cyw=Math.cos(yaw),syw=Math.sin(yaw);
+  var cpi=Math.cos(pitch),spi=Math.sin(pitch);
+  M0=cyw;              M2=syw;
+  M3=spi*syw; M4=cpi;  M5=-spi*cyw;
+  M6=-cpi*syw;M7=spi;  M8=cpi*cyw;
+}
+function proj(x,y,z){
+  var vx=M0*x+M2*z;
+  var vy=M3*x+M4*y+M5*z;
+  var vz=M6*x+M7*y+M8*z;
+  var dep=D_CAM-vz;
+  if(dep<0.35) return false;
+  var k=VF/dep;
+  PX=VOX+vx*k; PY=VOY-vy*k; PD=dep;
+  return true;
+}
+
+/* ================= 缓冲池 ================= */
+var LIST=[],POOL=[],PI_=0;
+var SX=new Float64Array(8),SY=new Float64Array(8),SZ=new Float64Array(8);
+function getRec(){
+  var o;
+  if(PI_<POOL.length){o=POOL[PI_];}
+  else{o={p:new Float64Array(32),n:0,d:0,fill:null,line:null,lw:1,pi:-1,pk:0};POOL.push(o);}
+  PI_++;
+  return o;
+}
+
+/* ================= 光晕精灵 ================= */
+function makeGlow(rgb){
+  var s=128,c=document.createElement('canvas');
+  c.width=s;c.height=s;
+  var g=c.getContext('2d');
+  var gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+  gr.addColorStop(0,'rgba('+rgb+',1)');
+  gr.addColorStop(0.18,'rgba('+rgb+',0.62)');
+  gr.addColorStop(0.45,'rgba('+rgb+',0.22)');
+  gr.addColorStop(1,'rgba('+rgb+',0)');
+  g.fillStyle=gr;g.fillRect(0,0,s,s);
+  return c;
+}
+var SPR_CYAN=makeGlow('116,236,255');
+var SPR_WHITE=makeGlow('196,240,255');
+var SPR_FLOOR=makeGlow('52,160,255');
+
+/* ================= 水印 ================= */
+(function(){
+  var s=2,w=300,h=176,c=document.createElement('canvas');
+  c.width=w*s;c.height=h*s;
+  var g=c.getContext('2d');
+  g.scale(s,s);
+  g.fillStyle='#ffffff';
+  g.font='600 13px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.textAlign='center';g.textBaseline='middle';
+  g.translate(w/2,h/2);g.rotate(-Math.PI/7);
+  g.fillText('硅基野人原创演示',0,0);
+  try{wmEl.style.backgroundImage='url('+c.toDataURL('image/png')+')';}catch(e){}
+})();
+
+/* ================= 状态 ================= */
+var MODE='solid';
+var sel=-1,selB=0;
+var cur=55,target=55,springOn=false;
+var dragging=false,dragId=-1,lastPX=0,lastPY=0;
+var downX=0,downY=0,downT=0,moved=false;
+var sliderActive=false,lastShown=-1;
+var lowQ=false,perfAcc=0,perfN=0,lastTs=0;
+var OPTS={floor:true,guides:true,glow:true,reticle:true};
+
+/* ================= 场景绘制 ================= */
+function drawFloor(){
+  var fy=-1.55,Gr=0.85,N=10,i;
+  G.lineWidth=1;
+  for(i=-N;i<=N;i++){
+    var a=0.155*(1-Math.abs(i)/(N+1.4));
+    if(a<0.006) continue;
+    G.strokeStyle='rgba(88,196,255,'+a.toFixed(3)+')';
+    G.beginPath();
+    if(proj(i*Gr,fy,-N*Gr)){
+      var ax=PX,ay=PY;
+      if(proj(i*Gr,fy,N*Gr)){G.moveTo(ax,ay);G.lineTo(PX,PY);G.stroke();}
+    }
+    G.beginPath();
+    if(proj(-N*Gr,fy,i*Gr)){
+      var bx=PX,by=PY;
+      if(proj(N*Gr,fy,i*Gr)){G.moveTo(bx,by);G.lineTo(PX,PY);G.stroke();}
+    }
+  }
+  if(proj(0,fy,0)){
+    var size=VF*3.4/PD;
+    G.globalCompositeOperation='lighter';
+    G.globalAlpha=0.42;
+    G.drawImage(SPR_FLOOR,PX-size*0.5,PY-size*0.29,size,size*0.58);
+    G.globalAlpha=1;
+    G.globalCompositeOperation='source-over';
+  }
+}
+
+function drawGuides(t){
+  if(t<0.015) return;
+  G.save();
+  G.setLineDash([4,6]);
+  G.lineWidth=1;
+  G.strokeStyle='rgba(92,224,255,'+(0.045+0.215*t).toFixed(3)+')';
+  G.fillStyle='rgba(120,235,255,'+(0.06+0.28*t).toFixed(3)+')';
+  for(var i=0;i<PARTS.length;i++){
+    var p=PARTS[i];
+    if(p.dirLen<0.30) continue;
+    if(!proj(p.pos[0]-camT[0],p.pos[1]-camT[1],p.pos[2]-camT[2])) continue;
+    var bx=PX,by=PY;
+    if(!proj(p.pos[0]+p.dir[0]*t-camT[0],p.pos[1]+p.dir[1]*t-camT[1],p.pos[2]+p.dir[2]*t-camT[2])) continue;
+    G.beginPath();G.moveTo(bx,by);G.lineTo(PX,PY);G.stroke();
+    G.fillRect(bx-1.2,by-1.2,2.4,2.4);
+  }
+  G.restore();
+}
+
+function drawFaces(t){
+  LIST.length=0;PI_=0;
+  var i,k,part,faces,f,n,mat,rec,o;
+
+  for(i=0;i<PARTS.length;i++){
+    part=PARTS[i];
+    var px=part.pos[0]+part.dir[0]*t-camT[0];
+    var py=part.pos[1]+part.dir[1]*t-camT[1];
+    var pz=part.pos[2]+part.dir[2]*t-camT[2];
+
+    var s0=1,s1=0,s2=0,s3=0,s4=1,s5=0,s6=0,s7=0,s8=1;
+    if(part.spin){
+      var ang=part.sa,c=Math.cos(ang),s=Math.sin(ang);
+      if(part.spin.ax==='y'){s0=c;s2=s;s6=-s;s8=c;}
+      else if(part.spin.ax==='x'){s4=c;s5=-s;s7=s;s8=c;}
+      else {s0=c;s1=-s;s3=s;s4=c;}
+    }
+
+    faces=part.faces;
+    mat=part.mat;
+    var isSel=(i===sel);
+    var alpha=(mat.a===undefined)?1:mat.a;
+
+    for(var fi=0;fi<faces.length;fi++){
+      f=faces[fi];n=f.length;
+      var ok=true,dsum=0;
+      for(k=0;k<n;k++){
+        var pt=f[k],x=pt[0],y=pt[1],z=pt[2];
+        if(part.spin){
+          var nx=x*s0+y*s1+z*s2, ny=x*s3+y*s4+z*s5, nz=x*s6+y*s7+z*s8;
+          x=nx;y=ny;z=nz;
+        }
+        x+=px;y+=py;z+=pz;
+        var vx=M0*x+M2*z;
+        var vy=M3*x+M4*y+M5*z;
+        var vz=M6*x+M7*y+M8*z;
+        var dep=D_CAM-vz;
+        if(dep<0.35){ok=false;break;}
+        SX[k]=vx;SY[k]=vy;SZ[k]=vz;
+        dsum+=dep;
+      }
+      if(!ok) continue;
+
+      var nnx=0,nny=0,nnz=0;
+      for(k=0;k<n;k++){
+        var k2=(k+1)%n;
+        var x1=SX[k],y1=SY[k],z1=SZ[k];
+        var x2=SX[k2],y2=SY[k2],z2=SZ[k2];
+        nnx+=(y1-y2)*(z1+z2);
+        nny+=(z1-z2)*(x1+x2);
+        nnz+=(x1-x2)*(y1+y2);
+      }
+      var ln=Math.sqrt(nnx*nnx+nny*nny+nnz*nnz);
+      if(ln<1e-9) continue;
+      nnx/=ln;nny/=ln;nnz/=ln;
+      if(nnz<0){nnx=-nnx;nny=-nny;nnz=-nnz;}
+
+      var lam=nnx*LX+nny*LY+nnz*LZ;
+      if(lam<0) lam=0;
+      var rr=0,gg=0,bb=0,fillS=null,lineS=null,lw=1;
+
+      if(MODE==='solid'){
+        if(mat.e){
+          var ei=1.0+0.34*lam;
+          if(MODE==='xray') ei*=1.4;
+          rr=mat.c[0]*ei;gg=mat.c[1]*ei;bb=mat.c[2]*ei;
+        }else{
+          var dif=0.15+0.85*lam;
+          var sd=nnx*HX+nny*HY+nnz*HZ;
+          var spc=(sd>0)?Math.pow(sd,mat.sh)*mat.s*225:0;
+          var rim=1-Math.abs(nnz);rim=rim*rim*rim*mat.rim;
+          rr=mat.c[0]*dif+spc+mat.rc[0]*rim;
+          gg=mat.c[1]*dif+spc+mat.rc[1]*rim;
+          bb=mat.c[2]*dif+spc+mat.rc[2]*rim;
+        }
+        if(isSel){rr=rr*0.78+64;gg=gg*0.82+92;bb=bb*0.8+110;}
+        rr=rr<0?0:(rr>255?255:rr|0);
+        gg=gg<0?0:(gg>255?255:gg|0);
+        bb=bb<0?0:(bb>255?255:bb|0);
+        fillS=(alpha<1)?'rgba('+rr+','+gg+','+bb+','+alpha+')':'rgb('+rr+','+gg+','+bb+')';
+        if(isSel){
+          lineS='rgba(170,248,255,'+(0.34+0.30*Math.sin(clock*3.4)).toFixed(3)+')';
+          lw=1.15;
+        }else if(!lowQ){
+          lineS=fillS;lw=0.9;
+        }
+      }else if(MODE==='wire'){
+        fillS='rgba(5,11,20,'+(isSel?0.62:0.5)+')';
+        var b=0.16+0.84*lam;
+        if(mat.e) b=Math.min(1,b+0.55);
+        var wr=(60+150*b)|0, wg=(170+85*b)|0, wb=255;
+        var wo=isSel?(0.95):(0.20+0.62*b);
+        lineS='rgba('+wr+','+wg+','+wb+','+wo.toFixed(3)+')';
+        lw=isSel?1.5:0.85;
+      }else{
+        var xa=0.045+0.075*lam;
+        if(mat.e) xa*=2.2;
+        if(isSel) xa*=1.9;
+        rr=(110+120*lam)|0;gg=(190+60*lam)|0;bb=255;
+        fillS='rgba('+rr+','+gg+','+bb+','+xa.toFixed(3)+')';
+        if(isSel){lineS='rgba(190,250,255,0.5)';lw=1.1;}
+      }
+
+      rec=getRec();
+      rec.n=n;
+      o=rec.p;
+      for(k=0;k<n;k++){
+        var dep2=D_CAM-SZ[k];
+        var kk=VF/dep2;
+        o[k*2]=VOX+SX[k]*kk;
+        o[k*2+1]=VOY-SY[k]*kk;
+      }
+      rec.d=dsum/n;
+      rec.fill=fillS;
+      rec.line=lineS;
+      rec.lw=lw;
+      rec.pi=i;
+      rec.pk=(alpha>=1)?1:0;
+      LIST.push(rec);
+    }
+  }
+
+  LIST.sort(function(a,b){return b.d-a.d;});
+
+  if(MODE==='xray') G.globalCompositeOperation='lighter';
+  G.lineJoin='round';
+  for(i=0;i<LIST.length;i++){
+    rec=LIST[i];o=rec.p;
+    G.beginPath();
+    G.moveTo(o[0],o[1]);
+    for(k=2;k<rec.n*2;k+=2) G.lineTo(o[k],o[k+1]);
+    G.closePath();
+    if(rec.fill){G.fillStyle=rec.fill;G.fill();}
+    if(rec.line){G.strokeStyle=rec.line;G.lineWidth=rec.lw;G.stroke();}
+  }
+  G.globalCompositeOperation='source-over';
+}
+
+function drawGlows(t){
+  if(!OPTS.glow) return;
+  G.globalCompositeOperation='lighter';
+  for(var i=0;i<PARTS.length;i++){
+    var p=PARTS[i];
+    if(!p.glow) continue;
+    var gx=p.pos[0]+p.dir[0]*t-camT[0];
+    var gy=p.pos[1]+p.dir[1]*t-camT[1];
+    var gz=p.pos[2]+p.dir[2]*t-camT[2];
+    if(!proj(gx,gy,gz)) continue;
+    var size=p.glow.r*VF/PD*2;
+    if(size<3) continue;
+    var boost=(MODE==='xray')?1.45:(MODE==='wire'?1.2:1);
+    G.globalAlpha=Math.min(1,p.glow.a*(0.72+0.28*t)*boost);
+    G.drawImage((p.glow.spr===2)?SPR_WHITE:SPR_CYAN,PX-size*0.5,PY-size*0.5,size,size);
+  }
+  G.globalAlpha=1;
+  G.globalCompositeOperation='source-over';
+}
+
+function drawReticle(t){
+  if(!OPTS.reticle||sel<0) return;
+  var p=PARTS[sel];
+  var x=p.pos[0]+p.dir[0]*t-camT[0];
+  var y=p.pos[1]+p.dir[1]*t-camT[1];
+  var z=p.pos[2]+p.dir[2]*t-camT[2];
+  if(!proj(x,y,z)) return;
+  var r=Math.max(22,p.rad*VF/PD*2.0+10);
+  G.save();
+  G.translate(PX,PY);
+  G.strokeStyle='rgba(120,236,255,.55)';
+  G.lineWidth=1.2;
+  G.setLineDash([7,9]);
+  G.lineDashOffset=-clock*26;
+  G.beginPath();G.arc(0,0,r,0,Math.PI*2);G.stroke();
+  G.setLineDash([]);
+  G.strokeStyle='rgba(150,244,255,.85)';
+  for(var q=0;q<4;q++){
+    var a=q*Math.PI/2+Math.PI/4;
+    var cx2=Math.cos(a),cy2=Math.sin(a);
+    G.beginPath();
+    G.moveTo(cx2*(r+6),cy2*(r+6));
+    G.lineTo(cx2*(r+13),cy2*(r+13));
+    G.stroke();
+  }
+  G.restore();
+}
+
+function drawScene(w,h,ins,g,t,mode,zmul){
+  VW=w;VH=h;G=g;
+  var f0=computeFit(0,w,h,ins);
+  var f1=computeFit(1,w,h,ins);
+  VF=(f0.f+(f1.f-f0.f)*t)*zmul;
+  VOX=f0.ox+(f1.ox-f0.ox)*t;
+  VOY=f0.oy+(f1.oy-f0.oy)*t;
+  setCam();
+  if(OPTS.floor) drawFloor();
+  if(OPTS.guides) drawGuides(t);
+  drawFaces(t);
+  drawGlows(t);
+  if(OPTS.reticle) drawReticle(t);
+}
+
+/* ================= 命中检测 ================= */
+function pointInRec(rec,mx,my){
+  var o=rec.p,n=rec.n,inside=false;
+  for(var i=0,j=n-1;i<n;j=i++){
+    var xi=o[i*2],yi=o[i*2+1];
+    var xj=o[j*2],yj=o[j*2+1];
+    if(((yi>my)!==(yj>my)) && (mx < (xj-xi)*(my-yi)/(yj-yi)+xi)){inside=!inside;}
+  }
+  return inside;
+}
+function pickAt(mx,my){
+  for(var i=LIST.length-1;i>=0;i--){
+    var r=LIST[i];
+    if(!r.pk) continue;
+    if(pointInRec(r,mx,my)) return r.pi;
+  }
+  return -1;
+}
+
+/* ================= 选中与解说 ================= */
+function partPos(i,t){
+  var p=PARTS[i];
+  return [p.pos[0]+p.dir[0]*t,p.pos[1]+p.dir[1]*t,p.pos[2]+p.dir[2]*t];
+}
+function selectPart(i,focus){
+  if(i<0||i>=PARTS.length){
+    sel=-1;lensT=1;camTT[0]=0;camTT[1]=0;camTT[2]=0;
+    updateDetail();updateSavage();
+    var rows=pList.children;
+    for(var r=0;r<rows.length;r++) rows[r].classList.remove('on');
+    return;
+  }
+  sel=i;
+  lensT=1.34;
+  var pos=partPos(i,cur*0.01);
+  var az=Math.atan2(pos[0],pos[2]);
+  focusMode=true;
+  tYaw=-az;
+  tPitch=clamp(0.18+pos[1]*0.10,-0.22,0.72);
+  updateDetail();updateSavage();
+  var rows2=pList.children;
+  for(var r2=0;r2<rows2.length;r2++) rows2[r2].classList.toggle('on',r2===i);
+  var act=rows2[i];
+  if(act&&act.scrollIntoView) act.scrollIntoView({block:'nearest'});
+}
+function updateDetail(){
+  if(sel<0){
+    pDetail.className='p-detail';
+    pDetail.innerHTML='<div class="p-empty">点击画面里的任意零件，或者点下方目录中的条目，这里会给出名称、材质与功能说明。</div>';
+    return;
+  }
+  var p=PARTS[sel];
+  pDetail.className='p-detail on';
+  pDetail.innerHTML=
+    '<div class="p-name">'+p.name+'</div>'+
+    '<div class="p-row"><span class="p-key">材质</span><span class="p-val">'+p.info[0]+'</span></div>'+
+    '<div class="p-row"><span class="p-key">功能</span><span class="p-val">'+p.info[1]+'</span></div>'+
+    '<div class="p-row"><span class="p-key">点评</span><span class="p-val">'+p.info[2]+'</span></div>';
+}
+function updateSavage(){
+  if(sel<0){
+    savage.className='savage';
+    svTag.textContent='待选中零件';
+    svTxt.innerHTML='点我身上的任意一个零件，我给你翻译成人话。';
+    return;
+  }
+  var p=PARTS[sel];
+  savage.className='savage on';
+  svTag.textContent='第 '+(sel+1)+' 号零件';
+  svTxt.innerHTML='<b>'+p.name+'</b>：'+p.info[2];
+}
+
+/* 建目录 */
+(function buildList(){
+  pCount.textContent=PARTS.length+' 件';
+  var html='';
+  for(var i=0;i<PARTS.length;i++){
+    var no=(i+1<10?'0':'')+(i+1);
+    html+='<div class="p-item" data-i="'+i+'"><span class="p-idx">'+no+'</span><span class="p-dot"></span><span>'+PARTS[i].name+'</span></div>';
+  }
+  pList.innerHTML=html;
+  pList.addEventListener('click',function(e){
+    var el=e.target;
+    while(el&&el!==pList&&!el.getAttribute('data-i')) el=el.parentNode;
+    if(!el||el===pList) return;
+    var i=parseInt(el.getAttribute('data-i'),10);
+    if(isNaN(i)) return;
+    selectPart(i,true);
+  });
+})();
+updateDetail();updateSavage();
+
+/* ================= 交互 ================= */
+var ptrs={},pinchDist=0;
+
+cv.addEventListener('pointerdown',function(e){
+  ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(ptrs);
+  if(ids.length===1){
+    dragging=true;dragId=e.pointerId;
+    lastPX=e.clientX;lastPY=e.clientY;
+    downX=e.clientX;downY=e.clientY;downT=Date.now();moved=false;
+    cv.classList.add('dragging');
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  }else if(ids.length===2){
+    var a=ptrs[ids[0]],b=ptrs[ids[1]];
+    pinchDist=Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y));
+  }
+},{passive:true});
+
+cv.addEventListener('pointermove',function(e){
+  if(!ptrs[e.pointerId]) return;
+  ptrs[e.pointerId].x=e.clientX;
+  ptrs[e.pointerId].y=e.clientY;
+  var ids=Object.keys(ptrs);
+
+  if(ids.length>=2){
+    var a=ptrs[ids[0]],b=ptrs[ids[1]];
+    var d=Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y));
+    if(d>1&&pinchDist>0){zoomT=clamp(zoomT*(d/pinchDist),0.62,2.4);}
+    pinchDist=d;moved=true;
+    return;
+  }
+  if(!dragging||e.pointerId!==dragId) return;
+  var dx=e.clientX-lastPX,dy=e.clientY-lastPY;
+  lastPX=e.clientX;lastPY=e.clientY;
+  if(Math.abs(e.clientX-downX)>5||Math.abs(e.clientY-downY)>5) moved=true;
+  if(!moved) return;
+  yaw+=dx*0.0085;
+  pitch=clamp(pitch+dy*0.0055,-0.42,1.02);
+  flick=dx*0.10;
+  focusMode=false;
+},{passive:true});
+
+function endPtr(e){
+  if(ptrs[e.pointerId]) delete ptrs[e.pointerId];
+  var ids=Object.keys(ptrs);
+  if(ids.length<2) pinchDist=0;
+  if(ids.length===0){
+    if(dragging&&e.pointerId===dragId&&!moved&&Date.now()-downT<420){
+      var rect=cv.getBoundingClientRect();
+      var hit=pickAt(e.clientX-rect.left,e.clientY-rect.top);
+      if(hit>=0) selectPart(hit,true);
+      else selectPart(-1,false);
+    }
+    dragging=false;dragId=-1;
+    cv.classList.remove('dragging');
+  }
+}
+cv.addEventListener('pointerup',endPtr,{passive:true});
+cv.addEventListener('pointercancel',endPtr,{passive:true});
+cv.addEventListener('pointerleave',function(e){if(e.buttons===0) endPtr(e);},{passive:true});
+
+cv.addEventListener('wheel',function(e){
+  e.preventDefault();
+  zoomT=clamp(zoomT*Math.exp(-e.deltaY*0.0012),0.62,2.4);
+},{passive:false});
+
+cv.addEventListener('contextmenu',function(e){e.preventDefault();});
+
+/* 滑块 */
+slider.addEventListener('pointerdown',function(){sliderActive=true;});
+window.addEventListener('pointerup',function(){sliderActive=false;});
+slider.addEventListener('input',function(){
+  target=parseFloat(slider.value);
+  slider.style.setProperty('--p',target+'%');
+  if(tour.on) stopTour();
+});
+slider.addEventListener('change',function(){
+  sliderActive=false;
+  if(springOn){
+    target=0;slider.value=0;
+    slider.style.setProperty('--p','0%');
+  }
+});
+
+modeBtn.addEventListener('click',function(){
+  springOn=!springOn;
+  modeBtn.textContent=springOn?'回弹模式 已开':'回弹模式 已关';
+  modeBtn.classList.toggle('on',springOn);
+});
+
+resetBtn.addEventListener('click',function(){
+  target=55;cur=55;slider.value=55;
+  slider.style.setProperty('--p','55%');
+  yaw=0.62;pitch=0.16;zoomT=1;flick=0;
+  selectPart(-1,false);
+  if(tour.on) stopTour();
+});
+
+/* 材质切换 */
+function setMode(m){
+  MODE=m;
+  var bs=modesEl.getElementsByTagName('button');
+  for(var i=0;i<bs.length;i++){
+    bs[i].classList.toggle('on',bs[i].getAttribute('data-mode')===m);
+  }
+}
+modesEl.addEventListener('click',function(e){
+  var el=e.target;
+  if(el.tagName!=='BUTTON') return;
+  var m=el.getAttribute('data-mode');
+  if(!m) return;
+  setMode(m);
+  if(tour.on) stopTour();
+});
+
+/* 移动端折叠 */
+dockHandle.addEventListener('click',function(){
+  if(window.innerWidth>900) return;
+  var open=dock.classList.toggle('open');
+  chev.textContent=open?'收起':'展开';
+});
+panelTg.addEventListener('click',function(){
+  panel.classList.toggle('open');
+});
+
+/* 提示条 */
+var toastTimer=null;
+function toast(msg){
+  toastEl.textContent=msg;
+  toastEl.classList.add('on');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){toastEl.classList.remove('on');},1900);
+}
+
+/* ================= 自动巡展 ================= */
+var TOUR=[
+  {d:2.0,t:0,  m:'solid'},
+  {d:1.1,t:0,  m:'solid'},
+  {d:2.4,t:58, m:'solid'},
+  {d:1.5,t:58, m:'solid'},
+  {d:2.0,t:100,m:'solid'},
+  {d:1.4,t:100,m:'wire'},
+  {d:1.8,t:70, m:'xray'},
+  {d:2.4,t:70, m:'xray'},
+  {d:1.5,t:55, m:'solid'}
+];
+var tour={on:false,i:0,el:0,from:55};
+
+function startTour(){
+  tour.on=true;tour.i=0;tour.el=0;tour.from=cur;
+  tourBtn.textContent='巡展中';
+  tourBtn.classList.add('on');
+  selectPart(-1,false);
+  setMode(TOUR[0].m);
+  springOn=false;modeBtn.textContent='回弹模式 已关';modeBtn.classList.remove('on');
+}
+function stopTour(){
+  tour.on=false;
+  tourBtn.textContent='自动巡展';
+  tourBtn.classList.remove('on');
+}
+function tourTick(dt){
+  if(!tour.on) return;
+  var s=TOUR[tour.i];
+  tour.el+=dt;
+  var p=Math.min(1,tour.el/s.d);
+  var e=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  target=tour.from+(s.t-tour.from)*e;
+  if(p>=1){
+    tour.from=s.t;tour.el=0;
+    tour.i=(tour.i+1)%TOUR.length;
+    setMode(TOUR[tour.i].m);
+  }
+}
+tourBtn.addEventListener('click',function(){
+  if(tour.on) stopTour(); else startTour();
+});
+
+/* ================= 导出蓝图海报 ================= */
+function drawBlueprint(g,W,H){
+  g.save();
+  g.strokeStyle='rgba(90,180,240,.10)';
+  g.lineWidth=1;
+  for(var x=0;x<W;x+=48){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+  for(var y=0;y<H;y+=48){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  g.strokeStyle='rgba(110,200,250,.16)';
+  for(var x2=0;x2<W;x2+=240){g.beginPath();g.moveTo(x2,0);g.lineTo(x2,H);g.stroke();}
+  for(var y2=0;y2<H;y2+=240){g.beginPath();g.moveTo(0,y2);g.lineTo(W,y2);g.stroke();}
+  g.restore();
+}
+function drawSeal(g,x,y,r){
+  g.save();
+  g.translate(x,y);g.rotate(-0.16);
+  g.strokeStyle='rgba(214,58,52,.86)';g.lineWidth=Math.max(2,r*0.075);
+  g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke();
+  g.lineWidth=Math.max(1,r*0.032);
+  g.beginPath();g.arc(0,0,r*0.84,0,Math.PI*2);g.stroke();
+  g.fillStyle='rgba(214,58,52,.92)';
+  g.textAlign='center';g.textBaseline='middle';
+  g.font='700 '+Math.round(r*0.40)+'px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText('硅基野人',0,-r*0.17);
+  g.font='700 '+Math.round(r*0.27)+'px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText('原创演示',0,r*0.33);
+  g.restore();
+}
+function exportPoster(){
+  var W=2400,H=1350;
+  var c=document.createElement('canvas');
+  c.width=W;c.height=H;
+  var g=c.getContext('2d');
+
+  var bg=g.createRadialGradient(W*0.5,H*0.44,0,W*0.5,H*0.44,W*0.78);
+  bg.addColorStop(0,'#10202f');
+  bg.addColorStop(0.45,'#08111b');
+  bg.addColorStop(1,'#03060a');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  drawBlueprint(g,W,H);
+
+  var oldG=G,oldW=VW,oldH=VH,oldX=VOX,oldY=VOY,oldF=VF,oldOpt=OPTS;
+  var oldCam=[camT[0],camT[1],camT[2]],oldReticle=OPTS.reticle;
+  camT[0]=0;camT[1]=0;camT[2]=0;
+  OPTS={floor:false,guides:true,glow:true,reticle:false};
+  var t=cur*0.01;
+  drawScene(W,H,{top:340,bottom:300,left:170,right:170},g,t,MODE,1);
+  OPTS=oldOpt;OPTS.reticle=oldReticle;
+  camT[0]=oldCam[0];camT[1]=oldCam[1];camT[2]=oldCam[2];
+  G=oldG;VW=oldW;VH=oldH;VOX=oldX;VOY=oldY;VF=oldF;
+
+  /* 外框 */
+  g.strokeStyle='rgba(96,190,245,.34)';g.lineWidth=2;
+  g.strokeRect(38,38,W-76,H-76);
+  g.strokeStyle='rgba(96,190,245,.70)';g.lineWidth=4;
+  var L=54,gi=0;
+  var corners=[[38,38,1,1],[W-38,38,-1,1],[38,H-38,1,-1],[W-38,H-38,-1,-1]];
+  for(gi=0;gi<4;gi++){
+    var cx0=corners[gi][0],cy0=corners[gi][1],sx=corners[gi][2],sy=corners[gi][3];
+    g.beginPath();
+    g.moveTo(cx0+sx*L,cy0);g.lineTo(cx0,cy0);g.lineTo(cx0,cy0+sy*L);
+    g.stroke();
+  }
+
+  /* 标题 */
+  g.textAlign='left';g.textBaseline='alphabetic';
+  g.fillStyle='#dff3ff';
+  g.font='700 76px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText('核心爆炸拆解蓝图',132,196);
+  g.fillStyle='rgba(140,205,240,.72)';
+  g.font='400 27px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText('硅基野人 · 蓝眼小机器人 · '+PARTS.length+' 件精密部件三维径向拆解视图',136,248);
+
+  g.strokeStyle='rgba(96,190,245,.35)';g.lineWidth=2;
+  g.beginPath();g.moveTo(132,280);g.lineTo(760,280);g.stroke();
+
+  drawSeal(g,W-330,196,96);
+
+  /* 底部信息 */
+  var modeName=MODE==='solid'?'钛金实感':(MODE==='wire'?'科幻线框':'X光透视');
+  g.fillStyle='rgba(150,205,235,.78)';
+  g.font='400 24px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText('材质视图   '+modeName,132,H-176);
+  g.fillText('拆解比例   '+Math.round(cur),132,H-136);
+  g.fillText('部件总数   '+PARTS.length,132,H-96);
+
+  g.textAlign='right';
+  g.fillStyle='rgba(130,175,205,.55)';
+  g.font='400 22px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText('© 硅基野人原创演示 · 仅供个人学习体验',W-132,H-96);
+
+  /* 防盗水印 */
+  g.save();
+  g.globalAlpha=0.05;
+  g.fillStyle='#ffffff';
+  g.font='600 30px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.textAlign='center';
+  for(var yy=-100;yy<H+200;yy+=170){
+    for(var xx=-100;xx<W+300;xx+=430){
+      g.save();
+      g.translate(xx,yy);
+      g.rotate(-0.34);
+      g.fillText('硅基野人原创演示',0,0);
+      g.restore();
+    }
+  }
+  g.restore();
+
+  var name='硅基野人-核心拆解蓝图.png';
+  try{
+    c.toBlob(function(b){
+      if(!b){toast('当前环境不支持直接保存，可长按画面保存');return;}
+      var url=URL.createObjectURL(b);
+      var a=document.createElement('a');
+      a.href=url;a.download=name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){URL.revokeObjectURL(url);if(a.parentNode)a.parentNode.removeChild(a);},2000);
+      toast('蓝图海报已生成');
+    },'image/png');
+  }catch(err){
+    toast('当前环境不支持直接保存，可长按画面保存');
+  }
+}
+expBtn.addEventListener('click',function(){
+  toast('正在生成高清蓝图');
+  setTimeout(exportPoster,60);
+});
+
+/* ================= 尺寸 ================= */
+var lastFitW=0,lastFitH=0;
+var stageEl=document.getElementById('stage');
+function resize(){
+  var r=stageEl.getBoundingClientRect();
+  var w=Math.max(1,Math.round(r.width));
+  var h=Math.max(1,Math.round(r.height));
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.style.width=w+'px';
+  cv.style.height=h+'px';
+  if(w===lastFitW&&h===lastFitH&&cv.width===Math.round(w*dpr)) return;
+  lastFitW=w;lastFitH=h;
+  cv.width=Math.round(w*dpr);
+  cv.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  fitCache={};
+}
+window.addEventListener('resize',resize);
+window.addEventListener('orientationchange',function(){setTimeout(resize,140);});
+
+/* ================= 主循环 ================= */
+function insets(w){
+  if(w<=900) return {top:104,bottom:132,left:10,right:10};
+  return {top:78,bottom:64,left:26,right:300};
+}
+
+function frame(ts){
+  if(!lastTs) lastTs=ts;
+  var dt=(ts-lastTs)/1000;
+  if(dt>0.06) dt=0.06;
+  if(dt<=0) dt=0.016;
+  lastTs=ts;
+  clock+=dt;
+
+  perfAcc+=dt;perfN++;
+  if(perfN>=48){
+    if((perfAcc/perfN)>0.028) lowQ=true;
+    perfAcc=0;perfN=0;
+  }
+
+  if(!dragging&&!focusMode){
+    yaw+=0.15*dt;
+    yaw+=flick*dt;
+    flick*=Math.exp(-3.4*dt);
+    if(Math.abs(flick)<0.002) flick=0;
+  }
+
+  if(focusMode){
+    var dy=tYaw-yaw;
+    while(dy>Math.PI) dy-=Math.PI*2;
+    while(dy<-Math.PI) dy+=Math.PI*2;
+    yaw+=dy*Math.min(1,dt*3.2);
+    pitch+=(tPitch-pitch)*Math.min(1,dt*3.2);
+    if(Math.abs(dy)<0.012) focusMode=false;
+  }
+
+  zoom+=(zoomT-zoom)*Math.min(1,dt*8);
+  lensK+=(lensT-lensK)*Math.min(1,dt*5);
+
+  if(sel>=0){
+    var pp=partPos(sel,cur*0.01);
+    camTT[0]=pp[0];camTT[1]=pp[1];camTT[2]=pp[2];
+  }else{
+    camTT[0]=0;camTT[1]=0;camTT[2]=0;
+  }
+  for(var ci=0;ci<3;ci++) camT[ci]+=(camTT[ci]-camT[ci])*Math.min(1,dt*4.2);
+
+  if(tour.on) tourTick(dt);
+
+  cur+=(target-cur)*Math.min(1,dt*7);
+  if(Math.abs(target-cur)<0.04) cur=target;
+
+  for(var i=0;i<PARTS.length;i++){
+    if(PARTS[i].spin) PARTS[i].sa+=PARTS[i].spin.sp*dt;
+  }
+
+  /* 绘制 */
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=1;
+  var w=cv.width/dpr,h=cv.height/dpr;
+  var bg=ctx.createRadialGradient(w*0.5,h*0.44,0,w*0.5,h*0.44,Math.max(w,h)*0.92);
+  bg.addColorStop(0,'#101a27');
+  bg.addColorStop(0.42,'#0a111a');
+  bg.addColorStop(1,'#04060a');
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,w,h);
+
+  OPTS.floor=true;OPTS.guides=true;OPTS.glow=true;OPTS.reticle=true;
+  drawScene(w,h,insets(w),ctx,cur*0.01,MODE,zoom*lensK);
+
+  var shown=Math.round(cur);
+  if(shown!==lastShown){
+    lastShown=shown;
+    valEl.textContent=shown;
+    slider.style.setProperty('--p',shown+'%');
+    if(!sliderActive) slider.value=shown;
+  }
+
+  requestAnimationFrame(frame);
+}
+
+resize();
+slider.style.setProperty('--p','55%');
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>
