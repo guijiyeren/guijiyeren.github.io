@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>视觉图鉴 · 整片风格、镜头组件与实时动效展厅 · 硅基野人</title>
-<meta name="description" content="硅基野人视觉图鉴：136 种整片风格、124 个镜头组件与 168 条纯代码实时动效，全量动态预览，支持分类检索与一键复制视觉描述。">
+<meta name="description" content="硅基野人视觉图鉴：154 种整片风格、134 个镜头组件与 168 条纯代码实时动效，全量动态预览，支持分类检索与一键复制视觉描述。">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://guijiyeren.com/shijue/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="硅基野人">
 <meta property="og:title" content="视觉图鉴 · 整片风格、镜头组件与实时动效展厅 · 硅基野人">
-<meta property="og:description" content="136 种整片风格、124 个镜头组件与 168 条纯代码实时动效，全量动态预览，支持分类检索与一键复制视觉描述词。">
+<meta property="og:description" content="154 种整片风格、134 个镜头组件与 168 条纯代码实时动效，全量动态预览，支持分类检索与一键复制视觉描述词。">
 <meta property="og:url" content="https://guijiyeren.com/shijue/">
 <link rel="icon" href="../assets/logo.png">
 <script>(function(){try{var t=localStorage.getItem('guiji_theme');if(!t){var h=new Date().getHours();t=(h>=7&&h<19)?'day':'night';}document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.toggle('dark',t==='night');}catch(e){}})();</script>
@@ -648,7 +648,7 @@
       <button class="btn" id="randomBtn" type="button">🎲 随机看一个</button>
       <button class="btn is-on" id="autoPlayBtn" type="button" title="卡片进入屏幕时自动播放动态预览">▶ 自动动图：开</button>
       <button class="btn" id="clearFilterBtn" type="button" style="display:none">清除筛选</button>
-      <span style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums" id="sjCountText">共 428 项</span>
+      <span style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums" id="sjCountText">共 456 项</span>
 
       <div class="a-mob-cats" id="aMobCats"></div>
       <div class="chip-bar" id="sjChipBar" style="display:none"></div>
@@ -904,7 +904,7 @@
     });
   }
 
-  // ==================== ① 风格（136 条全量循环 MP4 动态预览） ====================
+  // ==================== ① 风格（154 条全量循环 MP4 动态预览） ====================
   function renderStylesTab() {
     stopObservers();
     const list = DATA.styles || [];
@@ -1039,7 +1039,7 @@
     mask.setAttribute('aria-hidden', 'false');
   }
 
-  // ==================== ② 镜头组件（124 条全量循环 MP4 动态预览） ====================
+  // ==================== ② 镜头组件（134 条全量循环 MP4 动态预览） ====================
   function renderCompsTab() {
     stopObservers();
     const list = DATA.components || [];
