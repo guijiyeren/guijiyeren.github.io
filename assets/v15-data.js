@@ -19,12 +19,11 @@ window.SS_V15_DATA = {
   ],
 
   heroReels: [
-    { id: "xpc-4k",        tab: "4K 院线大片",   title: "新片场 · 4K 院线级品牌旗舰大片",       cover: "./assets/cases/xpc-epic.webp",        video: "./assets/loops/loop-xpc-v5.mp4" },
-    { id: "zhiang-box",    tab: "雪山工业大片",  title: "知昂户外 · 100% 锁产品雪山荒野大片",    cover: "./assets/cases/zhiang-snow.webp",     video: "./assets/loops/loop-zhiang.mp4" },
-    { id: "bowo-20th",     tab: "东方博沃全案",  title: "东方博沃 · 20 周年集团 3D 与短剧全案",  cover: "./assets/cases/bowo-campus.webp",     video: "./assets/loops/hero-bowo-v5.mp4" },
-    { id: "scifi-4k",      tab: "4K 锁脸短剧",   title: "最新 4K 锁脸科幻反转短剧双集连载",      cover: "./assets/cases/cover-scifi-drama-v8.webp", video: "./assets/loops/loop-scifi-drama-v8.mp4" },
-    { id: "shenxin-stone", tab: "申鑫奢石宫殿",  title: "杭州申鑫奢石 · 60fps 奢石宫殿大片",     cover: "./assets/cases/cover-shenxin-v6.webp",     video: "./assets/loops/loop-shenxin-v6.mp4" },
-    { id: "ssw-sports",    tab: "4K60 史诗贺岁", title: "双水湾体育公园 · 真 4K60 史诗贺岁大片", cover: "./assets/cases/ssw-fireworks.webp",   video: "./assets/loops/loop-ssw-v5.mp4" }
+    { id: "bowo-20th",     tab: "东方博沃全案",  title: "东方博沃 · 20 周年集团 3D 与短剧全案",  cover: "./assets/cases/bowo-campus.webp",        video: "./assets/loops/hero-bowo-v5.mp4" },
+    { id: "zhiang-box",    tab: "雪山工业大片",  title: "知昂户外 · 100% 锁产品雪山荒野大片",    cover: "./assets/cases/zhiang-snow.webp",        video: "./assets/loops/loop-zhiang.mp4" },
+    { id: "shenxin-stone", tab: "申鑫奢石宫殿",  title: "杭州申鑫奢石 · 60fps 奢石宫殿大片",     cover: "./assets/cases/cover-shenxin-v6.webp",   video: "./assets/loops/loop-shenxin-v6.mp4" },
+    { id: "ssw-sports",    tab: "4K60 史诗贺岁", title: "双水湾体育公园 · 真 4K60 史诗贺岁大片", cover: "./assets/cases/ssw-fireworks.webp",      video: "./assets/loops/loop-ssw-v5.mp4" },
+    { id: "wuye-outfit",   tab: "雾野柚柚实盘",  title: "雾野柚柚 · 72+ 条实景穿搭与口播闭环",   cover: "./assets/cases/cover-wuye-outfit-v5.webp", video: "./assets/loops/wuye-outfit-v5.mp4" }
   ],
 
   cases: [
@@ -51,24 +50,7 @@ window.SS_V15_DATA = {
       ]
     },
     {
-      id: "scifi-4k", no: "02", track: "drama", trackName: "4K 短剧与影视大片",
-      client: "最新 4K 锁脸科幻短剧", title: "《九成人用 AI 全错了》＋《明年接班》",
-      deliverShort: "原生 4K 超清 · 全片跨镜锁脸零飘移 · 60 秒强反转",
-      cover: "./assets/feishu-covers/fc-13-scifi.jpg",
-      hoverVideo: "./assets/loops/loop-scifi-drama-v8.mp4",
-      summary: "采用永久定妆三视图母版与跨镜严格锁脸工艺，实现同主角双人同框、外星飞船与现代写实办公室无缝穿梭，可直接定制企业创始人 IP 或品牌剧情植入。",
-      videos: [{ label: "4K 锁脸科幻短剧双集精华", src: "./assets/reels/reel-scifi-drama-v8.mp4", poster: "./assets/cases/cover-scifi-drama-v8.webp" }],
-      deliverables: ["《九成人用 AI 全错了》60 秒 4K 科幻科普短剧", "《明年的自己上门接班》60 秒 4K 双同脸电商爽剧", "永久三人定妆三视图母版 ＋ 横竖双版电影海报"],
-      stills: [
-        { src: "./assets/cases/scifi-161-ship.webp", cap: "外星飞船全息桥段" },
-        { src: "./assets/cases/scifi-161-holo.webp", cap: "东亚主角精准锁脸" },
-        { src: "./assets/cases/scifi-142-twin.webp", cap: "双同脸仓库对峙" },
-        { src: "./assets/cases/scifi-142-boss.webp", cap: "写实阳光办公室" },
-        { src: "./assets/cases/scifi-142-chart.webp", cap: "电商数据反转高潮" }
-      ]
-    },
-    {
-      id: "shenxin-stone", no: "03", track: "b2b", trackName: "工业制造与商业空间",
+      id: "shenxin-stone", no: "02", track: "b2b", trackName: "工业制造与商业空间",
       client: "杭州申鑫奢石", title: "高端奢石展厅 60fps 大片与短剧",
       deliverShort: "60fps 实体大板长廊 · 原声口型短剧 · 30 集连载策划",
       cover: "./assets/feishu-covers/fc-05-shenxin.jpg",
