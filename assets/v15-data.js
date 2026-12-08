@@ -1,0 +1,283 @@
+/* ==========================================================================
+   SILICON SAVAGE (硅基野人) · V15 统一飞书 15 海报案例库（Apple / Xiaomi 高定版）
+   - 12 张直接沿用飞书《10｜行业商业案例》原版暗黑海报封面 + 3 张完全同语法补齐
+   - 5 大赛道 × 3 组 = 15 组真实商业交付，零自测残留
+   ========================================================================== */
+
+window.SS_V15_DATA = {
+  version: "v15",
+  feishuShowroomUrl: "https://guijiyeren.feishu.cn/wiki/VkhMw5GgiihDeEkqvkxcPczZnog",
+  feishuBriefUrl: "https://guijiyeren.feishu.cn/share/base/form/shrcnfPx2W8wNmfkM3vxRbRyizg",
+  email: "154647@qq.com",
+
+  tracks: [
+    { id: "b2b",    name: "工业与空间", full: "工业制造与商业空间", color: "#0071e3" },
+    { id: "drama",  name: "短剧与影视", full: "4K 短剧与影视大片",  color: "#ff6900" },
+    { id: "health", name: "大健康医疗", full: "大健康与医疗品牌",   color: "#10b981" },
+    { id: "ecom",   name: "电商与产品", full: "电商服装与产品视觉", color: "#f59e0b" },
+    { id: "venue",  name: "门店与文旅", full: "实体门店与体育文旅", color: "#8b5cf6" }
+  ],
+
+  heroReels: [
+    { id: "xpc-4k",        tab: "4K 院线大片",   title: "新片场 · 4K 院线级品牌旗舰大片",       cover: "./assets/cases/xpc-epic.webp",        video: "./assets/loops/loop-xpc-v5.mp4" },
+    { id: "zhiang-box",    tab: "雪山工业大片",  title: "知昂户外 · 100% 锁产品雪山荒野大片",    cover: "./assets/cases/zhiang-snow.webp",     video: "./assets/loops/loop-zhiang.mp4" },
+    { id: "bowo-20th",     tab: "东方博沃全案",  title: "东方博沃 · 20 周年集团 3D 与短剧全案",  cover: "./assets/cases/bowo-campus.webp",     video: "./assets/loops/hero-bowo-v5.mp4" },
+    { id: "scifi-4k",      tab: "4K 锁脸短剧",   title: "最新 4K 锁脸科幻反转短剧双集连载",      cover: "./assets/cases/cover-scifi-drama-v8.webp", video: "./assets/loops/loop-scifi-drama-v8.mp4" },
+    { id: "shenxin-stone", tab: "申鑫奢石宫殿",  title: "杭州申鑫奢石 · 60fps 奢石宫殿大片",     cover: "./assets/cases/cover-shenxin-v6.webp",     video: "./assets/loops/loop-shenxin-v6.mp4" },
+    { id: "ssw-sports",    tab: "4K60 史诗贺岁", title: "双水湾体育公园 · 真 4K60 史诗贺岁大片", cover: "./assets/cases/ssw-fireworks.webp",   video: "./assets/loops/loop-ssw-v5.mp4" }
+  ],
+
+  cases: [
+    {
+      id: "bowo-20th", no: "01", track: "b2b", trackName: "工业制造与商业空间",
+      client: "东方博沃 DFPower", title: "东方博沃 20 周年集团全案",
+      deliverShort: "4 条大片短剧 · 54 款表情包 · 3D 官网与手册",
+      cover: "./assets/feishu-covers/fc-01-bowo.jpg",
+      hoverVideo: "./assets/loops/hero-bowo-v5.mp4",
+      summary: "一次性包揽 20 周年电影级 3D 宣传片、院线国漫《西北台区》、真人短剧《2 毫秒救场》、BOWO 小蓝人 3D 科普、54 款双套微信表情包、公司大 PPT 与集团官网。",
+      videos: [
+        { label: "20 周年 3D 旗舰宣传片", src: "./assets/reels/reel-bowo.mp4", poster: "./assets/cases/bowo-3d-cabinet.webp" },
+        { label: "国漫《西北台区》＋ 真人《2 毫秒救场》", src: "./assets/reels/reel-bowo-dramas-v8.mp4", poster: "./assets/cases/cover-bowo-dramas-v8.webp" },
+        { label: "小蓝人 3D 科普与 54 款表情包", src: "./assets/reels/reel-bowo-ip-v8.mp4", poster: "./assets/cases/cover-bowo-ip-v8.webp" }
+      ],
+      deliverables: ["20 周年旗舰 3D 宣传片与机柜拆解", "院线国漫《西北台区》＋真人短剧《2 毫秒救场》", "BOWO 小蓝人 3D 科普 ＋ 54 款微信表情包", "集团官网重构 ＋ 公司大 PPT ＋ DVR 产品手册"],
+      stills: [
+        { src: "./assets/cases/bowo-3d-cabinet.webp", cap: "3D 精密机柜拆解" },
+        { src: "./assets/cases/bowo-emojis-54.webp", cap: "54 款企业微信表情包全览" },
+        { src: "./assets/cases/bowo-dr-anime1.webp", cap: "院线国漫《西北台区》" },
+        { src: "./assets/cases/bowo-dr-live1.webp", cap: "真人短剧《2 毫秒救场》" },
+        { src: "./assets/cases/bowo-ip-s01.webp", cap: "小蓝人 3D 科普动画" },
+        { src: "./assets/cases/bowo-website.webp", cap: "20 周年企业官网提案" }
+      ]
+    },
+    {
+      id: "scifi-4k", no: "02", track: "drama", trackName: "4K 短剧与影视大片",
+      client: "最新 4K 锁脸科幻短剧", title: "《九成人用 AI 全错了》＋《明年接班》",
+      deliverShort: "原生 4K 超清 · 全片跨镜锁脸零飘移 · 60 秒强反转",
+      cover: "./assets/feishu-covers/fc-13-scifi.jpg",
+      hoverVideo: "./assets/loops/loop-scifi-drama-v8.mp4",
+      summary: "采用永久定妆三视图母版与跨镜严格锁脸工艺，实现同主角双人同框、外星飞船与现代写实办公室无缝穿梭，可直接定制企业创始人 IP 或品牌剧情植入。",
+      videos: [{ label: "4K 锁脸科幻短剧双集精华", src: "./assets/reels/reel-scifi-drama-v8.mp4", poster: "./assets/cases/cover-scifi-drama-v8.webp" }],
+      deliverables: ["《九成人用 AI 全错了》60 秒 4K 科幻科普短剧", "《明年的自己上门接班》60 秒 4K 双同脸电商爽剧", "永久三人定妆三视图母版 ＋ 横竖双版电影海报"],
+      stills: [
+        { src: "./assets/cases/scifi-161-ship.webp", cap: "外星飞船全息桥段" },
+        { src: "./assets/cases/scifi-161-holo.webp", cap: "东亚主角精准锁脸" },
+        { src: "./assets/cases/scifi-142-twin.webp", cap: "双同脸仓库对峙" },
+        { src: "./assets/cases/scifi-142-boss.webp", cap: "写实阳光办公室" },
+        { src: "./assets/cases/scifi-142-chart.webp", cap: "电商数据反转高潮" }
+      ]
+    },
+    {
+      id: "shenxin-stone", no: "03", track: "b2b", trackName: "工业制造与商业空间",
+      client: "杭州申鑫奢石", title: "高端奢石展厅 60fps 大片与短剧",
+      deliverShort: "60fps 实体大板长廊 · 原声口型短剧 · 30 集连载策划",
+      cover: "./assets/feishu-covers/fc-05-shenxin.jpg",
+      hoverVideo: "./assets/loops/loop-shenxin-v6.mp4",
+      summary: "100% 忠实高端奢石展厅大板纹理与空间纵深，交付 60fps 震撼展厅大片、原生口型同步品牌短剧《石头不说谎》及 30 集行业短剧策划。",
+      videos: [{ label: "奢石展厅大片 ＋ 短剧《石头不说谎》", src: "./assets/reels/reel-shenxin-v6.mp4", poster: "./assets/cases/cover-shenxin-v6.webp" }],
+      deliverables: ["60fps 实体奢石展厅震撼宣传片", "原声口型同步品牌短剧《石头不说谎》第 1 集", "30 集连载选题策划 ＋ 多版平台封面"],
+      stills: [
+        { src: "./assets/cases/shenxin-hall.webp", cap: "奢石宫殿全景运镜" },
+        { src: "./assets/cases/shenxin-corridor.webp", cap: "实体大板长廊实景还原" },
+        { src: "./assets/cases/shenxin-goldwall.webp", cap: "鎏金奢石背景墙" },
+        { src: "./assets/cases/shenxin-jade.webp", cap: "透光翡翠大板特写" },
+        { src: "./assets/cases/shenxin-drama1.webp", cap: "《石头不说谎》剧照" }
+      ]
+    },
+    {
+      id: "bakang-20th", no: "04", track: "health", trackName: "大健康与医疗品牌",
+      client: "北京疤康 · 四城连锁医疗", title: "二十周年 4K 形象片 ＋ 反转微短剧",
+      deliverShort: "4K 连锁品牌形象片 · 抖音反转短剧 · 3D 诊室提案",
+      cover: "./assets/feishu-covers/fc-02-bakang.jpg",
+      hoverVideo: "./assets/loops/loop-bakang-v5.mp4",
+      summary: "服务京蓉汉穗四城连锁医疗品牌，交付二十周年 4K 超清品牌形象片、电影级反转微短剧《每月消失的周末》V2 及高精度锁脸剧照。",
+      videos: [{ label: "二十周年 4K 形象片 ＋ 反转短剧精华", src: "./assets/reels/reel-bakang.mp4", poster: "./assets/cases/bakang-3d.webp" }],
+      deliverables: ["二十周年 4K 连锁品牌形象宣传片", "抖音电影级反转微短剧《每月消失的周末》", "3D 诊室空间可视化 ＋ 高精度锁脸剧照"],
+      stills: [
+        { src: "./assets/cases/bakang-3d.webp", cap: "医疗 3D 空间与机理" },
+        { src: "./assets/cases/bakang-skin.webp", cap: "微距修复质感可视化" },
+        { src: "./assets/cases/bakang-s01.webp", cap: "形象片温暖叙事画面" },
+        { src: "./assets/cases/bakang-s04.webp", cap: "现代专业诊疗环境" }
+      ]
+    },
+    {
+      id: "xpc-4k", no: "05", track: "drama", trackName: "4K 短剧与影视大片",
+      client: "新片场 · 影视品牌样片", title: "4K 院线级大屏品牌旗舰宣传大片",
+      deliverShort: "40 秒真 4K 大屏 · 204° 弧形 18 屏环幕 · 交响定音",
+      cover: "./assets/feishu-covers/fc-03-xpc.jpg",
+      hoverVideo: "./assets/loops/loop-xpc-v5.mp4",
+      summary: "一线大案快切开场＋204° 弧形 18 屏 3D 环幕殿堂＋动态交互产品卡＋录音棚级配音与交响定音，专为品牌发布会与官网首屏镇场打造。",
+      videos: [{ label: "4K 院线级大屏品牌宣传大片", src: "./assets/reels/reel-xpc.mp4", poster: "./assets/cases/xpc-epic.webp" }],
+      deliverables: ["40 秒真 4K 院线级品牌旗舰大片", "204° 弧形 18 屏 3D 环幕视效", "录音棚级原声配音与交响混音"],
+      stills: [
+        { src: "./assets/cases/xpc-epic.webp", cap: "电影感大屏视觉开篇" },
+        { src: "./assets/cases/xpc-studio.webp", cap: "弧形影视片场调度" },
+        { src: "./assets/cases/xpc-camera.webp", cap: "电影机微距金属质感" },
+        { src: "./assets/cases/xpc-sunset-car.webp", cap: "黄昏公路高动态镜头" }
+      ]
+    },
+    {
+      id: "brand-drama", no: "06", track: "drama", trackName: "4K 短剧与影视大片",
+      client: "硅基野人 · 品牌 AI 短剧", title: "古风高燃漫剧《皇上上门招驸马》＋ 品牌短剧",
+      deliverShort: "高燃古风漫剧 V4 · 强钩子反转剧本 · 品牌定制短剧",
+      cover: "./assets/feishu-covers/fc-04-drama.jpg",
+      hoverVideo: "./assets/loops/loop-brand-drama-v8.mp4",
+      summary: "覆盖古风高燃 AI 漫剧《正在打包皇上上门招驸马》V4 与实体品牌痛点反转短剧，免去演员剧组成本，3–7 工作日交初稿。",
+      videos: [{ label: "古风漫剧《招驸马》＋ 品牌短剧精华", src: "./assets/reels/reel-brand-drama-v8.mp4", poster: "./assets/cases/cover-brand-drama-v8.webp" }],
+      deliverables: ["古风高燃 AI 漫剧《皇上上门招驸马》V4 整片", "多行业品牌痛点反转微短剧定制", "固定角色定妆表 ＋ 抖音视频号高点击封面"],
+      stills: [
+        { src: "./assets/cases/bd-zfm-hall.webp", cap: "金銮殿大场景" },
+        { src: "./assets/cases/bd-zfm-throne.webp", cap: "古风高燃特写光影" },
+        { src: "./assets/cases/bd-zfm-warehouse.webp", cap: "电商打包现场反差穿越" },
+        { src: "./assets/cases/bd-bk-corridor.webp", cap: "品牌微短剧电影调色" }
+      ]
+    },
+    {
+      id: "wuye-outfit", no: "07", track: "ecom", trackName: "电商服装与产品视觉",
+      client: "雾野柚柚 · 服装电商实盘", title: "AI 同脸六大实景穿搭（72+ 条）与口播带货",
+      deliverShort: "一图换装 6 大实景 · 已量产 72+ 条 · AI 模特口播",
+      cover: "./assets/feishu-covers/fc-06-wuye.jpg",
+      hoverVideo: "./assets/loops/wuye-outfit-v5.mp4",
+      summary: "锁定同一真人级虚拟模特人脸，仅凭单品实拍原衣图批量生成雪地/夜景/书店/木门六大实景穿搭视频与 AI 模特街头口播带货全闭环。",
+      videos: [
+        { label: "六大实景穿搭 ＋ AI 街头口播全闭环", src: "./assets/reels/reel-wuye-v6.mp4", poster: "./assets/cases/cover-wuye-outfit-v5.webp" },
+        { label: "三场景服装电商主图动效快览", src: "./assets/loops/wuye-ecom-v5.mp4", poster: "./assets/cases/cover-wuye-ecom-v5.webp" }
+      ],
+      deliverables: ["同脸虚拟模特 × 六大实景动态穿搭（稳定量产 72+ 条）", "AI 模特开口讲卖点街头口播带货视频", "三平台主图与 5 秒展示动效包"],
+      stills: [
+        { src: "./assets/cases/wuye-outfit-s1.webp", cap: "都市夜景羽绒服街拍" },
+        { src: "./assets/cases/wuye-outfit-s2.webp", cap: "书店木梯穿搭细节" },
+        { src: "./assets/cases/wuye-outfit-s3.webp", cap: "木门试衣间氛围感" },
+        { src: "./assets/cases/wuye-ecom-s1.webp", cap: "高转化电商详情主图" }
+      ]
+    },
+    {
+      id: "ssw-sports", no: "08", track: "venue", trackName: "实体门店与体育文旅",
+      client: "长沙双水湾体育公园", title: "真 4K60 史诗贺岁大片 ＋ 离线 IP 全案",
+      deliverShort: "4K60 横竖双版 · 2.5D 冠军视差 · 离线 HTML 提案",
+      cover: "./assets/feishu-covers/fc-07-ssw.jpg",
+      hoverVideo: "./assets/loops/loop-ssw-v5.mp4",
+      summary: "真 4K60 帧横屏＋60fps 原生竖屏双版史诗贺岁大片，配套纯离线 HTML 交互品牌 IP 全案与 11 张场馆灯光精修商用大图。",
+      videos: [{ label: "真 4K60 史诗贺岁大片精华", src: "./assets/reels/reel-ssw.mp4", poster: "./assets/cases/cover-ssw-v5.webp" }],
+      deliverables: ["真 4K60 横屏 ＋ 60fps 竖屏双版贺岁大片", "纯离线 HTML 可交互品牌 IP 升级提案", "11 张场馆精修商用大图与多平台封面"],
+      stills: [
+        { src: "./assets/cases/ssw-imax.webp", cap: "场馆史诗灯光全景" },
+        { src: "./assets/cases/ssw-legends.webp", cap: "羽球传奇 2.5D 视差卡点" },
+        { src: "./assets/cases/ssw-venue3d.webp", cap: "场馆 3D 鸟瞰规划" },
+        { src: "./assets/cases/ssw-fireworks.webp", cap: "跨年烟花盛典压轴" }
+      ]
+    },
+    {
+      id: "salmon-retail", no: "09", track: "venue", trackName: "实体门店与体育文旅",
+      client: "辽源嘉峰皇冠三文鱼", title: "实体门店获客大片 ＋ 12 张美食精修",
+      deliverShort: "门店获客旗舰片 · 门头去杂精修 · 12 张美团大图",
+      cover: "./assets/feishu-covers/fc-08-salmon.jpg",
+      hoverVideo: "./assets/loops/loop-salmon-v5.mp4",
+      summary: "实体生鲜门店全套获客交付：门头摆正去空调外机精校旗舰宣传片，配 12 张暗黑石板法罗群岛冰鲜拼盘与三文鱼蛋糕商用大图。",
+      videos: [{ label: "皇冠三文鱼门店获客旗舰大片", src: "./assets/reels/reel-salmon-v5.mp4", poster: "./assets/cases/cover-salmon-v5.webp" }],
+      deliverables: ["1080P 门店获客旗舰宣传片（门头精校去杂）", "12 张冰鲜拼盘与创意三文鱼蛋糕美团大图", "抖音同城团购与朋友圈封面"],
+      stills: [
+        { src: "./assets/cases/salmon-blackgold.webp", cap: "黑金石板刺身旗舰主图" },
+        { src: "./assets/cases/salmon-cake.webp", cap: "创意三文鱼生日蛋糕" },
+        { src: "./assets/cases/salmon-platter.webp", cap: "法罗群岛厚切拼盘" },
+        { src: "./assets/cases/salmon-counter.webp", cap: "明亮整洁明档实景还原" }
+      ]
+    },
+    {
+      id: "zhiang-box", no: "10", track: "ecom", trackName: "电商服装与产品视觉",
+      client: "知昂户外车载保温箱", title: "100% 锁产品结构双画幅工业大片",
+      deliverShort: "白底图变雪山荒野大片 · 16:9 ＋ 3:4 双版 · 10 张大图",
+      cover: "./assets/feishu-covers/fc-09-zhiang.jpg",
+      hoverVideo: "./assets/loops/loop-zhiang.mp4",
+      summary: "仅凭 4 张白底产品图，零误差锁定箱体卡扣、棱角与比例，交付雪山荒野/越野后备箱/黑岩棚拍双画幅电影大片与 10 张商用大图。",
+      videos: [{ label: "雪山荒野与黑岩工业设计大片", src: "./assets/reels/reel-zhiang.mp4", poster: "./assets/cases/zhiang-hero.webp" }],
+      deliverables: ["16:9 官网横屏 ＋ 3:4 小红书竖屏双版大片", "雪山/越野车/露营/黑岩 10 张商用详情大图", "100% 锁定工业结构零穿帮人工质检"],
+      stills: [
+        { src: "./assets/cases/zhiang-hero.webp", cap: "火山黑岩工业设计主图" },
+        { src: "./assets/cases/zhiang-snow.webp", cap: "雪山荒野实景质感" },
+        { src: "./assets/cases/zhiang-trunk.webp", cap: "越野后备箱真实装载" },
+        { src: "./assets/cases/zhiang-camp.webp", cap: "暮色湖畔露营大片" }
+      ]
+    },
+    {
+      id: "jingzhou-plaza", no: "11", track: "b2b", trackName: "工业制造与商业空间",
+      client: "靖州鑫汇中央广场", title: "商业综合体旺铺招商大片与 3D 沙盘",
+      deliverShort: "旺铺招商旗舰片 · 3D 鎏金区位沙盘 · 6 组空间精修",
+      cover: "./assets/feishu-covers/fc-10-jz.jpg",
+      hoverVideo: "./assets/loops/loop-jz-v5.mp4",
+      summary: "面向商业综合体旺铺招商，输出竖屏招商旗舰大片、3D 鎏金城市区位沙盘与 6 组临街及三楼旺铺实景精修对比图。",
+      videos: [{ label: "旺铺招商旗舰大片与 3D 沙盘", src: "./assets/reels/reel-jz-v5.mp4", poster: "./assets/cases/cover-jz-v5.webp" }],
+      deliverables: ["商业综合体旺铺招商竖屏旗舰片", "3D 鎏金城市区位沙盘动画", "6 组旺铺实景精修商用大图"],
+      stills: [
+        { src: "./assets/cases/jz-plaza.webp", cap: "繁华夜景外立面精修" },
+        { src: "./assets/cases/jz-mall.webp", cap: "中庭商业动线空间" },
+        { src: "./assets/cases/jz-street.webp", cap: "临街金铺实景焕新" },
+        { src: "./assets/cases/jz-s03.webp", cap: "3D 鎏金区位商圈" }
+      ]
+    },
+    {
+      id: "julan-eye", no: "12", track: "health", trackName: "大健康与医疗品牌",
+      client: "橘蓝® · 大健康护眼", title: "4K 适老大字大片 ＋ 家庭短剧 ＋ 主图矩阵",
+      deliverShort: "56 秒 4K 适老大片 · 真人家庭短剧 · 1:1 电商主图",
+      cover: "./assets/feishu-covers/fc-11-julan.jpg",
+      hoverVideo: "./assets/loops/loop-julan-v5.mp4",
+      summary: "大健康单品三端视频全矩阵：56 秒 4K 适老大字版品牌大片、真人家庭反转短剧《老爸的小秘密》及 1:1 电商详情主图视频。",
+      videos: [{ label: "4K 适老大字大片 ＋ 家庭短剧 ＋ 主图", src: "./assets/reels/reel-julan.mp4", poster: "./assets/cases/cover-julan-v5.webp" }],
+      deliverables: ["56 秒 4K 适老大字版商业大片（V7.2）", "真人家庭反转短剧《老爸的小秘密》（V8.5）", "1:1 电商主图视频与质感棚拍图"],
+      stills: [
+        { src: "./assets/cases/julan-product.webp", cap: "产品工业质感棚拍" },
+        { src: "./assets/cases/julan-splash.webp", cap: "植物成分高速液体动效" },
+        { src: "./assets/cases/julan-morning.webp", cap: "温馨适老使用场景" },
+        { src: "./assets/cases/julan-orbit.webp", cap: "眼部舒缓三维科技视觉" }
+      ]
+    },
+    {
+      id: "flu-cartoon", no: "13", track: "health", trackName: "大健康与医疗品牌",
+      client: "医院 3D 卡通科普", title: "《流感小怪闯关失败》3D IP 科普大片",
+      deliverShort: "原创 3D 角色体系 · 40 秒丝滑 1080P 科普动画",
+      cover: "./assets/feishu-covers/fc-12-flu.jpg",
+      hoverVideo: "./assets/loops/loop-flu-v5.mp4",
+      summary: "原创反派 IP「流小霸」双皮肤定妆、「疫苗铠甲卫士」与一家五口 3D 角色体系，输出 40 秒 1080P 电影级健康科普轻喜剧动画。",
+      videos: [{ label: "《流感小怪闯关失败》3D 科普动画", src: "./assets/reels/reel-flu-v5.mp4", poster: "./assets/cases/cover-flu-v5.webp" }],
+      deliverables: ["全套原创 3D IP 角色定妆设定", "40 秒 1080P 3D 科普轻喜剧大片", "医院展板与公众号科普海报原图"],
+      stills: [
+        { src: "./assets/cases/flu-shield-v5.webp", cap: "疫苗铠甲卫士拦截" },
+        { src: "./assets/cases/flu-family-v5.webp", cap: "一家五口原创角色" },
+        { src: "./assets/cases/flu-skate-v5.webp", cap: "趣味动画追逐镜头" },
+        { src: "./assets/cases/flu-boss-sheet.webp", cap: "反派与护卫角色设定" }
+      ]
+    },
+    {
+      id: "citrus-fresh", no: "14", track: "ecom", trackName: "电商服装与产品视觉",
+      client: "自然惠 · 春见耙耙柑", title: "高山原产地 × 高速爆汁生鲜带货大片",
+      deliverShort: "高山果园溯源 · 慢镜高速爆汁 · 千川投流版",
+      cover: "./assets/feishu-covers/fc-14-citrus.jpg",
+      hoverVideo: "./assets/loops/loop-citrus-v6.mp4",
+      summary: "直击生鲜食欲痛点，结合高山云海果园溯源、徒手剥皮清脆质感与高速爆汁特写，适配抖音千川生鲜投流与私域团购。",
+      videos: [{ label: "高山原产地与高速爆汁生鲜带货片", src: "./assets/reels/reel-citrus-v6.mp4", poster: "./assets/cases/cover-citrus-v6.webp" }],
+      deliverables: ["高山原产地溯源 ＋ 爆汁食欲带货片", "礼盒装与果肉微距 5 张高点击主图", "抖音/视频号竖屏投流适配版"],
+      stills: [
+        { src: "./assets/cases/citrus-splash.webp", cap: "慢镜高速爆汁瞬间" },
+        { src: "./assets/cases/citrus-peel.webp", cap: "饱满果肉微距特写" },
+        { src: "./assets/cases/citrus-hills.webp", cap: "四川高山云海果园" },
+        { src: "./assets/cases/citrus-box.webp", cap: "高端礼盒棚拍主图" }
+      ]
+    },
+    {
+      id: "salon-zhuji", no: "15", track: "venue", trackName: "实体门店与体育文旅",
+      client: "诸暨手艺人 SALON", title: "十年老店重装 · 100% 忠实原貌 60fps 焕新片",
+      deliverShort: "48 秒 60fps 丝滑大片 · 100% 忠实重装原貌 · 零假网图",
+      cover: "./assets/feishu-covers/fc-15-salon.jpg",
+      hoverVideo: "./assets/loops/loop-salon-v6.mp4",
+      summary: "严格遵守实体老店“所见即所得”真实红线，100% 忠实还原红砖庭院外摆、弧形木饰造型大厅与暖阳洗护区，交付 48 秒 60fps 焕新大片。",
+      videos: [{ label: "十年老店重装 60fps 空间焕新片", src: "./assets/reels/reel-salon-v6.mp4", poster: "./assets/cases/cover-salon-v6.webp" }],
+      deliverables: ["48 秒 1080P 60fps 实体空间焕新片（双版）", "红砖庭院/造型大厅/洗护区 5 张实景精修", "美团首屏与抖音同城开业封面"],
+      stills: [
+        { src: "./assets/cases/salon-ext.webp", cap: "红砖庭院咖啡外摆" },
+        { src: "./assets/cases/salon-lobby.webp", cap: "弧形木饰造型大厅" },
+        { src: "./assets/cases/salon-chairs.webp", cap: "暖阳私密洗护区" },
+        { src: "./assets/cases/salon-window.webp", cap: "临窗光影与绿植实景" }
+      ]
+    }
+  ]
+};

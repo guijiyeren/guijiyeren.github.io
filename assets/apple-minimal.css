@@ -1,0 +1,464 @@
+/* ==========================================================================
+   苹果极简白金版 · APPLE STUDIO KEYNOTE SYSTEM
+   Pure White #FFFFFF · Apple Titanium Light #F5F5F7 · Pro Black #000000 · Apple Blue #0071E3
+   Zero borders clutter · Zero English eyebrow noise · Monumental breathing space
+   ========================================================================== */
+:root {
+  --a-white: #ffffff;
+  --a-gray: #f5f5f7;
+  --a-ink: #1d1d1f;
+  --a-sub: #6e6e73;
+  --a-blue: #0071e3;
+  --a-blue-h: #0077ed;
+  --gal-active-bg: #ffffff;
+  --gal-active-ink: #000000;
+  --gal-link: #2997ff;
+  --gal-hover-border: rgba(255, 255, 255, 0.38);
+  --poster-radius: 18px;
+}
+
+body { background: var(--a-white); color: var(--a-ink); }
+.a-wrap { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 32px; }
+@media (max-width: 720px) { .a-wrap { padding: 0 20px; } }
+
+/* 48px ULTRA-THIN FROSTED APPLE NAV */
+.a-nav {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.a-nav-in {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.a-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 700; color: var(--a-ink); letter-spacing: -0.01em; }
+.a-links { display: flex; align-items: center; gap: 36px; font-size: 14.5px; font-weight: 500; color: #424245; }
+.a-links a:hover { color: var(--a-ink); }
+@media (max-width: 780px) { .a-links { display: none; } }
+.a-nav-cta {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--a-blue);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+}
+.a-nav-cta:hover { background: var(--a-blue-h); }
+
+/* ACT 1 · PURE APPLE WHITE KEYNOTE HERO */
+.a-hero {
+  background: #ffffff;
+  padding: 40px 0 60px;
+  text-align: center;
+}
+.a-hero h1 {
+  font-size: clamp(40px, 4.8vw, 64px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--a-ink);
+}
+.a-hero h1 span {
+  background: linear-gradient(90deg, #1d1d1f 0%, #4b5563 55%, #0071e3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.a-hero-sub {
+  font-size: clamp(18px, 1.8vw, 23px);
+  font-weight: 450;
+  color: var(--a-sub);
+  margin: 18px auto 0;
+  max-width: 680px;
+  line-height: 1.55;
+}
+.a-hero-acts {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.a-pill-blue {
+  height: 50px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--a-blue);
+  color: #ffffff;
+  font-size: 16.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  transition: background 0.16s ease;
+}
+.a-pill-blue:hover { background: var(--a-blue-h); }
+.a-link-blue {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--a-blue);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.a-link-blue:hover { text-decoration: underline; }
+
+/* MONUMENTAL CLEAN APPLE AUTO-CAROUSEL CINEMA STAGE */
+.a-stage-wrap {
+  position: relative;
+  margin: 28px auto 0;
+}
+.a-stage-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 485px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #07090e;
+  position: relative;
+  box-shadow: 0 36px 80px -34px rgba(0, 0, 0, 0.30);
+  cursor: pointer;
+}
+@media (max-width: 720px) { .a-stage-frame { border-radius: 18px; } .a-stage-wrap { margin-top: 28px; } }
+.a-stage-frame img,
+.a-stage-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.a-stage-frame img { transition: opacity 0.45s cubic-bezier(.22, 1, .36, 1); opacity: 1; }
+.a-stage-frame img.fading { opacity: 0.2; }
+.a-stage-frame video { opacity: 0; transition: opacity 0.55s ease; pointer-events: none; }
+.a-stage-frame.vid-on video { opacity: 1; }
+
+/* Subtle Frosted Apple Glass Carousel Controls (never intrusive!) */
+.a-stage-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.62) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+.a-stage-cap {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 22px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: #ffffff;
+  pointer-events: none;
+}
+@media (max-width: 640px) { .a-stage-cap { left: 16px; right: 16px; bottom: 14px; } }
+.a-stage-cap strong { font-size: clamp(16px, 1.5vw, 20px); font-weight: 700; letter-spacing: -0.01em; text-shadow: 0 2px 12px rgba(0,0,0,0.45); }
+.a-stage-cap span {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(12px);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.a-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  backdrop-filter: blur(14px);
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.a-arrow:hover { background: rgba(255, 255, 255, 0.32); transform: translateY(-50%) scale(1.06); }
+.a-arrow.prev { left: 18px; }
+.a-arrow.next { right: 18px; }
+@media (max-width: 640px) { .a-arrow { width: 34px; height: 34px; font-size: 18px; } .a-arrow.prev { left: 10px; } .a-arrow.next { right: 10px; } }
+
+.a-reel-bar {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.a-rtab {
+  position: relative;
+  overflow: hidden;
+  height: 38px;
+  padding: 0 17px;
+  border-radius: 999px;
+  background: var(--a-gray);
+  color: var(--a-sub);
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+.a-rtab b { position: relative; z-index: 2; font-weight: 650; }
+.a-rtab .a-rprog {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: rgba(255, 255, 255, 0.18);
+  z-index: 1;
+}
+.a-rtab:hover { color: var(--a-ink); }
+.a-rtab.active { background: var(--a-ink); color: #ffffff; }
+.a-rpause {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--a-gray);
+  color: var(--a-ink);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.a-rpause:hover { background: #e8e8ed; }
+.a-rtab-more {
+  height: 38px;
+  padding: 0 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--a-blue);
+}
+
+/* ACT 2 · APPLE TITANIUM LIGHT #F5F5F7 · 3 BORDERLESS NUMBERS + 2 CROWN BENTO CARDS */
+.a-gray-sec {
+  background: var(--a-gray);
+  padding: 112px 0;
+}
+@media (max-width: 720px) { .a-gray-sec { padding: 72px 0; } }
+.a-sec-hd { text-align: center; max-width: 760px; margin: 0 auto 56px; }
+.a-sec-hd h2 {
+  font-size: clamp(32px, 3.8vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--a-ink);
+}
+.a-sec-hd p {
+  font-size: clamp(17px, 1.5vw, 21px);
+  color: var(--a-sub);
+  margin-top: 14px;
+  line-height: 1.58;
+}
+
+.a-stats-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  text-align: center;
+  margin-bottom: 64px;
+}
+@media (max-width: 680px) { .a-stats-3 { grid-template-columns: 1fr; gap: 24px; margin-bottom: 44px; } }
+.a-stat strong {
+  display: block;
+  font-size: clamp(38px, 4vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--a-ink);
+  line-height: 1.08;
+}
+.a-stat span { display: block; font-size: 16.5px; color: var(--a-sub); margin-top: 8px; }
+
+.a-bento-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+@media (max-width: 860px) { .a-bento-2 { grid-template-columns: 1fr; } }
+.a-bcard {
+  background: #000000;
+  color: #ffffff;
+  border-radius: 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.22s ease;
+}
+.a-bcard:hover { transform: translateY(-4px); }
+.a-bcard-top { padding: 40px 38px 24px; text-align: center; }
+@media (max-width: 640px) { .a-bcard-top { padding: 28px 22px 18px; } }
+.a-bcard-top h3 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; letter-spacing: -0.025em; color: #ffffff; }
+.a-bcard-top p { font-size: 16.5px; color: #a1a1a6; margin-top: 8px; line-height: 1.55; }
+.a-bcard-top span { display: inline-block; margin-top: 14px; font-size: 16px; font-weight: 600; color: #2997ff; }
+.a-bcard-vis {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.a-bcard-vis img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+
+/* ACT 3 · APPLE PRO PURE-BLACK GALLERY #000000 (15 UNIFIED FEISHU POSTERS!) */
+.a-black-sec {
+  background: #000000;
+  color: #ffffff;
+  padding: 116px 0;
+}
+@media (max-width: 720px) { .a-black-sec { padding: 76px 0; } }
+.a-black-sec .a-sec-hd h2 { color: #ffffff; }
+.a-black-sec .a-sec-hd p { color: #a1a1a6; }
+
+/* ACT 4 · APPLE COMPARE PRICING #FFFFFF */
+.a-white-sec {
+  background: #ffffff;
+  padding: 116px 0;
+}
+@media (max-width: 720px) { .a-white-sec { padding: 76px 0; } }
+.a-pricing-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+@media (max-width: 960px) { .a-pricing-3 { grid-template-columns: 1fr; } }
+.a-pcard {
+  background: var(--a-gray);
+  border-radius: 26px;
+  padding: 40px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+.a-pcard.pro {
+  background: #1d1d1f;
+  color: #ffffff;
+}
+.a-pcard-tag { font-size: 13.5px; font-weight: 700; color: var(--a-blue); }
+.a-pcard.pro .a-pcard-tag { color: #2997ff; }
+.a-pcard h3 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-top: 8px; }
+.a-pcard .price {
+  display: block;
+  font-size: clamp(32px, 3vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-top: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.a-pcard.pro .price { border-bottom-color: rgba(255, 255, 255, 0.14); color: #ffffff; }
+.a-pcard ul { list-style: none; margin-top: 20px; display: flex; flex-direction: column; gap: 14px; font-size: 16px; color: #424245; line-height: 1.55; }
+.a-pcard.pro ul { color: #d2d2d7; }
+.a-pcard li { padding-left: 20px; position: relative; }
+.a-pcard li::before { content: "✓"; position: absolute; left: 0; color: var(--a-blue); font-weight: 800; }
+.a-pcard.pro li::before { color: #2997ff; }
+.a-pbtn {
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--a-ink);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.a-pcard.pro .a-pbtn { background: var(--a-blue); color: #ffffff; }
+.a-pnote {
+  text-align: center;
+  font-size: 15px;
+  color: var(--a-sub);
+  margin-top: 28px;
+  line-height: 1.7;
+}
+
+/* ACT 5 · APPLE CONCIERGE DIRECT-TO-WECHAT DESK #F5F5F7 */
+.a-contact-box {
+  max-width: 780px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 48px 48px 42px;
+  box-shadow: 0 24px 60px -36px rgba(0, 0, 0, 0.14);
+}
+@media (max-width: 640px) { .a-contact-box { padding: 30px 22px; border-radius: 20px; } }
+.a-form { display: flex; flex-direction: column; gap: 16px; }
+.a-frow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 600px) { .a-frow { grid-template-columns: 1fr; } }
+.a-form label { display: flex; flex-direction: column; gap: 7px; font-size: 15.5px; font-weight: 650; color: var(--a-ink); }
+.a-form input,
+.a-form textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: var(--a-ink);
+  background: var(--a-gray);
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 14px 16px;
+  outline: none;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.a-form input:focus,
+.a-form textarea:focus { border-color: var(--a-blue); background: #ffffff; }
+.a-form textarea { min-height: 112px; resize: vertical; }
+.a-submit {
+  width: 100%;
+  height: 54px;
+  border-radius: 999px;
+  background: var(--a-blue);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 650;
+  margin-top: 4px;
+}
+.a-submit:hover { background: var(--a-blue-h); }
+.a-util-row {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid #e8e8ed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 14.5px;
+  color: var(--a-sub);
+}
+.a-util-row a, .a-util-row button { color: var(--a-blue); font-weight: 600; }
+
+.a-foot {
+  background: var(--a-gray);
+  border-top: 1px solid #e2e2e7;
+  padding: 28px 0 36px;
+  font-size: 13.5px;
+  color: var(--a-sub);
+}
+.a-foot-in { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
