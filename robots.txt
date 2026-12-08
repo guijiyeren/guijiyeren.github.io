@@ -1,5 +1,10 @@
 User-agent: *
 Allow: /$
+Allow: /index.html
+Allow: /media.html
+Allow: /ecommerce.html
+Allow: /outfit.html
+Allow: /workbench.html
 Disallow: /locked.html
 Disallow: /wiki/
 Disallow: /daily/
