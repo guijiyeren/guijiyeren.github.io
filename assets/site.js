@@ -17,21 +17,33 @@ const HERO_SLIDES = [
   {
     id: 'bowo',
     code: '01',
-    tab: '工业全案与 3D',
-    title: '东方博沃 DFPower · 20 周年集团全案与 3D 机柜拆解',
-    meta: '工业制造与 B2B · 大片 · 国漫与真人短剧 · 54 款 IP 表情包 · 3D 官网',
+    tab: '东方博沃全案',
+    title: '东方博沃 · 20 周年集团全案（大片 / 双短剧 / 3D）',
+    meta: '工业制造与 B2B · 重点标杆全案 · 3 组完整交付专题',
     cover: './assets/cases/bowo-3d-cabinet.webp',
     video: './assets/loops/hero-bowo-v5.mp4',
     actionType: 'dossier',
     actionTarget: 'bowo-flagship',
-    actionLabel: '看 15s 精华与 8 图 ↗'
+    actionLabel: '看 15s 精华与 6 图 ↗'
+  },
+  {
+    id: 'scifi',
+    code: '02',
+    tab: '4K 锁脸短剧',
+    title: '4K 锁脸科幻短剧 ·《九成人用 AI 全错了》＋《明年接班》',
+    meta: '影视传媒与品牌短剧 · 同一主角跨镜零飘移 · 院线级强反转连载',
+    cover: './assets/cases/cover-scifi-drama-v8.webp',
+    video: './assets/loops/loop-scifi-drama-v8.mp4',
+    actionType: 'dossier',
+    actionTarget: 'scifi-drama-4k',
+    actionLabel: '看 9s 精华与 6 图 ↗'
   },
   {
     id: 'shenxin',
-    code: '02',
-    tab: '奢石展厅与短剧',
+    code: '03',
+    tab: '奢石展厅全案',
     title: '杭州申鑫奢石 · 60fps 奢石宫殿大片与《石头不说谎》短剧',
-    meta: '建材家居与高端展厅 · 实体大板长廊实景还原 · 原生口型同步品牌短剧',
+    meta: '建材家居与高端展厅 · 实体大板长廊实景还原 · 原生口型同步短剧',
     cover: './assets/cases/cover-shenxin-v6.webp',
     video: './assets/loops/loop-shenxin-v6.mp4',
     actionType: 'dossier',
@@ -39,21 +51,9 @@ const HERO_SLIDES = [
     actionLabel: '看 9s 精华与 6 图 ↗'
   },
   {
-    id: 'xpc',
-    code: '03',
-    tab: '真 4K 商业大片',
-    title: '新片场方向 · 原生真 4K 院线级大屏品牌旗舰样片',
-    meta: '影视传媒与品牌短剧 · 虚拟制片棚摇臂 · 原创东方史诗光影',
-    cover: './assets/cases/xpc-epic.webp',
-    video: './assets/loops/loop-xpc-v5.mp4',
-    actionType: 'dossier',
-    actionTarget: 'xinpianchang-4k',
-    actionLabel: '看 14s 精华与 6 图 ↗'
-  },
-  {
     id: 'wuye',
     code: '04',
-    tab: '电商穿搭与口播',
+    tab: '电商穿搭口播',
     title: '雾野柚柚 · 同一人物六大实景穿搭量产 72+ 条与 AI 口播',
     meta: '电商服装与产品 · 零外拍锁版型同脸 · 实景换装短片与街头口播带货',
     cover: './assets/cases/cover-wuye-outfit-v5.webp',

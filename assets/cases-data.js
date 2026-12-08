@@ -1,64 +1,230 @@
 /* ==========================================================================
-   SILICON SAVAGE (硅基野人) · V6 全横幅无黑边 16:10 八大行业 16 组商业案例库
-   - 100% 对齐飞书线上展厅《10｜行业商业案例》+ 2026-12 最新完工商业大案
-   - 东方博沃永久置顶第 1 位；零金额噱头词、零客户端手机号、零字幕压图、零模糊黑边
-   - cover: 16:10 全画幅精裁（竖屏素材重构为三联/双联画册）
-   - loop: 卡片悬停 4.5s 极速预览（≤1.1 MB）
-   - reel: 点开弹窗 9–16s 多镜精华片花（按需加载）
-   - gallery: 每组 6–8 张高清精选核心画面
+   SILICON SAVAGE (硅基野人) · V8 企业终版 8 大行业 17 组真实商业案例与新短剧库
+   - 已彻底剔除个人自测样片，100% 保留真实商业交付与最新短剧
+   - 01 工业制造与 B2B 重磅扩充为东方博沃 20 周年全案 3 组独立专题卡
+   - 02 影视传媒与品牌短剧全面换新无字幕高清图，新收录 4K 锁脸科幻反转短剧系列
    ========================================================================== */
 
 window.SS_CASES_DATA = {
   feishuShowroomUrl: "https://guijiyeren.feishu.cn/wiki/VkhMw5GgiihDeEkqvkxcPczZnog",
 
   industries: [
-    { id: "industrial", code: "01", label: "工业制造与 B2B", short: "工业制造", sub: "硬科技装备 · 20 周年大片 · 国漫与真人短剧 · 54 款 IP 表情包 · Blender 3D 与集团官网" },
-    { id: "healthcare", code: "02", label: "大健康与医疗品牌", short: "医疗健康", sub: "连锁品牌 4K 形象片 · 抖音反转短剧 · 3D 诊室面诊台 · 医院 3D 卡通科普" },
-    { id: "building", code: "03", label: "建材家居与高端展厅", short: "建材展厅", sub: "高端石材展厅 60fps 震撼宣传片 · 品牌原声剧情短剧与 30 集选题策划" },
-    { id: "media_ad", code: "04", label: "影视传媒与品牌短剧", short: "影视短剧", sub: "原生真 4K 大屏品牌大片 · 古风高燃 AI 漫剧 · 强情绪剧情带货与 B2B 短剧" },
-    { id: "ecom_goods", code: "05", label: "电商服装、硬件与原产地", short: "电商产品", sub: "同脸多实景穿搭量产与口播带货 · 100% 锁产品硬件大片 · 4K60 棉花蜕变影院片" },
+    { id: "industrial", code: "01", label: "工业制造与 B2B（东方博沃集团全案专题）", short: "工业全案", sub: "重点标杆全案 · 宣传大片、国漫与真人短剧、3D 小蓝人 IP、54 款表情包与集团官网全套交付" },
+    { id: "media_ad", code: "02", label: "影视传媒与品牌短剧", short: "影视短剧", sub: "最新 4K 锁脸科幻反转短剧 · 古风高燃 AI 漫剧 · 品牌剧情带货 · 4K 院线旗舰片" },
+    { id: "healthcare", code: "03", label: "大健康与医疗品牌", short: "医疗健康", sub: "连锁品牌 4K 形象片 · 抖音反转短剧 · 3D 诊室面诊台 · 医院 3D 卡通科普" },
+    { id: "building", code: "04", label: "建材家居与高端展厅", short: "建材展厅", sub: "实体高端奢石展厅 60fps 震撼大片 · 品牌原声剧情短剧与 30 集连载策划" },
+    { id: "ecom_goods", code: "05", label: "电商服装与消费硬件", short: "电商硬件", sub: "同脸六大实景穿搭量产 72+ 条与口播带货 · 100% 锁产品双画幅工业硬件大片" },
     { id: "sports_prop", code: "06", label: "体育文旅与商业地产", short: "文旅地产", sub: "真 4K60 史诗贺岁大片 · 离线 HTML 品牌 IP 全案 · 3D 鎏金区位沙盘与空间精修" },
-    { id: "food_fresh", code: "07", label: "餐饮生鲜与农特优品", short: "餐饮生鲜", sub: "实体生鲜门店同城获客大片 · 暗石板菜品精修 · 原产地高速爆汁带货标杆片" },
-    { id: "beauty_salon", code: "08", label: "美业门店与形象造型", short: "美业造型", sub: "100% 忠实门店原貌的 60fps 焕新宣传片 · 活人动态双联对比改造样片" }
+    { id: "food_fresh", code: "07", label: "餐饮生鲜与农特优品", short: "餐饮生鲜", sub: "实体生鲜门店同城获客大片 · 暗石板菜品精修 · 高山原产地高速爆汁带货片" },
+    { id: "beauty_salon", code: "08", label: "实体美业门店", short: "实体美业", sub: "100% 忠实十年老店重装原貌的 60fps 实体空间焕新宣传片" }
   ],
 
   cases: [
+    /* ==================== 01 工业制造与 B2B（东方博沃 3 组重磅全案） ==================== */
     {
       id: "bowo-flagship",
       industry: "industrial",
-      industryLabel: "工业制造与 B2B",
-      brand: "东方博沃 DFPower",
-      statusTag: "集团全案交付 · 标杆置顶",
-      title: "20 周年集团全案 · 大片、短剧与 54 款表情包",
-      deliverShort: "20 周年旗舰大片 · 国漫与真人短剧 · BOWO 3D 科普与 54 款表情包 · 大 PPT / 手册 / 3D 官网",
+      industryLabel: "工业制造与 B2B · 东方博沃全案 01",
+      brand: "东方博沃 DFPower · 旗舰大片",
+      statusTag: "集团全案 · 置顶标杆",
+      title: "20 周年旗舰宣传片、Blender 3D 与集团官网",
+      deliverShort: "3 分 20 秒比稿终版大片 · Blender 光追机柜拆解 · 2ms 波形 · 集团官网",
       client: "国家级专精特新“小巨人” · 电能质量治理领军企业（授权展示）",
-      summary: "全量核验官网一手技术事实，一站交付 20 周年电影级大片、国漫短剧《西北台区》、真人短剧《2 毫秒救场》、BOWO 小蓝人 3D 科普、双套 54 款微信表情包、大 PPT / 产品手册重塑与 3D 交互官网。",
+      summary: "全量核验企业官网一手技术参数，融合 Blender 4.2 光追 3D 机柜爆炸拆解、2ms 防晃电实时波形、零碳智慧园区与智能焊接产线视效，并同步交付 20 周年集团全新响应式官网。",
       loop: "./assets/loops/hero-bowo-v5.mp4",
       reel: "./assets/reels/reel-bowo.mp4",
       cover: "./assets/cases/bowo-3d-cabinet.webp",
       specs: [
-        { k: "核心交付", v: "4 部影片 · 54 款 IP 表情包" },
-        { k: "企业物料", v: "大 PPT · DVR 手册 · 3D 官网" },
-        { k: "视觉工艺", v: "Blender 光追 × 国漫 × 实景" },
-        { k: "交付标准", v: "多版本母版 · 一手事实核验" }
+        { k: "核心交付", v: "3 分 20 秒大片 · 3D 机柜 · 官网" },
+        { k: "视觉工艺", v: "Blender 光追 × 工业电影视效" },
+        { k: "应用场景", v: "比稿会场 · 行业展会 · 集团首页" },
+        { k: "交付标准", v: "多版本母版 · 一手事实全核验" }
       ],
       deliverables: [
-        "3 分 20 秒 20 周年旗舰商业宣传大片（1080P/4K 多版本母版）",
-        "院线级国漫短剧《西北台区》＋ 真人微短剧《半夜晃电，2 毫秒救场》",
-        "BOWO 小蓝人 3D IP 科普动画 ＋ 3D 30 款与二维商务 24 款双套 54 款微信表情包",
-        "企业大 PPT 与 DVR 产品手册视觉重塑 ＋ Blender 3D 机柜与集团交互官网"
+        "3 分 20 秒 1080P/4K 精简高奢比稿终版 20 周年旗舰商业宣传片",
+        "Blender 4.2 工业级 BW-DVR 核心机柜光追爆炸拆解与 2ms 波形动态",
+        "零碳光伏储能园区鸟瞰、汽车焊接零停机守护与专精特新荣誉展陈",
+        "东方博沃 20 周年全新集团级数字官网（深浅双方案）"
       ],
       gallery: [
         { img: "./assets/cases/bowo-3d-cabinet.webp", caption: "3D 光追实渲 · Blender 4.2 工业级 BW-DVR 防晃电机柜爆炸拆解" },
-        { img: "./assets/cases/bowo-anime-ip.webp", caption: "国漫短剧 × IP 动画 · 《西北台区》院线级国漫与 BOWO 小蓝人 3D 科普" },
-        { img: "./assets/cases/bowo-emojis-54.webp", caption: "企业微信 IP 资产 · BOWO 小蓝人 3D 30 款 ＋ 二维商务稳重 24 款全套 54 款" },
         { img: "./assets/cases/bowo-wave.webp", caption: "3D 原理可视化 · 2ms 毫秒级电压波形实时拦截与能量光环演绎" },
         { img: "./assets/cases/bowo-factory.webp", caption: "AI 商业视效 · 新能源汽车智能焊接产线零停机守护场景" },
         { img: "./assets/cases/bowo-campus.webp", caption: "数字孪生全景 · 零碳光伏储能智慧工业园区鸟瞰" },
         { img: "./assets/cases/bowo-honor.webp", caption: "荣誉资质演绎 · 国家级专精特新“小巨人”三维荣誉展陈" },
-        { img: "./assets/cases/bowo-website.webp", caption: "同步交付 · 东方博沃 20 周年全新集团级数字官网与交互提案" }
+        { img: "./assets/cases/bowo-website.webp", caption: "同步交付 · 东方博沃 20 周年全新集团级数字官网首屏" }
       ]
     },
+    {
+      id: "bowo-dramas",
+      industry: "industrial",
+      industryLabel: "工业制造与 B2B · 东方博沃全案 02",
+      brand: "东方博沃 DFPower · 双短剧",
+      statusTag: "国漫 ＋ 真人双线交付",
+      title: "院线国漫《西北台区》＋ 真人短剧《2 毫秒救场》",
+      deliverShort: "4 倍超清国漫竖屏短剧 V8 · 真人原声救场短剧 V5 · 客户群多轮定稿",
+      client: "工业电力设备短视频破圈传播 · 面向一线电网与工厂技术决策者",
+      summary: "把晦涩的农村台区低电压治理和工业产线防晃电做成两部截然不同的高燃竖屏短剧：一部走院线级国漫质感演绎《西北台区保电压之战》，一部走写实工厂危机演绎《半夜晃电，2 毫秒救场》。",
+      loop: "./assets/loops/loop-bowo-dramas-v8.mp4",
+      reel: "./assets/reels/reel-bowo-dramas-v8.mp4",
+      cover: "./assets/cases/cover-bowo-dramas-v8.webp",
+      specs: [
+        { k: "核心交付", v: "国漫短剧 V8 ＋ 真人短剧 V5" },
+        { k: "画质规格", v: "4 倍 AI 超清 1080P 竖屏双母版" },
+        { k: "声画工艺", v: "原声口型同步 · 技术术语零错" },
+        { k: "适用渠道", v: "视频号 · 抖音 · 客户展厅循环" }
+      ],
+      deliverables: [
+        "院线级国漫竖屏短剧《西北台区 BW-UPQC 保电压之战》（V8 客户定稿版）",
+        "工业真人竖屏短剧《半夜晃电，2 毫秒救场》（V5 原声精修终版）",
+        "逐字核验 235V 双向调压、智能柔性降损调压装置等专业电力术语零出错"
+      ],
+      gallery: [
+        { img: "./assets/cases/cover-bowo-dramas-v8.webp", caption: "双短剧全景 · 西北台区国漫工程师 × 抱杆装置安装 × 产线电弧救场" },
+        { img: "./assets/cases/bowo-dr-anime1.webp", caption: "国漫《西北台区》· 落日乡道电力工程师与全息电压曲线面板" },
+        { img: "./assets/cases/bowo-dr-anime2.webp", caption: "国漫实景还原 · 晴空下精准呈现抱杆智能调压装置外观与结构" },
+        { img: "./assets/cases/bowo-dr-anime3.webp", caption: "国漫农业场景 · 夜间灌溉农田恢复稳定供电的温暖反转画面" },
+        { img: "./assets/cases/bowo-dr-live1.webp", caption: "真人《2 毫秒救场》· 厂长与总工现场排查产线瞬时电压暂降" },
+        { img: "./assets/cases/bowo-dr-live2.webp", caption: "工业高燃视效 · 2 毫秒拦截晃电守住整条汽车智能焊接产线" },
+        { img: "./assets/cases/bowo-dr-live3.webp", caption: "信任收尾定格 · 20 年专精特新实力赢得工厂决策者认可" }
+      ]
+    },
+    {
+      id: "bowo-ip-suite",
+      industry: "industrial",
+      industryLabel: "工业制造与 B2B · 东方博沃全案 03",
+      brand: "东方博沃 DFPower · IP 与物料",
+      statusTag: "IP 动画 · 54 款表情包 · PPT",
+      title: "BOWO 小蓝人 3D 科普、54 款表情包与企业大 PPT",
+      deliverShort: "3D 小蓝人选型科普 V3 · 3D/二维双套 54 款表情包 · 大 PPT 与 DVR 手册",
+      client: "企业品牌 IP 资产化 · 销售沟通、微信社群与大客户宣讲全套物料",
+      summary: "围绕企业专属吉祥物「BOWO 小蓝人」一站式打造 3D 选型科普动画（讲清 DVR/UPS/稳压器/SVG 区别）、3D 30 款＋二维商务 24 款共 54 款企业微信表情包，并同步重塑公司大 PPT 与 DVR 产品手册。",
+      loop: "./assets/loops/loop-bowo-ip-v8.mp4",
+      reel: "./assets/reels/reel-bowo-ip-v8.mp4",
+      cover: "./assets/cases/cover-bowo-ip-v8.webp",
+      specs: [
+        { k: "IP 动画", v: "BOWO 小蓝人 3D 选型科普 V3" },
+        { k: "微信资产", v: "3D 30 款 ＋ 二维商务 24 款" },
+        { k: "销售物料", v: "企业大 PPT ＋ DVR 产品手册" },
+        { k: "适用场景", v: "销售发客 · 社群活跃 · 线下宣讲" }
+      ],
+      deliverables: [
+        "BOWO 小蓝人 3D 选型科普动画 V3（把专业电能质量选型讲得通俗好懂）",
+        "企业专属微信表情包双套全集：3D 萌趣 30 款 ＋ 二维商务稳重 24 款（共 54 款）",
+        "企业对外宣讲大 PPT 视觉模板重塑 ＋ DVR 产品手册扩充 ＋ SPC 软文配图"
+      ],
+      gallery: [
+        { img: "./assets/cases/cover-bowo-ip-v8.webp", caption: "3D IP 动画三联 · 机房告警排查 × 六大电能指标图标 × 示波器检测" },
+        { img: "./assets/cases/bowo-emojis-54.webp", caption: "双套 54 款微信表情包 · 左 3D 小蓝人 30 款 ＋ 右二维商务稳重 24 款" },
+        { img: "./assets/cases/bowo-ip-s01.webp", caption: "3D 角色质感 · 蓝盔闪电标、反光工装与柔和皮克斯级光照渲染" },
+        { img: "./assets/cases/bowo-ip-s04.webp", caption: "选型科普可视化 · 用极简清晰图标拆解工业电力痛点" },
+        { img: "./assets/cases/bowo-ip-s09.webp", caption: "设备互动演绎 · 3D 小蓝人与实景工业配电柜自然结合" },
+        { img: "./assets/cases/bowo-ip-s12.webp", caption: "品牌亲和力 · 让硬核 B2B 装备在朋友圈和微信群更容易被记住" }
+      ]
+    },
+
+    /* ==================== 02 影视传媒与品牌短剧（3 组全新换图） ==================== */
+    {
+      id: "scifi-drama-4k",
+      industry: "media_ad",
+      industryLabel: "影视传媒与品牌短剧",
+      brand: "最新 4K 锁脸科幻反转短剧",
+      statusTag: "2026-12 最新 4K 成片",
+      title: "《九成人用 AI 全错了》＋《明年的自己上门接班》",
+      deliverShort: "两部 60s 原生 4K 锁脸科幻短剧 · 纯正东亚主角零漂移 · 强反转高完播",
+      client: "个人 IP 破圈与企业 AI 业务获客向 · 最新 4K 高清短剧实战标杆",
+      summary: "2026 年 12 月最新出炉的两部 60 秒 4K 超清真人科幻短剧：严格锁定同一中国男主与银白外星搭档五官零飘移，从宇宙飞船全息投影到深夜仓库与明年的自己正面撞脸，画质与表演直逼院线级。",
+      loop: "./assets/loops/loop-scifi-drama-v8.mp4",
+      reel: "./assets/reels/reel-scifi-drama-v8.mp4",
+      cover: "./assets/cases/cover-scifi-drama-v8.webp",
+      specs: [
+        { k: "成片规格", v: "两部 60s 原生 4K 锁脸终版" },
+        { k: "核心壁垒", v: "同一角色跨 12 镜五官零漂移" },
+        { k: "声画同步", v: "真人原声口型对齐 ＋ 电影混音" },
+        { k: "适用场景", v: "抖音/视频号爆款引流 · 品牌 IP" }
+      ],
+      deliverables: [
+        "60 秒 4K 科幻科普短剧《九成人用 AI 全错了》（飞船全息 × 外星搭档 × 机器人）",
+        "60 秒 4K 反转剧情短剧《明年的自己上门接班》（双同脸同框 × 阳光办公室反转）",
+        "永久定妆三视图锁脸体系：支持品牌长期连载 10–30 集人物不换脸"
+      ],
+      gallery: [
+        { img: "./assets/cases/cover-scifi-drama-v8.webp", caption: "4K 科幻三联 · 宇宙飞船全息 × 深夜仓库双同脸 × 阳光办公室总裁反转" },
+        { img: "./assets/cases/scifi-161-ship.webp", caption: "《九成人用 AI 全错了》· 飞船内红发男主与银白外星搭档 4K 锐度特写" },
+        { img: "./assets/cases/scifi-142-twin.webp", caption: "《明年的自己上门接班》· 同一张纯正中国脸左右同框对戏零穿帮" },
+        { img: "./assets/cases/scifi-142-boss.webp", caption: "写实光影把控 · 深胡桃木百叶窗阳光办公室与悬浮小机器人" },
+        { img: "./assets/cases/scifi-161-holo.webp", caption: "全息视觉特效 · 科幻交互光效与自然面部肤质融合" },
+        { img: "./assets/cases/scifi-142-chart.webp", caption: "强爽感叙事 · 落地窗业绩大屏勾勒清晰业务增长情绪" }
+      ]
+    },
+    {
+      id: "brand-drama-series",
+      industry: "media_ad",
+      industryLabel: "影视传媒与品牌短剧",
+      brand: "古风漫剧与商业反转短剧",
+      statusTag: "强钩子连载样板",
+      title: "《皇上上门招驸马》V4 ＋ 品牌定制反转短剧",
+      deliverShort: "古风高燃宫廷漫剧 V4 · 实体医疗/建材/消费品强情绪反转短剧矩阵",
+      client: "自媒体 IP 连载与企业品牌信息流投流短剧定制",
+      summary: "把传统生硬的广告改成观众爱追着看完的强反转剧情：覆盖古风高燃穿越漫剧《正在打包皇上上门招驸马》V4，以及结合北京疤康、杭州申鑫奢石、橘蓝等真实客户打造的写实反转商业短剧。",
+      loop: "./assets/loops/loop-brand-drama-v8.mp4",
+      reel: "./assets/reels/reel-brand-drama-v8.mp4",
+      cover: "./assets/cases/cover-brand-drama-v8.webp",
+      specs: [
+        { k: "戏路覆盖", v: "古风穿越 · 家庭反转 · 职场商战" },
+        { k: "成片规格", v: "9:16 1080P 高燃配乐直发母版" },
+        { k: "商业植入", v: "剧情自然带出产品卖点不生硬" },
+        { k: "合作模式", v: "支持单集试水或整月连载外包" }
+      ],
+      deliverables: [
+        "古风高燃反转漫剧《正在打包皇上上门招驸马》V4（群演大殿 × 现代仓库反差）",
+        "企业写实反转短剧矩阵（北京疤康《每月消失的周末》/ 申鑫《石头不说谎》/ 橘蓝）",
+        "含剧本强钩子开头设计、固定角色锁脸、原生口型对白与合规预检"
+      ],
+      gallery: [
+        { img: "./assets/cases/cover-brand-drama-v8.webp", caption: "古风 × 写实三联 · 宫廷红毯大殿 × 金銮殿反转 × 现代温情治愈结局" },
+        { img: "./assets/cases/bd-zfm-hall.webp", caption: "古风大场面 · 丁达尔光束洒入大殿与百官跪拜电影级构图" },
+        { img: "./assets/cases/bd-zfm-throne.webp", caption: "服化道精修 · 金丝龙袍刺绣纹理与双角色对戏情绪张力" },
+        { img: "./assets/cases/bd-zfm-warehouse.webp", caption: "反差强钩子 · 皇帝空降现代快递仓库瞬间抓住前三秒完播" },
+        { img: "./assets/cases/bd-bk-scene1.webp", caption: "写实商业反转 · 家庭矛盾冲突开场自然引出品牌核心解决方案" },
+        { img: "./assets/cases/bd-bk-corridor.webp", caption: "温暖情绪收尾 · 明亮日光走廊治愈笑容拉满品牌好感度" }
+      ]
+    },
+    {
+      id: "xinpianchang-4k",
+      industry: "media_ad",
+      industryLabel: "影视传媒与品牌短剧",
+      brand: "新片场（影视广告平台）",
+      statusTag: "原生真 4K 旗舰片",
+      title: "4K 院线级大屏品牌旗舰宣传大片",
+      deliverShort: "40s 原生真 4K 旗舰片 · 东方史诗光影 · 影院交响配乐与镜头微距",
+      client: "影视广告创作平台方向 · 院线级 4K 品牌大屏样片",
+      summary: "以电影院级节奏打造 40 秒真 4K 旗舰大片，融合东方史诗云海光影、实拍级人物氛围与电影摄影机工业微距（100% 原创视效画面，经得起大型发布会巨幕投屏检验）。",
+      loop: "./assets/loops/loop-xpc-v5.mp4",
+      reel: "./assets/reels/reel-xpc.mp4",
+      cover: "./assets/cases/xpc-epic.webp",
+      specs: [
+        { k: "画面规格", v: "原生 3840×2160 真 4K 大屏" },
+        { k: "视效质感", v: "东方史诗光影 × 电影机美学" },
+        { k: "声音包装", v: "院线交响混音 ＋ 预告男声" },
+        { k: "应用场景", v: "发布会巨幕 · 品牌年度提案" }
+      ],
+      deliverables: [
+        "40 秒原生真 4K 品牌旗舰宣传大片（多配音版本母版）",
+        "100% 原创东方史诗光影、黄金时刻叙事与暗红影棚器材微距镜头",
+        "影院级交响配乐混音工程（公开发布以客户授权范围为准）"
+      ],
+      gallery: [
+        { img: "./assets/cases/xpc-epic.webp", caption: "原创史诗光影 · 4K 云海落日红披风高动态电影构图" },
+        { img: "./assets/cases/xpc-lantern.webp", caption: "叙事电影感 · 黄金时刻人物光影与浅景深质感" },
+        { img: "./assets/cases/xpc-warrior2.webp", caption: "自然实拍氛围 · 晨雾水面东方美学广角电影镜头" },
+        { img: "./assets/cases/xpc-camera.webp", caption: "器材微距美学 · 暗红影棚电影摄影机镜头光晕特写" },
+        { img: "./assets/cases/xpc-sunset-car.webp", caption: "公路质感定格 · 暮色山谷电影宽银幕色调调色示范" },
+        { img: "./assets/cases/xpc-crane.webp", caption: "虚拟制片棚 · 弧形 LED 影棚巨型摇臂电影工业场面" }
+      ]
+    },
+
+    /* ==================== 03 大健康与医疗品牌（3 组真实全案） ==================== */
     {
       id: "bakang-clinical",
       industry: "healthcare",
@@ -161,6 +327,8 @@ window.SS_CASES_DATA = {
         { img: "./assets/cases/flu-family-v5.webp", caption: "温馨结局成片 · 阳光窗景三代同堂柔和毛发 3D 渲染" }
       ]
     },
+
+    /* ==================== 04 建材家居与高端展厅 ==================== */
     {
       id: "shenxin-marble",
       industry: "building",
@@ -194,76 +362,12 @@ window.SS_CASES_DATA = {
         { img: "./assets/cases/shenxin-drama1.webp", caption: "品牌短剧剧照 · 《石头不说谎》原生口型声画同步商战演绎" }
       ]
     },
-    {
-      id: "xinpianchang-4k",
-      industry: "media_ad",
-      industryLabel: "影视传媒与品牌短剧",
-      brand: "新片场（影视广告平台）",
-      statusTag: "4K 大屏旗舰样片",
-      title: "4K 院线级大屏品牌旗舰宣传大片",
-      deliverShort: "40s 原生真 4K 旗舰片 · 204° 虚拟制片棚摇臂 · 原创东方史诗光影",
-      client: "影视广告创作平台方向 · 院线级 4K 品牌大屏样片",
-      summary: "以电影院级节奏打造 40 秒真 4K 旗舰大片，融合弧形虚拟制片棚摇臂推进、东方史诗光影与电影机工业微距（仅展示 100% 原创视效镜头，零第三方品牌标识）。",
-      loop: "./assets/loops/loop-xpc-v5.mp4",
-      reel: "./assets/reels/reel-xpc.mp4",
-      cover: "./assets/cases/xpc-epic.webp",
-      specs: [
-        { k: "画面规格", v: "原生 3840×2160 真 4K 大屏" },
-        { k: "视效质感", v: "虚拟制片棚 × 东方史诗光影" },
-        { k: "声音包装", v: "院线交响混音 + 预告男声" },
-        { k: "应用场景", v: "发布会巨幕 · 品牌提案演示" }
-      ],
-      deliverables: [
-        "40 秒原生真 4K 品牌旗舰宣传大片（多配音版本母版）",
-        "原创弧形虚拟制片棚摇臂、东方史诗光影与电影机微距镜头",
-        "影院级交响配乐混音工程（公开发布以客户授权范围为准）"
-      ],
-      gallery: [
-        { img: "./assets/cases/xpc-epic.webp", caption: "原创史诗光影 · 4K 云海落日红披风高动态电影构图" },
-        { img: "./assets/cases/xpc-crane.webp", caption: "虚拟制片棚 · 弧形 LED 影棚巨型摇臂电影工业场面" },
-        { img: "./assets/cases/xpc-lantern.webp", caption: "叙事电影感 · 黄金时刻人物光影与浅景深质感" },
-        { img: "./assets/cases/xpc-warrior2.webp", caption: "自然实拍氛围 · 晨雾水面东方美学广角电影镜头" },
-        { img: "./assets/cases/xpc-camera.webp", caption: "器材微距美学 · 暗红影棚电影摄影机镜头光晕特写" },
-        { img: "./assets/cases/xpc-sunset-car.webp", caption: "公路质感定格 · 暮色山谷电影宽银幕色调调色示范" }
-      ]
-    },
-    {
-      id: "brand-ai-drama",
-      industry: "media_ad",
-      industryLabel: "影视传媒与品牌短剧",
-      brand: "硅基野人 · 品牌 AI 短剧矩阵",
-      statusTag: "原创持续更新",
-      title: "高燃 AI 漫剧、剧情带货与 B2B 品牌短剧",
-      deliverShort: "古风高燃 AI 漫剧 V4 · 54s 强情绪家庭剧情带货 · 实体企业品牌短剧",
-      client: "自媒体 IP、消费品剧情带货与 B2B 企业品牌定制短剧矩阵",
-      summary: "覆盖古风高燃反转漫剧《正在打包皇上上门招驸马》V4、强情绪家庭礼盒剧情带货短剧及 B2B 商战短剧三条成熟戏路，固定主角跨镜锁脸、声画口型自然同步，支持品牌按月系列化连载。",
-      loop: "./assets/loops/loop-drama-v6.mp4",
-      reel: "./assets/reels/reel-drama-v6.mp4",
-      cover: "./assets/cases/cover-drama-v6.webp",
-      specs: [
-        { k: "题材矩阵", v: "古风漫剧 · 剧情带货 · B2B" },
-        { k: "视觉核心", v: "多镜固定主角锁脸 · 强钩子" },
-        { k: "成片规格", v: "9:16 1080P 高清直发母版" },
-        { k: "适用场景", v: "抖音信息流 · 视频号 · 连载" }
-      ],
-      deliverables: [
-        "古风高燃反转 AI 漫剧《正在打包皇上上门招驸马》V4 完整成片",
-        "54 秒消费品家庭温情反转剧情带货短剧（自然植入产品礼盒卖点）",
-        "B2B 行业定制剧情短剧模板（支持单集试水或 10–30 集月度包连载）"
-      ],
-      gallery: [
-        { img: "./assets/cases/cover-drama-v6.webp", caption: "三戏路矩阵 · 古风宫廷大殿 × 家庭温情带货 × 实体商战短剧" },
-        { img: "./assets/cases/drama-palace.webp", caption: "古风高燃漫剧 · 宫殿红毯群演大场面与电影级布光调度" },
-        { img: "./assets/cases/drama-emperor.webp", caption: "主角跨镜锁脸 · 龙袍锦缎刺绣与微表情情绪张力特写" },
-        { img: "./assets/cases/drama-socks-gift.webp", caption: "剧情带货植入 · 婆媳礼盒赠礼情绪戏自然带出产品质感" },
-        { img: "./assets/cases/drama-socks-home.webp", caption: "高留存反转戏 · 客厅自然日光与人物微距情绪抓拍" },
-        { img: "./assets/cases/drama-stone-boss.webp", caption: "B2B 品牌短剧 · 真实展厅场景商战男主原声口型演绎" }
-      ]
-    },
+
+    /* ==================== 05 电商服装与消费硬件（2 组真商单/实盘，无棉衣自测） ==================== */
     {
       id: "wuye-youyou-ecom",
       industry: "ecom_goods",
-      industryLabel: "电商服装、硬件与原产地",
+      industryLabel: "电商服装与消费硬件",
       brand: "雾野柚柚 · AI 穿搭与口播",
       statusTag: "自有实战量产 72+ 条",
       title: "同脸六大实景穿搭量产与 AI 口播带货闭环",
@@ -297,7 +401,7 @@ window.SS_CASES_DATA = {
     {
       id: "zhiang-outdoor",
       industry: "ecom_goods",
-      industryLabel: "电商服装、硬件与原产地",
+      industryLabel: "电商服装与消费硬件",
       brand: "知昂户外车载保温箱",
       statusTag: "交付包已完工",
       title: "100% 锁产品双画幅大片与 10 张商用大图",
@@ -329,40 +433,8 @@ window.SS_CASES_DATA = {
         { img: "./assets/cases/zhiang-camp.webp", caption: "暮色露营氛围 · 荒野营地鲜食烹饪与深冷保鲜实景" }
       ]
     },
-    {
-      id: "xinjiang-cotton",
-      industry: "ecom_goods",
-      industryLabel: "电商服装、硬件与原产地",
-      brand: "新疆长绒棉保暖内衣",
-      statusTag: "4K60 影院升级版",
-      title: "4K60 棉花蜕变影院片与原产地变装大片",
-      deliverShort: "原生 4K60 暗棚棉花纤维蜕变大片 · 原产地棉田反差变装带货双版",
-      client: "原产地针织内衣与保暖服饰电商 · 品牌升级与信息流带货",
-      summary: "全新升级原生 4K 60fps 暗棚影院版：从一朵新疆长绒棉在微距雾气中舒展绽放、化作万缕金丝编织成针织罗纹成衣，再到暖阳上身实穿，兼顾品牌级大片质感与电商原产地强信任带货。",
-      loop: "./assets/loops/loop-cotton-v6.mp4",
-      reel: "./assets/reels/reel-cotton-v6.mp4",
-      cover: "./assets/cases/cotton-4k-boll.webp",
-      specs: [
-        { k: "画面规格", v: "原生 4K 60fps 影院版 ＋ 竖屏版" },
-        { k: "视觉结构", v: "棉花绽放 → 金丝织造 → 成衣实穿" },
-        { k: "质感把控", v: "真实针织罗纹与暗棚高动态光" },
-        { k: "适用渠道", v: "品牌首屏 · 抖音带货 · 视频号" }
-      ],
-      deliverables: [
-        "原生真 4K 60fps 黑金暗棚《棉花蜕变》纯画面影院级商业大片",
-        "9:16 竖屏三农原产地高节奏反差变装带货短片",
-        "可直接复用于服饰、家纺、原产地优品电商的视觉升级模板"
-      ],
-      gallery: [
-        { img: "./assets/cases/cotton-4k-boll.webp", caption: "4K60 暗棚开篇 · 新疆长绒棉微距柔雾绽放影院光影" },
-        { img: "./assets/cases/cotton-4k-fiber.webp", caption: "微距丝线织造 · 蓬松棉絮化作万缕金丝交错成型" },
-        { img: "./assets/cases/cotton-4k-knit.webp", caption: "无影棚浮空成衣 · 燕麦色针织保暖内衣立体罗纹结构" },
-        { img: "./assets/cases/cotton-4k-model.webp", caption: "温暖上身实穿 · 暗棚柔光勾勒亲肤舒适与自然神态" },
-        { img: "./assets/cases/cover-cotton-v5.webp", caption: "竖屏原产地版 · 棉田采摘 → 纤维织造 → 家居实穿三幕节奏" },
-        { img: "./assets/cases/cotton-bolls.webp", caption: "原产地溯源 · 棉农掌心托举饱满新疆长绒棉真实质感" },
-        { img: "./assets/cases/cotton-look1.webp", caption: "自然日光上身 · 修身剪裁与袖口细节高清实穿验真" }
-      ]
-    },
+
+    /* ==================== 06 体育文旅与商业地产 ==================== */
     {
       id: "shuangshuiwan-sports",
       industry: "sports_prop",
@@ -432,6 +504,8 @@ window.SS_CASES_DATA = {
         { img: "./assets/cases/jz-s06.webp", caption: "空间精修 06 · 琴行瑜伽双面镜面通廊招商实景精修" }
       ]
     },
+
+    /* ==================== 07 餐饮生鲜与农特优品 ==================== */
     {
       id: "salmon-retail",
       industry: "food_fresh",
@@ -499,10 +573,12 @@ window.SS_CASES_DATA = {
         { img: "./assets/cases/citrus-bounce.webp", caption: "果肉微距质感 · 逆光下饱满晶莹果粒的高清视觉呈现" }
       ]
     },
+
+    /* ==================== 08 实体美业门店（仅留真实客户诸暨手艺人，已删自测） ==================== */
     {
       id: "shouyiren-salon",
       industry: "beauty_salon",
-      industryLabel: "美业门店与形象造型",
+      industryLabel: "实体美业门店",
       brand: "诸暨手艺人 SALON",
       statusTag: "100% 实景门店交付",
       title: "十年老店重装 · 100% 忠实原貌 60fps 焕新片",
@@ -530,39 +606,6 @@ window.SS_CASES_DATA = {
         { img: "./assets/cases/salon-chairs.webp", caption: "洗护私密空间 · 午后窗光洒入柔和裸粉舒适洗头椅" },
         { img: "./assets/cases/salon-window.webp", caption: "建筑空间氛围 · 真实通透窗景与极简克制的美业格调" },
         { img: "./assets/cases/salon-facade.webp", caption: "门店整体气质 · 忠实十年老店重装后的高级生活美学立面" }
-      ]
-    },
-    {
-      id: "beauty-makeover",
-      industry: "beauty_salon",
-      industryLabel: "美业门店与形象造型",
-      brand: "美业形象改造样片",
-      statusTag: "美业标杆样片",
-      title: "60fps 活人动态双联对比换装大片",
-      deliverShort: "1080×1440 60fps 竖屏样片 · 多风格妆发双联对比 · 五官骨相锁定",
-      client: "美发造型、医美美学与个人形象设计机构 · 同城拉新获客",
-      summary: "针对美业机构最核心的「改前 vs 改后」转化痛点，采用 60fps 高帧率活人动态直出与双联直观对比，完整保留五官骨相与发丝真实垂坠，告别僵硬换脸感。",
-      loop: "./assets/loops/loop-makeover-v5.mp4",
-      reel: "./assets/reels/reel-makeover-v5.mp4",
-      cover: "./assets/cases/cover-makeover-v5.webp",
-      specs: [
-        { k: "画面规格", v: "1080×1440 60fps 竖屏成片" },
-        { k: "核心难点", v: "五官骨相锁定 · 动态零融化" },
-        { k: "呈现手法", v: "双联 Before / After 直观对比" },
-        { k: "适用渠道", v: "小红书种草 · 抖音美业获客" }
-      ],
-      deliverables: [
-        "多风格素人改造动态成片（日系清冷空气短发 / 老钱精英千金 / 晚宴高定）",
-        "零字幕纯净无遮挡双联 Before / After 高转化分屏视觉母版",
-        "经四轮精校实现发丝、眼镜摘除与微笑动态零畸变"
-      ],
-      gallery: [
-        { img: "./assets/cases/cover-makeover-v5.webp", caption: "LOOK 01 双联对比 · 电梯素颜直出 → 日系空气短发与暖绒围巾" },
-        { img: "./assets/cases/makeover-pair2-v5.webp", caption: "LOOK 02 双联对比 · 通勤眼镜素颜 → 老钱风法式高定造型" },
-        { img: "./assets/cases/makeover-pair3-v5.webp", caption: "LOOK 03 双联对比 · 日常居家状态 → 轻奢晚宴长卷发女神定妆" },
-        { img: "./assets/cases/makeover-before1.webp", caption: "改前基础状态 · 真实电梯自然光线锁定原生五官骨相" },
-        { img: "./assets/cases/makeover-after1.webp", caption: "改后细节定妆 · 空气感层次短发与自然柔和肤质" },
-        { img: "./assets/cases/makeover-goddess.webp", caption: "晚宴高定成片 · 长波浪卷发、珍珠耳饰与高级光影质感" }
       ]
     }
   ]
