@@ -67,6 +67,32 @@ window.SS_V15_DATA = {
       ]
     },
     {
+      id: "xinghong-design", no: "03", track: "b2b", trackName: "工业制造与商业空间",
+      client: "兴弘室内设计培训", title: "V4 真 4K60 旗舰宣传片 ＋ 反差爆款短剧",
+      deliverShort: "真 4K60 横竖双版大片 · 玄武岩 3D 沙盘 · 真 4K 反差短剧",
+      cover: "./assets/feishu-covers/fc-16-xinghong.jpg",
+      hoverVideo: "./assets/loops/loop-xinghong.mp4",
+      summary: "为深圳华美居建材城实操培训品牌打造双引擎交付：V4 真 4K60 旗舰宣传片融合 Blender 玄武岩暗金 3D 沙盘、CAD 蓝图线框一镜蜕变实景豪宅与 15 年一线创始人锁脸带教，同步交付 55 秒真 4K 反差爆款获客短剧《两块板材反杀拿大单》。",
+      videos: [
+        { label: "V4 真 4K60 旗舰宣传片", src: "./assets/reels/reel-xinghong-flagship.mp4", poster: "./assets/cases/xh-maquette.webp" },
+        { label: "真 4K 反差短剧《两块板材反杀》", src: "./assets/reels/reel-xinghong-drama.mp4", poster: "./assets/cases/xh-drama.webp" }
+      ],
+      deliverables: [
+        "V4 真 4K60 官网横屏 ＋ 竖屏投流双版旗舰宣传片",
+        "Blender 4.2 玄武岩暗金 3D 沙盘 ＋ CAD 蓝图线框一镜蜕变实景空间",
+        "55 秒真 4K 反差爆款获客短剧《两块板材反杀拿大单》",
+        "16:9 / 3:4 / 9:16 多平台爆款封面与合规发布文案"
+      ],
+      stills: [
+        { src: "./assets/cases/xh-maquette.webp", cap: "Blender 玄武岩暗金 3D 沙盘" },
+        { src: "./assets/cases/xh-morph.webp", cap: "CAD 蓝图线框一镜蜕变实景餐厨" },
+        { src: "./assets/cases/xh-materials.webp", cap: "建材城真材实料手感微距" },
+        { src: "./assets/cases/xh-mentor.webp", cap: "15 年一线创始人双屏 1 对 1 带教" },
+        { src: "./assets/cases/xh-living.webp", cap: "毛坯线框蜕变实景豪宅客厅" },
+        { src: "./assets/cases/xh-drama.webp", cap: "真 4K 反差短剧《两块板材反杀》剧照三联" }
+      ]
+    },
+    {
       id: "bakang-20th", no: "04", track: "health", trackName: "大健康与医疗品牌",
       client: "北京疤康 · 四城连锁医疗", title: "二十周年 4K 形象片 ＋ 反转微短剧",
       deliverShort: "4K 连锁品牌形象片 · 抖音反转短剧 · 3D 诊室提案",
@@ -230,19 +256,30 @@ window.SS_V15_DATA = {
       ]
     },
     {
-      id: "citrus-fresh", no: "14", track: "ecom", trackName: "电商服装与产品视觉",
-      client: "自然惠 · 春见耙耙柑", title: "高山原产地 × 高速爆汁生鲜带货大片",
-      deliverShort: "高山果园溯源 · 慢镜高速爆汁 · 千川投流版",
-      cover: "./assets/feishu-covers/fc-14-citrus.jpg",
-      hoverVideo: "./assets/loops/loop-citrus-v6.mp4",
-      summary: "直击生鲜食欲痛点，结合高山云海果园溯源、徒手剥皮清脆质感与高速爆汁特写，适配抖音千川生鲜投流与私域团购。",
-      videos: [{ label: "高山原产地与高速爆汁生鲜带货片", src: "./assets/reels/reel-citrus-v6.mp4", poster: "./assets/cases/cover-citrus-v6.webp" }],
-      deliverables: ["高山原产地溯源 ＋ 爆汁食欲带货片", "礼盒装与果肉微距 5 张高点击主图", "抖音/视频号竖屏投流适配版"],
+      id: "haoshi-laile", no: "14", track: "ecom", trackName: "电商服装与产品视觉",
+      client: "好食来了", title: "多品类真 4K 鲜果好食爆汁带货矩阵",
+      deliverShort: "四色鲜果真 4K 代表作 · 13 款稳定量产 · 全网通用零店名",
+      cover: "./assets/feishu-covers/fc-14-haoshi.jpg",
+      hoverVideo: "./assets/loops/loop-haoshi.mp4",
+      summary: "围绕生鲜好食高转化带货打造的真 4K 全网通用矩阵：已稳定批量出品 13 款当季鲜果与日常好食（精选丹东 99 红颜草莓、智利车厘子、陕西绿心猕猴桃、海南贵妃芒 4 款代表作试看），全片零店名设计，随时换挂精选联盟高评分链接。",
+      videos: [
+        { label: "丹东 99 红颜草莓", src: "./assets/reels/reel-haoshi-strawberry.mp4", poster: "./assets/cases/haoshi-strawberry.webp" },
+        { label: "智利车厘子", src: "./assets/reels/reel-haoshi-cherry.mp4", poster: "./assets/cases/haoshi-cherry.webp" },
+        { label: "陕西绿心猕猴桃", src: "./assets/reels/reel-haoshi-kiwi.mp4", poster: "./assets/cases/haoshi-kiwi.webp" },
+        { label: "海南贵妃芒", src: "./assets/reels/reel-haoshi-mango.mp4", poster: "./assets/cases/haoshi-mango.webp" }
+      ],
+      deliverables: [
+        "13 款当季鲜果与日常好食真 4K 带货母版（精选 4 色代表作试看）",
+        "微距高速爆汁食欲画面 ＋ 产地溯源电影质感",
+        "微信直发高清版 ＋ 无字纯画面母版 ＋ 9:16 封面与合规挂车文案"
+      ],
       stills: [
-        { src: "./assets/cases/citrus-splash.webp", cap: "慢镜高速爆汁瞬间" },
-        { src: "./assets/cases/citrus-peel.webp", cap: "饱满果肉微距特写" },
-        { src: "./assets/cases/citrus-hills.webp", cap: "四川高山云海果园" },
-        { src: "./assets/cases/citrus-box.webp", cap: "高端礼盒棚拍主图" }
+        { src: "./assets/cases/haoshi-trio-cover.webp", cap: "四色爆款真 4K 矩阵全景" },
+        { src: "./assets/cases/haoshi-strawberry.webp", cap: "丹东 99 红颜草莓 · 暴雪大棚与红心爆汁" },
+        { src: "./assets/cases/haoshi-cherry.webp", cap: "智利车厘子 · 冰水黑紫脆响微距" },
+        { src: "./assets/cases/haoshi-kiwi.webp", cap: "陕西绿心猕猴桃 · 翡翠绿迎光爆汁" },
+        { src: "./assets/cases/haoshi-mango.webp", cap: "海南贵妃芒 · 热带金黄格切浓香" },
+        { src: "./assets/cases/haoshi-more.webp", cap: "冰糖心苹果 × 云南蓝莓 × 年货礼盒批量矩阵" }
       ]
     },
     {
