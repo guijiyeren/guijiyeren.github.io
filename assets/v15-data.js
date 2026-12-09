@@ -297,6 +297,31 @@ window.SS_V15_DATA = {
         { src: "./assets/cases/salon-chairs.webp", cap: "暖阳私密洗护区" },
         { src: "./assets/cases/salon-window.webp", cap: "临窗光影与绿植实景" }
       ]
+    },
+    {
+      id: "jieqi-kitchen", no: "16", track: "health", trackName: "大健康与医疗品牌",
+      client: "节气厨房", title: "真假中药 3D 小人 ＋ 药食同源养生双片",
+      deliverShort: "3D 拟人药材辨析 · 60fps 数据动效 · 真 4K 科普双片",
+      cover: "./assets/feishu-covers/fc-17-jieqi.jpg",
+      hoverVideo: "./assets/loops/loop-jieqi.mp4",
+      summary: "面向中医养生与药食同源赛道的真 4K 科普标杆双片：《真假中药·3D 药材小人版》用超写实拟人药材纹理一眼辨清 5 组易混中药，《桑椹搭配·药食同源》融合花青素拉丝微距、60 帧数据对比动效、治愈水彩冻干动画与 3 款手绘养生茶方卡。",
+      videos: [
+        { label: "真假中药 · 3D 药材小人科普", src: "./assets/reels/reel-jieqi-herb.mp4", poster: "./assets/cases/jieqi-herbs-1.webp" },
+        { label: "桑椹搭配 · 药食同源与养生茶", src: "./assets/reels/reel-jieqi-mulberry.mp4", poster: "./assets/cases/jieqi-mulberry-1.webp" }
+      ],
+      deliverables: [
+        "《真假中药·3D 药材小人版》真 4K 超采科普成片与 5 组外形对比卡",
+        "《桑椹搭配·药食同源》60 帧数据动效、水彩冻干动画与 3 款手绘茶方卡",
+        "微信直发高清版 ＋ 1080P 无字纯画面版 ＋ 多平台爆款封面与发布文案"
+      ],
+      stills: [
+        { src: "./assets/cases/jieqi-trio-cover.webp", cap: "节气厨房 · 中药小人与桑椹茶饮全景" },
+        { src: "./assets/cases/jieqi-herbs-1.webp", cap: "五组中药双胞胎 3D 拟人同框" },
+        { src: "./assets/cases/jieqi-herbs-2.webp", cap: "丹参 · 麦冬 · 黄芪超写实纹理细节" },
+        { src: "./assets/cases/jieqi-mulberry-1.webp", cap: "花青素微距 × 水彩冻干 × 酥脆断面" },
+        { src: "./assets/cases/jieqi-mulberry-2.webp", cap: "三款经典药食同源养生茶实景" },
+        { src: "./assets/cases/jieqi-covers.webp", cap: "双片 9:16 竖屏爆款封面合集" }
+      ]
     }
   ]
 };
