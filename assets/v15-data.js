@@ -71,11 +71,11 @@ window.SS_V15_DATA = {
       client: "兴弘室内设计培训", title: "V4 真 4K60 旗舰宣传片 ＋ 反差爆款短剧",
       deliverShort: "真 4K60 横竖双版大片 · 玄武岩 3D 沙盘 · 真 4K 反差短剧",
       cover: "./assets/feishu-covers/fc-16-xinghong.jpg",
-      hoverVideo: "./assets/loops/loop-xinghong.mp4",
-      summary: "为深圳华美居建材城实操培训品牌打造双引擎交付：V4 真 4K60 旗舰宣传片融合 Blender 玄武岩暗金 3D 沙盘、CAD 蓝图线框一镜蜕变实景豪宅与 15 年一线创始人锁脸带教，同步交付 55 秒真 4K 反差爆款获客短剧《两块板材反杀拿大单》。",
+      hoverVideo: "./assets/loops/loop-xinghong.mp4?v=20261209b",
+      summary: "为深圳华美居建材城实操培训品牌打造双引擎交付：V4 真 4K60 纯净字幕旗舰宣传片融合玄武岩暗金 3D 沙盘、CAD 蓝图线框一镜蜕变实景豪宅与 15 年一线创始人锁脸带教，同步交付 55 秒真 4K 反差爆款获客短剧《两块板材反杀拿大单》。",
       videos: [
-        { label: "V4 真 4K60 旗舰宣传片", src: "./assets/reels/reel-xinghong-flagship.mp4", poster: "./assets/cases/xh-maquette.webp" },
-        { label: "真 4K 反差短剧《两块板材反杀》", src: "./assets/reels/reel-xinghong-drama.mp4", poster: "./assets/cases/xh-drama.webp" }
+        { label: "V4 真 4K60 旗舰宣传片", src: "./assets/reels/reel-xinghong-flagship.mp4?v=20261209b", poster: "./assets/cases/xh-maquette.webp" },
+        { label: "真 4K 反差短剧《两块板材反杀》", src: "./assets/reels/reel-xinghong-drama.mp4?v=20261209b", poster: "./assets/cases/xh-drama.webp" }
       ],
       deliverables: [
         "V4 真 4K60 官网横屏 ＋ 竖屏投流双版旗舰宣传片",
@@ -263,10 +263,10 @@ window.SS_V15_DATA = {
       hoverVideo: "./assets/loops/loop-haoshi.mp4",
       summary: "围绕生鲜好食高转化带货打造的真 4K 全网通用矩阵：已稳定批量出品 13 款当季鲜果与日常好食（精选丹东 99 红颜草莓、智利车厘子、陕西绿心猕猴桃、海南贵妃芒 4 款代表作试看），全片零店名设计，随时换挂精选联盟高评分链接。",
       videos: [
-        { label: "丹东 99 红颜草莓", src: "./assets/reels/reel-haoshi-strawberry.mp4", poster: "./assets/cases/haoshi-strawberry.webp" },
-        { label: "智利车厘子", src: "./assets/reels/reel-haoshi-cherry.mp4", poster: "./assets/cases/haoshi-cherry.webp" },
-        { label: "陕西绿心猕猴桃", src: "./assets/reels/reel-haoshi-kiwi.mp4", poster: "./assets/cases/haoshi-kiwi.webp" },
-        { label: "海南贵妃芒", src: "./assets/reels/reel-haoshi-mango.mp4", poster: "./assets/cases/haoshi-mango.webp" }
+        { label: "丹东 99 红颜草莓", src: "./assets/reels/reel-haoshi-strawberry.mp4?v=20261209b", poster: "./assets/cases/haoshi-strawberry.webp" },
+        { label: "智利车厘子", src: "./assets/reels/reel-haoshi-cherry.mp4?v=20261209b", poster: "./assets/cases/haoshi-cherry.webp" },
+        { label: "陕西绿心猕猴桃", src: "./assets/reels/reel-haoshi-kiwi.mp4?v=20261209b", poster: "./assets/cases/haoshi-kiwi.webp" },
+        { label: "海南贵妃芒", src: "./assets/reels/reel-haoshi-mango.mp4?v=20261209b", poster: "./assets/cases/haoshi-mango.webp" }
       ],
       deliverables: [
         "13 款当季鲜果与日常好食真 4K 带货母版（精选 4 色代表作试看）",
