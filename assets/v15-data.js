@@ -284,18 +284,18 @@ window.SS_V15_DATA = {
     },
     {
       id: "salon-zhuji", no: "15", track: "venue", trackName: "实体门店与体育文旅",
-      client: "诸暨手艺人 SALON", title: "十年老店重装 · 100% 忠实原貌 60fps 焕新片",
-      deliverShort: "48 秒 60fps 丝滑大片 · 100% 忠实重装原貌 · 零假网图",
+      client: "诸暨手艺人 SALON", title: "十年老店重装 · 建筑金线炫酷动效加长版",
+      deliverShort: "59 秒 60fps 炫酷动效大片 · 13 镜零重复 · 100% 实景",
       cover: "./assets/feishu-covers/fc-15-salon.jpg",
       hoverVideo: "./assets/loops/loop-salon-v6.mp4",
-      summary: "严格遵守实体老店“所见即所得”真实红线，100% 忠实还原红砖庭院外摆、弧形木饰造型大厅与暖阳洗护区，交付 48 秒 60fps 焕新大片。",
-      videos: [{ label: "十年老店重装 60fps 空间焕新片", src: "./assets/reels/reel-salon-v6.mp4", poster: "./assets/cases/cover-salon-v6.webp" }],
-      deliverables: ["48 秒 1080P 60fps 实体空间焕新片（双版）", "红砖庭院/造型大厅/洗护区 5 张实景精修", "美团首屏与抖音同城开业封面"],
+      summary: "严格遵守实体老店“100% 实景零假网图”红线，全片 13 个空间镜位零重复＋云台级超稳防抖，实时合成建筑金线激光扫描现形、悬浮导览标点、暖金柔光扫掠转场与活力口播，交付 59 秒 1080P 60fps 旗舰加长版。",
+      videos: [{ label: "59 秒炫酷动效加长版（建筑金线扫描）", src: "./assets/reels/reel-salon-v6.mp4", poster: "./assets/cases/cover-salon-v6.webp" }],
+      deliverables: ["59 秒 1080P 60fps 炫酷动效加长版（含无字纯画面版＋微信直发版）", "建筑金线激光扫描现形＋8 处悬浮空间导览标点＋云台级防抖", "红枫门头 / 原木大翻窗 / 360° 环形中岛 / 双窗头皮 SPA 全套精修与封面"],
       stills: [
-        { src: "./assets/cases/salon-ext.webp", cap: "红砖庭院咖啡外摆" },
-        { src: "./assets/cases/salon-lobby.webp", cap: "弧形木饰造型大厅" },
-        { src: "./assets/cases/salon-chairs.webp", cap: "暖阳私密洗护区" },
-        { src: "./assets/cases/salon-window.webp", cap: "临窗光影与绿植实景" }
+        { src: "./assets/cases/salon-ext.webp", cap: "红枫门头 × 原木悬挑大翻窗金线扫描" },
+        { src: "./assets/cases/salon-lobby.webp", cap: "360° 环形烫染中岛 · 14 席宽敞工位" },
+        { src: "./assets/cases/salon-chairs.webp", cap: "弧形暖木洗护长廊 × 双窗独立头皮 SPA" },
+        { src: "./assets/cases/salon-facade.webp", cap: "玫瑰花茶咖啡水吧 × 临窗真皮沙发茶歇" }
       ]
     },
     {

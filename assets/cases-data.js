@@ -581,31 +581,31 @@ window.SS_CASES_DATA = {
       industryLabel: "实体美业门店",
       brand: "诸暨手艺人 SALON",
       statusTag: "100% 实景门店交付",
-      title: "十年老店重装 · 100% 忠实原貌 60fps 焕新片",
-      deliverShort: "48s 1080P 60fps 门店空间大片 · 严格 100% 忠实装修原貌 · 双版母版",
+      title: "十年老店重装 · 建筑金线炫酷动效加长版",
+      deliverShort: "59s 1080P 60fps 炫酷动效大片 · 13 镜零重复 · 100% 实景",
       client: "浙江诸暨十年口碑美发沙龙 · 门店重装升级同城宣传片",
-      summary: "针对实体门店“拒绝虚假网图、必须所见即所得”的核心诉求，严格 100% 忠实客户重装后的红砖庭院咖啡外摆、弧形木饰造型大厅与暖阳洗护空间，输出 48 秒 60fps 电影级运镜宣传片。",
+      summary: "严格遵守实体门店“100% 实景零假网图”核心诉求，全片 13 个空间镜位零重复＋云台级超稳防抖，实时合成建筑金线激光扫描现形、悬浮空间导览标点、暖金柔光扫掠转场与活力口播，交付 59 秒 60fps 旗舰加长版。",
       loop: "./assets/loops/loop-salon-v6.mp4",
       reel: "./assets/reels/reel-salon-v6.mp4",
       cover: "./assets/cases/cover-salon-v6.webp",
       specs: [
-        { k: "成片规格", v: "48s 9:16 1080P 60fps 双版" },
-        { k: "真实红线", v: "100% 忠实门店装修原貌" },
-        { k: "空间质感", v: "自然日光建筑级调色与运镜" },
+        { k: "成片规格", v: "59s 9:16 1080P 60fps 旗舰版" },
+        { k: "视觉动效", v: "建筑金线激光扫描＋悬浮导览标点" },
+        { k: "真实红线", v: "100% 真实门店零假网图零重复" },
         { k: "适用渠道", v: "抖音同城 · 大众点评 · 视频号" }
       ],
       deliverables: [
-        "48 秒 1080P 60fps 实体门店重装焕新宣传片（发行配音版 + 无字纯净版）",
-        "庭院咖啡外摆、弧形环绕造型区、暖阳独立洗护间全空间电影感镜头",
-        "100% 严守真实门头与室内结构，杜绝买家到店落差"
+        "59 秒 1080P 60fps 炫酷动效加长版（含完整配音版＋无字纯画面版＋微信直发版）",
+        "红枫门头、原木大翻窗、360° 环形烫染中岛、磨砂隔间、暖木洗护与双窗头皮 SPA 全动线实拍",
+        "4 处建筑香槟金线框激光扫描现形＋8 处动态自绘磨砂玻璃导览锚点＋9:16 封面"
       ],
       gallery: [
-        { img: "./assets/cases/cover-salon-v6.webp", caption: "三联门店空间 · 阳光红砖咖啡外摆 × 弧形木饰造型大厅 × 暖阳洗护区" },
-        { img: "./assets/cases/salon-ext.webp", caption: "庭院外摆实景 · 红砖花影与松弛咖啡雅座吸引街区客流" },
-        { img: "./assets/cases/salon-lobby.webp", caption: "核心造型大厅 · 弧形吊顶、暖木储物岛与宽敞镜台真实呈现" },
-        { img: "./assets/cases/salon-chairs.webp", caption: "洗护私密空间 · 午后窗光洒入柔和裸粉舒适洗头椅" },
-        { img: "./assets/cases/salon-window.webp", caption: "建筑空间氛围 · 真实通透窗景与极简克制的美业格调" },
-        { img: "./assets/cases/salon-facade.webp", caption: "门店整体气质 · 忠实十年老店重装后的高级生活美学立面" }
+        { img: "./assets/cases/cover-salon-v6.webp", caption: "三联旗舰展示 · 红枫门头 × 原木大翻窗金线扫描 × 360° 环形中岛" },
+        { img: "./assets/cases/salon-ext.webp", caption: "门头与外翻窗 · 红枫秋阳与建筑金线激光扫描现形动效" },
+        { img: "./assets/cases/salon-lobby.webp", caption: "360° 环形烫染中岛 · 14 席宽敞工位与磨砂玻璃半私密隔间" },
+        { img: "./assets/cases/salon-chairs.webp", caption: "洗护与头皮养护 · 弧形暖木洗护长廊与双窗独立头皮 SPA 室" },
+        { img: "./assets/cases/salon-window.webp", caption: "通透松弛空间 · 临窗原木长凳、主理人迎客与真实剪发服务" },
+        { img: "./assets/cases/salon-facade.webp", caption: "茶歇与休闲区 · 现磨咖啡玫瑰花茶水吧与临窗真皮沙发" }
       ]
     }
   ]
