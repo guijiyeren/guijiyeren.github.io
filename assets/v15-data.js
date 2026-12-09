@@ -257,24 +257,29 @@ window.SS_V15_DATA = {
     },
     {
       id: "haoshi-laile", no: "14", track: "ecom", trackName: "电商服装与产品视觉",
-      client: "好食来了", title: "多品类真 4K 鲜果好食爆汁带货矩阵",
-      deliverShort: "四色鲜果真 4K 代表作 · 13 款稳定量产 · 全网通用零店名",
+      client: "好食来了", title: "全品类真 4K 鲜果好食爆汁带货矩阵",
+      deliverShort: "16 款稳定量产 · 鲜果＋坚果肉食全覆盖 · 全网通用零店名",
       cover: "./assets/feishu-covers/fc-14-haoshi.jpg",
-      hoverVideo: "./assets/loops/loop-haoshi.mp4",
-      summary: "围绕生鲜好食高转化带货打造的真 4K 全网通用矩阵：已稳定批量出品 13 款当季鲜果与日常好食（精选丹东 99 红颜草莓、智利车厘子、陕西绿心猕猴桃、海南贵妃芒 4 款代表作试看），全片零店名设计，随时换挂精选联盟高评分链接。",
+      hoverVideo: "./assets/loops/loop-haoshi.mp4?v=20261209c",
+      summary: "围绕生鲜与日常好食高转化带货打造的真 4K 全网通用矩阵：已稳定批量出品 16 款爆品（13 款当季鲜果＋原色开心果、流心柿饼、火山石纯肉烤肠等跨品类日常好食），全片升级无黑底纯净字幕与零店名设计，随时换挂精选联盟高评分链接。",
       videos: [
-        { label: "丹东 99 红颜草莓", src: "./assets/reels/reel-haoshi-strawberry.mp4?v=20261209b", poster: "./assets/cases/haoshi-strawberry.webp" },
-        { label: "智利车厘子", src: "./assets/reels/reel-haoshi-cherry.mp4?v=20261209b", poster: "./assets/cases/haoshi-cherry.webp" },
-        { label: "陕西绿心猕猴桃", src: "./assets/reels/reel-haoshi-kiwi.mp4?v=20261209b", poster: "./assets/cases/haoshi-kiwi.webp" },
-        { label: "海南贵妃芒", src: "./assets/reels/reel-haoshi-mango.mp4?v=20261209b", poster: "./assets/cases/haoshi-mango.webp" }
+        { label: "丹东 99 红颜草莓", src: "./assets/reels/reel-haoshi-strawberry.mp4?v=20261209c", poster: "./assets/cases/haoshi-strawberry.webp" },
+        { label: "智利车厘子", src: "./assets/reels/reel-haoshi-cherry.mp4?v=20261209c", poster: "./assets/cases/haoshi-cherry.webp" },
+        { label: "陕西绿心猕猴桃", src: "./assets/reels/reel-haoshi-kiwi.mp4?v=20261209c", poster: "./assets/cases/haoshi-kiwi.webp" },
+        { label: "海南贵妃芒", src: "./assets/reels/reel-haoshi-mango.mp4?v=20261209c", poster: "./assets/cases/haoshi-mango.webp" },
+        { label: "原色无漂白开心果", src: "./assets/reels/reel-haoshi-pistachio.mp4?v=20261209c", poster: "./assets/cases/haoshi-pistachio.webp" },
+        { label: "火山石纯肉爆汁烤肠", src: "./assets/reels/reel-haoshi-sausage.mp4?v=20261209c", poster: "./assets/cases/haoshi-sausage.webp" }
       ],
       deliverables: [
-        "13 款当季鲜果与日常好食真 4K 带货母版（精选 4 色代表作试看）",
-        "微距高速爆汁食欲画面 ＋ 产地溯源电影质感",
+        "16 款鲜果＋坚果/果干/肉食全品类真 4K 带货母版（精选 6 款跨品类代表作试看）",
+        "微距高速爆汁食欲画面 ＋ 产地溯源电影质感 ＋ 无黑底纯净字幕升级",
         "微信直发高清版 ＋ 无字纯画面母版 ＋ 9:16 封面与合规挂车文案"
       ],
       stills: [
-        { src: "./assets/cases/haoshi-trio-cover.webp", cap: "四色爆款真 4K 矩阵全景" },
+        { src: "./assets/cases/haoshi-trio-cover.webp", cap: "四色鲜果真 4K 爆汁矩阵全景" },
+        { src: "./assets/cases/haoshi-food-trio.webp", cap: "跨品类扩展 · 开心果 × 流心柿饼 × 火山石烤肠" },
+        { src: "./assets/cases/haoshi-pistachio.webp", cap: "原色无漂白开心果 · 手剥翠绿果仁微距" },
+        { src: "./assets/cases/haoshi-sausage.webp", cap: "火山石纯肉爆汁烤肠 · 铸铁烤炙焦脆剪开" },
         { src: "./assets/cases/haoshi-strawberry.webp", cap: "丹东 99 红颜草莓 · 暴雪大棚与红心爆汁" },
         { src: "./assets/cases/haoshi-cherry.webp", cap: "智利车厘子 · 冰水黑紫脆响微距" },
         { src: "./assets/cases/haoshi-kiwi.webp", cap: "陕西绿心猕猴桃 · 翡翠绿迎光爆汁" },
@@ -300,27 +305,32 @@ window.SS_V15_DATA = {
     },
     {
       id: "jieqi-kitchen", no: "16", track: "health", trackName: "大健康与医疗品牌",
-      client: "节气厨房", title: "真假中药 3D 小人 ＋ 药食同源养生双片",
-      deliverShort: "3D 拟人药材辨析 · 60fps 数据动效 · 真 4K 科普双片",
+      client: "节气厨房", title: "真假中药 3D 小人 ＋ 外星人实拍桑椹科普四片全案",
+      deliverShort: "3D 拟人药材 · 35mm 电影女外星人实拍 · 四片全系标杆",
       cover: "./assets/feishu-covers/fc-17-jieqi.jpg",
-      hoverVideo: "./assets/loops/loop-jieqi.mp4",
-      summary: "面向中医养生与药食同源赛道的真 4K 科普标杆双片：《真假中药·3D 药材小人版》用超写实拟人药材纹理一眼辨清 5 组易混中药，《桑椹搭配·药食同源》融合花青素拉丝微距、60 帧数据对比动效、治愈水彩冻干动画与 3 款手绘养生茶方卡。",
+      hoverVideo: "./assets/loops/loop-jieqi.mp4?v=20261209c",
+      summary: "面向中医养生与药食同源赛道的四片全系标杆：涵盖超写实 3D 药材小人辨析《真假中药》、60 帧数据动效＋水彩动画《桑椹药食同源》，以及全新升级的 35mm 电影实拍感双片《桑椹到底有多离谱》（女外星人原生开口版＋纯科普爆梗对话版），全程锁脸自然开口。",
       videos: [
         { label: "真假中药 · 3D 药材小人科普", src: "./assets/reels/reel-jieqi-herb.mp4", poster: "./assets/cases/jieqi-herbs-1.webp" },
-        { label: "桑椹搭配 · 药食同源与养生茶", src: "./assets/reels/reel-jieqi-mulberry.mp4", poster: "./assets/cases/jieqi-mulberry-1.webp" }
+        { label: "桑椹搭配 · 药食同源与养生茶", src: "./assets/reels/reel-jieqi-mulberry.mp4", poster: "./assets/cases/jieqi-mulberry-1.webp" },
+        { label: "桑椹离谱科普 · 35mm 电影女外星人版", src: "./assets/reels/reel-jieqi-alien-drama.mp4?v=20261209c", poster: "./assets/cases/jieqi-alien-drama.webp" },
+        { label: "桑椹离谱科普 · 纯科普爆梗对话版", src: "./assets/reels/reel-jieqi-alien-science.mp4?v=20261209c", poster: "./assets/cases/jieqi-alien-science.webp" }
       ],
       deliverables: [
         "《真假中药·3D 药材小人版》真 4K 超采科普成片与 5 组外形对比卡",
         "《桑椹搭配·药食同源》60 帧数据动效、水彩冻干动画与 3 款手绘茶方卡",
-        "微信直发高清版 ＋ 1080P 无字纯画面版 ＋ 多平台爆款封面与发布文案"
+        "《桑椹到底有多离谱》35mm 电影实拍女外星人版 ＋ 纯科普爆梗对话双片（原生开口锁脸）",
+        "全系四片微信直发版 ＋ 1080P 无字纯画面母版 ＋ 9:16 竖屏爆款封面与文案"
       ],
       stills: [
         { src: "./assets/cases/jieqi-trio-cover.webp", cap: "节气厨房 · 中药小人与桑椹茶饮全景" },
+        { src: "./assets/cases/jieqi-alien-drama.webp", cap: "35mm 电影实拍 · 女外星人果园探秘与三壶桑椹茶室" },
+        { src: "./assets/cases/jieqi-alien-science.webp", cap: "爆梗科普对话 · 铁桶桑椹对比蓝莓与巨型桑椹实拍" },
         { src: "./assets/cases/jieqi-herbs-1.webp", cap: "五组中药双胞胎 3D 拟人同框" },
         { src: "./assets/cases/jieqi-herbs-2.webp", cap: "丹参 · 麦冬 · 黄芪超写实纹理细节" },
         { src: "./assets/cases/jieqi-mulberry-1.webp", cap: "花青素微距 × 水彩冻干 × 酥脆断面" },
         { src: "./assets/cases/jieqi-mulberry-2.webp", cap: "三款经典药食同源养生茶实景" },
-        { src: "./assets/cases/jieqi-covers.webp", cap: "双片 9:16 竖屏爆款封面合集" }
+        { src: "./assets/cases/jieqi-covers.webp", cap: "四片 9:16 竖屏爆款封面合集" }
       ]
     }
   ]
