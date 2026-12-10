@@ -1,0 +1,7 @@
+{
+  "name": "guijiyeren-site",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/edgeone-slim-build.mjs"
+  }
+}
