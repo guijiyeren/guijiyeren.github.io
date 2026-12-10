@@ -126,14 +126,25 @@ window.SS_V15_DATA = {
     },
     {
       id: "brand-drama", no: "06", track: "drama", trackName: "4K 短剧与影视大片",
-      client: "硅基野人 · 品牌 AI 短剧", title: "古风高燃漫剧《皇上上门招驸马》＋ 品牌短剧",
-      deliverShort: "高燃古风漫剧 V4 · 强钩子反转剧本 · 品牌定制短剧",
-      cover: "./assets/feishu-covers/fc-04-drama.jpg",
+      client: "硅基野人 · 品牌 AI 短剧", title: "品牌 AI 短剧与漫剧全案（古风＋4K 科幻＋红果带货）",
+      deliverShort: "高燃古风漫剧 · 4K 锁脸科幻短剧 · 红果带货反转短剧",
+      cover: "./assets/feishu-covers/fc-04-drama-v2.jpg",
       hoverVideo: "./assets/loops/loop-brand-drama-v8.mp4",
-      summary: "覆盖古风高燃 AI 漫剧《正在打包皇上上门招驸马》V4 与实体品牌痛点反转短剧，免去演员剧组成本，3–7 工作日交初稿。",
-      videos: [{ label: "古风漫剧《招驸马》＋ 品牌短剧精华", src: "./assets/reels/reel-brand-drama-v8.mp4", poster: "./assets/cases/cover-brand-drama-v8.webp" }],
-      deliverables: ["古风高燃 AI 漫剧《皇上上门招驸马》V4 整片", "多行业品牌痛点反转微短剧定制", "固定角色定妆表 ＋ 抖音视频号高点击封面"],
+      summary: "覆盖古风高燃 AI 漫剧《正在打包皇上上门招驸马》V4、4K 跨镜锁脸科幻反转短剧及红果风《复古圣诞袜》强钩子带货短剧，免去演员剧组成本，3–7 工作日交初稿。",
+      videos: [
+        { label: "古风漫剧《招驸马》＋ 品牌短剧精华", src: "./assets/reels/reel-brand-drama-v8.mp4", poster: "./assets/cases/cover-brand-drama-v8.webp" },
+        { label: "4K 锁脸科幻反转短剧（跨镜同脸同框）", src: "./assets/reels/reel-brand-scifi-4k.mp4?v=20261210", poster: "./assets/cases/bd-scifi-4k.webp" },
+        { label: "复古圣诞袜 · 红果强反转带货短剧", src: "./assets/reels/reel-brand-socks.mp4?v=20261210", poster: "./assets/cases/bd-socks.webp" }
+      ],
+      deliverables: [
+        "古风高燃 AI 漫剧《皇上上门招驸马》V4 整片",
+        "4K 跨镜头锁脸科幻反转短剧（同脸同框零漂移）",
+        "红果强钩子带货微短剧《复古圣诞袜》与多行业品牌短剧定制",
+        "固定角色定妆表 ＋ 抖音视频号高点击封面"
+      ],
       stills: [
+        { src: "./assets/cases/bd-scifi-4k.webp", cap: "4K 锁脸科幻反转短剧 · 同脸同框零漂移" },
+        { src: "./assets/cases/bd-socks.webp", cap: "复古圣诞袜 · 红果高转化反转带货短剧" },
         { src: "./assets/cases/bd-zfm-hall.webp", cap: "金銮殿大场景" },
         { src: "./assets/cases/bd-zfm-throne.webp", cap: "古风高燃特写光影" },
         { src: "./assets/cases/bd-zfm-warehouse.webp", cap: "电商打包现场反差穿越" },
@@ -258,26 +269,30 @@ window.SS_V15_DATA = {
     {
       id: "haoshi-laile", no: "14", track: "ecom", trackName: "电商服装与产品视觉",
       client: "好食来了", title: "全品类真 4K 鲜果好食爆汁带货矩阵",
-      deliverShort: "16 款稳定量产 · 鲜果＋坚果肉食全覆盖 · 全网通用零店名",
+      deliverShort: "17 款稳定量产 · 鲜果＋坚果果干肉食全覆盖 · 全网通用",
       cover: "./assets/feishu-covers/fc-14-haoshi.jpg",
       hoverVideo: "./assets/loops/loop-haoshi.mp4?v=20261209c",
-      summary: "围绕生鲜与日常好食高转化带货打造的真 4K 全网通用矩阵：已稳定批量出品 16 款爆品（13 款当季鲜果＋原色开心果、流心柿饼、火山石纯肉烤肠等跨品类日常好食），全片升级无黑底纯净字幕与零店名设计，随时换挂精选联盟高评分链接。",
+      summary: "围绕生鲜与日常好食高转化带货打造的真 4K 全网通用矩阵：已稳定批量出品 17 款爆品（14 款当季鲜果含最新黄金秋月梨＋原色开心果、富平流心柿饼、火山石纯肉烤肠等跨品类好食），全片升级无黑底纯净字幕与零店名设计，随时换挂精选联盟高评分链接。",
       videos: [
         { label: "丹东 99 红颜草莓", src: "./assets/reels/reel-haoshi-strawberry.mp4?v=20261209c", poster: "./assets/cases/haoshi-strawberry.webp" },
         { label: "智利车厘子", src: "./assets/reels/reel-haoshi-cherry.mp4?v=20261209c", poster: "./assets/cases/haoshi-cherry.webp" },
         { label: "陕西绿心猕猴桃", src: "./assets/reels/reel-haoshi-kiwi.mp4?v=20261209c", poster: "./assets/cases/haoshi-kiwi.webp" },
         { label: "海南贵妃芒", src: "./assets/reels/reel-haoshi-mango.mp4?v=20261209c", poster: "./assets/cases/haoshi-mango.webp" },
+        { label: "黄金秋月梨（新品）", src: "./assets/reels/reel-haoshi-pear.mp4?v=20261210", poster: "./assets/cases/haoshi-pear.webp" },
         { label: "原色无漂白开心果", src: "./assets/reels/reel-haoshi-pistachio.mp4?v=20261209c", poster: "./assets/cases/haoshi-pistachio.webp" },
+        { label: "富平霜降流心柿饼", src: "./assets/reels/reel-haoshi-persimmon.mp4?v=20261210", poster: "./assets/cases/haoshi-persimmon.webp" },
         { label: "火山石纯肉爆汁烤肠", src: "./assets/reels/reel-haoshi-sausage.mp4?v=20261209c", poster: "./assets/cases/haoshi-sausage.webp" }
       ],
       deliverables: [
-        "16 款鲜果＋坚果/果干/肉食全品类真 4K 带货母版（精选 6 款跨品类代表作试看）",
+        "17 款鲜果＋坚果/果干/肉食全品类真 4K 带货母版（精选 8 款跨品类代表作试看）",
         "微距高速爆汁食欲画面 ＋ 产地溯源电影质感 ＋ 无黑底纯净字幕升级",
         "微信直发高清版 ＋ 无字纯画面母版 ＋ 9:16 封面与合规挂车文案"
       ],
       stills: [
         { src: "./assets/cases/haoshi-trio-cover.webp", cap: "四色鲜果真 4K 爆汁矩阵全景" },
         { src: "./assets/cases/haoshi-food-trio.webp", cap: "跨品类扩展 · 开心果 × 流心柿饼 × 火山石烤肠" },
+        { src: "./assets/cases/haoshi-pear.webp", cap: "黄金秋月梨 · 脆甜爆汁微距新品" },
+        { src: "./assets/cases/haoshi-persimmon.webp", cap: "富平霜降流心柿饼 · 蜜心拉丝特写" },
         { src: "./assets/cases/haoshi-pistachio.webp", cap: "原色无漂白开心果 · 手剥翠绿果仁微距" },
         { src: "./assets/cases/haoshi-sausage.webp", cap: "火山石纯肉爆汁烤肠 · 铸铁烤炙焦脆剪开" },
         { src: "./assets/cases/haoshi-strawberry.webp", cap: "丹东 99 红颜草莓 · 暴雪大棚与红心爆汁" },
@@ -289,14 +304,25 @@ window.SS_V15_DATA = {
     },
     {
       id: "salon-zhuji", no: "15", track: "venue", trackName: "实体门店与体育文旅",
-      client: "诸暨手艺人 SALON", title: "十年老店重装 · 建筑金线炫酷动效加长版",
-      deliverShort: "59 秒 60fps 炫酷动效大片 · 13 镜零重复 · 100% 实景",
-      cover: "./assets/feishu-covers/fc-15-salon-v6.jpg",
-      hoverVideo: "./assets/loops/loop-salon-v6.mp4",
-      summary: "严格遵守实体老店“100% 实景零假网图”红线，全片 13 个空间镜位零重复＋云台级超稳防抖，实时合成建筑金线激光扫描现形、悬浮导览标点、暖金柔光扫掠转场与活力口播，交付 59 秒 1080P 60fps 旗舰加长版。",
-      videos: [{ label: "59 秒炫酷动效加长版（建筑金线扫描）", src: "./assets/reels/reel-salon-v6-59s.mp4", poster: "./assets/cases/cover-salon-v6.webp?v=v6" }],
-      deliverables: ["59 秒 1080P 60fps 炫酷动效加长版（含无字纯画面版＋微信直发版）", "建筑金线激光扫描现形＋8 处悬浮空间导览标点＋云台级防抖", "红枫门头 / 原木大翻窗 / 360° 环形中岛 / 双窗头皮 SPA 全套精修与封面"],
+      client: "诸暨手艺人 SALON", title: "十年老店 4K 反差爆款短剧 ＋ 重装实景全案",
+      deliverShort: "V3 提速真 4K 反差短剧 · V7 真声质感 · V6 金线动效三片齐发",
+      cover: "./assets/feishu-covers/fc-15-salon-v7.jpg",
+      hoverVideo: "./assets/loops/loop-salon-drama-v3.mp4?v=20261210",
+      summary: "严格遵守实体老店“100% 实景零假网图”红线，打造三线组合拳：最新 V3 提速爽感真 4K 反差获客短剧把磨砂隔间、免费拿铁花茶点心自然藏进强剧情里；配套 V7 主理人真声质感版与 V6 59 秒 60fps 建筑金线扫描炫酷加长版，完整覆盖种草引流与门面形象。",
+      videos: [
+        { label: "V3 提速真 4K 反差爆款短剧（最新定稿）", src: "./assets/reels/reel-salon-drama-v3.mp4?v=20261210", poster: "./assets/cases/salon-drama-1.webp" },
+        { label: "V7 主理人真声质感实拍版", src: "./assets/reels/reel-salon-v7.mp4?v=20261210", poster: "./assets/cases/salon-v7-poster.webp" },
+        { label: "V6 59 秒炫酷动效加长版（建筑金线扫描）", src: "./assets/reels/reel-salon-v6-59s.mp4", poster: "./assets/cases/cover-salon-v6.webp?v=v6" }
+      ],
+      deliverables: [
+        "V3 提速爽感全片真 4K 反差获客短剧（实景植入磨砂私密工位与免费茶歇）",
+        "V7 主理人真声质感实拍宣传片 ＋ V6 59 秒 1080P60 建筑金线扫描动效版",
+        "红枫门头 / 原木大翻窗 / 360° 环形中岛 / 双窗头皮 SPA 全套精修与封面"
+      ],
       stills: [
+        { src: "./assets/cases/salon-drama-1.webp", cap: "4K 反差短剧 · 红枫门头高钩子开场" },
+        { src: "./assets/cases/salon-drama-2.webp", cap: "4K 反差短剧 · 免费拿铁花茶与甜品茶歇实景" },
+        { src: "./assets/cases/salon-drama-3.webp", cap: "4K 反差短剧 · 十年手艺老店重装收尾" },
         { src: "./assets/cases/salon-ext.webp?v=v6", cap: "红枫门头 × 原木悬挑大翻窗金线扫描" },
         { src: "./assets/cases/salon-lobby.webp?v=v6", cap: "360° 环形烫染中岛 · 14 席宽敞工位" },
         { src: "./assets/cases/salon-chairs.webp?v=v6", cap: "弧形暖木洗护长廊 × 双窗独立头皮 SPA" },
