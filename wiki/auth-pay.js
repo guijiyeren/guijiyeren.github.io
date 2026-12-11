@@ -204,8 +204,10 @@
     var clean = normalizeInput(passcode);
     if (!clean) throw new Error('请输入访问密码');
 
+    var triedLocalEnvelope = false;
     var cfg = await loadAuthConfig(base);
     if (cfg.passcodeEnabled && cfg.passcodeEnvelope && !cfg.preferServerAuth) {
+      triedLocalEnvelope = true;
       try {
         var dekBytes = await unwrapEnvelope(clean, cfg.passcodeEnvelope, cfg.kdf);
         var cryptoKey = await importDek(dekBytes);
@@ -215,16 +217,18 @@
       } catch (e) {}
     }
 
-    var srv = await tryServerAuth('passcode', clean);
-    if (srv && !srv.fallback) {
-      if (srv.ok && srv.dek) {
-        var sDek = fromB64(srv.dek);
-        var sKey = await importDek(sDek);
-        var sMeta = { plan: srv.plan || 'full', label: srv.label || '密码访问', mode: 'server' };
-        saveSession(sDek, sMeta, remember);
-        return Object.assign({ dekBytes: sDek, cryptoKey: sKey }, sMeta);
+    if (!triedLocalEnvelope) {
+      var srv = await tryServerAuth('passcode', clean);
+      if (srv && !srv.fallback) {
+        if (srv.ok && srv.dek) {
+          var sDek = fromB64(srv.dek);
+          var sKey = await importDek(sDek);
+          var sMeta = { plan: srv.plan || 'full', label: srv.label || '密码访问', mode: 'server' };
+          saveSession(sDek, sMeta, remember);
+          return Object.assign({ dekBytes: sDek, cryptoKey: sKey }, sMeta);
+        }
+        throw new Error(srv.error || '访问密码不正确');
       }
-      throw new Error(srv.error || '访问密码不正确');
     }
 
     if (!cfg.passcodeEnabled || !cfg.passcodeEnvelope) {

@@ -11,8 +11,8 @@ if (!cwd.startsWith("/dev/shm/")) {
 
 // These directories are already 302-redirected to /locked.html in edgeone.json;
 // pruning them in the ephemeral build container prevents /dev/shm ENOSPC when StaticAssetsBuilder copies assets.
+// Note: /wiki/ is now ~15MB (media sharded externally) and actively served behind AES-256-GCM gate, so NEVER prune wiki/.
 const LOCKED_DIRS = [
-  "wiki",
   "shijue",
   "intel",
   "rensheng",

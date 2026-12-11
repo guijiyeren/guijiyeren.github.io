@@ -1,8 +1,5 @@
 {
   "redirects": [
-    { "source": "/wiki", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/wiki/", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/wiki/*", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/daily", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/daily/", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/daily/*", "destination": "/locked.html", "statusCode": 302 },
@@ -152,6 +149,45 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/wiki/data/build-meta.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/wiki/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/wiki/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
         },
         {
           "key": "Pages-Cache-Control",

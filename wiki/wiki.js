@@ -1,12 +1,18 @@
-/* 硅基野人 · 实战知识库解密阅读器（目录树、高保真排版、PPT翻页、音频/MP4/HLS解密播放、全文搜索） */
+/* 硅基野人 · 双知识库端到端加密阅读器（免费公开库 + VIP 收费总仓 1:1、分片多源加速、多维表格画册、PPT/音视频/HLS 本地解密） */
 (function () {
   'use strict';
 
   var Auth = window.GuijiWikiAuth;
   var BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  var HOME_NODE = 'LJ5UwgCwziAVUpkqYKTcTsbXnwg';
+  var FREE_HOME_NODE = 'LJ5UwgCwziAVUpkqYKTcTsbXnwg';
+  var VIP_HOME_NODE = 'XO5rwmM83iJ28VktYo9ctM12nYd';
+  var VIRTUAL_HLS_PREFIX = 'https://enc-hls.local/';
+
   var session = null;
+  var buildId = '';
   var manifest = null;
+  var activeKb = 'vip';
+  var lastNodeByKb = {};
   var nodeMap = {};
   var parentMap = {};
   var searchIndex = null;
@@ -78,7 +84,7 @@
       errEl.textContent = e.message || '密码验证失败';
     } finally {
       btn.disabled = false;
-      btn.textContent = '立即解锁知识库 →';
+      btn.textContent = '立即解锁双知识库 →';
     }
   });
 
@@ -102,32 +108,63 @@
     }
   });
 
-  function openCheckoutHandler() {
-    Auth.openCheckout({
-      base: './',
-      onPaid: function (newSession) {
-        bootReader(newSession);
-      }
-    });
-  }
-  var openPayGateEl = document.getElementById('openPayFromGate');
-  if (openPayGateEl) openPayGateEl.addEventListener('click', openCheckoutHandler);
-  var openPayTopEl = document.getElementById('openPayTopBtn');
-  if (openPayTopEl) openPayTopEl.addEventListener('click', openCheckoutHandler);
-
   document.getElementById('lockBtn').addEventListener('click', function () {
     document.documentElement.classList.remove('wk-has-session');
     Auth.lockSession();
     location.reload();
   });
 
-  // ====== 解密工具 ======
-  async function fetchDecryptedBytes(relPath) {
+  // ====== 多源加密资源拉取与本地解密 ======
+  function resolveMediaUrls(ref) {
+    if (!ref || ref.charAt(0) !== '@') {
+      var url = ref;
+      if (buildId && url.indexOf('data/') === 0 && url.indexOf('?') < 0) {
+        url += '?v=' + encodeURIComponent(buildId);
+      }
+      return [url];
+    }
+    var stripped = ref.slice(1); // "kb-m1/m/xxxx.enc"
+    var slashIdx = stripped.indexOf('/');
+    var shard = stripped.slice(0, slashIdx);
+    var rel = stripped.slice(slashIdx + 1);
+    var host = (location.hostname || '').toLowerCase();
+
+    var ghPagesUrl = 'https://guijiyeren.github.io/' + shard + '/' + rel;
+    var jsdUrl = 'https://cdn.jsdelivr.net/gh/guijiyeren/' + shard + '@main/' + rel;
+
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return ['/_shards/' + shard + '/' + rel, ghPagesUrl, jsdUrl];
+    }
+    if (host === 'guijiyeren.github.io') {
+      return [ghPagesUrl, jsdUrl];
+    }
+    // Custom domain (guijiyeren.com / EdgeOne): EdgeOne proxy first -> jsDelivr -> GitHub Pages
+    return ['/api/wiki/media?f=' + encodeURIComponent(shard + '/' + rel), jsdUrl, ghPagesUrl];
+  }
+
+  async function fetchDecryptedBytes(ref) {
+    var urls = resolveMediaUrls(ref);
     var fetcher = Auth.fetchWithRetry || fetch;
-    var res = await fetcher(relPath, {}, 3, 20000);
-    if (!res.ok) throw new Error('资源加载失败 (' + res.status + ')');
-    var buf = await res.arrayBuffer();
-    return Auth.decryptBytes(session.cryptoKey, buf);
+    var lastErr = null;
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        var res = await fetcher(urls[i], {}, i === 0 ? 2 : 1, 25000);
+        if (!res.ok) {
+          lastErr = new Error('HTTP ' + res.status);
+          continue;
+        }
+        var buf = await res.arrayBuffer();
+        if (!buf || buf.byteLength <= 28) {
+          lastErr = new Error('空密文');
+          continue;
+        }
+        return await Auth.decryptBytes(session.cryptoKey, buf);
+      } catch (e) {
+        lastErr = e;
+        if (e && e.name === 'OperationError') throw e;
+      }
+    }
+    throw lastErr || new Error('加密资源拉取失败');
   }
 
   async function fetchDecryptedJson(relPath) {
@@ -135,13 +172,12 @@
     return JSON.parse(new TextDecoder().decode(plain));
   }
 
-  async function getMediaBlobUrl(relPath, mime) {
-    var cacheKey = relPath;
-    if (blobCache.has(cacheKey)) return blobCache.get(cacheKey);
-    var plain = await fetchDecryptedBytes(relPath);
+  async function getMediaBlobUrl(ref, mime) {
+    if (blobCache.has(ref)) return blobCache.get(ref);
+    var plain = await fetchDecryptedBytes(ref);
     var blob = new Blob([plain], { type: mime || 'application/octet-stream' });
     var url = URL.createObjectURL(blob);
-    blobCache.set(cacheKey, url);
+    blobCache.set(ref, url);
     return url;
   }
 
@@ -154,9 +190,62 @@
     if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
   }
 
+  // ====== 双库辅助 ======
+  function getActiveSpace() {
+    if (manifest && manifest.spaces && manifest.spaces[activeKb]) {
+      return manifest.spaces[activeKb];
+    }
+    return {
+      key: 'vip',
+      name: '实战知识库',
+      count: (manifest && manifest.count) || 0,
+      homeNode: (manifest && manifest.homeNode) || VIP_HOME_NODE,
+      tree: (manifest && manifest.tree) || [],
+      flat: (manifest && manifest.flat) || []
+    };
+  }
+
+  function syncKbSwitcherUI() {
+    document.querySelectorAll('[data-kb]').forEach(function (btn) {
+      var on = btn.getAttribute('data-kb') === activeKb;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var sp = getActiveSpace();
+    document.getElementById('treeCount').textContent =
+      sp.name + ' · 共 ' + sp.count + ' 页 · 已本地解密';
+  }
+
+  function switchKb(kbKey, pushUrl) {
+    if (!manifest || !manifest.spaces || !manifest.spaces[kbKey]) return;
+    activeKb = kbKey;
+    syncKbSwitcherUI();
+    var targetNode = lastNodeByKb[kbKey] || manifest.spaces[kbKey].homeNode;
+    if (!targetNode && manifest.spaces[kbKey].flat && manifest.spaces[kbKey].flat.length) {
+      targetNode = manifest.spaces[kbKey].flat[0].node_token;
+    }
+    loadPage(targetNode, '', pushUrl !== false);
+  }
+
+  document.querySelectorAll('[data-kb]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var kb = btn.getAttribute('data-kb');
+      switchKb(kb, true);
+      closeMobileSidebar();
+    });
+  });
+
   // ====== 启动阅读器 ======
   async function bootReader(unlockedSession) {
     session = unlockedSession;
+    try {
+      var metaRes = await fetch('data/build-meta.json?t=' + Date.now(), { cache: 'no-store' });
+      if (metaRes.ok) {
+        var meta = await metaRes.json();
+        buildId = meta.buildId || '';
+      }
+    } catch (e) {}
+
     try {
       manifest = await fetchDecryptedJson('data/manifest.enc');
     } catch (e) {
@@ -165,7 +254,7 @@
         Auth.lockSession();
         throw new Error('密钥已变更或会话过期，请重新验证');
       }
-      throw new Error('网络波动导致目录加载超时，请再点一次「立即解锁知识库」');
+      throw new Error('网络波动导致目录加载超时，请再点一次「立即解锁双知识库」');
     }
 
     nodeMap = {};
@@ -175,6 +264,21 @@
       if (n.parent_node_token) parentMap[n.node_token] = n.parent_node_token;
     });
 
+    if (manifest.spaces) {
+      var fc = (manifest.spaces.free && manifest.spaces.free.count) || 0;
+      var vc = (manifest.spaces.vip && manifest.spaces.vip.count) || 0;
+      ['kbCntFree', 'kbCntFreeSb'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = fc ? ('(' + fc + ')') : '';
+      });
+      ['kbCntVip', 'kbCntVipSb'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = vc ? ('(' + vc + ')') : '';
+      });
+      var sl = document.getElementById('searchLongLabel');
+      if (sl) sl.textContent = '🔍 搜索双库全部 ' + manifest.count + ' 页笔记、复盘与案例…';
+    }
+
     gateEl.hidden = true;
     document.documentElement.classList.add('wk-has-session');
     appEl.hidden = false;
@@ -182,26 +286,38 @@
     void appEl.offsetWidth;
     appEl.classList.add('wk-entering');
     window.scrollTo(0, 0);
-    document.getElementById('treeCount').textContent = '共 ' + manifest.count + ' 页 · 已本地解密';
 
-    renderTree(manifest.tree || [], '');
     var target = parseRoute();
+    activeKb = target.kb;
+    syncKbSwitcherUI();
     await loadPage(target.node, target.frag, false);
   }
 
   function parseRoute() {
     var sp = new URLSearchParams(location.search);
-    var p = sp.get('p') || (manifest && manifest.homeNode) || HOME_NODE;
-    if (!nodeMap[p] && manifest && manifest.flat && manifest.flat.length) {
-      p = manifest.flat[0].node_token;
+    var reqKb = (sp.get('kb') || '').toLowerCase();
+    var p = sp.get('p') || '';
+    var kb = (reqKb === 'free' || reqKb === 'vip') ? reqKb : ((manifest && manifest.defaultKb) || 'vip');
+
+    if (p && nodeMap[p]) {
+      kb = nodeMap[p].kb || kb;
+    } else if (manifest && manifest.spaces && manifest.spaces[kb]) {
+      p = manifest.spaces[kb].homeNode;
+      if (!nodeMap[p] && manifest.spaces[kb].flat && manifest.spaces[kb].flat.length) {
+        p = manifest.spaces[kb].flat[0].node_token;
+      }
+    } else {
+      p = (manifest && manifest.homeNode) || VIP_HOME_NODE;
     }
     var frag = (location.hash || '').replace(/^#/, '');
-    return { node: p, frag: frag };
+    return { kb: kb, node: p, frag: frag };
   }
 
   window.addEventListener('popstate', function () {
     if (!manifest) return;
     var r = parseRoute();
+    activeKb = r.kb;
+    syncKbSwitcherUI();
     loadPage(r.node, r.frag, false);
   });
 
@@ -249,7 +365,7 @@
             ev.stopPropagation();
             if (expandedSet.has(n.node_token)) expandedSet.delete(n.node_token);
             else expandedSet.add(n.node_token);
-            renderTree(manifest.tree, document.getElementById('treeFilter').value);
+            renderTree(getActiveSpace().tree || [], document.getElementById('treeFilter').value);
           });
           row.appendChild(exp);
         } else {
@@ -289,7 +405,7 @@
   }
 
   document.getElementById('treeFilter').addEventListener('input', function (ev) {
-    renderTree(manifest.tree || [], ev.target.value);
+    renderTree(getActiveSpace().tree || [], ev.target.value);
   });
 
   // 移动端侧栏
@@ -312,12 +428,17 @@
     cleanupMediaPlayers();
     activeNode = ntok;
     activeFrag = frag || '';
+    if (nodeMap[ntok] && nodeMap[ntok].kb && nodeMap[ntok].kb !== activeKb) {
+      activeKb = nodeMap[ntok].kb;
+      syncKbSwitcherUI();
+    }
+    lastNodeByKb[activeKb] = ntok;
     expandAncestors(ntok);
-    renderTree(manifest.tree || [], document.getElementById('treeFilter').value);
+    renderTree(getActiveSpace().tree || [], document.getElementById('treeFilter').value);
 
     if (pushUrl) {
-      var nextUrl = '?p=' + encodeURIComponent(ntok) + (activeFrag ? '#' + encodeURIComponent(activeFrag) : '');
-      history.pushState({ node: ntok, frag: activeFrag }, '', nextUrl);
+      var nextUrl = '?kb=' + encodeURIComponent(activeKb) + '&p=' + encodeURIComponent(ntok) + (activeFrag ? '#' + encodeURIComponent(activeFrag) : '');
+      history.pushState({ kb: activeKb, node: ntok, frag: activeFrag }, '', nextUrl);
     }
 
     var bodyEl = document.getElementById('wkDocBody');
@@ -337,15 +458,23 @@
       if (rbtn) rbtn.addEventListener('click', function () { loadPage(ntok, activeFrag, false); });
       return;
     }
+
     activeMedia = page.media || {};
-    document.title = page.title + ' · 硅基野人知识库';
+    var curSp = getActiveSpace();
+    var spHome = curSp.homeNode || (activeKb === 'free' ? FREE_HOME_NODE : VIP_HOME_NODE);
+    document.title = page.title + ' · ' + (page.kbName || curSp.name) + ' · 硅基野人';
 
     // 面包屑
     var crumbsEl = document.getElementById('wkCrumbs');
-    var crumbParts = ['<a href="?p=' + HOME_NODE + '" class="wk-link-internal" data-node="' + HOME_NODE + '">首页</a>'];
+    var badgeCls = activeKb === 'vip' ? 'wk-kb-badge is-vip' : 'wk-kb-badge is-free';
+    var badgeTxt = activeKb === 'vip' ? '👑 VIP 收费总仓' : '🆓 免费公开库';
+    var crumbParts = [
+      '<span class="' + badgeCls + '">' + badgeTxt + '</span>',
+      '<a href="?kb=' + activeKb + '&p=' + spHome + '" class="wk-link-internal" data-node="' + spHome + '">首页</a>'
+    ];
     (page.ancestors || []).forEach(function (a) {
-      if (a.node_token === HOME_NODE) return;
-      crumbParts.push('<span>/</span><a href="?p=' + a.node_token + '" class="wk-link-internal" data-node="' + a.node_token + '">' + escHtml(a.title) + '</a>');
+      if (a.node_token === spHome) return;
+      crumbParts.push('<span>/</span><a href="?kb=' + activeKb + '&p=' + a.node_token + '" class="wk-link-internal" data-node="' + a.node_token + '">' + escHtml(a.title) + '</a>');
     });
     crumbsEl.innerHTML = crumbParts.join(' ');
 
@@ -353,7 +482,8 @@
     var mins = Math.max(1, Math.round((page.charCount || 300) / 450));
     document.getElementById('wkDocMeta').innerHTML =
       '<span>约 ' + (page.charCount || 0) + ' 字</span>' +
-      '<span>预计阅读 ' + mins + ' 分钟</span>';
+      '<span>预计阅读 ' + mins + ' 分钟</span>' +
+      (manifest.generatedAt ? '<span>最近同步 ' + escHtml(manifest.generatedAt) + '</span>' : '');
 
     bodyEl.innerHTML = page.html.replace(/(<img\b[^>]*?)\ssrc=""/g, '$1 src="' + BLANK_IMG + '" data-loading="1"');
 
@@ -363,7 +493,7 @@
       chBox.hidden = false;
       chBox.innerHTML = '<h3>本栏目下级页面（' + page.children.length + '）</h3><div class="wk-children-grid">' +
         page.children.map(function (c) {
-          return '<a class="wk-child-pill wk-link-internal" href="?p=' + c.node_token + '" data-node="' + c.node_token + '">' + escHtml(c.title) + '</a>';
+          return '<a class="wk-child-pill wk-link-internal" href="?kb=' + activeKb + '&p=' + c.node_token + '" data-node="' + c.node_token + '">' + escHtml(c.title) + '</a>';
         }).join('') + '</div>';
     } else {
       chBox.hidden = true;
@@ -374,25 +504,21 @@
     var pnEl = document.getElementById('wkPrevNext');
     var pnHtml = '';
     if (page.prev) {
-      pnHtml += '<a class="wk-pn-card prev wk-link-internal" href="?p=' + page.prev.node_token + '" data-node="' + page.prev.node_token + '"><small>← 上一篇</small><b>' + escHtml(page.prev.title) + '</b></a>';
+      pnHtml += '<a class="wk-pn-card prev wk-link-internal" href="?kb=' + activeKb + '&p=' + page.prev.node_token + '" data-node="' + page.prev.node_token + '"><small>← 上一篇</small><b>' + escHtml(page.prev.title) + '</b></a>';
     } else {
       pnHtml += '<div></div>';
     }
     if (page.next) {
-      pnHtml += '<a class="wk-pn-card next wk-link-internal" href="?p=' + page.next.node_token + '" data-node="' + page.next.node_token + '"><small>下一篇 →</small><b>' + escHtml(page.next.title) + '</b></a>';
+      pnHtml += '<a class="wk-pn-card next wk-link-internal" href="?kb=' + activeKb + '&p=' + page.next.node_token + '" data-node="' + page.next.node_token + '"><small>下一篇 →</small><b>' + escHtml(page.next.title) + '</b></a>';
     }
     pnEl.innerHTML = pnHtml;
 
-    // 右侧大纲 TOC
     renderToc(page.toc || []);
-
-    // 绑定内链、复制代码、图片懒加载、音视频/PPT组件
     bindInternalLinks(document.getElementById('wkArticle'));
     bindCodeCopy(bodyEl);
     hydrateImages(bodyEl);
     hydrateMediaSlots(bodyEl);
 
-    // 滚动定位
     if (activeFrag) {
       setTimeout(function () {
         var targetEl = document.getElementById(activeFrag);
@@ -455,7 +581,11 @@
         var slot = a.getAttribute('data-media-slot');
         var info = activeMedia[slot];
         if (info && info.encFiles && info.encFiles.length) {
-          triggerDownload(info.encFiles[0], info.name, info.mime, a);
+          if (info.mode === 'byte_parts') {
+            triggerMergedDownload(info.encFiles, info.name, info.mime, a);
+          } else {
+            triggerDownload(info.encFiles[0], info.name, info.mime, a);
+          }
         }
       });
     });
@@ -482,42 +612,60 @@
   }
 
   // ====== 图片懒加载解密与灯箱 ======
-  function hydrateImages(scope) {
-    var imgs = Array.prototype.slice.call(scope.querySelectorAll('img.wk-img[data-slot]'));
-    async function loadImg(img) {
+  function observeLazyImg(img, ref, mime) {
+    async function load() {
       if (img.dataset.loaded) return;
       img.dataset.loaded = '1';
       img.removeAttribute('loading');
-      var slot = img.getAttribute('data-slot');
-      var info = activeMedia[slot];
-      if (!info || !info.enc) {
-        img.removeAttribute('data-loading');
-        return;
-      }
       try {
-        img.src = await getMediaBlobUrl(info.enc, info.mime);
+        img.src = await getMediaBlobUrl(ref, mime);
         img.removeAttribute('data-loading');
       } catch (e) {
         img.removeAttribute('data-loading');
         img.alt = '图片解密失败';
       }
     }
-
-    // 首屏前 4 张立刻加载，其余用大预加载区懒解密
-    imgs.slice(0, 4).forEach(loadImg);
-    var rest = imgs.slice(4);
-    if (rest.length && 'IntersectionObserver' in window) {
-      imgObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          loadImg(en.target);
-          imgObserver.unobserve(en.target);
-        });
-      }, { rootMargin: '1200px 0px' });
-      rest.forEach(function (im) { imgObserver.observe(im); });
+    if ('IntersectionObserver' in window) {
+      if (!imgObserver) {
+        imgObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            var fn = en.target._wkLoad;
+            if (fn) fn();
+            imgObserver.unobserve(en.target);
+          });
+        }, { rootMargin: '1200px 0px' });
+      }
+      img._wkLoad = load;
+      imgObserver.observe(img);
     } else {
-      rest.forEach(loadImg);
+      load();
     }
+  }
+
+  function hydrateImages(scope) {
+    var imgs = Array.prototype.slice.call(scope.querySelectorAll('img.wk-img[data-slot]'));
+    imgs.forEach(function (img, idx) {
+      var slot = img.getAttribute('data-slot');
+      var info = activeMedia[slot];
+      if (!info || !info.enc) {
+        img.removeAttribute('data-loading');
+        return;
+      }
+      if (idx < 4) {
+        img.dataset.loaded = '1';
+        img.removeAttribute('loading');
+        getMediaBlobUrl(info.enc, info.mime).then(function (u) {
+          img.src = u;
+          img.removeAttribute('data-loading');
+        }).catch(function () {
+          img.removeAttribute('data-loading');
+          img.alt = '图片解密失败';
+        });
+      } else {
+        observeLazyImg(img, info.enc, info.mime);
+      }
+    });
 
     scope.querySelectorAll('img.wk-zoomable').forEach(function (im) {
       im.addEventListener('click', function () {
@@ -543,7 +691,7 @@
   document.getElementById('lbClose').addEventListener('click', closeLightbox);
   lbMask.addEventListener('click', function (ev) { if (ev.target === lbMask) closeLightbox(); });
 
-  // ====== 音视频 / PPT / 附件槽位渲染 ======
+  // ====== 音视频 / PPT / 附件 / 多维表格画册槽位渲染 ======
   function hydrateMediaSlots(scope) {
     scope.querySelectorAll('.wk-media-slot[data-slot]').forEach(function (box) {
       var slot = box.getAttribute('data-slot');
@@ -552,6 +700,7 @@
       if (info.type === 'audio') renderAudioSlot(box, info);
       else if (info.type === 'pptx') renderPptxSlot(box, info);
       else if (info.type === 'video') renderVideoSlot(box, info);
+      else if (info.type === 'bitable') renderBitableSlot(box, info);
       else renderFileSlot(box, info);
     });
   }
@@ -567,6 +716,30 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+    } finally {
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = oldTxt; }
+    }
+  }
+
+  async function triggerMergedDownload(encFiles, filename, mime, btnEl) {
+    var oldTxt = btnEl ? btnEl.textContent : '';
+    if (btnEl) { btnEl.disabled = true; }
+    try {
+      var parts = [];
+      for (var i = 0; i < encFiles.length; i++) {
+        if (btnEl) btnEl.textContent = '解密下载中 (' + (i + 1) + '/' + encFiles.length + ')…';
+        var buf = await fetchDecryptedBytes(encFiles[i]);
+        parts.push(buf);
+      }
+      var blob = new Blob(parts, { type: mime || 'application/octet-stream' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'file';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
     } finally {
       if (btnEl) { btnEl.disabled = false; btnEl.textContent = oldTxt; }
     }
@@ -700,7 +873,6 @@
       openPptFullscreen(info.name, slides, cur, showSlide);
     });
 
-    // 懒加载第一张幻灯片
     if ('IntersectionObserver' in window) {
       var ob = new IntersectionObserver(function (ens) {
         if (ens[0].isIntersecting) { showSlide(0); ob.disconnect(); }
@@ -754,24 +926,14 @@
     var videoEl = box.querySelector('video');
 
     if (info.posterEnc) {
-      getMediaBlobUrl(info.posterEnc, 'image/webp').then(function (u) { posterImg.src = u; }).catch(function () {});
+      observeLazyImg(posterImg, info.posterEnc, 'image/webp');
     }
 
     posterBox.addEventListener('click', async function () {
       playBtn.disabled = true;
       playBtn.textContent = '正在解密加载…';
       try {
-        if (info.mode === 'mp4') {
-          var url = await getMediaBlobUrl(info.enc, 'video/mp4');
-          posterBox.hidden = true;
-          videoEl.hidden = false;
-          videoEl.src = url;
-          videoEl.play().catch(function () {});
-        } else if (winHlsAvailable()) {
-          startEncryptedHls(info.playlistEnc, videoEl, posterBox);
-        } else {
-          playBtn.textContent = '当前浏览器不支持加密分片播放';
-        }
+        await playEncryptedVideo(info, videoEl, posterBox);
       } catch (e) {
         playBtn.disabled = false;
         playBtn.textContent = '加载失败，点此重试';
@@ -779,43 +941,64 @@
     });
   }
 
+  async function playEncryptedVideo(info, videoEl, posterBox) {
+    if (info.mode === 'mp4') {
+      var url = await getMediaBlobUrl(info.enc, 'video/mp4');
+      if (posterBox) posterBox.hidden = true;
+      videoEl.hidden = false;
+      videoEl.src = url;
+      videoEl.play().catch(function () {});
+    } else if (winHlsAvailable()) {
+      startEncryptedHls(info.playlistEnc, videoEl, posterBox);
+    } else {
+      throw new Error('当前浏览器不支持分段加密视频');
+    }
+  }
+
   function winHlsAvailable() {
     return typeof window.Hls !== 'undefined' && window.Hls.isSupported();
   }
 
-  function startEncryptedHls(playlistEncPath, videoEl, posterBox) {
-    var BaseLoader = window.Hls.DefaultConfig.loader;
-    function EncryptedLoader(config) {
-      BaseLoader.call(this, config);
+  function startEncryptedHls(playlistEncRef, videoEl, posterBox) {
+    function MultiOriginEncryptedLoader() {
+      this.aborted = false;
     }
-    EncryptedLoader.prototype = Object.create(BaseLoader.prototype);
-    EncryptedLoader.prototype.load = function (context, config, callbacks) {
-      var origOnSuccess = callbacks.onSuccess;
-      var origRespType = context.responseType;
-      var isEnc = context.url && context.url.indexOf('.enc') >= 0;
-      if (isEnc) context.responseType = 'arraybuffer';
-      callbacks.onSuccess = function (response, stats, ctx, networkDetails) {
-        if (isEnc && response && response.data instanceof ArrayBuffer) {
-          Auth.decryptBytes(session.cryptoKey, response.data).then(function (plain) {
-            ctx.responseType = origRespType;
-            response.data = (origRespType === 'arraybuffer') ? plain : new TextDecoder().decode(plain);
-            origOnSuccess(response, stats, ctx, networkDetails);
-          }).catch(function (err) {
-            callbacks.onError({ code: 500, text: err.message }, ctx, networkDetails);
-          });
-          return;
-        }
-        origOnSuccess(response, stats, ctx, networkDetails);
-      };
-      BaseLoader.prototype.load.call(this, context, config, callbacks);
+    MultiOriginEncryptedLoader.prototype.destroy = function () { this.aborted = true; };
+    MultiOriginEncryptedLoader.prototype.abort = function () { this.aborted = true; };
+    MultiOriginEncryptedLoader.prototype.load = function (context, config, callbacks) {
+      var self = this;
+      var t0 = performance.now();
+      var rawUrl = context.url || '';
+      var ref = rawUrl.indexOf(VIRTUAL_HLS_PREFIX) === 0 ? rawUrl.slice(VIRTUAL_HLS_PREFIX.length) : rawUrl;
+      var wantText = context.responseType !== 'arraybuffer';
+      fetchDecryptedBytes(ref).then(function (plainBuf) {
+        if (self.aborted) return;
+        var now = performance.now();
+        var data = wantText ? new TextDecoder().decode(plainBuf) : plainBuf;
+        var stats = {
+          aborted: false,
+          loaded: plainBuf.byteLength,
+          total: plainBuf.byteLength,
+          trequest: t0,
+          tfirst: now,
+          tload: now,
+          loading: { start: t0, first: now, end: now },
+          parsing: { start: now, end: now },
+          buffering: { start: 0, first: 0, end: 0 }
+        };
+        callbacks.onSuccess({ url: rawUrl, data: data }, stats, context, null);
+      }).catch(function (err) {
+        if (self.aborted) return;
+        callbacks.onError({ code: 500, text: (err && err.message) || '解密失败' }, context, null);
+      });
     };
 
-    var hls = new window.Hls({ loader: EncryptedLoader });
+    var hls = new window.Hls({ loader: MultiOriginEncryptedLoader });
     activeHlsInstances.push(hls);
-    hls.loadSource(playlistEncPath);
+    hls.loadSource(VIRTUAL_HLS_PREFIX + playlistEncRef);
     hls.attachMedia(videoEl);
     hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
-      posterBox.hidden = true;
+      if (posterBox) posterBox.hidden = true;
       videoEl.hidden = false;
       videoEl.play().catch(function () {});
     });
@@ -829,6 +1012,17 @@
         '<div class="wk-m-actions"></div>' +
       '</div>';
     var act = box.querySelector('.wk-m-actions');
+    if (info.mode === 'byte_parts' && files.length > 1) {
+      var mb = document.createElement('button');
+      mb.type = 'button';
+      mb.className = 'wk-m-btn primary';
+      mb.textContent = '解密下载完整文件';
+      mb.addEventListener('click', function () {
+        triggerMergedDownload(files, info.name, info.mime, mb);
+      });
+      act.appendChild(mb);
+      return;
+    }
     files.forEach(function (f, idx) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -842,7 +1036,155 @@
     });
   }
 
-  // ====== 全文搜索 ======
+  // ====== 1:1 飞书多维表格内嵌画册 ======
+  function renderBitableSlot(box, info) {
+    var cards = info.cards || [];
+    box.innerHTML =
+      '<div class="wk-bt-head">' +
+        '<div class="wk-bt-title">🗂️ <span>' + escHtml(info.title || '数据画册') + '</span> <span class="wk-m-meta">共 ' + cards.length + ' 条</span></div>' +
+        '<input type="search" class="wk-bt-filter" placeholder="筛选画册关键词…">' +
+      '</div>' +
+      '<div class="wk-bt-grid"></div>';
+
+    var grid = box.querySelector('.wk-bt-grid');
+    var filterInp = box.querySelector('.wk-bt-filter');
+
+    function drawCards(q) {
+      var kw = (q || '').trim().toLowerCase();
+      grid.innerHTML = '';
+      cards.forEach(function (c) {
+        if (kw) {
+          var hay = (c.title + ' ' + (c.tags || []).join(' ') + ' ' + (c.meta || []).map(function (m) { return m.v; }).join(' ')).toLowerCase();
+          if (hay.indexOf(kw) < 0) return;
+        }
+        var el = document.createElement('div');
+        el.className = 'wk-bt-card';
+
+        if (c.cover && c.cover.enc) {
+          var cov = document.createElement('div');
+          cov.className = 'wk-bt-cover';
+          var im = document.createElement('img');
+          im.src = BLANK_IMG;
+          im.alt = c.title || '封面';
+          im.setAttribute('data-loading', '1');
+          observeLazyImg(im, c.cover.enc, c.cover.mime);
+          cov.addEventListener('click', function () {
+            if (im.src && im.src !== BLANK_IMG) openLightbox(im.src, c.title);
+          });
+          cov.appendChild(im);
+          el.appendChild(cov);
+        }
+
+        var body = document.createElement('div');
+        body.className = 'wk-bt-body';
+        var titleDiv = document.createElement('div');
+        titleDiv.className = 'wk-bt-card-title';
+        titleDiv.textContent = (c.order ? ('#' + c.order + ' ') : '') + (c.title || '未命名');
+        body.appendChild(titleDiv);
+
+        if ((c.tags && c.tags.length) || c.date) {
+          var tagsDiv = document.createElement('div');
+          tagsDiv.className = 'wk-bt-tags';
+          (c.tags || []).forEach(function (tg) {
+            var sp = document.createElement('span');
+            sp.className = 'wk-bt-tag';
+            sp.textContent = tg;
+            tagsDiv.appendChild(sp);
+          });
+          if (c.date) {
+            var dp = document.createElement('span');
+            dp.className = 'wk-m-meta';
+            dp.textContent = c.date;
+            tagsDiv.appendChild(dp);
+          }
+          body.appendChild(tagsDiv);
+        }
+
+        (c.meta || []).forEach(function (m) {
+          var md = document.createElement('div');
+          md.className = 'wk-bt-meta';
+          md.innerHTML = '<b>' + escHtml(m.k) + '：</b>' + escHtml(m.v);
+          body.appendChild(md);
+        });
+
+        if (c.gallery && c.gallery.length) {
+          var thWrap = document.createElement('div');
+          thWrap.className = 'wk-bt-thumbs';
+          c.gallery.forEach(function (g) {
+            var gim = document.createElement('img');
+            gim.src = BLANK_IMG;
+            gim.alt = g.name || '图集';
+            observeLazyImg(gim, g.enc, g.mime);
+            gim.addEventListener('click', function () {
+              if (gim.src && gim.src !== BLANK_IMG) openLightbox(gim.src, g.name || c.title);
+            });
+            thWrap.appendChild(gim);
+          });
+          body.appendChild(thWrap);
+        }
+
+        if (c.videos && c.videos.length) {
+          var vWrap = document.createElement('div');
+          vWrap.className = 'wk-bt-videos';
+          c.videos.forEach(function (vd) {
+            var vi = document.createElement('div');
+            vi.className = 'wk-bt-vitem';
+            vi.innerHTML =
+              '<div class="wk-bt-vrow">' +
+                '<span class="wk-bt-vname" title="' + escHtml(vd.name) + '">🎬 ' + escHtml(vd.name) + '</span>' +
+                '<button type="button" class="wk-m-btn primary" data-vplay>▶ 播放</button>' +
+              '</div>' +
+              '<video controls playsinline hidden></video>';
+            var pbtn = vi.querySelector('[data-vplay]');
+            var vel = vi.querySelector('video');
+            pbtn.addEventListener('click', async function () {
+              if (!vel.hidden) {
+                vel.pause();
+                vel.hidden = true;
+                pbtn.textContent = '▶ 播放';
+                return;
+              }
+              pbtn.disabled = true;
+              pbtn.textContent = '解密中…';
+              try {
+                await playEncryptedVideo(vd, vel, null);
+                pbtn.disabled = false;
+                pbtn.textContent = '收起';
+              } catch (e) {
+                pbtn.disabled = false;
+                pbtn.textContent = '重试';
+              }
+            });
+            vWrap.appendChild(vi);
+          });
+          body.appendChild(vWrap);
+        }
+
+        if (c.links && c.links.length) {
+          var lWrap = document.createElement('div');
+          lWrap.className = 'wk-bt-links';
+          c.links.forEach(function (lk) {
+            var a = document.createElement('a');
+            a.className = 'wk-bt-link';
+            a.href = lk.url;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = lk.label;
+            lWrap.appendChild(a);
+          });
+          body.appendChild(lWrap);
+        }
+
+        el.appendChild(body);
+        grid.appendChild(el);
+      });
+    }
+
+    drawCards('');
+    filterInp.addEventListener('input', function () { drawCards(filterInp.value); });
+  }
+
+  // ====== 全文搜索（跨免费库 + VIP 双库） ======
   var searchModal = document.getElementById('searchModal');
   var searchInput = document.getElementById('searchModalInput');
   var searchResults = document.getElementById('searchResults');
@@ -853,9 +1195,9 @@
     searchModal.setAttribute('aria-hidden', 'false');
     searchInput.focus();
     if (!searchIndex && session) {
-      searchStatus.textContent = '首次打开正在加载全库索引…';
+      searchStatus.textContent = '首次打开正在解密加载双库全文索引…';
       searchIndex = await fetchDecryptedJson('data/search.enc');
-      searchStatus.textContent = '全库 93 篇索引就绪，输入关键词秒搜';
+      searchStatus.textContent = '双库共 ' + searchIndex.length + ' 页索引就绪，输入关键词秒搜';
     }
   }
   function closeSearchModal() {
@@ -890,12 +1232,15 @@
       hits.push({ doc: doc, score: score, pos: Math.max(0, tx.indexOf(terms[0])) });
     });
     hits.sort(function (a, b) { return b.score - a.score; });
-    searchStatus.textContent = '找到 ' + hits.length + ' 篇相关页面';
-    searchResults.innerHTML = hits.slice(0, 30).map(function (h) {
+    searchStatus.textContent = '在双库中找到 ' + hits.length + ' 篇相关页面';
+    searchResults.innerHTML = hits.slice(0, 40).map(function (h) {
       var start = Math.max(0, h.pos - 30);
       var snip = h.doc.text.slice(start, start + 110);
-      return '<a class="wk-sr-item" href="?p=' + h.doc.t + '" data-node="' + h.doc.t + '">' +
-        '<div class="wk-sr-title">' + highlightText(h.doc.title, terms) + '</div>' +
+      var kbTag = h.doc.kb === 'free'
+        ? '<span class="wk-sr-kb-tag is-free">免费库</span>'
+        : '<span class="wk-sr-kb-tag is-vip">VIP</span>';
+      return '<a class="wk-sr-item" href="?kb=' + (h.doc.kb || 'vip') + '&p=' + h.doc.t + '" data-node="' + h.doc.t + '">' +
+        '<div class="wk-sr-title">' + kbTag + highlightText(h.doc.title, terms) + '</div>' +
         '<div class="wk-sr-path">' + escHtml(h.doc.path) + '</div>' +
         '<div class="wk-sr-snip">' + highlightText(snip, terms) + '…</div>' +
       '</a>';

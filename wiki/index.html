@@ -9,17 +9,15 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
 }
 </script>
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>实战知识库 · 硅基野人</title>
+<title>硅基野人 · 双知识库加密总仓</title>
 <link rel="icon" href="../assets/logo.png">
-<link rel="stylesheet" href="wiki.css?v=5">
-<script src="../assets/site-guard.js?v=3"></script>
+<link rel="stylesheet" href="wiki.css?v=10">
+<script src="../assets/site-guard.js?v=4"></script>
 <script>
 (function(){
   try {
-    ['guiji_wiki_session_v1', 'guiji_wiki_session_v2'].forEach(function (k) {
-      localStorage.removeItem(k);
-      sessionStorage.removeItem(k);
-    });
+    localStorage.removeItem('guiji_wiki_session_v1');
+    sessionStorage.removeItem('guiji_wiki_session_v1');
     var saved = localStorage.getItem('guiji_theme');
     var h = new Date().getHours();
     document.documentElement.setAttribute('data-theme', saved || ((h >= 7 && h < 19) ? 'day' : 'night'));
@@ -32,7 +30,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
 <!-- 未解锁门禁锁屏（默认唯一展示界面，零正文泄露） -->
 <main class="wk-gate" id="wkGate">
   <div class="wk-gate-top">
-    <a class="wk-back-home" href="../">← 返回 guijiyeren.com</a>
+    <a class="wk-back-home" href="../">← 返回官网首页</a>
     <button type="button" class="wk-icon-btn" id="gateThemeBtn" title="切换白天/夜晚">◐ 主题</button>
   </div>
 
@@ -40,18 +38,18 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
     <div class="wk-gate-brand">
       <img src="../assets/opt/logo-160.webp" alt="硅基野人" width="56" height="56">
       <div>
-        <span class="wk-lock-pill">🔒 受保护访问 · 全库已加密</span>
-        <h1 id="gateTitle">硅基野人 · 实战知识库</h1>
+        <span class="wk-lock-pill">🔒 AES-256 端到端加密 · 双库 1:1 灾备</span>
+        <h1 id="gateTitle">硅基野人 · 双知识库总仓</h1>
       </div>
     </div>
-    <p class="wk-gate-sub">已从第三方平台全量独立迁移至自有网站：含全部实战笔记、一线复盘、PPT 讲义、语音与视频教程。</p>
+    <p class="wk-gate-sub">已 1:1 全量同步「免费公开库」与「VIP 收费总仓」全部页面、实操视频、PPT 讲义、语音、案例画册与附件；全程本地解密，未验证前零明文泄露。</p>
 
-    <div class="wk-gate-tabs" role="tablist" hidden>
-      <button type="button" data-gate-tab="passcode" role="tab" aria-selected="false">密码进入</button>
-      <button type="button" class="is-on" data-gate-tab="license" role="tab" aria-selected="true">授权码进入</button>
+    <div class="wk-gate-tabs" role="tablist">
+      <button type="button" class="is-on" data-gate-tab="passcode" role="tab" aria-selected="true">密码进入</button>
+      <button type="button" data-gate-tab="license" role="tab" aria-selected="false">授权码进入</button>
     </div>
 
-    <form class="wk-gate-panel" id="passcodeForm" data-gate-panel="passcode" hidden novalidate>
+    <form class="wk-gate-panel is-on" id="passcodeForm" data-gate-panel="passcode" novalidate>
       <label class="wk-field">
         <span>访问密码</span>
         <div class="wk-pw-wrap">
@@ -63,11 +61,11 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
         <input type="checkbox" id="rememberPass" checked>
         <span>7 天内本机免重复输入</span>
       </label>
-      <button type="submit" class="wk-btn-primary" id="passcodeSubmit">立即解锁知识库 →</button>
+      <button type="submit" class="wk-btn-primary" id="passcodeSubmit">立即解锁双知识库 →</button>
       <p class="wk-gate-err" id="passcodeErr" role="alert"></p>
     </form>
 
-    <div class="wk-gate-panel is-on" data-gate-panel="license">
+    <div class="wk-gate-panel" data-gate-panel="license">
       <form id="licenseForm" novalidate>
         <label class="wk-field">
           <span>商业授权码</span>
@@ -83,34 +81,37 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
       <div class="wk-gate-commerce">
         <div class="wk-gc-head">
           <b>还没有授权码？</b>
-          <span>自助扫码秒开通道正在接入中，当前可先去官网留言联系获取。</span>
+          <span>可直接回官网联系获取专属访问权限。</span>
         </div>
         <div class="wk-gc-actions">
-          <a class="wk-btn-ghost" href="../#message">去官网留言获取授权 →</a>
+          <a class="wk-btn-ghost" href="../">回官网首页 →</a>
         </div>
       </div>
     </div>
 
     <div class="wk-gate-foot">
-      <span>遇到问题？</span>
-      <a href="../#message">去官网给我留言 →</a>
+      <span>双站点同步保障</span>
+      <span>guijiyeren.com · guijiyeren.github.io</span>
     </div>
   </section>
 </main>
 
-<!-- 解锁后三栏知识库阅读器 -->
+<!-- 解锁后三栏双库知识库阅读器 -->
 <div class="wk-app" id="wkApp" hidden>
   <header class="wk-topbar">
     <div class="wk-tb-left">
       <button type="button" class="wk-icon-btn wk-mobile-only" id="sidebarToggle" aria-label="展开目录">☰ 目录</button>
       <a class="wk-tb-brand" href="?">
         <img src="../assets/opt/logo-160.webp" alt="" width="28" height="28">
-        <span class="wk-hide-sm">硅基野人知识库</span>
+        <span class="wk-hide-sm">硅基野人双库</span>
       </a>
-      <a class="wk-tb-home wk-hide-sm" href="../">官网首页</a>
+      <div class="wk-kb-switch" id="kbSwitcher" role="tablist" aria-label="切换知识库">
+        <button type="button" class="wk-kb-btn is-vip is-on" data-kb="vip" role="tab" aria-selected="true">👑 VIP总仓 <em id="kbCntVip"></em></button>
+        <button type="button" class="wk-kb-btn is-free" data-kb="free" role="tab" aria-selected="false">🆓 免费库 <em id="kbCntFree"></em></button>
+      </div>
     </div>
     <button type="button" class="wk-search-trigger" id="searchOpenBtn">
-      <span class="wk-search-long">🔍 搜索 93 篇实战笔记与复盘…</span>
+      <span class="wk-search-long" id="searchLongLabel">🔍 搜索全部双库笔记、复盘与案例…</span>
       <span class="wk-search-short">🔍 搜索</span>
       <kbd class="wk-hide-sm">Ctrl K</kbd>
     </button>
@@ -126,8 +127,12 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
     <div class="wk-sidebar-mask" id="sidebarMask"></div>
     <aside class="wk-sidebar" id="wkSidebar" aria-label="知识库目录">
       <div class="wk-sb-head">
-        <input type="search" id="treeFilter" placeholder="筛选页面标题…" aria-label="筛选目录">
-        <div class="wk-sb-meta" id="treeCount">共 93 页</div>
+        <div class="wk-kb-switch wk-kb-switch-sb" id="kbSwitcherSb">
+          <button type="button" class="wk-kb-btn is-vip is-on" data-kb="vip">👑 VIP总仓 <em id="kbCntVipSb"></em></button>
+          <button type="button" class="wk-kb-btn is-free" data-kb="free">🆓 免费库 <em id="kbCntFreeSb"></em></button>
+        </div>
+        <input type="search" id="treeFilter" placeholder="筛选当前库页面标题…" aria-label="筛选目录">
+        <div class="wk-sb-meta" id="treeCount">加载目录…</div>
       </div>
       <nav class="wk-tree" id="wkTree"></nav>
     </aside>
@@ -159,7 +164,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
   <div class="wk-search-box" role="dialog" aria-label="全库搜索">
     <div class="wk-search-bar">
       <span>🔍</span>
-      <input type="search" id="searchModalInput" placeholder="输入关键词搜索全库标题与正文…" autocomplete="off">
+      <input type="search" id="searchModalInput" placeholder="输入关键词搜索免费库 + VIP 全部标题、正文与案例…" autocomplete="off">
       <button type="button" class="wk-icon-btn" id="searchCloseBtn">ESC</button>
     </div>
     <div class="wk-search-status" id="searchStatus">输入关键词开始搜索</div>
@@ -205,7 +210,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
 </div>
 
 <script src="vendor/hls.min.js?v=2"></script>
-<script src="auth-pay.js?v=6"></script>
-<script src="wiki.js?v=6"></script>
+<script src="auth-pay.js?v=10"></script>
+<script src="wiki.js?v=10"></script>
 </body>
 </html>
