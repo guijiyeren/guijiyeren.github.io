@@ -209,6 +209,19 @@
       ]
     },
     {
+      "source": "/api/wiki/media",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, immutable"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "s-maxage=2592000"
+        }
+      ]
+    },
+    {
       "source": "/locked.html",
       "headers": [
         {

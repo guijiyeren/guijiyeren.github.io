@@ -138,8 +138,8 @@
     if (host === 'guijiyeren.github.io') {
       return [ghPagesUrl, jsdUrl];
     }
-    // Custom domain (guijiyeren.com / EdgeOne): EdgeOne proxy first -> jsDelivr -> GitHub Pages
-    return ['/api/wiki/media?f=' + encodeURIComponent(shard + '/' + rel), jsdUrl, ghPagesUrl];
+    // Custom domain (guijiyeren.com): direct CDN (China-friendly, handles 18MB videos cleanly) -> GH Pages -> EdgeOne proxy fallback
+    return [jsdUrl, ghPagesUrl, '/api/wiki/media?f=' + encodeURIComponent(shard + '/' + rel)];
   }
 
   async function fetchDecryptedBytes(ref) {
@@ -148,7 +148,7 @@
     var lastErr = null;
     for (var i = 0; i < urls.length; i++) {
       try {
-        var res = await fetcher(urls[i], {}, i === 0 ? 2 : 1, 25000);
+        var res = await fetcher(urls[i], {}, i === 0 ? 2 : 1, 60000);
         if (!res.ok) {
           lastErr = new Error('HTTP ' + res.status);
           continue;
@@ -291,6 +291,15 @@
     activeKb = target.kb;
     syncKbSwitcherUI();
     await loadPage(target.node, target.frag, false);
+    // 后台静默预热双库搜索索引，让 Ctrl+K 做到秒搜
+    setTimeout(function () {
+      if (session && !searchIndex && !searchLoading) {
+        searchLoading = fetchDecryptedJson('data/search.enc').then(function (d) {
+          searchIndex = d;
+          return d;
+        }).catch(function () { searchLoading = null; });
+      }
+    }, 2000);
   }
 
   function parseRoute() {
@@ -1189,31 +1198,14 @@
   var searchInput = document.getElementById('searchModalInput');
   var searchResults = document.getElementById('searchResults');
   var searchStatus = document.getElementById('searchStatus');
+  var searchLoading = null;
 
-  async function openSearchModal() {
-    searchModal.hidden = false;
-    searchModal.setAttribute('aria-hidden', 'false');
-    searchInput.focus();
-    if (!searchIndex && session) {
-      searchStatus.textContent = '首次打开正在解密加载双库全文索引…';
-      searchIndex = await fetchDecryptedJson('data/search.enc');
-      searchStatus.textContent = '双库共 ' + searchIndex.length + ' 页索引就绪，输入关键词秒搜';
-    }
-  }
-  function closeSearchModal() {
-    searchModal.hidden = true;
-    searchModal.setAttribute('aria-hidden', 'true');
-  }
-  document.getElementById('searchOpenBtn').addEventListener('click', openSearchModal);
-  document.getElementById('searchCloseBtn').addEventListener('click', closeSearchModal);
-  searchModal.addEventListener('click', function (ev) { if (ev.target === searchModal) closeSearchModal(); });
-
-  searchInput.addEventListener('input', function () {
+  function runSearch() {
     if (!searchIndex) return;
     var q = searchInput.value.trim();
     if (!q) {
       searchResults.innerHTML = '';
-      searchStatus.textContent = '输入关键词开始搜索';
+      searchStatus.textContent = '双库共 ' + searchIndex.length + ' 页索引就绪，输入关键词秒搜';
       return;
     }
     var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -1252,7 +1244,39 @@
         loadPage(a.getAttribute('data-node'), '', true);
       });
     });
-  });
+  }
+
+  async function openSearchModal() {
+    searchModal.hidden = false;
+    searchModal.setAttribute('aria-hidden', 'false');
+    searchInput.focus();
+    if (!searchIndex && session) {
+      searchStatus.textContent = '正在解密加载双库全文索引…';
+      try {
+        if (!searchLoading) {
+          searchLoading = fetchDecryptedJson('data/search.enc').then(function (d) {
+            searchIndex = d;
+            return d;
+          });
+        }
+        await searchLoading;
+        runSearch();
+      } catch (e) {
+        searchLoading = null;
+        searchStatus.textContent = '索引加载遇到波动，请关闭重试';
+      }
+    } else if (searchIndex) {
+      runSearch();
+    }
+  }
+  function closeSearchModal() {
+    searchModal.hidden = true;
+    searchModal.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('searchOpenBtn').addEventListener('click', openSearchModal);
+  document.getElementById('searchCloseBtn').addEventListener('click', closeSearchModal);
+  searchModal.addEventListener('click', function (ev) { if (ev.target === searchModal) closeSearchModal(); });
+  searchInput.addEventListener('input', runSearch);
 
   function highlightText(str, terms) {
     var safe = escHtml(str);

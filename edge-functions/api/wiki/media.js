@@ -15,8 +15,8 @@ export async function onRequestGet(context) {
   const rel = m[2];
 
   const upstreams = [
-    `https://cdn.jsdelivr.net/gh/guijiyeren/${shard}@main/${rel}`,
     `https://guijiyeren.github.io/${shard}/${rel}`,
+    `https://cdn.jsdelivr.net/gh/guijiyeren/${shard}@main/${rel}`,
     `https://raw.githubusercontent.com/guijiyeren/${shard}/main/${rel}`
   ];
 
