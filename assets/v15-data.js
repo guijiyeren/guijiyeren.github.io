@@ -1,6 +1,6 @@
 /* ==========================================================================
-   SILICON SAVAGE (硅基野人) · V15 统一飞书 21 组海报案例库（Apple 高定版）
-   - 全站 21 组（7×3 满排）统一暗黑海报封面，涵盖 5 大核心赛道
+   SILICON SAVAGE (硅基野人) · V15 统一飞书 20 组海报案例库（Apple 高定版）
+   - 全站 20 组统一暗黑海报封面，涵盖 5 大核心赛道
    - 零自测残留、零个人非商用片，支持画册 / 看板 / 清单三视图与悬停即播
    ========================================================================== */
 
@@ -419,29 +419,7 @@ window.SS_V15_DATA = {
       ]
     },
     {
-      id: "lantern-home", no: "19", track: "ecom", trackName: "电商服装与产品视觉",
-      client: "新中式流光红灯笼", title: "锁款六角鎏金宫灯 28 秒真 4K 创意带货大片",
-      deliverShort: "全程锁死同一宫灯 · 免打孔吸盘实贴 · 28 秒真 4K 爆品片",
-      cover: "./assets/feishu-covers/fc-20-lantern.jpg",
-      hoverVideo: "./assets/loops/loop-lantern.mp4?v=20261213",
-      summary: "面向节庆家居与日用百货爆品带货打造的真 4K 创意大片：全程零误差锁定同一盏六角鎏金梅花宫灯，串联雪夜轻触点亮、360° 悬浮流光、透明吸盘免打孔实贴、整排阳台 FPV 推进与一家三代团圆收尾。",
-      videos: [
-        { label: "新中式流光红灯笼 · 28 秒真 4K 创意带货大片", src: "./assets/reels/reel-lantern.mp4?v=20261213", poster: "./assets/cases/ltn-01.webp" }
-      ],
-      deliverables: [
-        "28 秒真 4K 竖屏爆品带货大片（含无字纯画面母版与微信直发版）",
-        "全程锁死六角鎏金梅花宫灯造型与免打孔透明吸盘核心卖点",
-        "沉稳男声口播 ＋ 定制新中式喜庆纯音乐 ＋ 9:16 高点击封面"
-      ],
-      stills: [
-        { src: "./assets/cases/ltn-01.webp", cap: "六角鎏金梅花丝绸宫灯主视觉" },
-        { src: "./assets/cases/ltn-02.webp", cap: "透明无痕吸盘免打孔实贴特写" },
-        { src: "./assets/cases/ltn-03.webp", cap: "整排阳台灯笼暮色氛围推进" },
-        { src: "./assets/cases/ltn-04.webp", cap: "一家三代暖光举杯团圆收尾" }
-      ]
-    },
-    {
-      id: "dairy-tvc-demo", no: "20", track: "ecom", trackName: "电商服装与产品视觉",
+      id: "dairy-tvc-demo", no: "19", track: "ecom", trackName: "电商服装与产品视觉",
       client: "乳品快消 · CG 广告技术样片", title: "4K60 流体 CG 广告 ＋ 千万级草原 TVC 分镜静帧与动效",
       deliverShort: "4K60 流体特效 · 线稿直出 4K 商业静帧 · 2000fps 奶浪动效",
       cover: "./assets/feishu-covers/fc-21-dairy.jpg",
@@ -466,7 +444,7 @@ window.SS_V15_DATA = {
       ]
     },
     {
-      id: "seven-cities-4k", no: "21", track: "venue", trackName: "实体门店与体育文旅",
+      id: "seven-cities-4k", no: "20", track: "venue", trackName: "实体门店与体育文旅",
       client: "七城 4K 圆弧文旅视觉大片", title: "杭州 / 长沙 / 北京 / 三亚等 7 座城市真 4K 地标大片",
       deliverShort: "7 座城市齐发 · 真 4K 原曲卡点弧光转场 · 适配文旅政务宣传",
       cover: "./assets/feishu-covers/fc-22-cities.jpg",
