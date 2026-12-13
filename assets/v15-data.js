@@ -1,7 +1,7 @@
 /* ==========================================================================
-   SILICON SAVAGE (硅基野人) · V15 统一飞书 15 海报案例库（Apple / Xiaomi 高定版）
-   - 12 张直接沿用飞书《10｜行业商业案例》原版暗黑海报封面 + 3 张完全同语法补齐
-   - 5 大赛道 × 3 组 = 15 组真实商业交付，零自测残留
+   SILICON SAVAGE (硅基野人) · V15 统一飞书 21 组海报案例库（Apple 高定版）
+   - 全站 21 组（7×3 满排）统一暗黑海报封面，涵盖 5 大核心赛道
+   - 零自测残留、零个人非商用片，支持画册 / 看板 / 清单三视图与悬停即播
    ========================================================================== */
 
 window.SS_V15_DATA = {
@@ -126,24 +126,26 @@ window.SS_V15_DATA = {
     },
     {
       id: "brand-drama", no: "06", track: "drama", trackName: "4K 短剧与影视大片",
-      client: "硅基野人 · 品牌 AI 短剧", title: "品牌 AI 短剧与漫剧全案（古风＋4K 科幻＋红果带货）",
-      deliverShort: "高燃古风漫剧 · 4K 锁脸科幻短剧 · 红果带货反转短剧",
-      cover: "./assets/feishu-covers/fc-04-drama-v2.jpg",
+      client: "硅基野人 · 品牌 AI 短剧", title: "品牌 AI 短剧与漫剧全案（古风＋春节亲情＋红果带货）",
+      deliverShort: "高燃古风漫剧 · 春节亲情红袜双短剧 · 红果带货反转",
+      cover: "./assets/feishu-covers/fc-04-drama-v3.jpg",
       hoverVideo: "./assets/loops/loop-brand-drama-v8.mp4",
-      summary: "覆盖古风高燃 AI 漫剧《正在打包皇上上门招驸马》V4、4K 跨镜锁脸科幻反转短剧及红果风《复古圣诞袜》强钩子带货短剧，免去演员剧组成本，3–7 工作日交初稿。",
+      summary: "覆盖古风高燃 AI 漫剧《正在打包皇上上门招驸马》V4、春节红袜子亲情反转带货双短剧（《妈妈的本命年》《嘴硬的老爸》）及红果风《复古圣诞袜》强钩子带货短剧，免去演员剧组成本，3–7 工作日交初稿。",
       videos: [
         { label: "古风漫剧《招驸马》＋ 品牌短剧精华", src: "./assets/reels/reel-brand-drama-v8.mp4", poster: "./assets/cases/cover-brand-drama-v8.webp" },
-        { label: "4K 锁脸科幻反转短剧（跨镜同脸同框）", src: "./assets/reels/reel-brand-scifi-4k.mp4?v=20261210", poster: "./assets/cases/bd-scifi-4k.webp" },
+        { label: "《妈妈的本命年》春节亲情反转带货短剧", src: "./assets/reels/reel-brand-mom-socks.mp4?v=20261213", poster: "./assets/cases/bd-mom-socks.webp" },
+        { label: "《嘴硬的老爸》春节亲情反转带货短剧", src: "./assets/reels/reel-brand-dad-socks.mp4?v=20261213", poster: "./assets/cases/bd-dad-socks.webp" },
         { label: "复古圣诞袜 · 红果强反转带货短剧", src: "./assets/reels/reel-brand-socks.mp4?v=20261210", poster: "./assets/cases/bd-socks.webp" }
       ],
       deliverables: [
         "古风高燃 AI 漫剧《皇上上门招驸马》V4 整片",
-        "4K 跨镜头锁脸科幻反转短剧（同脸同框零漂移）",
+        "春节红袜子亲情反转带货双短剧（《妈妈的本命年》《嘴硬的老爸》）",
         "红果强钩子带货微短剧《复古圣诞袜》与多行业品牌短剧定制",
         "固定角色定妆表 ＋ 抖音视频号高点击封面"
       ],
       stills: [
-        { src: "./assets/cases/bd-scifi-4k.webp", cap: "4K 锁脸科幻反转短剧 · 同脸同框零漂移" },
+        { src: "./assets/cases/bd-mom-socks.webp", cap: "春节亲情带货短剧 · 《妈妈的本命年》" },
+        { src: "./assets/cases/bd-dad-socks.webp", cap: "春节亲情带货短剧 · 《嘴硬的老爸》" },
         { src: "./assets/cases/bd-socks.webp", cap: "复古圣诞袜 · 红果高转化反转带货短剧" },
         { src: "./assets/cases/bd-zfm-hall.webp", cap: "金銮殿大场景" },
         { src: "./assets/cases/bd-zfm-throne.webp", cap: "古风高燃特写光影" },
@@ -153,17 +155,27 @@ window.SS_V15_DATA = {
     },
     {
       id: "wuye-outfit", no: "07", track: "ecom", trackName: "电商服装与产品视觉",
-      client: "雾野柚柚 · 服装电商实盘", title: "AI 同脸六大实景穿搭（72+ 条）与口播带货",
-      deliverShort: "一图换装 6 大实景 · 已量产 72+ 条 · AI 模特口播",
+      client: "雾野柚柚 · 服装电商实盘", title: "AI 同脸实景穿搭（72+ 条）与国风高定美学大片",
+      deliverShort: "一图换装 6 大实景 · 中式巨物/鹊桥仙 4K · 15 套高定写真",
       cover: "./assets/feishu-covers/fc-06-wuye.jpg",
       hoverVideo: "./assets/loops/wuye-outfit-v5.mp4",
-      summary: "锁定同一真人级虚拟模特人脸，仅凭单品实拍原衣图批量生成雪地/夜景/书店/木门六大实景穿搭视频与 AI 模特街头口播带货全闭环。",
+      summary: "锁定同一真人级虚拟模特人脸，凭单品实拍原衣图稳定量产 72+ 条六大实景穿搭与街头口播带货，并进一步拓展至真 4K《中式意境巨物美学》、35 秒真 4K 古风诗词大片《鹊桥仙》及 2K 满配 15 套高级感写真 OOTD。",
       videos: [
         { label: "六大实景穿搭 ＋ AI 街头口播全闭环", src: "./assets/reels/reel-wuye-v6.mp4", poster: "./assets/cases/cover-wuye-outfit-v5.webp" },
+        { label: "中式意境巨物美学（真 4K 国风大片）", src: "./assets/reels/reel-wuye-giant.mp4?v=20261213", poster: "./assets/cases/wuye-giant.webp" },
+        { label: "《鹊桥仙》35 秒真 4K 古风诗词电影大片", src: "./assets/reels/reel-wuye-poem.mp4?v=20261213", poster: "./assets/cases/wuye-poem.webp" },
+        { label: "15 套高级感写真 OOTD（2K 满配动态）", src: "./assets/reels/reel-wuye-ootd15.mp4?v=20261213", poster: "./assets/cases/wuye-ootd15.webp" },
         { label: "三场景服装电商主图动效快览", src: "./assets/loops/wuye-ecom-v5.mp4", poster: "./assets/cases/cover-wuye-ecom-v5.webp" }
       ],
-      deliverables: ["同脸虚拟模特 × 六大实景动态穿搭（稳定量产 72+ 条）", "AI 模特开口讲卖点街头口播带货视频", "三平台主图与 5 秒展示动效包"],
+      deliverables: [
+        "同脸虚拟模特 × 六大实景动态穿搭（稳定量产 72+ 条）与街头口播带货",
+        "真 4K 品牌美学大片：《中式意境巨物美学》＋《鹊桥仙》古风诗词大片",
+        "2K 满配 15 套高级感写真 OOTD 复刻与三平台主图动效包"
+      ],
       stills: [
+        { src: "./assets/cases/wuye-giant.webp", cap: "中式意境巨物美学 · 4K 电影级视觉" },
+        { src: "./assets/cases/wuye-poem.webp", cap: "《鹊桥仙》35 秒真 4K 古风诗词大片" },
+        { src: "./assets/cases/wuye-ootd15.webp", cap: "15 套高级感写真 OOTD · 全程同脸锁定" },
         { src: "./assets/cases/wuye-outfit-s1.webp", cap: "都市夜景羽绒服街拍" },
         { src: "./assets/cases/wuye-outfit-s2.webp", cap: "书店木梯穿搭细节" },
         { src: "./assets/cases/wuye-outfit-s3.webp", cap: "木门试衣间氛围感" },
@@ -268,38 +280,41 @@ window.SS_V15_DATA = {
     },
     {
       id: "haoshi-laile", no: "14", track: "ecom", trackName: "电商服装与产品视觉",
-      client: "好食来了", title: "全品类真 4K 鲜果好食爆汁带货矩阵",
-      deliverShort: "17 款稳定量产 · 鲜果＋坚果果干肉食全覆盖 · 全网通用",
-      cover: "./assets/feishu-covers/fc-14-haoshi.jpg",
+      client: "好食来了", title: "全品类真 4K 鲜果五谷与科普带货矩阵（28 款）",
+      deliverShort: "28 款稳定量产 · 鲜果＋五谷＋坚果肉食＋科普全覆盖",
+      cover: "./assets/feishu-covers/fc-14-haoshi-v2.jpg",
       hoverVideo: "./assets/loops/loop-haoshi.mp4?v=20261209c",
-      summary: "围绕生鲜与日常好食高转化带货打造的真 4K 全网通用矩阵：已稳定批量出品 17 款爆品（14 款当季鲜果含最新黄金秋月梨＋原色开心果、富平流心柿饼、火山石纯肉烤肠等跨品类好食），全片升级无黑底纯净字幕与零店名设计，随时换挂精选联盟高评分链接。",
+      summary: "围绕生鲜与日常好食高转化带货打造的真 4K 全网通用矩阵：已稳定批量出品 28 款爆品（14 款当季鲜果＋创意五谷 4 条真 4K 如五常大米微缩小人国/黑土玉米/黄金小米/明绿豆＋外星人科普水果＋坚果果干烤肠＋应季指南），全片升级无黑底纯净字幕与零店名设计，随时换挂精选联盟高评分链接。",
       videos: [
+        { label: "五常大米·微缩", src: "./assets/reels/reel-haoshi-rice.mp4?v=20261213", poster: "./assets/cases/haoshi-rice.webp" },
+        { label: "黑土甜糯玉米", src: "./assets/reels/reel-haoshi-corn.mp4?v=20261213", poster: "./assets/cases/haoshi-corn.webp" },
+        { label: "沁州黄金小米", src: "./assets/reels/reel-haoshi-millet.mp4?v=20261213", poster: "./assets/cases/haoshi-millet.webp" },
+        { label: "外星科普苹果", src: "./assets/reels/reel-haoshi-alien-apple.mp4?v=20261213", poster: "./assets/cases/haoshi-alien-apple.webp" },
         { label: "丹东 99 红颜草莓", src: "./assets/reels/reel-haoshi-strawberry.mp4?v=20261209c", poster: "./assets/cases/haoshi-strawberry.webp" },
         { label: "智利车厘子", src: "./assets/reels/reel-haoshi-cherry.mp4?v=20261209c", poster: "./assets/cases/haoshi-cherry.webp" },
         { label: "陕西绿心猕猴桃", src: "./assets/reels/reel-haoshi-kiwi.mp4?v=20261209c", poster: "./assets/cases/haoshi-kiwi.webp" },
         { label: "海南贵妃芒", src: "./assets/reels/reel-haoshi-mango.mp4?v=20261209c", poster: "./assets/cases/haoshi-mango.webp" },
-        { label: "黄金秋月梨（新品）", src: "./assets/reels/reel-haoshi-pear.mp4?v=20261210", poster: "./assets/cases/haoshi-pear.webp" },
+        { label: "黄金秋月梨", src: "./assets/reels/reel-haoshi-pear.mp4?v=20261210", poster: "./assets/cases/haoshi-pear.webp" },
         { label: "原色无漂白开心果", src: "./assets/reels/reel-haoshi-pistachio.mp4?v=20261209c", poster: "./assets/cases/haoshi-pistachio.webp" },
         { label: "富平霜降流心柿饼", src: "./assets/reels/reel-haoshi-persimmon.mp4?v=20261210", poster: "./assets/cases/haoshi-persimmon.webp" },
         { label: "火山石纯肉爆汁烤肠", src: "./assets/reels/reel-haoshi-sausage.mp4?v=20261209c", poster: "./assets/cases/haoshi-sausage.webp" }
       ],
       deliverables: [
-        "17 款鲜果＋坚果/果干/肉食全品类真 4K 带货母版（精选 8 款跨品类代表作试看）",
-        "微距高速爆汁食欲画面 ＋ 产地溯源电影质感 ＋ 无黑底纯净字幕升级",
+        "28 款鲜果＋创意五谷＋坚果果干肉食＋外星科普全品类真 4K 带货母版（精选 12 款代表作试看）",
+        "微缩小人国创意大片 ＋ 高速爆汁食欲微距 ＋ 无黑底纯净字幕升级",
         "微信直发高清版 ＋ 无字纯画面母版 ＋ 9:16 封面与合规挂车文案"
       ],
       stills: [
+        { src: "./assets/cases/haoshi-rice.webp", cap: "东北五常稻花香大米 · 微缩小人国创意大片" },
+        { src: "./assets/cases/haoshi-corn.webp", cap: "东北黑土甜糯玉米 · 蓝天凌空剥衣" },
+        { src: "./assets/cases/haoshi-millet.webp", cap: "山西沁州黄金小米 · 倾泻流沙金粒" },
+        { src: "./assets/cases/haoshi-alien-apple.webp", cap: "外星科普系列 · 阿克苏冰糖心苹果" },
         { src: "./assets/cases/haoshi-trio-cover.webp", cap: "四色鲜果真 4K 爆汁矩阵全景" },
         { src: "./assets/cases/haoshi-food-trio.webp", cap: "跨品类扩展 · 开心果 × 流心柿饼 × 火山石烤肠" },
-        { src: "./assets/cases/haoshi-pear.webp", cap: "黄金秋月梨 · 脆甜爆汁微距新品" },
+        { src: "./assets/cases/haoshi-pear.webp", cap: "黄金秋月梨 · 脆甜爆汁微距" },
         { src: "./assets/cases/haoshi-persimmon.webp", cap: "富平霜降流心柿饼 · 蜜心拉丝特写" },
-        { src: "./assets/cases/haoshi-pistachio.webp", cap: "原色无漂白开心果 · 手剥翠绿果仁微距" },
-        { src: "./assets/cases/haoshi-sausage.webp", cap: "火山石纯肉爆汁烤肠 · 铸铁烤炙焦脆剪开" },
         { src: "./assets/cases/haoshi-strawberry.webp", cap: "丹东 99 红颜草莓 · 暴雪大棚与红心爆汁" },
-        { src: "./assets/cases/haoshi-cherry.webp", cap: "智利车厘子 · 冰水黑紫脆响微距" },
-        { src: "./assets/cases/haoshi-kiwi.webp", cap: "陕西绿心猕猴桃 · 翡翠绿迎光爆汁" },
-        { src: "./assets/cases/haoshi-mango.webp", cap: "海南贵妃芒 · 热带金黄格切浓香" },
-        { src: "./assets/cases/haoshi-more.webp", cap: "冰糖心苹果 × 云南蓝莓 × 年货礼盒批量矩阵" }
+        { src: "./assets/cases/haoshi-cherry.webp", cap: "智利车厘子 · 冰水黑紫脆响微距" }
       ]
     },
     {
@@ -357,6 +372,128 @@ window.SS_V15_DATA = {
         { src: "./assets/cases/jieqi-mulberry-1.webp", cap: "花青素微距 × 水彩冻干 × 酥脆断面" },
         { src: "./assets/cases/jieqi-mulberry-2.webp", cap: "三款经典药食同源养生茶实景" },
         { src: "./assets/cases/jieqi-covers.webp", cap: "四片 9:16 竖屏爆款封面合集" }
+      ]
+    },
+    {
+      id: "hanlinfu-estate", no: "17", track: "b2b", trackName: "工业制造与商业空间",
+      client: "中建·翰林府", title: "精装样板间 AI 补软装漫游宣传片",
+      deliverShort: "空房实拍 AI 补软装 · 100% 不动硬装 · 66 秒横屏楼盘漫游",
+      cover: "./assets/feishu-covers/fc-18-hanlinfu.jpg",
+      hoverVideo: "./assets/loops/loop-hanlinfu.mp4?v=20261213",
+      summary: "基于客户实拍精装空房样板间照片，严守“只补软装、不动硬装与户型结构”红线，用 AI 补齐温馨居住感并生成 66 秒 16:9 流畅漫游宣传片，配套沉稳旁白、原创配乐、户型面积标牌与合规广告法免责提示。",
+      videos: [
+        { label: "中建·翰林府 66 秒精装样板间宣传片", src: "./assets/reels/reel-hanlinfu.mp4?v=20261213", poster: "./assets/cases/hlf-02.webp" }
+      ],
+      deliverables: [
+        "16:9 1080P 66 秒精装样板间全景漫游宣传片（含微信直发版）",
+        "实拍空房 AI 补软装精修（100% 忠实原始硬装、窗位与空间尺度）",
+        "园区/江景/配套实拍运镜 ＋ 广告法合规免责与面积标注"
+      ],
+      stills: [
+        { src: "./assets/cases/hlf-02.webp", cap: "实拍样板间 AI 补齐餐客厅软装" },
+        { src: "./assets/cases/hlf-03.webp", cap: "119㎡ 户型实景软装与面积标牌" },
+        { src: "./assets/cases/hlf-01.webp", cap: "社区园林景观实景运镜" },
+        { src: "./assets/cases/hlf-04.webp", cap: "周边教育配套实拍展示" }
+      ]
+    },
+    {
+      id: "hengxiutang-rose", no: "18", track: "health", trackName: "大健康与医疗品牌",
+      client: "恒修堂 · 冻干墨红玫瑰", title: "新品上市 4K 实拍精剪与原声旁白宣传片",
+      deliverShort: "48 段 4K 实拍精剪 · 冲泡绽放微距 · 温柔旁白与原创配乐",
+      cover: "./assets/feishu-covers/fc-19-hengxiutang.jpg",
+      hoverVideo: "./assets/loops/loop-hengxiutang.mp4?v=20261213",
+      summary: "结合品牌方 48 段 4K 实拍花茶素材与 AI 编排旁白配乐，按开罐、挑花、冲泡绽放、茶汤透亮到捧杯品饮的叙事节奏精剪 45 秒竖屏新品宣传片，零虚假包装、合规表述直达种草转化。",
+      videos: [
+        { label: "恒修堂冻干墨红玫瑰 · 45 秒实拍旁白宣传片", src: "./assets/reels/reel-hengxiutang.mp4?v=20261213", poster: "./assets/cases/hxt-02.webp" }
+      ],
+      deliverables: [
+        "45 秒 9:16 竖屏新品上市实拍旁白宣传片（高清版＋微信直发版）",
+        "48 段 4K 实拍素材精准选镜、旋正校色与节奏精剪",
+        "温柔女声原声旁白 ＋ 定制纯音乐配乐 ＋ 逐句纯净字幕"
+      ],
+      stills: [
+        { src: "./assets/cases/hxt-01.webp", cap: "实拍开罐与冻干整朵花冠" },
+        { src: "./assets/cases/hxt-02.webp", cap: "云南高原冻干墨红玫瑰细节" },
+        { src: "./assets/cases/hxt-03.webp", cap: "沸水冲泡瞬间花瓣舒展与透亮茶汤" },
+        { src: "./assets/cases/hxt-04.webp", cap: "杯中绽放微距与品牌落版" }
+      ]
+    },
+    {
+      id: "lantern-home", no: "19", track: "ecom", trackName: "电商服装与产品视觉",
+      client: "新中式流光红灯笼", title: "锁款六角鎏金宫灯 28 秒真 4K 创意带货大片",
+      deliverShort: "全程锁死同一宫灯 · 免打孔吸盘实贴 · 28 秒真 4K 爆品片",
+      cover: "./assets/feishu-covers/fc-20-lantern.jpg",
+      hoverVideo: "./assets/loops/loop-lantern.mp4?v=20261213",
+      summary: "面向节庆家居与日用百货爆品带货打造的真 4K 创意大片：全程零误差锁定同一盏六角鎏金梅花宫灯，串联雪夜轻触点亮、360° 悬浮流光、透明吸盘免打孔实贴、整排阳台 FPV 推进与一家三代团圆收尾。",
+      videos: [
+        { label: "新中式流光红灯笼 · 28 秒真 4K 创意带货大片", src: "./assets/reels/reel-lantern.mp4?v=20261213", poster: "./assets/cases/ltn-01.webp" }
+      ],
+      deliverables: [
+        "28 秒真 4K 竖屏爆品带货大片（含无字纯画面母版与微信直发版）",
+        "全程锁死六角鎏金梅花宫灯造型与免打孔透明吸盘核心卖点",
+        "沉稳男声口播 ＋ 定制新中式喜庆纯音乐 ＋ 9:16 高点击封面"
+      ],
+      stills: [
+        { src: "./assets/cases/ltn-01.webp", cap: "六角鎏金梅花丝绸宫灯主视觉" },
+        { src: "./assets/cases/ltn-02.webp", cap: "透明无痕吸盘免打孔实贴特写" },
+        { src: "./assets/cases/ltn-03.webp", cap: "整排阳台灯笼暮色氛围推进" },
+        { src: "./assets/cases/ltn-04.webp", cap: "一家三代暖光举杯团圆收尾" }
+      ]
+    },
+    {
+      id: "dairy-tvc-demo", no: "20", track: "ecom", trackName: "电商服装与产品视觉",
+      client: "乳品快消 · CG 广告技术样片", title: "4K60 流体 CG 广告 ＋ 千万级草原 TVC 分镜静帧与动效",
+      deliverShort: "4K60 流体特效 · 线稿直出 4K 商业静帧 · 2000fps 奶浪动效",
+      cover: "./assets/feishu-covers/fc-21-dairy.jpg",
+      hoverVideo: "./assets/loops/loop-dairy-cg.mp4?v=20261213",
+      summary: "面向快消与乳品大牌比稿打造的顶尖视效技术演示样片（非品牌官方投放）：包含 28 秒真 4K60 流体分子 CG 创意广告，以及由手绘分镜草图直出的 5 帧千万级 4K 黄金晨光草原 TVC 静帧与 2000fps 雕塑奶浪动态实演。",
+      videos: [
+        { label: "4K60 乳品流体 CG 级创意广告（技术样片）", src: "./assets/reels/reel-dairy-cg.mp4?v=20261213", poster: "./assets/cases/dairy-01.webp" },
+        { label: "千万级 TVC 奶液翻腾与丝绸涟漪动态实演", src: "./assets/reels/reel-dairy-wave.mp4?v=20261213", poster: "./assets/cases/dairy-05.webp" }
+      ],
+      deliverables: [
+        "28 秒真 4K60 流体特效 CG 级创意广告技术样片（非官方商业投放）",
+        "手绘线稿直出 5 帧千万级国际 TVC 4K 晨光草原商业静帧（零抠图感）",
+        "2000fps 高速奶浪翻腾与丝绸俯视涟漪动态镜头实演"
+      ],
+      stills: [
+        { src: "./assets/cases/dairy-01.webp", cap: "4K60 乳品流体分子特效 CG 视觉" },
+        { src: "./assets/cases/dairy-02.webp", cap: "草原黄金晨光逆光融合商业静帧" },
+        { src: "./assets/cases/dairy-03.webp", cap: "低机位晨光草坪人物动态静帧" },
+        { src: "./assets/cases/dairy-04.webp", cap: "航拍大地艺术 · 野雏菊时钟奇观" },
+        { src: "./assets/cases/dairy-05.webp", cap: "2000fps 黄金逆光雕塑奶浪微距" },
+        { src: "./assets/cases/dairy-06.webp", cap: "俯视丝绸奶液层叠涟漪商业视觉" }
+      ]
+    },
+    {
+      id: "seven-cities-4k", no: "21", track: "venue", trackName: "实体门店与体育文旅",
+      client: "七城 4K 圆弧文旅视觉大片", title: "杭州 / 长沙 / 北京 / 三亚等 7 座城市真 4K 地标大片",
+      deliverShort: "7 座城市齐发 · 真 4K 原曲卡点弧光转场 · 适配文旅政务宣传",
+      cover: "./assets/feishu-covers/fc-22-cities.jpg",
+      hoverVideo: "./assets/loops/loop-cities-4k.mp4?v=20261213",
+      summary: "面向城市文旅、景区推广与地方品牌形象打造的七城真 4K 弧线视觉大片系列（覆盖杭州、长沙、北京、三亚、诸暨、连云港、怀化），以标志性地标、非遗美食与夜景华灯严卡鼓点无缝弧光转场，可快速定制任意城市或景区专属版。",
+      videos: [
+        { label: "人间杭州", src: "./assets/reels/reel-city-hangzhou.mp4?v=20261213", poster: "./assets/cases/city-hz.webp" },
+        { label: "烟火长沙", src: "./assets/reels/reel-city-changsha.mp4?v=20261213", poster: "./assets/cases/city-cs.webp" },
+        { label: "古都北京", src: "./assets/reels/reel-city-beijing.mp4?v=20261213", poster: "./assets/cases/city-bj.webp" },
+        { label: "浪漫三亚", src: "./assets/reels/reel-city-sanya.mp4?v=20261213", poster: "./assets/cases/city-sy.webp" },
+        { label: "大美诸暨", src: "./assets/reels/reel-city-zhuji.mp4?v=20261213", poster: "./assets/cases/city-zj.webp" },
+        { label: "山海连云港", src: "./assets/reels/reel-city-lianyungang.mp4?v=20261213", poster: "./assets/cases/city-lyg.webp" },
+        { label: "大美怀化", src: "./assets/reels/reel-city-huaihua.mp4?v=20261213", poster: "./assets/cases/city-hh.webp" }
+      ],
+      deliverables: [
+        "7 座城市真 4K 20 秒圆弧视觉大片（杭州/长沙/北京/三亚/诸暨/连云港/怀化）",
+        "城市地标、四季风光、非遗文化与夜色华灯严卡鼓点弧光转场",
+        "支持 3–5 天按任意城市/景区/园区定制专属 4K 宣传大片与海报"
+      ],
+      stills: [
+        { src: "./assets/cases/city-hz.webp", cap: "人间杭州 · 三潭印月与西湖晨光" },
+        { src: "./assets/cases/city-cs.webp", cap: "烟火长沙 · 岳麓枫林漫山红遍" },
+        { src: "./assets/cases/city-bj.webp", cap: "古都北京 · 景山牡丹与紫禁金辉" },
+        { src: "./assets/cases/city-sy.webp", cap: "浪漫三亚 · 椰林晚霞鎏金海岸" },
+        { src: "./assets/cases/city-zj.webp", cap: "大美诸暨 · 五泄飞瀑银练石崖" },
+        { src: "./assets/cases/city-lyg.webp", cap: "山海连云港 · 海州古城黛瓦飞檐" },
+        { src: "./assets/cases/city-hh.webp", cap: "大美怀化 · 皇都鼓楼与雪峰云海" }
       ]
     }
   ]
