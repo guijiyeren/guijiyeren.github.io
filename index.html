@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>硅基野人｜企业 AI 落地 · 品牌影像与业务自动化交付</title>
-<meta name="description" content="硅基野人企业级 AI 落地与自动化交付：企业 AI 影像与 4K 品牌短剧、电商全自动化上新产线、自媒体与内容部整月外包（¥39,800/月起）、企业私有 AI 工作台与自动化系统部署（¥10 万起）。">
+<meta name="description" content="硅基野人企业级 AI 落地：品牌影像与 4K 短剧（21 组实案）、电商自动化产线、AI 内容部整月外包（¥39,800/月起）、企业私有 AI 工作台与知识库落地（¥10 万起）。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%231D1D1F'/%3E%3Cpath d='M35 5H12L5 12V23.5H14.5L21.5 16.5H12V12H28L35 5Z M5 35H28L35 28V16.5H25.5L18.5 23.5H28V28H12L5 35Z' fill='%23FFFFFF'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./assets/v15-shared.css?v=20261209-apple5">
-<link rel="stylesheet" href="./assets/apple-minimal.css?v=20261210-hero1">
+<link rel="stylesheet" href="./assets/v15-shared.css?v=20261219-ui">
+<link rel="stylesheet" href="./assets/apple-minimal.css?v=20261219-ui">
 </head>
 <body>
   <header class="a-nav">
@@ -17,70 +17,118 @@
         <span>硅基野人</span>
       </a>
       <nav class="a-links">
-        <a href="#services">核心业务</a>
-        <a href="#flagship">代表全案</a>
         <a href="#cases">商业案例</a>
-        <a href="#pricing">合作方式</a>
+        <a href="#sec-ecom">电商自动化</a>
+        <a href="#sec-media">内容部外包</a>
+        <a href="#sec-private">私有工作台与知识库</a>
+        <a href="#pricing">合作报价</a>
       </nav>
-      <a class="a-nav-cta" href="#contact">留言聊需求</a>
+      <a class="a-nav-cta" href="#contact">直接留言</a>
     </div>
   </header>
 
-  <!-- ACT 1: ENTERPRISE AI LANDING HERO · SPLIT VISUAL + 4 CORE BUSINESSES -->
+  <!-- ACT 1: REDESIGNED APPLE STUDIO HERO · SHARP POSITIONING + 3-CARD INTERACTIVE BENTO -->
   <section class="a-hero" id="top">
     <div class="a-wrap">
       <div class="a-hero-grid">
         <div class="a-hero-copy">
-          <div class="a-hero-eyebrow"><span class="a-eyebrow-dot" aria-hidden="true"></span>企业级 AI 商业交付 · 影像与自动化产线</div>
-          <h1>企业 AI 落地，<br><span>从品牌影像到业务自动化。</span></h1>
-          <p class="a-hero-sub">交付一支品牌片，也能接手每天的电商上新与内容运营，并把整套 AI 流程搭进企业自己的账号。</p>
+          <div class="a-hero-eyebrow"><span class="a-eyebrow-dot" aria-hidden="true"></span>企业级 AI 落地 · 影像交付与业务自动化</div>
+          <h1>企业 AI 落地，<br><span>从商业大片到全自动产线。</span></h1>
+          <p class="a-hero-sub">交付电影级品牌片，跑通电商与内容自动化，并把 AI 工作台与企业知识库落进您自己账号。</p>
           <div class="a-hero-acts">
-            <a class="a-pill-blue" href="#contact">聊聊业务需求</a>
-            <a class="a-link-blue" href="#cases">先看 20 组实案 ›</a>
+            <a class="a-pill-blue" href="#contact">直接留言聊方案 →</a>
+            <a class="a-pill-ghost" href="#cases">看 21 组实案 ›</a>
+          </div>
+          <div class="a-hero-trust">
+            <span>先核原图再开机</span>
+            <span>明码封顶零增项</span>
+            <span>私有部署算力零抽佣</span>
           </div>
         </div>
 
-        <figure class="a-hero-visual">
-          <img src="./assets/hero-enterprise-20261210.webp" alt="硅基野人企业级 AI 工作台、品牌商业影像与电商产品视觉交付" width="1344" height="756" fetchpriority="high">
-        </figure>
+        <div class="a-hero-bento">
+          <div class="hb-main" id="heroSpotCard" onclick="window.SS_V15.openModal('bowo-20th')">
+            <img id="heroSpotImg" src="./assets/cases/bowo-campus.webp" alt="东方博沃 20 周年集团 3D 与短剧全案" fetchpriority="high">
+            <div class="hb-main-scrim"></div>
+            <div class="hb-main-top">
+              <span class="hb-chip"><i></i><b id="heroSpotTag" style="font-weight:650;">01 品牌全案</b></span>
+              <div class="hb-dots" onclick="event.stopPropagation()">
+                <button type="button" class="active" data-spot="0" onclick="window.SS_V15.setHeroSpot(0)" aria-label="案例 1"></button>
+                <button type="button" data-spot="1" onclick="window.SS_V15.setHeroSpot(1)" aria-label="案例 2"></button>
+                <button type="button" data-spot="2" onclick="window.SS_V15.setHeroSpot(2)" aria-label="案例 3"></button>
+              </div>
+            </div>
+            <div class="hb-main-bot">
+              <strong id="heroSpotTitle">东方博沃 · 20 周年集团 3D 与短剧全案</strong>
+              <span>▶ 点看片花</span>
+            </div>
+          </div>
+
+          <a class="hb-mini dark" href="#sec-ecom">
+            <div class="hb-mini-hd">
+              <b>电商与内容产线</b>
+              <em>02–03</em>
+            </div>
+            <div class="hb-flow-pills">
+              <span>选品</span>
+              <span>AI 出片</span>
+              <span>发布</span>
+              <span>复盘</span>
+            </div>
+            <div class="hb-thumb-row">
+              <img src="./assets/cases/wuye-outfit-s1.webp" alt="AI 穿搭实景">
+              <img src="./assets/cases/haoshi-rice.webp" alt="4K 爆品矩阵">
+              <img src="./assets/cases/city-hz.webp" alt="4K 视觉大片">
+            </div>
+          </a>
+
+          <a class="hb-mini light" href="#sec-private">
+            <div class="hb-mini-hd">
+              <b>私有 AI 与知识库</b>
+              <em>04</em>
+            </div>
+            <div class="hb-arch-grid">
+              <div class="hb-arch-chip"><i></i>环境搭建</div>
+              <div class="hb-arch-chip"><i></i>企业知识库</div>
+              <div class="hb-arch-chip"><i></i>多 AI 流程</div>
+              <div class="hb-arch-chip"><i></i>0% 抽佣</div>
+            </div>
+          </a>
+        </div>
       </div>
 
       <div class="a-biz-strip" id="services">
-        <div class="a-biz-hd">
-          <span>我能帮企业落地的四件事</span>
-          <a href="#pricing">查看合作方案与报价 ›</a>
-        </div>
         <div class="a-biz-grid">
           <a class="a-biz-card" href="#cases">
-            <span class="a-biz-num">01</span>
+            <div class="a-biz-top"><span class="a-biz-num">01</span></div>
             <h2>品牌影像与短剧</h2>
-            <p>制作集团宣传片、4K 品牌短剧、产品广告与品牌 IP 视觉。</p>
-            <span class="a-biz-more">看 20 组实案 ›</span>
+            <p>集团宣传片、4K 品牌微短剧、产品广告与品牌 IP。</p>
+            <span class="a-biz-more">看 21 组实案 ›</span>
           </a>
-          <a class="a-biz-card" href="#pricing">
-            <span class="a-biz-num">02</span>
+          <a class="a-biz-card" href="#sec-ecom">
+            <div class="a-biz-top"><span class="a-biz-num">02</span></div>
             <h2>电商自动化产线</h2>
-            <p>选品货源对碰、AI 穿搭与商品批量出图、辅助上架与复盘。</p>
-            <span class="a-biz-more">试水 ¥1,480 起 ›</span>
+            <p>选品比价、AI 穿搭与商品批量出片、上架到盯盘。</p>
+            <span class="a-biz-more">看 4 步产线 ›</span>
           </a>
-          <a class="a-biz-card" href="#pricing">
-            <span class="a-biz-num">03</span>
+          <a class="a-biz-card" href="#sec-media">
+            <div class="a-biz-top"><span class="a-biz-num">03</span></div>
             <h2>内容部整月外包</h2>
-            <p>选题、脚本、AI 制作到多平台定时发布与复盘，替代 3–5 人组。</p>
-            <span class="a-biz-more">整月 ¥39,800 起 ›</span>
+            <p>选题、脚本、出片到多平台定时发布，顶替 3–5 人组。</p>
+            <span class="a-biz-more">看交付闭环 ›</span>
           </a>
-          <a class="a-biz-card" href="#pricing">
-            <span class="a-biz-num">04</span>
-            <h2>企业私有 AI 工作台</h2>
-            <p>把多智能体流程与定制工具部署到企业自有账号，零抽佣。</p>
-            <span class="a-biz-more">私有化 ¥10 万起 ›</span>
+          <a class="a-biz-card" href="#sec-private">
+            <div class="a-biz-top"><span class="a-biz-num">04</span></div>
+            <h2>私有工作台与知识库</h2>
+            <p>搭企业 AI 环境、建公司知识库、跑通专属自动化流程。</p>
+            <span class="a-biz-more">看搭建架构 ›</span>
           </a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ACT 2: APPLE TITANIUM LIGHT · 3 BORDERLESS NUMBERS + 2 CROWN JEWELS -->
+  <!-- ACT 2: FLAGSHIP PROOF · 3 NUMBERS + 2 CROWN JEWELS -->
   <section class="a-gray-sec" id="flagship">
     <div class="a-wrap">
       <div class="a-sec-hd">
@@ -89,7 +137,7 @@
       </div>
 
       <div class="a-stats-3">
-        <div class="a-stat"><strong>20 组</strong><span>真实商业交付与高定样片</span></div>
+        <div class="a-stat"><strong>21 组</strong><span>跨行业实案与高定样片</span></div>
         <div class="a-stat"><strong>48 小时</strong><span>原图确认后极速交付初稿</span></div>
         <div class="a-stat"><strong>100%</strong><span>开机前取消，预付原路全退</span></div>
       </div>
@@ -120,11 +168,12 @@
     </div>
   </section>
 
-  <!-- ACT 3: APPLE PRO PURE-BLACK GALLERY (UNIFIED FEISHU POSTERS!) -->
+  <!-- ACT 3: MODULE 01 · 21 UNIFIED POSTER CASES (7×3 FULL RECTANGLE!) -->
   <section class="a-black-sec" id="cases">
     <div class="a-wrap">
       <div class="a-sec-hd">
-        <h2>20 组真实案例，悬停即播。</h2>
+        <div class="a-sec-kicker" style="background:rgba(41,151,255,.16);color:#5eb5ff;">01 · 品牌影像与短剧</div>
+        <h2>21 组真实案例，悬停即播。</h2>
         <p>鼠标放上封面直接播视频，点开查看完整多条片花与高清大图。</p>
       </div>
       <div id="v15Toolbar"></div>
@@ -132,12 +181,224 @@
     </div>
   </section>
 
-  <!-- ACT 4: APPLE COMPARE 3-TIER PRICING -->
+  <!-- ACT 4A: MODULE 02 · ECOM AUTOMATION PIPELINE -->
+  <section class="a-white-sec" id="sec-ecom">
+    <div class="a-wrap">
+      <div class="a-sec-hd">
+        <div class="a-sec-kicker">02 · 电商自动化产线</div>
+        <h2>选品、出片、上架到复盘，一条产线跑通。</h2>
+        <p>不再东拼西凑找外拍、美工与代运营，单张原衣或白底图直接进自动化产线出货。</p>
+      </div>
+
+      <div class="a-ecom-grid">
+        <div class="a-flow-stack">
+          <div class="a-flow-item">
+            <div class="a-flow-ico">01</div>
+            <div class="a-flow-body">
+              <h3>选品与货源自动对碰</h3>
+              <p>生意参谋数据对照 1688 成本毛利，筛出能赚钱的主推款。</p>
+            </div>
+            <span class="a-flow-tag">日跑实盘</span>
+          </div>
+          <div class="a-flow-item">
+            <div class="a-flow-ico">02</div>
+            <div class="a-flow-body">
+              <h3>AI 实景穿搭与 4K 爆品量产</h3>
+              <p>同一真人级人脸多场景换装、爆汁产品大片与主图动效批量出。</p>
+            </div>
+            <span class="a-flow-tag">不串衣不假脸</span>
+          </div>
+          <div class="a-flow-item">
+            <div class="a-flow-ico">03</div>
+            <div class="a-flow-body">
+              <h3>多店辅助上架与详情同步</h3>
+              <p>AI 自动填标题、主图与规格表，人工核一眼确认防违规。</p>
+            </div>
+            <span class="a-flow-tag">省 80% 手工</span>
+          </div>
+          <div class="a-flow-item">
+            <div class="a-flow-ico">04</div>
+            <div class="a-flow-body">
+              <h3>每日盯盘与低 ROI 止损提醒</h3>
+              <p>连续跟踪 14 天店铺转化走势，异常下滑款自动推送预警。</p>
+            </div>
+            <span class="a-flow-tag">自动出账</span>
+          </div>
+        </div>
+
+        <div class="a-ecom-proof">
+          <div class="a-ecom-proof-hd">
+            <strong>同是 AI 穿搭，真机实盘一眼见高下</strong>
+            <span>真实商单对比</span>
+          </div>
+          <div class="a-ecom-vs-frame">
+            <img src="./assets/ecom-vs-guangzhen.webp" alt="死白假棚塑料脸 vs 雪地实拍全身真实 AI 穿搭对比" loading="lazy">
+          </div>
+          <div class="a-ecom-proof-foot">
+            <div class="a-ecom-proof-stats">
+              <span>已量产 <b>72+</b> 条实景穿搭</span>
+              <span>已跑通 <b>28</b> 款 4K 爆品</span>
+            </div>
+            <a class="a-pill-blue" style="height:40px;padding:0 18px;font-size:14px;" href="#contact" onclick="window.SS_V15.inquire('电商全自动化 · 5 款试水')">约 5 款试水 ¥1,480 →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 4B: MODULE 03 · MONTHLY AI CONTENT DEPARTMENT -->
+  <section class="a-gray-sec" id="sec-media">
+    <div class="a-wrap">
+      <div class="a-sec-hd">
+        <div class="a-sec-kicker">03 · 内容部整月外包</div>
+        <h2>一条 AI 内容产线，顶替 3–5 人团队。</h2>
+        <p>把零散的宣传片、短剧、口播与多平台发片，全部收口进同一条周更流水线。</p>
+      </div>
+
+      <div class="a-pipe-bar">
+        <div class="a-pipe-node">
+          <div class="a-pipe-step"><i></i>STEP 01</div>
+          <h3>爆款选题拆解</h3>
+          <p>按行业对标实时挑出高完播切入点</p>
+        </div>
+        <div class="a-pipe-node">
+          <div class="a-pipe-step"><i></i>STEP 02</div>
+          <h3>首帧与试片确认</h3>
+          <p>先核画面风格与前 10 秒，满意再拍整片</p>
+        </div>
+        <div class="a-pipe-node">
+          <div class="a-pipe-step"><i></i>STEP 03</div>
+          <h3>成片与双封质检</h3>
+          <p>自动配音字幕、横竖封面与违禁词排查</p>
+        </div>
+        <div class="a-pipe-node">
+          <div class="a-pipe-step"><i></i>STEP 04</div>
+          <h3>多平台定时排期</h3>
+          <p>抖音、视频号、小红书、B 站错峰稳定发</p>
+        </div>
+        <div class="a-pipe-node">
+          <div class="a-pipe-step"><i></i>STEP 05</div>
+          <h3>48h 数据复盘</h3>
+          <p>追踪完播与咨询线索，下周直接迭代</p>
+        </div>
+      </div>
+
+      <div class="a-media-vs">
+        <div class="a-mcard old">
+          <div>
+            <div class="a-mcard-tag">传统自建 4 人内容组（策划＋剪辑＋美工＋运营）</div>
+            <div class="a-mcard-price">¥5 万–¥8 万 / 月</div>
+            <div class="a-chip-grid">
+              <div class="a-pain-chip">招人磨合周期长</div>
+              <div class="a-pain-chip">会剪辑不会 3D 短剧</div>
+              <div class="a-pain-chip">核心离职风格断层</div>
+              <div class="a-pain-chip">社保场地与器材损耗</div>
+            </div>
+          </div>
+          <p style="font-size:14px;color:#6e6e73;line-height:1.6;">重金养一屋子人，遇到新品大片或 4K 短剧依然要另找外包。</p>
+        </div>
+
+        <div class="a-mcard pro">
+          <div>
+            <div class="a-mcard-tag">硅基野人 · AI 内容部整月定量外包</div>
+            <div class="a-mcard-price">¥39,800 / 月起</div>
+            <div class="a-chip-grid">
+              <div class="a-gain-chip"><b>01</b> 品牌宣传与 3D 大片</div>
+              <div class="a-gain-chip"><b>02</b> 4K 品牌反转微短剧</div>
+              <div class="a-gain-chip"><b>03</b> 电商穿搭与商品爆片</div>
+              <div class="a-gain-chip"><b>04</b> 品牌 IP 表情包与封面</div>
+            </div>
+          </div>
+          <div class="a-mcard-foot">
+            <span>书面定量 · 常规算力封顶 · 试单费签约全抵</span>
+            <a class="a-pill-blue" style="height:42px;padding:0 20px;font-size:14.5px;" href="#contact" onclick="window.SS_V15.inquire('自媒体自动化 · 内容部整月外包')">锁定包月名额 →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 4C: MODULE 04 · PRIVATE AI WORKBENCH, KNOWLEDGE BASE & WORKFLOWS -->
+  <section class="a-obs-sec" id="sec-private">
+    <div class="a-wrap">
+      <div class="a-sec-hd">
+        <div class="a-sec-kicker">04 · 企业私有 AI 与知识库落地</div>
+        <h2>搭环境、建知识库、跑通流程，<br>全落进您自己账号。</h2>
+        <p>不只是卖几条视频，而是帮贵司把一整套带不走的 AI 生产力底座真正装起来。</p>
+      </div>
+
+      <div class="a-priv-grid">
+        <article class="a-priv-card">
+          <div class="a-ui-mock">
+            <div class="a-ui-dots"><i></i><i></i><i></i><span>自有云 · 零抽佣</span></div>
+            <div class="a-ui-row blue"><span>企业独立 AI 工作台环境</span><em>已就绪</em></div>
+            <div class="a-ui-row"><span>多模型官方直连与生图通道</span><em>原价充值</em></div>
+            <div class="a-ui-row amber"><span>单日算力预算熔断与权限闸</span><em>防失控</em></div>
+          </div>
+          <div>
+            <h3>搭建企业 AI 底座环境</h3>
+            <p>配齐大模型、视觉出片与团队运行环境，全装进企业自有云与官方账号。</p>
+          </div>
+          <ul class="a-priv-pts">
+            <li>算力按官方原价自行充值，工作室零抽佣</li>
+            <li>防误删备份与日限额护栏，团队放心用</li>
+          </ul>
+        </article>
+
+        <article class="a-priv-card">
+          <div class="a-ui-mock">
+            <div class="a-ui-dots"><i></i><i></i><i></i><span>飞书 / 本地双库</span></div>
+            <div class="a-ui-row blue"><span>📁 产品手册、参数与明码报价</span><em>AI 可查</em></div>
+            <div class="a-ui-row"><span>📁 销冠成交话术与客户案例</span><em>秒级调用</em></div>
+            <div class="a-ui-row"><span>📁 岗位 SOP 与踩坑复盘清单</span><em>持续沉淀</em></div>
+          </div>
+          <div>
+            <h3>建立企业专属知识库</h3>
+            <p>把老板与老员工脑子里的经验做成结构化知识库，新人第一天就能按标准干活。</p>
+          </div>
+          <ul class="a-priv-pts">
+            <li>业务经验留公司，员工离职带不走核心资产</li>
+            <li>飞书在线库＋加密灾备，权限分级防外泄</li>
+          </ul>
+        </article>
+
+        <article class="a-priv-card">
+          <div class="a-ui-mock">
+            <div class="a-ui-dots"><i></i><i></i><i></i><span>24H 自动值班</span></div>
+            <div class="a-ui-row"><span>定时数据采集与异常巡检</span><em>自动运行</em></div>
+            <div class="a-ui-row blue"><span>多 AI 自动分工起草与复核</span><em>交叉把关</em></div>
+            <div class="a-ui-row amber"><span>手机飞书一键回「行 / 不行」</span><em>老板拍板</em></div>
+          </div>
+          <div>
+            <h3>跑通专属业务自动化流程</h3>
+            <p>把每天重复的报表、发内容、盯数据、整理线索交给 AI 自动跑，您只管最后拍板。</p>
+          </div>
+          <ul class="a-priv-pts">
+            <li>打通飞书消息、表格、定时任务与多平台流转</li>
+            <li>按企业真实岗位梳理，绝不套空壳软件模板</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="a-priv-bar">
+        <div class="a-priv-steps">
+          <span><i>1</i>90 分钟诊断摸底 ¥1,980（签约全抵）</span>
+          <b>→</b>
+          <span><i>2</i>按模块书面核价 ¥10 万起</span>
+          <b>→</b>
+          <span><i>3</i>落贵司账号＋团队实操培训验收</span>
+        </div>
+        <a class="a-pill-blue" href="#contact" onclick="window.SS_V15.inquire('定制版工作台 · 私有 AI 与知识库')">预约私有化评估 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 5: TRANSPARENT 3-TIER PRICING -->
   <section class="a-white-sec" id="pricing">
     <div class="a-wrap">
       <div class="a-sec-hd">
         <h2>简单透明，先试再长期。</h2>
-        <p>先用小额试水单验真成色，满意升级月包，试单费全额抵扣。</p>
+        <p>先用小额试水单验真成色，满意升级月包或私有化，试单费全额抵扣。</p>
       </div>
 
       <div class="a-pricing-3">
@@ -152,7 +413,7 @@
               <li>90 分钟深度诊断 ¥1,980；招商 3D 全案 ¥19,800 起</li>
             </ul>
           </div>
-          <a class="a-pbtn" href="#contact">先约入口试单</a>
+          <a class="a-pbtn" href="#contact" onclick="window.SS_V15.inquire('定制商业视频 · 入口试水')">先约入口试单</a>
         </article>
 
         <article class="a-pcard pro">
@@ -161,26 +422,26 @@
             <h3>AI 内容部整月外包</h3>
             <strong class="price">¥39,800 / 月起</strong>
             <ul>
-              <li>直接替代 3–5 人内容小组，包揽宣传片、4K 短剧、商品图与 IP 表情包</li>
+              <li>直接替代 3–5 人内容小组，包揽宣传片、4K 短剧、商品图与 IP 视觉</li>
               <li>书面合同锁定月度定量产出、修改次数与常规算力封顶</li>
               <li>前期试单费签约整月外包全额抵扣，独立通道优先排期</li>
             </ul>
           </div>
-          <a class="a-pbtn" href="#contact">留言锁定包月名额</a>
+          <a class="a-pbtn" href="#contact" onclick="window.SS_V15.inquire('自媒体自动化 · 整月外包')">留言锁定包月名额</a>
         </article>
 
         <article class="a-pcard">
           <div>
             <div class="a-pcard-tag">自有资产</div>
-            <h3>企业私有化 AI 产线</h3>
+            <h3>企业私有 AI 与知识库</h3>
             <strong class="price">¥10 万起</strong>
             <ul>
-              <li>整套 AI 视觉、短剧与自动化产线落入贵司自有云端账号</li>
+              <li>企业 AI 环境、专属知识库与业务自动化流程全落贵司自有账号</li>
               <li>底层算力按官方原价自行充值，工作室零抽佣、绝不绑架</li>
               <li>含操作手册与团队演练验收；后续新增软件模块另行报价</li>
             </ul>
           </div>
-          <a class="a-pbtn" href="#contact">预约私有化评估</a>
+          <a class="a-pbtn" href="#contact" onclick="window.SS_V15.inquire('定制版工作台 · 私有化落地')">预约私有化评估</a>
         </article>
       </div>
 
@@ -188,45 +449,75 @@
     </div>
   </section>
 
-  <!-- ACT 5: APPLE CONCIERGE DIRECT-TO-WECHAT DESK -->
+  <!-- ACT 6: DIRECT EMBEDDED FEISHU FORM + ENTERPRISE WECHAT QR DESK -->
   <section class="a-gray-sec" id="contact">
     <div class="a-wrap">
       <div class="a-sec-hd" style="margin-bottom:36px;">
-        <h2>直接留言，直达本人微信。</h2>
-        <p>不用绕客服、不用填繁琐长表，写下您的微信号和想做的事，立刻推送到我的手机微信提醒。</p>
+        <h2>选一项需求，直接聊。</h2>
+        <p>点选需求留个微信，立刻推送到我的飞书与邮箱；想立刻沟通直接右侧扫码加企业微信。</p>
       </div>
 
-      <div class="a-contact-box">
-        <form class="a-form" id="msgForm" novalidate>
-          <input class="mf-honey" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <div class="a-frow">
-            <label>您的称呼或公司名<input name="name" maxlength="60" placeholder="例如：张总 / 某科技企业"></label>
-            <label>您的微信号或手机号（必填）<input name="contact" maxlength="80" placeholder="方便本人直接加您微信" required></label>
-          </div>
-          <label>想做的事（必填）<textarea name="message" rows="4" maxlength="1000" placeholder="例如：想做集团宣传片与短剧 / 电商自动化上新 / 内容部整月外包 / 搭建企业私有 AI 工作台…" required></textarea></label>
-          <button class="a-submit" id="msgSubmit" type="submit">发送留言 · 直达老板微信提醒</button>
-          <div class="mf-status" id="msgStatus" role="status" aria-live="polite"></div>
-        </form>
+      <div class="a-topic-hint" id="contactTopicHint" role="status" aria-live="polite"></div>
 
-        <div class="a-util-row">
-          <span>传原图/PPT？<a href="https://guijiyeren.feishu.cn/share/base/form/shrcnfPx2W8wNmfkM3vxRbRyizg" target="_blank" rel="noopener">飞书评估表 ↗</a></span>
-          <span>邮箱 154647@qq.com <button type="button" onclick="window.SS_V15.copyEmail(this)">复制</button></span>
-          <span>支持对公转账与增值税发票</span>
+      <div class="a-lead-grid">
+        <div class="a-feishu-card">
+          <div class="a-feishu-bar">
+            <strong><i></i>飞书极简留言 · 提交直推本人飞书与 QQ 邮箱</strong>
+            <a href="https://guijiyeren.feishu.cn/share/base/form/shrcnfPx2W8wNmfkM3vxRbRyizg" target="_blank" rel="noopener">新窗口打开 ↗</a>
+          </div>
+          <iframe
+            id="feishuLeadFrame"
+            class="a-feishu-frame"
+            src="https://guijiyeren.feishu.cn/share/base/form/shrcnfPx2W8wNmfkM3vxRbRyizg"
+            title="硅基野人飞书留言表"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
         </div>
+
+        <aside class="a-qr-card">
+          <div>
+            <span class="a-qr-badge">扫码直聊 · 更快对接</span>
+            <h3>微信扫码加企业微信</h3>
+            <p class="a-qr-sub">直接发产品图、参考片或业务痛点，<br>工作日 24 小时内本人回复。</p>
+          </div>
+
+          <a class="a-qr-box" href="https://wework.qpic.cn/wwpic3az/84123_vzxdaANQSCmd_qy_1797569081/0" target="_blank" rel="noopener" title="点开查看大图">
+            <img src="./assets/wecom-qr.png" alt="硅基野人企业微信二维码" width="200" height="200">
+          </a>
+
+          <ul class="a-qr-list">
+            <li>先核原图或方案再开工，开机前取消全额退</li>
+            <li>价格与算力封顶书面写清，零隐形加价</li>
+            <li>支持对公转账与增值税普通发票</li>
+          </ul>
+
+          <div class="a-qr-links">
+            <div class="a-qr-links-row">
+              <span>邮箱 154647@qq.com <button type="button" onclick="window.SS_V15.copyEmail(this)">复制</button></span>
+              <a href="https://guijiyeren.feishu.cn/wiki/VkhMw5GgiihDeEkqvkxcPczZnog" target="_blank" rel="noopener">飞书案例展厅 ↗</a>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   </section>
 
   <footer class="a-foot">
     <div class="a-wrap a-foot-in">
-      <span>硅基野人 · 企业级 AI 影像与自动化工作室 · © 2026</span>
-      <span>20 组真实商业交付与高定样片 · 严守商业保密</span>
+      <span>硅基野人 · 企业级 AI 影像与自动化落地 · © 2026</span>
+      <nav class="a-foot-nav">
+        <a href="#cases">商业案例</a>
+        <a href="#sec-ecom">电商自动化</a>
+        <a href="#sec-media">内容部外包</a>
+        <a href="#sec-private">私有工作台与知识库</a>
+        <a href="#contact">直接留言</a>
+      </nav>
     </div>
   </footer>
 
-<script src="./assets/v15-data.js?v=20261213-20cases"></script>
-<script src="./assets/v15-engine.js?v=20261209-apple5"></script>
-<script src="./assets/msg-form.js?v=20261209-apple5"></script>
+<script src="./assets/v15-data.js?v=20261219-ui"></script>
+<script src="./assets/v15-engine.js?v=20261219-ui"></script>
 <script>window.SS_V15.init();</script>
 </body>
 </html>

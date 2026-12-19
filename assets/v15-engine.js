@@ -253,10 +253,39 @@
   function inquire(topic) {
     const sec = document.getElementById('contact');
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    const ta = document.querySelector('#msgForm textarea[name="message"]');
-    if (ta && topic) {
-      ta.value = `我想咨询【${topic}】同款方案，方便加微信聊一下。`;
-      setTimeout(() => ta.focus(), 420);
+    const hint = document.getElementById('contactTopicHint');
+    if (hint && topic) {
+      hint.textContent = `已选意向：${topic} — 请在下方飞书表单直接点选提交，或扫码加企微直聊`;
+      hint.classList.add('active');
+    }
+  }
+
+  /* ---------------- COMPACT HERO STUDIO SHOWCASE SWITCHER ---------------- */
+  const HERO_SPOTLIGHTS = [
+    { id: 'bowo-20th',     img: './assets/cases/bowo-campus.webp',      tag: '01 品牌全案', title: '东方博沃 · 20 周年集团 3D 与短剧全案' },
+    { id: 'shenxin-stone', img: './assets/cases/cover-shenxin-v6.webp', tag: '01 空间大片', title: '杭州申鑫奢石 · 60fps 奢石宫殿与短剧' },
+    { id: 'dairy-tvc-demo',img: './assets/cases/dairy-02.webp',         tag: '01 商业视效', title: '乳品快消 · 4K60 流体 CG 与千万级分镜' }
+  ];
+  let spotIdx = 0;
+  let spotTimer = null;
+
+  function setHeroSpot(idx) {
+    const img = document.getElementById('heroSpotImg');
+    const title = document.getElementById('heroSpotTitle');
+    const tag = document.getElementById('heroSpotTag');
+    const card = document.getElementById('heroSpotCard');
+    if (!img) return;
+    spotIdx = ((idx % HERO_SPOTLIGHTS.length) + HERO_SPOTLIGHTS.length) % HERO_SPOTLIGHTS.length;
+    const item = HERO_SPOTLIGHTS[spotIdx];
+    img.src = item.img;
+    img.alt = item.title;
+    if (title) title.textContent = item.title;
+    if (tag) tag.textContent = item.tag;
+    if (card) card.onclick = () => openModal(item.id);
+    document.querySelectorAll('[data-spot]').forEach((b, i) => b.classList.toggle('active', i === spotIdx));
+    clearTimeout(spotTimer);
+    if (!reduced) {
+      spotTimer = setTimeout(() => setHeroSpot(spotIdx + 1), 4600);
     }
   }
 
@@ -365,9 +394,10 @@
       syncButtons();
       renderGallery();
       if (document.getElementById('heroVid')) setHeroReel(0);
+      if (document.getElementById('heroSpotImg')) setHeroSpot(0);
     },
     setTrack(t) { activeTrack = t; syncButtons(); renderGallery(); },
     setView(v) { activeView = v; syncButtons(); renderGallery(); },
-    openModal, closeModal, showVideo, showStill, inquire, setHeroReel, stepHero, toggleHeroPause, copyEmail
+    openModal, closeModal, showVideo, showStill, inquire, setHeroReel, stepHero, toggleHeroPause, setHeroSpot, copyEmail
   };
 })();

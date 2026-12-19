@@ -1,6 +1,6 @@
 /* ==========================================================================
-   SILICON SAVAGE (硅基野人) · V15 统一飞书 20 组海报案例库（Apple 高定版）
-   - 全站 20 组统一暗黑海报封面，涵盖 5 大核心赛道
+   SILICON SAVAGE (硅基野人) · V15 统一飞书 21 组海报案例库（Apple 高定版）
+   - 全站 21 组（7×3 满排）统一暗黑海报封面，涵盖 5 大核心赛道
    - 零自测残留、零个人非商用片，支持画册 / 看板 / 清单三视图与悬停即播
    ========================================================================== */
 
@@ -472,6 +472,32 @@ window.SS_V15_DATA = {
         { src: "./assets/cases/city-zj.webp", cap: "大美诸暨 · 五泄飞瀑银练石崖" },
         { src: "./assets/cases/city-lyg.webp", cap: "山海连云港 · 海州古城黛瓦飞檐" },
         { src: "./assets/cases/city-hh.webp", cap: "大美怀化 · 皇都鼓楼与雪峰云海" }
+      ]
+    },
+    {
+      id: "guohuo-dramas", no: "21", track: "drama", trackName: "4K 短剧与影视大片",
+      client: "国货品牌 · 情感带货微短剧", title: "强冲突情感反转带货短剧矩阵（3 支爆款全案）",
+      deliverShort: "新疆棉红袜撕合同 · 铁盒太奶霜 · 春节婆媳黑金糊",
+      cover: "./assets/feishu-covers/fc-23-guohuo-drama.jpg",
+      hoverVideo: "./assets/loops/loop-guohuo-drama.mp4?v=20261219",
+      summary: "面向国货日用、护肤与年货食品打造的强情绪冲突带货微短剧矩阵：以真实职场与家庭反转剧情抓住前 3 秒完播，把产品卖点自然嵌进高潮剧情，全程 AI 锁脸无演员剧组成本，快速批量测试投流爆款。",
+      videos: [
+        { label: "新疆棉红袜撕合同", src: "./assets/reels/reel-guohuo-socks.mp4?v=20261219", poster: "./assets/cases/gh-socks-1.webp" },
+        { label: "万紫千红铁盒太奶霜", src: "./assets/reels/reel-guohuo-cream.mp4?v=20261219", poster: "./assets/cases/gh-cream-1.webp" },
+        { label: "春节婆媳黑金糊", src: "./assets/reels/reel-guohuo-paste.mp4?v=20261219", poster: "./assets/cases/gh-paste-1.webp" }
+      ],
+      deliverables: [
+        "3 支强情绪反转带货微短剧成片（新疆棉红袜 / 铁盒太奶霜 / 春节婆媳黑金糊）",
+        "固定主角跨镜锁脸 ＋ 电影级打光运镜 ＋ 原生情绪配音",
+        "全套 3:4 与 4:3 高点击剧场封面 ＋ 多平台投流文案"
+      ],
+      stills: [
+        { src: "./assets/cases/gh-socks-1.webp", cap: "《新疆棉红袜撕合同》· 外商施压剪标冲突开场" },
+        { src: "./assets/cases/gh-socks-2.webp", cap: "《新疆棉红袜撕合同》· 老厂长当场撕碎合同高燃瞬间" },
+        { src: "./assets/cases/gh-cream-1.webp", cap: "《铁盒太奶霜》· 专柜冲突孙女护奶奶" },
+        { src: "./assets/cases/gh-cream-2.webp", cap: "《铁盒太奶霜》· 老作坊铜锅熬脂品牌溯源" },
+        { src: "./assets/cases/gh-paste-1.webp", cap: "《春节婆媳黑金糊》· 温情家庭生活剧场" },
+        { src: "./assets/cases/gh-paste-2.webp", cap: "《春节婆媳黑金糊》· 浓稠热气高食欲特写" }
       ]
     }
   ]
