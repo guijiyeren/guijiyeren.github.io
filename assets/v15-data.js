@@ -161,11 +161,12 @@ window.SS_V15_DATA = {
       hoverVideo: "./assets/loops/wuye-outfit-v5.mp4",
       summary: "锁定同一真人级虚拟模特人脸，凭单品实拍原衣图稳定量产 72+ 条六大实景穿搭与街头口播带货，并进一步拓展至真 4K《中式意境巨物美学》、35 秒真 4K 古风诗词大片《鹊桥仙》及 2K 满配 15 套高级感写真 OOTD。",
       videos: [
+        { label: "雪地羽绒服实景穿搭（4K 成片）", src: "./assets/reels/ecom-wuye-snow.mp4?v=20261219-v2", poster: "./assets/cases/ecom-wuye-snow.webp?v=20261219-v2" },
+        { label: "复古木门 360° 全身实景穿搭（4K 成片）", src: "./assets/reels/ecom-wuye-door.mp4?v=20261219-v2", poster: "./assets/cases/ecom-wuye-door.webp?v=20261219-v2" },
         { label: "六大实景穿搭 ＋ AI 街头口播全闭环", src: "./assets/reels/reel-wuye-v6.mp4", poster: "./assets/cases/cover-wuye-outfit-v5.webp" },
         { label: "中式意境巨物美学（真 4K 国风大片）", src: "./assets/reels/reel-wuye-giant.mp4?v=20261213", poster: "./assets/cases/wuye-giant.webp" },
         { label: "《鹊桥仙》35 秒真 4K 古风诗词电影大片", src: "./assets/reels/reel-wuye-poem.mp4?v=20261213", poster: "./assets/cases/wuye-poem.webp" },
-        { label: "15 套高级感写真 OOTD（2K 满配动态）", src: "./assets/reels/reel-wuye-ootd15.mp4?v=20261213", poster: "./assets/cases/wuye-ootd15.webp" },
-        { label: "三场景服装电商主图动效快览", src: "./assets/loops/wuye-ecom-v5.mp4", poster: "./assets/cases/cover-wuye-ecom-v5.webp" }
+        { label: "15 套高级感写真 OOTD（2K 满配动态）", src: "./assets/reels/reel-wuye-ootd15.mp4?v=20261213", poster: "./assets/cases/wuye-ootd15.webp" }
       ],
       deliverables: [
         "同脸虚拟模特 × 六大实景动态穿搭（稳定量产 72+ 条）与街头口播带货",

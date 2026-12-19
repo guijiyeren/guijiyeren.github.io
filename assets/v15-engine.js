@@ -152,7 +152,6 @@
             <button type="button" class="v15-vbtn" data-vw="board" onclick="window.SS_V15.setView('board')">看板</button>
             <button type="button" class="v15-vbtn" data-vw="index" onclick="window.SS_V15.setView('index')">清单</button>
           </div>
-          <a class="v15-fs-link" href="${D.feishuShowroomUrl}" target="_blank" rel="noopener">飞书原声展厅 ↗</a>
         </div>
       </div>
     `;
@@ -189,8 +188,7 @@
             <ul class="v15-mdeliv" id="v15MDeliv"></ul>
           </div>
           <div class="v15-mfoot">
-            <button type="button" class="v15-mbtn-pri" id="v15MInq">咨询同款报价（直达微信）</button>
-            <a class="v15-mbtn-sec" href="${D.feishuShowroomUrl}" target="_blank" rel="noopener">飞书原声版 ↗</a>
+            <button type="button" class="v15-mbtn-pri" id="v15MInq">咨询同款方案与报价</button>
           </div>
         </div>
       </div>
@@ -255,38 +253,115 @@
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const hint = document.getElementById('contactTopicHint');
     if (hint && topic) {
-      hint.textContent = `已选意向：${topic} — 请在下方飞书表单直接点选提交，或扫码加企微直聊`;
+      hint.textContent = `已选意向：${topic} — 请在下方点选服务并留下微信或手机，本人直接对接`;
       hint.classList.add('active');
     }
   }
 
-  /* ---------------- COMPACT HERO STUDIO SHOWCASE SWITCHER ---------------- */
-  const HERO_SPOTLIGHTS = [
-    { id: 'bowo-20th',     img: './assets/cases/bowo-campus.webp',      tag: '01 品牌全案', title: '东方博沃 · 20 周年集团 3D 与短剧全案' },
-    { id: 'shenxin-stone', img: './assets/cases/cover-shenxin-v6.webp', tag: '01 空间大片', title: '杭州申鑫奢石 · 60fps 奢石宫殿与短剧' },
-    { id: 'dairy-tvc-demo',img: './assets/cases/dairy-02.webp',         tag: '01 商业视效', title: '乳品快消 · 4K60 流体 CG 与千万级分镜' }
-  ];
-  let spotIdx = 0;
-  let spotTimer = null;
-
-  function setHeroSpot(idx) {
-    const img = document.getElementById('heroSpotImg');
-    const title = document.getElementById('heroSpotTitle');
-    const tag = document.getElementById('heroSpotTag');
-    const card = document.getElementById('heroSpotCard');
-    if (!img) return;
-    spotIdx = ((idx % HERO_SPOTLIGHTS.length) + HERO_SPOTLIGHTS.length) % HERO_SPOTLIGHTS.length;
-    const item = HERO_SPOTLIGHTS[spotIdx];
-    img.src = item.img;
-    img.alt = item.title;
-    if (title) title.textContent = item.title;
-    if (tag) tag.textContent = item.tag;
-    if (card) card.onclick = () => openModal(item.id);
-    document.querySelectorAll('[data-spot]').forEach((b, i) => b.classList.toggle('active', i === spotIdx));
-    clearTimeout(spotTimer);
-    if (!reduced) {
-      spotTimer = setTimeout(() => setHeroSpot(spotIdx + 1), 4600);
+  /* ---------------- MODULE 02 · WUYE REAL OUTFIT LIVE VIDEO DEMO ---------------- */
+  const ECOM_DEMOS = [
+    {
+      title: '雪地羽绒服实景穿搭（雾野柚柚 4K 成片）',
+      meta: '单件原衣直出 · 阳光雪景与自然肤质零塑料感',
+      src: './assets/reels/ecom-wuye-snow.mp4?v=20261219-v2',
+      poster: './assets/cases/ecom-wuye-snow.webp?v=20261219-v2',
+      ratio: 'vertical'
+    },
+    {
+      title: '复古木门 360° 全身实景穿搭（雾野柚柚 4K 成片）',
+      meta: '正脸挥手＋慢转身露后背版型 · 地面真投影',
+      src: './assets/reels/ecom-wuye-door.mp4?v=20261219-v2',
+      poster: './assets/cases/ecom-wuye-door.webp?v=20261219-v2',
+      ratio: 'vertical'
+    },
+    {
+      title: '同脸六大实景穿搭与街头口播全闭环',
+      meta: '单模特批量换装 72+ 条 · 省去场地档期与外拍费',
+      src: './assets/reels/reel-wuye-v6.mp4',
+      poster: './assets/cases/cover-wuye-outfit-v5.webp',
+      ratio: 'wide'
     }
+  ];
+  let ecomIdx = 0;
+
+  function setEcomDemo(idx, unmute) {
+    const vid = document.getElementById('ecomDemoVid');
+    const title = document.getElementById('ecomDemoTitle');
+    const meta = document.getElementById('ecomDemoMeta');
+    const soundBtn = document.getElementById('ecomSoundBtn');
+    const stage = document.getElementById('ecomDemoStage');
+    if (!vid) return;
+    ecomIdx = ((idx % ECOM_DEMOS.length) + ECOM_DEMOS.length) % ECOM_DEMOS.length;
+    const item = ECOM_DEMOS[ecomIdx];
+    if (stage) stage.classList.toggle('is-wide', item.ratio === 'wide');
+    vid.poster = item.poster;
+    vid.src = item.src;
+    vid.muted = !unmute;
+    vid.loop = true;
+    if (title) title.textContent = item.title;
+    if (meta) meta.textContent = item.meta;
+    if (soundBtn) soundBtn.textContent = vid.muted ? '🔇 点开声音' : '🔊 播放中';
+    document.querySelectorAll('[data-edemo]').forEach((b, i) => b.classList.toggle('active', i === ecomIdx));
+    if (!reduced || unmute) {
+      const p = vid.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  }
+
+  function toggleEcomSound() {
+    const vid = document.getElementById('ecomDemoVid');
+    const soundBtn = document.getElementById('ecomSoundBtn');
+    if (!vid) return;
+    if (!vid.getAttribute('src')) {
+      setEcomDemo(ecomIdx, true);
+      return;
+    }
+    if (vid.paused) {
+      vid.muted = false;
+      vid.play().catch(() => {});
+    } else {
+      vid.muted = !vid.muted;
+    }
+    if (soundBtn) soundBtn.textContent = vid.muted ? '🔇 点开声音' : '🔊 播放中';
+  }
+
+  function openEcomModal() {
+    const vid = document.getElementById('ecomDemoVid');
+    if (vid) { try { vid.pause(); } catch (e) {} }
+    ensureModal();
+    modalCase = {
+      id: 'ecom-demo',
+      trackName: '02 · 电商自动化产线实拍级演示',
+      client: '雾野柚柚',
+      title: '雪地羽绒服与多场景 AI 实景穿搭成片',
+      summary: '凭单张服装实拍图，即可稳定生成同脸真肤质、自然光影与全身版型的实景穿搭视频，直接用于抖音、小红书与电商店铺主图。',
+      videos: ECOM_DEMOS.map((d) => ({ label: d.title, src: d.src, poster: d.poster })),
+      deliverables: [
+        '雪地羽绒服、复古木门、都市街拍等多实景同脸量产',
+        '全程露正脸、自然手部与 360° 版型展示，零塑料假感',
+        '支持 5 款试水体验（¥1,480），满意升级月框或整条产线'
+      ],
+      stills: [
+        { src: './assets/cases/ecom-wuye-snow.webp?v=20261219-v2', cap: '雪地羽绒服实景穿搭 · 4K 成片帧' },
+        { src: './assets/cases/ecom-wuye-door.webp?v=20261219-v2', cap: '复古木门暖光全身穿搭 · 4K 成片帧' },
+        { src: './assets/cases/wuye-outfit-s1.webp', cap: '都市夜景羽绒服街拍' },
+        { src: './assets/cases/wuye-outfit-s2.webp', cap: '书店木梯穿搭细节' }
+      ]
+    };
+    document.getElementById('v15MvTabs').innerHTML = modalCase.videos.map((v, i) =>
+      `<button type="button" class="${i === ecomIdx ? 'active' : ''}" onclick="window.SS_V15.showVideo(${i})">▶ ${esc(v.label)}</button>`
+    ).join('');
+    document.getElementById('v15MThumbs').innerHTML = modalCase.stills.map((s, i) =>
+      `<button type="button" onclick="window.SS_V15.showStill(${i})" title="${esc(s.cap)}"><img src="${esc(s.src)}" alt="${esc(s.cap)}"></button>`
+    ).join('');
+    document.getElementById('v15MTrack').textContent = modalCase.trackName;
+    document.getElementById('v15MTitle').textContent = `${modalCase.client} · ${modalCase.title}`;
+    document.getElementById('v15MSum').textContent = modalCase.summary;
+    document.getElementById('v15MDeliv').innerHTML = modalCase.deliverables.map((d) => `<li>${esc(d)}</li>`).join('');
+    document.getElementById('v15MInq').onclick = () => { closeModal(); inquire('电商自动化产线 · 实景穿搭试水'); };
+    showVideo(ecomIdx);
+    document.getElementById('v15Modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
   }
 
   /* ---------------- APPLE-GRADE AUTO-ROTATING 6-REEL HERO CAROUSEL ---------------- */
@@ -394,10 +469,10 @@
       syncButtons();
       renderGallery();
       if (document.getElementById('heroVid')) setHeroReel(0);
-      if (document.getElementById('heroSpotImg')) setHeroSpot(0);
+      if (document.getElementById('ecomDemoVid')) setEcomDemo(0, false);
     },
     setTrack(t) { activeTrack = t; syncButtons(); renderGallery(); },
     setView(v) { activeView = v; syncButtons(); renderGallery(); },
-    openModal, closeModal, showVideo, showStill, inquire, setHeroReel, stepHero, toggleHeroPause, setHeroSpot, copyEmail
+    openModal, closeModal, showVideo, showStill, inquire, setHeroReel, stepHero, toggleHeroPause, setEcomDemo, toggleEcomSound, openEcomModal, copyEmail
   };
 })();
