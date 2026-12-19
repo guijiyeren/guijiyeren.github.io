@@ -258,28 +258,28 @@
     }
   }
 
-  /* ---------------- MODULE 02 · WUYE REAL OUTFIT LIVE VIDEO DEMO ---------------- */
+  /* ---------------- MODULE 02 · REAL AVATAR SNOW & WINTER OUTFIT VIDEO DEMO ---------------- */
   const ECOM_DEMOS = [
     {
-      title: '雪地羽绒服实景穿搭（雾野柚柚 4K 成片）',
-      meta: '单件原衣直出 · 阳光雪景与自然肤质零塑料感',
-      src: './assets/reels/ecom-wuye-snow.mp4?v=20261219-v2',
-      poster: './assets/cases/ecom-wuye-snow.webp?v=20261219-v2',
+      title: '雪地木屋实景羽绒服穿搭（同脸实拍级演示）',
+      meta: '单件原衣图直出 · 阳光雪景与自然肤质零塑料感',
+      src: './assets/reels/ecom-snow-cabin.mp4?v=20261219-v3',
+      poster: './assets/cases/ecom-snow-cabin.webp?v=20261219-v3',
       ratio: 'vertical'
     },
     {
-      title: '复古木门 360° 全身实景穿搭（雾野柚柚 4K 成片）',
-      meta: '正脸挥手＋慢转身露后背版型 · 地面真投影',
-      src: './assets/reels/ecom-wuye-door.mp4?v=20261219-v2',
-      poster: './assets/cases/ecom-wuye-door.webp?v=20261219-v2',
+      title: '雪地石墙冰蓝羽绒服穿搭（同脸换装演示）',
+      meta: '同一虚拟模特人脸跨场景换装 · 围巾版型与发丝自然真实',
+      src: './assets/reels/ecom-snow-wall.mp4?v=20261219-v3',
+      poster: './assets/cases/ecom-snow-wall.webp?v=20261219-v3',
       ratio: 'vertical'
     },
     {
-      title: '同脸六大实景穿搭与街头口播全闭环',
-      meta: '单模特批量换装 72+ 条 · 省去场地档期与外拍费',
-      src: './assets/reels/reel-wuye-v6.mp4',
-      poster: './assets/cases/cover-wuye-outfit-v5.webp',
-      ratio: 'wide'
+      title: '暖光木屋毛绒外套冬日穿搭（同脸室内实景）',
+      meta: '毛绒纹理、雪地靴落地投影与自然步态一次过检',
+      src: './assets/reels/ecom-cafe-fur.mp4?v=20261219-v3',
+      poster: './assets/cases/ecom-cafe-fur.webp?v=20261219-v3',
+      ratio: 'vertical'
     }
   ];
   let ecomIdx = 0;
@@ -332,20 +332,20 @@
     modalCase = {
       id: 'ecom-demo',
       trackName: '02 · 电商自动化产线实拍级演示',
-      client: '雾野柚柚',
-      title: '雪地羽绒服与多场景 AI 实景穿搭成片',
+      client: '品牌女装实盘',
+      title: '雪地与冬日多场景同脸 AI 实景穿搭成片',
       summary: '凭单张服装实拍图，即可稳定生成同脸真肤质、自然光影与全身版型的实景穿搭视频，直接用于抖音、小红书与电商店铺主图。',
       videos: ECOM_DEMOS.map((d) => ({ label: d.title, src: d.src, poster: d.poster })),
       deliverables: [
-        '雪地羽绒服、复古木门、都市街拍等多实景同脸量产',
-        '全程露正脸、自然手部与 360° 版型展示，零塑料假感',
-        '支持 5 款试水体验（¥1,480），满意升级月框或整条产线'
+        '雪地木屋、石墙雪景、暖光木屋等多实景同脸量产',
+        '全程露正脸、自然手部与全身版型展示，零塑料假感',
+        '支持单款试水体验（¥1,680 起），满意升级批量月框或整条产线'
       ],
       stills: [
-        { src: './assets/cases/ecom-wuye-snow.webp?v=20261219-v2', cap: '雪地羽绒服实景穿搭 · 4K 成片帧' },
-        { src: './assets/cases/ecom-wuye-door.webp?v=20261219-v2', cap: '复古木门暖光全身穿搭 · 4K 成片帧' },
-        { src: './assets/cases/wuye-outfit-s1.webp', cap: '都市夜景羽绒服街拍' },
-        { src: './assets/cases/wuye-outfit-s2.webp', cap: '书店木梯穿搭细节' }
+        { src: './assets/cases/ecom-snow-cabin.webp?v=20261219-v3', cap: '雪地木屋实景羽绒服穿搭 · 成片帧' },
+        { src: './assets/cases/ecom-snow-wall.webp?v=20261219-v3', cap: '雪地石墙冰蓝羽绒服 · 同脸换装帧' },
+        { src: './assets/cases/ecom-cafe-fur.webp?v=20261219-v3', cap: '暖光木屋毛绒穿搭 · 室内实景帧' },
+        { src: './assets/cases/wuye-outfit-s1.webp', cap: '都市夜景羽绒服街拍' }
       ]
     };
     document.getElementById('v15MvTabs').innerHTML = modalCase.videos.map((v, i) =>
@@ -358,7 +358,7 @@
     document.getElementById('v15MTitle').textContent = `${modalCase.client} · ${modalCase.title}`;
     document.getElementById('v15MSum').textContent = modalCase.summary;
     document.getElementById('v15MDeliv').innerHTML = modalCase.deliverables.map((d) => `<li>${esc(d)}</li>`).join('');
-    document.getElementById('v15MInq').onclick = () => { closeModal(); inquire('电商自动化产线 · 实景穿搭试水'); };
+    document.getElementById('v15MInq').onclick = () => { closeModal(); inquire('电商自动化产线 · 单款试水 ¥1,680 起'); };
     showVideo(ecomIdx);
     document.getElementById('v15Modal').classList.add('open');
     document.body.style.overflow = 'hidden';

@@ -23,7 +23,7 @@ window.SS_V15_DATA = {
     { id: "zhiang-box",    tab: "雪山工业大片",  title: "知昂户外 · 100% 锁产品雪山荒野大片",    cover: "./assets/cases/zhiang-snow.webp",        video: "./assets/loops/loop-zhiang.mp4" },
     { id: "shenxin-stone", tab: "申鑫奢石宫殿",  title: "杭州申鑫奢石 · 60fps 奢石宫殿大片",     cover: "./assets/cases/cover-shenxin-v6.webp",   video: "./assets/loops/loop-shenxin-v6.mp4" },
     { id: "ssw-sports",    tab: "4K60 史诗贺岁", title: "双水湾体育公园 · 真 4K60 史诗贺岁大片", cover: "./assets/cases/ssw-fireworks.webp",      video: "./assets/loops/loop-ssw-v5.mp4" },
-    { id: "wuye-outfit",   tab: "雾野柚柚实盘",  title: "雾野柚柚 · 72+ 条实景穿搭与口播闭环",   cover: "./assets/cases/cover-wuye-outfit-v5.webp", video: "./assets/loops/wuye-outfit-v5.mp4" }
+    { id: "wuye-outfit",   tab: "女装实景穿搭",  title: "品牌女装 · 80+ 条同脸实景穿搭与口播闭环", cover: "./assets/cases/ecom-snow-cabin.webp?v=20261219-v3", video: "./assets/loops/wuye-outfit-v5.mp4" }
   ],
 
   cases: [
@@ -155,32 +155,32 @@ window.SS_V15_DATA = {
     },
     {
       id: "wuye-outfit", no: "07", track: "ecom", trackName: "电商服装与产品视觉",
-      client: "雾野柚柚 · 服装电商实盘", title: "AI 同脸实景穿搭（72+ 条）与国风高定美学大片",
-      deliverShort: "一图换装 6 大实景 · 中式巨物/鹊桥仙 4K · 15 套高定写真",
-      cover: "./assets/feishu-covers/fc-06-wuye.jpg",
+      client: "品牌女装 · 服装电商实盘", title: "AI 同脸实景穿搭（80+ 条）与国风高定美学大片",
+      deliverShort: "雪地木屋多实景换装 · 中式巨物/鹊桥仙 4K · 15 套高定写真",
+      cover: "./assets/feishu-covers/fc-06-wuye.jpg?v=20261219-v3",
       hoverVideo: "./assets/loops/wuye-outfit-v5.mp4",
-      summary: "锁定同一真人级虚拟模特人脸，凭单品实拍原衣图稳定量产 72+ 条六大实景穿搭与街头口播带货，并进一步拓展至真 4K《中式意境巨物美学》、35 秒真 4K 古风诗词大片《鹊桥仙》及 2K 满配 15 套高级感写真 OOTD。",
+      summary: "锁定同一真人级虚拟模特人脸，凭单品实拍原衣图稳定量产 80+ 条雪地木屋、石墙、冬日暖光等多实景穿搭与街头口播带货，并进一步拓展至真 4K《中式意境巨物美学》、35 秒真 4K 古风诗词大片《鹊桥仙》及 2K 满配 15 套高级感写真 OOTD。",
       videos: [
-        { label: "雪地羽绒服实景穿搭（4K 成片）", src: "./assets/reels/ecom-wuye-snow.mp4?v=20261219-v2", poster: "./assets/cases/ecom-wuye-snow.webp?v=20261219-v2" },
-        { label: "复古木门 360° 全身实景穿搭（4K 成片）", src: "./assets/reels/ecom-wuye-door.mp4?v=20261219-v2", poster: "./assets/cases/ecom-wuye-door.webp?v=20261219-v2" },
+        { label: "雪地木屋羽绒服实景穿搭（60fps 母版直出）", src: "./assets/reels/ecom-snow-cabin.mp4?v=20261219-v3", poster: "./assets/cases/ecom-snow-cabin.webp?v=20261219-v3" },
+        { label: "雪地石墙冰蓝羽绒服穿搭（同脸换装演示）", src: "./assets/reels/ecom-snow-wall.mp4?v=20261219-v3", poster: "./assets/cases/ecom-snow-wall.webp?v=20261219-v3" },
+        { label: "冬日暖光木屋毛绒穿搭（同脸室内实景）", src: "./assets/reels/ecom-cafe-fur.mp4?v=20261219-v3", poster: "./assets/cases/ecom-cafe-fur.webp?v=20261219-v3" },
         { label: "六大实景穿搭 ＋ AI 街头口播全闭环", src: "./assets/reels/reel-wuye-v6.mp4", poster: "./assets/cases/cover-wuye-outfit-v5.webp" },
         { label: "中式意境巨物美学（真 4K 国风大片）", src: "./assets/reels/reel-wuye-giant.mp4?v=20261213", poster: "./assets/cases/wuye-giant.webp" },
         { label: "《鹊桥仙》35 秒真 4K 古风诗词电影大片", src: "./assets/reels/reel-wuye-poem.mp4?v=20261213", poster: "./assets/cases/wuye-poem.webp" },
         { label: "15 套高级感写真 OOTD（2K 满配动态）", src: "./assets/reels/reel-wuye-ootd15.mp4?v=20261213", poster: "./assets/cases/wuye-ootd15.webp" }
       ],
       deliverables: [
-        "同脸虚拟模特 × 六大实景动态穿搭（稳定量产 72+ 条）与街头口播带货",
+        "同脸虚拟模特 × 雪地/木屋/街拍等多实景动态穿搭（稳定量产 80+ 条）与口播带货",
         "真 4K 品牌美学大片：《中式意境巨物美学》＋《鹊桥仙》古风诗词大片",
-        "2K 满配 15 套高级感写真 OOTD 复刻与三平台主图动效包"
+        "2K 满配 15 套高级感写真 OOTD 复刻与多平台主图动效包"
       ],
       stills: [
+        { src: "./assets/cases/ecom-snow-cabin.webp?v=20261219-v3", cap: "雪地木屋实景羽绒服穿搭 · 自然光影" },
+        { src: "./assets/cases/ecom-snow-wall.webp?v=20261219-v3", cap: "雪地石墙冰蓝羽绒服 · 同脸零塑料感" },
+        { src: "./assets/cases/ecom-cafe-fur.webp?v=20261219-v3", cap: "暖光木屋冬日穿搭 · 毛绒肌理实拍质感" },
         { src: "./assets/cases/wuye-giant.webp", cap: "中式意境巨物美学 · 4K 电影级视觉" },
         { src: "./assets/cases/wuye-poem.webp", cap: "《鹊桥仙》35 秒真 4K 古风诗词大片" },
-        { src: "./assets/cases/wuye-ootd15.webp", cap: "15 套高级感写真 OOTD · 全程同脸锁定" },
-        { src: "./assets/cases/wuye-outfit-s1.webp", cap: "都市夜景羽绒服街拍" },
-        { src: "./assets/cases/wuye-outfit-s2.webp", cap: "书店木梯穿搭细节" },
-        { src: "./assets/cases/wuye-outfit-s3.webp", cap: "木门试衣间氛围感" },
-        { src: "./assets/cases/wuye-ecom-s1.webp", cap: "高转化电商详情主图" }
+        { src: "./assets/cases/wuye-ootd15.webp", cap: "15 套高级感写真 OOTD · 全程同脸锁定" }
       ]
     },
     {
