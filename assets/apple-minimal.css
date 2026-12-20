@@ -904,20 +904,20 @@ body { background: var(--a-white); color: var(--a-ink); }
 .a-feishu-viewport {
   overflow: hidden;
   position: relative;
-  height: 855px;
+  height: 925px;
   background: #ffffff;
 }
 .a-feishu-frame {
   width: 100%;
-  height: 1065px;
+  height: 1580px;
   margin-top: -210px;
   border: 0;
   display: block;
   background: #ffffff;
 }
 @media (max-width: 640px) {
-  .a-feishu-viewport { height: 960px; }
-  .a-feishu-frame { height: 1170px; margin-top: -206px; }
+  .a-feishu-viewport { height: 1100px; }
+  .a-feishu-frame { height: 1720px; margin-top: -206px; }
 }
 
 /* CLEAN MINIMAL FOOTER */
