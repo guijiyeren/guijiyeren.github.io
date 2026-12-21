@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "buildId": "20261213085306",
-  "updatedAt": "2026-12-13T08:53:06+08:00",
+  "buildId": "20261221141257",
+  "updatedAt": "2026-12-21T14:12:57+08:00",
   "shards": [
     "kb-m1",
     "kb-m2",
@@ -9,6 +9,6 @@
     "kb-m4"
   ],
   "freeCount": 13,
-  "vipCount": 233,
-  "totalCount": 246
+  "vipCount": 257,
+  "totalCount": 270
 }
