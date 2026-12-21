@@ -308,7 +308,7 @@
 .seat-bar i {
   display: block;
   height: 100%;
-  width: 34%;
+  width: 40%;
   background: linear-gradient(90deg, var(--gold), var(--gold-bright));
 }
 .seat-chips {
