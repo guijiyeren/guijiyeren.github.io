@@ -36,7 +36,9 @@
         p === '/wiki' ||
         p.indexOf('/wiki/') === 0 ||
         p === '/p' ||
-        p.indexOf('/p/') === 0
+        p.indexOf('/p/') === 0 ||
+        p === '/me' ||
+        p.indexOf('/me/') === 0
       );
       if (!isAllowedPath) {
         location.replace('/locked.html');

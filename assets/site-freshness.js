@@ -37,7 +37,7 @@
     if (shijue?.count !== undefined) replace("shijue.count", count(shijue.count));
     const latestCard = document.querySelector("[data-latest-card]");
     if (latestCard && daily?.url && (daily.url.startsWith("./wiki/") || daily.url.startsWith("https://guijiyeren.com/wiki/") || daily.url.startsWith("https://guijiyeren.feishu.cn/wiki/"))) {
-      latestCard.href = daily.url;
+      latestCard.href = daily.url.startsWith("./") ? new URL(daily.url, url).href : daily.url;
       latestCard.title = daily.title;
     }
   }).catch(() => { /* Keep the dates already verified when this page was built. */ });
