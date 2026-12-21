@@ -19,7 +19,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
   <!-- TOP ARCHITECTURAL NAV (PERSONAL EDITION · 5 CLEAN LINKS + ENTERPRISE SWITCH) -->
   <header class="nav">
     <div class="nav-in">
-      <a class="brand" href="./index.html" aria-label="硅基野人个人官网首页">
+      <a class="brand" href="./" aria-label="硅基野人个人官网首页">
         <svg viewBox="0 0 40 40" width="32" height="32" fill="currentColor" role="img" aria-label="硅基野人 SILICON SAVAGE">
           <path d="M35 5H12L5 12V23.5H14.5L21.5 16.5H12V12H28L35 5Z M5 35H28L35 28V16.5H25.5L18.5 23.5H28V28H12L5 35Z"/>
         </svg>
@@ -34,7 +34,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
       </nav>
       <div class="nav-acts">
         <a class="nav-ent-link" href="../">企业合作版</a>
-        <a class="nav-ent-link" href="../wiki/">加密灾备库</a>
+        <a class="nav-ent-link" href="../wiki/">加密灾备（需密码）</a>
         <a class="cta-nav" href="https://guijiyeren.feishu.cn/wiki/LJ5UwgCwziAVUpkqYKTcTsbXnwg" target="_blank" rel="noopener">免费逛飞书库 ↗</a>
       </div>
     </div>
@@ -59,12 +59,12 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
           <p class="hero-sub">10 年实体电商人，正在实战 AI 无人公司。先免费把踩过的坑、跑通的流程和亲手造出来的开源工具全摊开给你看——只卖自己真干过、干成过的，不画饼、不承诺收益。</p>
           <div class="hero-btns">
             <a class="btn-white" href="https://guijiyeren.feishu.cn/wiki/LJ5UwgCwziAVUpkqYKTcTsbXnwg" target="_blank" rel="noopener">免费逛飞书实战库（13 页）↗</a>
-            <a class="btn-ghost-dark" href="../wiki/">🔒 打开加密双库灾备 →</a>
+            <a class="btn-ghost-dark" href="../wiki/">🔒 加密双库灾备（需密码）→</a>
           </div>
           <div class="hero-proof">
             <div class="hp-item"><strong>270 页</strong><span>13 页免费 ＋ 257 页 VIP 总仓</span></div>
-            <div class="hp-item"><strong>186 期</strong><span>实战现场复盘（159 万字日更）</span></div>
-            <div class="hp-item"><strong>157+ 支</strong><span>全网实盘视频 · 100 开源技能</span></div>
+            <div class="hp-item"><strong>186 期</strong><span>实战现场复盘（159.6 万字日更）</span></div>
+            <div class="hp-item"><strong>157+ 支</strong><span>全网实盘视频 · 80+ 免费技能</span></div>
           </div>
         </div>
 
@@ -77,7 +77,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
           <div class="hero-stage-bar">
             <div class="hero-stage-meta">
               <strong id="pHeroTitle">飞书实战双库 · 13 页免费公开 ＋ 257 页黑金 VIP 总仓</strong>
-              <span id="pHeroMeta">截至 2026-12-21 · 186 期万字原味复盘每日同步灾备 · 免登录先免费验货</span>
+              <span id="pHeroMeta">截至 2026-12-21 · 186 期累计 159.6 万字原味复盘每日同步灾备 · 免登录先免费验货</span>
             </div>
             <div class="hero-stage-acts">
               <a class="hero-stage-link p-gold-text" id="pHeroLink" href="#feishu">查看 13 页免费地图 ↓</a>
@@ -92,7 +92,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
               <em class="mono">02 / WORKBENCH</em><strong>个人 AI 工作台</strong>
             </button>
             <button class="hswitch p-hswitch" type="button" role="tab" aria-selected="false" onclick="setPersonalSlide(2)">
-              <em class="mono">03 / WUYE BRAND</em><strong>雾野柚柚实测</strong>
+              <em class="mono">03 / BRAND LAB</em><strong>自有女装实测</strong>
             </button>
             <button class="hswitch p-hswitch" type="button" role="tab" aria-selected="false" onclick="setPersonalSlide(3)">
               <em class="mono">04 / COMMERCIAL</em><strong>商业真交付底气</strong>
@@ -123,7 +123,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
           <div class="hp-info">
             <em class="mono">03 · OPEN SOURCE</em>
             <strong>开源与自研作品</strong>
-            <span>6 大在线站 · 100 技能 · 11 兴趣卡</span>
+            <span>6 个自研项目 · 100 技能 · 11 兴趣卡</span>
           </div>
           <span class="hp-go">↓</span>
         </a>
@@ -252,22 +252,14 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
               <h3>飞书私密 VIP 总仓</h3>
               <span class="kb-vault-pill">257 页实仓 · 186 期复盘</span>
             </div>
-            <p class="kb-vault-desc">不是东拼西凑的二手理论课，而是我每天在自己电脑上真实跑通、翻车、修好的原味工作现场：每期附 1.2 万字长文、18 页 A 版 PPT、真人语音要点与 90 秒黑金战报视频，全库同步加密灾备防断档。</p>
+            <p class="kb-vault-desc">不是东拼西凑的二手理论课，而是我每天在自己电脑上真实跑通、翻车、修好的原味工作现场：累计 159.6 万字实录（单期长文多达上万字），并按期配套 18 页 A 版 PPT、真人语音要点与 90 秒黑金战报视频，全库同步加密灾备防断档。</p>
 
             <div class="seat-box">
               <div class="seat-top">
                 <strong>创始前 50 名实开 17 席 · 仅剩 33 席</strong>
-                <span>截至 2026-12-21 脱敏实录（最近 6 席）</span>
+                <span>截至 2026-12-21 汇总台账（满 50 席即涨档）</span>
               </div>
               <div class="seat-bar"><i></i></div>
-              <div class="seat-chips">
-                <span class="seat-chip"><em>12</em>孙**</span>
-                <span class="seat-chip"><em>13</em>廖**</span>
-                <span class="seat-chip"><em>14</em>齐**</span>
-                <span class="seat-chip"><em>15</em>张**</span>
-                <span class="seat-chip"><em>16</em>AA**哥</span>
-                <span class="seat-chip"><em>17</em>叶**</span>
-              </div>
             </div>
 
             <a class="btn-gold" href="https://guijiyeren.feishu.cn/wiki/WFb4wGJdtiHGTlkXhcdcJIl5n6g" target="_blank" rel="noopener">查看 VIP 完整实拍与 ¥299 开通方式 ↗</a>
@@ -324,7 +316,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
               <div class="benefit-list">
                 <div class="bf-item"><span class="bf-check">—</span><span>一套本地总规矩＋教训本让多家 AI 共享记忆，踩过一次的坑下次自动绕开</span></div>
                 <div class="bf-item"><span class="bf-check">—</span><span>手机飞书「工作助理 / 生活助理」双机器人远程派活，出门也能远程控全局</span></div>
-                <div class="bf-item"><span class="bf-check">—</span><span>凡涉花钱、对外发布、删改重要文件三道硬刹车必等老板回「行」才放行</span></div>
+                <div class="bf-item"><span class="bf-check">—</span><span>凡涉花钱、对外发布、删改重要文件三道硬刹车必等老板回「行」才放行（日常授权巡检与灾备同步按白名单自动执行）</span></div>
               </div>
             </div>
             <div class="stage-foot">
@@ -339,7 +331,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
           <div class="stage-vis">
             <div class="media-preview-wrap">
               <div class="media-mode-pane active" data-mode="real" data-label="02 · 自有实测三场景电商带货画册（点击右侧按钮播动态）">
-                <img class="stage-cover" src="../assets/cases/cover-wuye-ecom-v5.webp" alt="雾野柚柚电商带货三场景实测">
+                <img class="stage-cover" src="../assets/cases/cover-wuye-ecom-v5.webp" alt="自有女装电商带货三场景实测">
                 <video class="stage-vid" data-src="../assets/loops/wuye-ecom-v5.mp4" poster="../assets/cases/cover-wuye-ecom-v5.webp" muted loop playsinline preload="none"></video>
               </div>
               <div class="media-mode-pane" data-mode="arch" data-label="02 · 电商全自动化单人上新闭环黑金架构图">
@@ -418,8 +410,8 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
         <div class="stage-panel" id="p-panel-outfit">
           <div class="stage-vis">
             <div class="media-preview-wrap">
-              <div class="media-mode-pane active" data-mode="real" data-label="04 · 自有品牌「雾野柚柚」同一人物跨三场景秋冬实穿">
-                <img class="stage-cover" src="../assets/cases/cover-wuye-outfit-v5.webp" alt="雾野柚柚同一人物跨三场景穿搭">
+              <div class="media-mode-pane active" data-mode="real" data-label="04 · 自有女装品牌同一人物跨三场景秋冬实穿">
+                <img class="stage-cover" src="../assets/cases/cover-wuye-outfit-v5.webp" alt="自有女装同一人物跨三场景穿搭">
                 <video class="stage-vid" data-src="../assets/loops/wuye-outfit-v5.mp4" poster="../assets/cases/cover-wuye-outfit-v5.webp" muted loop playsinline preload="none"></video>
               </div>
               <div class="media-mode-pane" data-mode="arch" data-label="04 · AI 穿搭零外拍高还原流水线黑金架构图">
@@ -427,10 +419,10 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
               </div>
             </div>
             <div class="stage-ctrl-bar">
-              <span class="stage-ctrl-label">04 · 自有品牌「雾野柚柚」同一人物跨三场景秋冬实穿</span>
+              <span class="stage-ctrl-label">04 · 自有女装品牌同一人物跨三场景秋冬实穿</span>
               <div class="stage-ctrl-acts">
                 <div class="look-switch">
-                  <button class="lsw active" type="button" onclick="setPersonalStageMode(this, 'real')">雾野柚柚实测</button>
+                  <button class="lsw active" type="button" onclick="setPersonalStageMode(this, 'real')">自有品牌实测</button>
                   <button class="lsw" type="button" onclick="setPersonalStageMode(this, 'arch')">黑金架构图</button>
                 </div>
                 <button class="stage-play-btn" type="button" data-play-label="▶ 播放实测样片" data-pause-label="❚❚ 暂停样片" onclick="togglePersonalStageVideo(this)">▶ 播放实测样片</button>
@@ -440,7 +432,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
           <div class="stage-copy">
             <div>
               <div class="stage-tag">自有品牌实盘 · 零寄样零外拍锁定原衣版型</div>
-              <h3>平铺拍清原衣细节，<br>同一人物跨六大实景自然上身。</h3>
+              <h3>平铺拍清原衣细节，<br>同一人物跨多实景自然上身。</h3>
               <div class="benefit-list">
                 <div class="bf-item"><span class="bf-check">—</span><span>不请摄影棚、不雇昂贵模特、不看外景天气，把单批外拍周期压缩到当天</span></div>
                 <div class="bf-item"><span class="bf-check">—</span><span>严守领口、纽扣、针织罗纹与色差不失真，告别塑料假面与变脸穿帮</span></div>
@@ -463,7 +455,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
       <div class="sec-center">
         <div class="p-kicker-gold">OPEN-SOURCE &amp; SELF-BUILT CREATIONS</div>
         <h2>不光写文章，亲手造的工具也免费开源。</h2>
-        <p>这里只放我自己亲手设计、开发并天天在用的原创在线项目、开源 AI 技能与互动产品——免登录直接打开体验，零收集拼凑。</p>
+        <p>这里只放我自己亲手设计、开发并天天在用的原创自研项目、开源 AI 技能与互动产品——对应页面点开可看拆解、下载或解锁体验，零收集拼凑。</p>
       </div>
 
       <div class="proj-grid">
@@ -547,7 +539,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
             </div>
           </div>
           <a class="eco-foot" href="https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj" target="_blank" rel="noopener">
-            <span>去飞书 02 页免费领全部技能与视频同款工具</span>
+            <span>去飞书 02 页免费领 80+ 开源技能与视频同款工具</span>
             <span>↗</span>
           </a>
         </div>
@@ -582,7 +574,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
     <div class="wrap">
       <div class="sec-center">
         <div class="p-kicker-gold">COMMERCIAL TRACK RECORD</div>
-        <h2>为什么敢讲实战？真给 9 大行业交过硬货。</h2>
+        <h2>为什么敢讲实战？真给多个实体行业交过硬货。</h2>
         <p>不是靠讲概念吃饭的纯培训讲师，而是亲手给工业能源、医疗健康、商业地产、体育场馆、消费硬件与餐饮门店交过 4K 商业片、Blender 3D 与品牌全案的实战派（悬停可静默预览）。</p>
       </div>
 
@@ -666,7 +658,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
               <span>/ 年创始价（每满 50 人涨一档，终价 ¥2,999）</span>
             </div>
             <ul class="lcard-list">
-              <li>257 页黑金私密总仓全开，含 186 期万字原味实战复盘、18 页 PPT、语音要点与黑金战报视频</li>
+              <li>257 页黑金私密总仓全开，含 186 期累计 159.6 万字原味复盘，并按期配套 18 页 PPT、语音要点与黑金战报视频</li>
               <li>已全量补齐四大实业与新人通关视频实操课，每天持续更新一线实战现场并同步加密灾备</li>
               <li>创始前 50 名享续费永久锁 ¥299，并直加本人微信（看真实朋友圈，非一对一保姆）</li>
               <li>后续报名《2027 AI 老板实战课》全额抵扣 ¥299（实付 ¥1,681）</li>
@@ -695,7 +687,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
               <li>4 篇 16 节商务黑金录播正课：换脑子 → 2027 挑工具 → 砍公司四笔大开销 → 管住 AI 落地</li>
               <li>附每月持续更新的《2027 顶尖 AI 选型对照表》与 5 件老板管理模板（直接拿回公司用）</li>
               <li>连续 3 个月、每月 1 次集体直播答疑，集中拆解共性卡点与填表验收（不做一对一）</li>
-              <li>VIP 会员全额抵 ¥299；开课前反悔全额退款；后续升级私教全额抵扣 ¥1,980</li>
+              <li>VIP 会员全额抵 ¥299；开课前反悔全额退款；后续升级私教按实际已付学费全额抵扣</li>
             </ul>
           </div>
           <div>
@@ -721,7 +713,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
               <li>包含整套独立配套软件、思维框架与操作规范（配套工具不单独低价散卖）</li>
               <li>结合学员自家真实业务，量身搭好专属 AI 流水线与质量验收门禁</li>
               <li>限定周期内 1 对 1 带到真正跑通出活，不讲空课、只盯可落地的结果</li>
-              <li>老板课学员升级私教，全额抵扣已付的 ¥1,980</li>
+              <li>老板课学员升级私教，按实际已付学费全额抵扣</li>
             </ul>
           </div>
           <div>
@@ -751,7 +743,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
         <div class="honest-item">
           <em>RULE 01</em>
           <strong>先免费验货，认可再花钱</strong>
-          <p>13 页公开飞书库、6 个自研在线项目与 80+ 开源技能全部免登录开放，自己先用先看，觉得真有东西再考虑付费。</p>
+          <p>13 页公开飞书库、6 个自研项目拆解与 80+ 开源技能全部免登录开放，自己先用先看，觉得真有东西再考虑付费。</p>
         </div>
         <div class="honest-item">
           <em>RULE 02</em>
@@ -783,7 +775,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
           <div class="founder-meta">
             <div>
               <h3>硅基野人 · 杭州一线实干主理人</h3>
-              <p>1986 年生，10 年实体与电商实战老兵。这一年把电商上新、AI 穿搭、自媒体多平台、个人 AI 工作台和 9 大行业商业片一路干下来，花过冤枉钱、踩过无数坑，把所有验证过的真经验沉淀在这座网站与飞书库里。</p>
+              <p>10 年实体与电商实战老兵。这一年把电商上新、AI 穿搭、自媒体多平台、个人 AI 工作台和跨行业商业片一路干下来，花过冤枉钱、踩过无数坑，把所有验证过的真经验沉淀在这座网站与飞书库里。</p>
             </div>
             <div>
               <div style="font-size:11.5px;color:var(--muted-inv);margin-bottom:8px;">全网实名官方主页（点击直达）</div>
@@ -827,10 +819,10 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
           <div class="p-contact-box">
             <div>
               <h4>开通 VIP、报名 2027 老板课或业务留言</h4>
-              <p>可在飞书公开库留言或提交下方登记表（24 小时内回复）；如属企业拍片、电商视觉代工或私有部署，直接前往企业合作版。</p>
+              <p>点下方飞书登记表选对应项（老板课/私教可选「其他咨询合作」备注，24 小时内回复）；如属企业拍片、电商视觉代工或私有部署，直接前往企业合作版。</p>
               <div class="p-contact-btns">
                 <a class="btn-ink" style="height:40px;padding:0 16px;font-size:13px;" href="https://guijiyeren.feishu.cn/share/base/form/shrcnfPx2W8wNmfkM3vxRbRyizg" target="_blank" rel="noopener">填写飞书登记表 ↗</a>
-                <button class="btn-outline" style="height:40px;padding:0 14px;font-size:13px;" type="button" onclick="copyPersonalEmail(this)">复制邮箱 154647@qq.com</button>
+                <a class="btn-outline" style="height:40px;padding:0 14px;font-size:13px;" href="../#contact">企业合作直接留言 →</a>
               </div>
             </div>
             <a class="p-qr-slot p-backup-slot" href="../wiki/" aria-label="双知识库加密灾备入口">
@@ -866,6 +858,6 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
     </div>
   </footer>
 
-<script src="./personal.js?v=20261221-p1"></script>
+<script src="./personal.js?v=20261221-p2"></script>
 </body>
 </html>

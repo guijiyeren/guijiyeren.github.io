@@ -15,7 +15,7 @@ const pCanHover =
 const P_HERO_SLIDES = [
   {
     title: '飞书实战双库 · 13 页免费公开 ＋ 257 页黑金 VIP 总仓',
-    meta: '截至 2026-12-21 · 186 期万字原味复盘每日同步灾备 · 免登录先免费验货',
+    meta: '截至 2026-12-21 · 186 期累计 159.6 万字原味复盘每日同步灾备 · 免登录先免费验货',
     cover: '../assets/personal/p-vip-vault.webp',
     video: null,
     linkHref: '#feishu',
@@ -30,8 +30,8 @@ const P_HERO_SLIDES = [
     linkLabel: '拆解四大实业线 ↓'
   },
   {
-    title: '雾野柚柚 · 自有品牌 AI 穿搭与多场景电商实盘',
-    meta: '同一人物跨 6 大真实场景控脸换装 · 手机拍原衣零外拍直出成片',
+    title: '自有女装品牌 · AI 穿搭与多场景电商实盘',
+    meta: '同一人物跨多真实场景控脸换装 · 手机拍原衣零外拍直出成片',
     cover: '../assets/cases/cover-wuye-outfit-v5.webp',
     video: '../assets/loops/wuye-outfit-v5.mp4',
     linkHref: '#pipelines',
@@ -335,7 +335,7 @@ const BOSS_SYLLABUS = {
   p2: [
     { no: '第 05 节', take: '附月更《2027 选型表 · 文字栏》', title: '写方案写文案：2027 顶尖 AI 怎么挑', desc: '分清重活决策与日常批量写稿分别用哪家模型，现场演示怎么验数字、查出处不瞎编。' },
     { no: '第 06 节', take: '带走《视频与数字人验收 3 标准》', title: '拍视频短剧数字人：2027 谁最能打', desc: '拆清主流视频模型与数字人各自长短板，同图同词对比翻车与合格片，算清真实抽卡总价。' },
-    { no: '第 07 节', take: '带走《商品图与 3D 零失真验货单》', title: '商品图穿搭和 3D：怎么选才不失真', desc: '解决电商最怕的货不对板与色差变脸，现场演雾野柚柚穿搭锁版型与 3D 展示闭环。' },
+    { no: '第 07 节', take: '带走《商品图与 3D 零失真验货单》', title: '商品图穿搭和 3D：怎么选才不失真', desc: '解决电商最怕的货不对板与色差变脸，现场演自有女装穿搭锁版型与 3D 展示闭环。' },
     { no: '第 08 节', take: '带走《建站与小工具验收清单》', title: '造官网做小工具：一句话出样怎么验', desc: '省掉几万外包建站费，一天先看可点真样机，盯死手机适配、表单收信与改字效率。' }
   ],
   p3: [
@@ -370,20 +370,6 @@ function renderBossSyllabus(partKey, btn) {
       <p>${item.desc}</p>
     </div>
   `).join('');
-}
-
-function copyPersonalEmail(btn) {
-  const email = '154647@qq.com';
-  const done = () => {
-    const old = btn.textContent;
-    btn.textContent = '已复制 154647@qq.com ✓';
-    setTimeout(() => { btn.textContent = old; }, 2200);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(email).then(done).catch(done);
-  } else {
-    done();
-  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

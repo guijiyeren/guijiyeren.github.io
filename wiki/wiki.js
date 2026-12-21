@@ -23,6 +23,8 @@
   var activeHlsInstances = [];
   var imgObserver = null;
   var tocObserver = null;
+  var loadSeq = 0;
+  var MAX_BLOB_CACHE = 180;
   var fontSizes = [14.5, 15.5, 16.5, 18];
   var fontIdx = 1;
 
@@ -138,8 +140,8 @@
     if (host === 'guijiyeren.github.io') {
       return [ghPagesUrl, jsdUrl];
     }
-    // Custom domain (guijiyeren.com): direct CDN (China-friendly, handles 18MB videos cleanly) -> GH Pages -> EdgeOne proxy fallback
-    return [jsdUrl, ghPagesUrl, '/api/wiki/media?f=' + encodeURIComponent(shard + '/' + rel)];
+    // Custom domain (guijiyeren.com): EdgeOne domestic edge proxy (30-day cache, avoids jsDelivr >500MB 403) -> GH Pages -> jsDelivr fallback
+    return ['/api/wiki/media?f=' + encodeURIComponent(shard + '/' + rel), ghPagesUrl, jsdUrl];
   }
 
   async function fetchDecryptedBytes(ref) {
@@ -161,7 +163,7 @@
         return await Auth.decryptBytes(session.cryptoKey, buf);
       } catch (e) {
         lastErr = e;
-        if (e && e.name === 'OperationError') throw e;
+        if (e && e.name === 'OperationError' && i === urls.length - 1) throw e;
       }
     }
     throw lastErr || new Error('加密资源拉取失败');
@@ -173,11 +175,27 @@
   }
 
   async function getMediaBlobUrl(ref, mime) {
-    if (blobCache.has(ref)) return blobCache.get(ref);
+    if (blobCache.has(ref)) {
+      var hit = blobCache.get(ref);
+      blobCache.delete(ref);
+      blobCache.set(ref, hit);
+      return hit;
+    }
     var plain = await fetchDecryptedBytes(ref);
     var blob = new Blob([plain], { type: mime || 'application/octet-stream' });
     var url = URL.createObjectURL(blob);
     blobCache.set(ref, url);
+    while (blobCache.size > MAX_BLOB_CACHE) {
+      var oldestKey = blobCache.keys().next().value;
+      var oldestUrl = blobCache.get(oldestKey);
+      blobCache.delete(oldestKey);
+      if (oldestUrl) {
+        try {
+          var inDom = document.querySelector('img[src="' + oldestUrl + '"], video[src="' + oldestUrl + '"], audio[src="' + oldestUrl + '"]');
+          if (!inDom) URL.revokeObjectURL(oldestUrl);
+        } catch (e) {}
+      }
+    }
     return url;
   }
 
@@ -434,6 +452,7 @@
   // ====== 加载并渲染单页 ======
   async function loadPage(ntok, frag, pushUrl) {
     if (!ntok) return;
+    var mySeq = ++loadSeq;
     cleanupMediaPlayers();
     activeNode = ntok;
     activeFrag = frag || '';
@@ -459,6 +478,7 @@
     try {
       page = await fetchDecryptedJson('data/pages/' + ntok + '.enc');
     } catch (e) {
+      if (mySeq !== loadSeq) return;
       bodyEl.innerHTML = '<div style="padding:18px;border:1px solid var(--line);border-radius:12px">' +
         '<p style="color:var(--muted);margin-bottom:10px">页面加载遇到网络波动，暂未拉取成功。</p>' +
         '<button type="button" class="wk-m-btn primary" id="wkRetryPageBtn">重新加载本页</button>' +
@@ -467,6 +487,7 @@
       if (rbtn) rbtn.addEventListener('click', function () { loadPage(ntok, activeFrag, false); });
       return;
     }
+    if (mySeq !== loadSeq) return;
 
     activeMedia = page.media || {};
     var curSp = getActiveSpace();
@@ -607,14 +628,29 @@
         var code = box ? box.querySelector('code') : null;
         if (!code) return;
         var text = code.textContent || '';
-        function done() {
-          btn.textContent = '✓ 已复制';
-          setTimeout(function () { btn.textContent = '复制'; }, 1600);
+        function showTip(msg) {
+          btn.textContent = msg;
+          setTimeout(function () { btn.textContent = '复制'; }, 1800);
+        }
+        function fallbackCopy() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = document.execCommand && document.execCommand('copy');
+            document.body.removeChild(ta);
+            showTip(ok ? '✓ 已复制' : '复制受限');
+          } catch (e) {
+            showTip('复制受限');
+          }
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done).catch(done);
+          navigator.clipboard.writeText(text).then(function () { showTip('✓ 已复制'); }).catch(fallbackCopy);
         } else {
-          done();
+          fallbackCopy();
         }
       });
     });
@@ -1260,6 +1296,11 @@
           });
         }
         await searchLoading;
+        if (!searchIndex) {
+          searchLoading = null;
+          searchStatus.textContent = '索引加载遇到波动，请关闭后重新点击搜索';
+          return;
+        }
         runSearch();
       } catch (e) {
         searchLoading = null;
