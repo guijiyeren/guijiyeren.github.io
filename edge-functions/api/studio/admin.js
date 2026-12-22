@@ -223,6 +223,16 @@ function countActiveDevices(devices, clearedAtMs) {
   }).length;
 }
 
+function resolveStudioKv(env) {
+  for (const name of ["STUDIO_KV", "WIKI_KV"]) {
+    if (env && env[name] && typeof env[name].get === "function") return env[name];
+    if (typeof globalThis !== "undefined" && globalThis[name] && typeof globalThis[name].get === "function") return globalThis[name];
+  }
+  try { if (typeof STUDIO_KV !== "undefined" && STUDIO_KV && typeof STUDIO_KV.get === "function") return STUDIO_KV; } catch {}
+  try { if (typeof WIKI_KV !== "undefined" && WIKI_KV && typeof WIKI_KV.get === "function") return WIKI_KV; } catch {}
+  return null;
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const serverToken = String(env?.WIKI_ADMIN_TOKEN || "").trim();
@@ -247,7 +257,7 @@ export async function onRequestPost(context) {
     return json({ ok: false, error: "管理登录已失效或密码不正确，请重新登录" }, 401);
   }
 
-  const kv = env && env.WIKI_KV;
+  const kv = resolveStudioKv(env);
   const hasKv = Boolean(kv);
   const hasAliyunSms = Boolean(String(env?.ALIYUN_ACCESS_KEY_ID || "").trim() && String(env?.ALIYUN_ACCESS_KEY_SECRET || "").trim());
   const hasAtomicRedis = Boolean(String(env?.STUDIO_ATOMIC_REDIS_URL || "").trim().startsWith("https://") && String(env?.STUDIO_ATOMIC_REDIS_TOKEN || "").trim());

@@ -520,13 +520,23 @@ async function readAnnouncementSafe(kv) {
   return sanitizeText(r.value?.announcement || "", 200);
 }
 
+function resolveStudioKv(env) {
+  for (const name of ["STUDIO_KV", "WIKI_KV"]) {
+    if (env && env[name] && typeof env[name].get === "function") return env[name];
+    if (typeof globalThis !== "undefined" && globalThis[name] && typeof globalThis[name].get === "function") return globalThis[name];
+  }
+  try { if (typeof STUDIO_KV !== "undefined" && STUDIO_KV && typeof STUDIO_KV.get === "function") return STUDIO_KV; } catch {}
+  try { if (typeof WIKI_KV !== "undefined" && WIKI_KV && typeof WIKI_KV.get === "function") return WIKI_KV; } catch {}
+  return null;
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const secret = await getSessionSecret(env);
   if (!secret) {
     return json({ ok: false, error: "云端账号服务密钥尚未就绪，请联系管理员" }, 503);
   }
-  const kv = env && env.WIKI_KV;
+  const kv = resolveStudioKv(env);
   let body;
   try {
     body = await request.json();
