@@ -307,7 +307,8 @@
     });
   }
 
-  async function refresh() {
+  async function refresh(opts) {
+    var usersOnly = Boolean(opts && opts.usersOnly);
     var q = (document.getElementById('searchInp').value || '').trim();
     var d = await api({ action: 'overview', page: curPage, pageSize: 50, query: q });
     lastData = d;
@@ -317,28 +318,36 @@
     document.getElementById('stBanned').textContent = '封禁 ' + d.stats.bannedUsers + ' 人';
     document.getElementById('stVip').textContent = String(d.stats.vipUsers);
     document.getElementById('stSms').textContent = d.smsSubmittedToday + ' / ' + d.smsReservedToday + ' / ' + d.smsDailyCap;
-    document.getElementById('stCost').textContent = '今日实发约 ¥' + d.estTodayCostCny.toFixed(2) + '（预占上限 ¥' + d.estMaxReservedCostCny.toFixed(2) + '）';
+    document.getElementById('stCost').textContent = '今日实发约 ¥' + d.estTodayCostCny.toFixed(2) + '（当日封顶保护 ¥' + d.estMaxReservedCostCny.toFixed(2) + '）';
     document.getElementById('stVer').textContent = 'V' + (d.updateConfig.version || '3.4.0');
-    document.getElementById('stChannels').textContent = (d.hasAliyunSms ? '✅ 短信已连' : '⏳ 待填阿里云密钥') + ' · ' + (d.hasFeishuWebhook ? '✅ 飞书已连' : '飞书可选');
+    document.getElementById('stChannels').textContent = (!d.hasKv ? '⚠️ 待绑定云存储' : (d.hasAliyunSms ? '✅ 短信已连' : '⏳ 待接阿里云短信')) + ' · ' + (d.hasFeishuWebhook ? '✅ 飞书已连' : '飞书可选');
 
     document.getElementById('smsStatusPills').innerHTML =
-      '<span class="pill ' + (d.hasAliyunSms ? 'ok' : 'warn') + '">' + (d.hasAliyunSms ? '✅ 阿里云短信已接通' : '⏳ 待填 ALIYUN 密钥') + '</span>' +
-      '<span class="pill ' + (d.smsEnabled ? 'ok' : 'err') + '">' + (d.smsEnabled ? '发送中（正常）' : '已紧急暂停发送') + '</span>' +
-      '<span class="pill ' + (d.hasAtomicRedis ? 'ok' : 'warn') + '">' + (d.hasAtomicRedis ? '🔒 强一致原子锁' : 'KV 保护模式（请同步开阿里云日限额）') + '</span>' +
+      '<span class="pill ' + (d.hasKv ? 'ok' : 'err') + '">' + (d.hasKv ? '✅ 云端存储已绑定' : '⚠️ 未绑定云端存储（暂不能发短信或保存设置）') + '</span>' +
+      '<span class="pill ' + (d.hasAliyunSms ? 'ok' : 'warn') + '">' + (d.hasAliyunSms ? '✅ 阿里云短信已接通' : '⏳ 待接阿里云短信') + '</span>' +
+      '<span class="pill ' + (!d.hasKv ? 'warn' : (d.smsEnabled ? 'ok' : 'err')) + '">' + (!d.hasKv ? '待绑定存储后启用' : (d.smsEnabled ? '发送中（正常）' : '已紧急暂停发送')) + '</span>' +
+      '<span class="pill ' + (d.hasAtomicRedis ? 'ok' : 'warn') + '">' + (d.hasAtomicRedis ? '🔒 高并发防刷锁' : '标准防护模式（建议同步开阿里云日限额）') + '</span>' +
       '<span class="pill">签名：' + esc(d.signName) + ' / 模板 ' + esc(d.templateCode) + '</span>';
 
-    document.getElementById('smsCapInp').value = d.smsDailyCap;
-    document.getElementById('smsCapCost').textContent = '约 ¥' + (d.smsDailyCap * unit).toFixed(2) + '/天封顶';
+    ['saveSmsBtn', 'toggleSmsBtn', 'saveUpdBtn', 'preGrantBtn'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.disabled = !d.hasKv;
+    });
+
     var tBtn = document.getElementById('toggleSmsBtn');
     tBtn.textContent = d.smsEnabled ? '⏸ 紧急暂停发送短信' : '▶ 恢复发送短信';
     tBtn.className = d.smsEnabled ? 'btn danger' : 'btn green';
 
-    document.getElementById('upVer').value = d.updateConfig.version || '3.4.0';
-    document.getElementById('upMinVer').value = d.updateConfig.minVersion || '1.0.0';
-    document.getElementById('upUrl').value = d.updateConfig.downloadUrl || '';
-    document.getElementById('upSha256').value = d.updateConfig.sha256 || '';
-    document.getElementById('upNotes').value = d.updateConfig.notes || '';
-    document.getElementById('upAnn').value = d.updateConfig.announcement || '';
+    if (!usersOnly) {
+      document.getElementById('smsCapInp').value = d.smsDailyCap;
+      document.getElementById('smsCapCost').textContent = '约 ¥' + (d.smsDailyCap * unit).toFixed(2) + '/天封顶';
+      document.getElementById('upVer').value = d.updateConfig.version || '3.4.0';
+      document.getElementById('upMinVer').value = d.updateConfig.minVersion || '1.0.0';
+      document.getElementById('upUrl').value = d.updateConfig.downloadUrl || '';
+      document.getElementById('upSha256').value = d.updateConfig.sha256 || '';
+      document.getElementById('upNotes').value = d.updateConfig.notes || '';
+      document.getElementById('upAnn').value = d.updateConfig.announcement || '';
+    }
     renderUsers(d);
   }
 
@@ -367,10 +376,10 @@
       document.getElementById('loginErr').textContent = e.message;
     }
   });
-  document.getElementById('searchBtn').addEventListener('click', function () { curPage = 1; refresh().catch(function (e) { alert(e.message); }); });
-  document.getElementById('searchInp').addEventListener('keydown', function (e) { if (e.key === 'Enter') { curPage = 1; refresh().catch(function (err) { alert(err.message); }); } });
-  document.getElementById('prevPageBtn').addEventListener('click', function () { if (curPage > 1) { curPage--; refresh().catch(function (e) { alert(e.message); }); } });
-  document.getElementById('nextPageBtn').addEventListener('click', function () { curPage++; refresh().catch(function (e) { alert(e.message); }); });
+  document.getElementById('searchBtn').addEventListener('click', function () { curPage = 1; refresh({ usersOnly: true }).catch(function (e) { alert(e.message); }); });
+  document.getElementById('searchInp').addEventListener('keydown', function (e) { if (e.key === 'Enter') { curPage = 1; refresh({ usersOnly: true }).catch(function (err) { alert(err.message); }); } });
+  document.getElementById('prevPageBtn').addEventListener('click', function () { if (curPage > 1) { curPage--; refresh({ usersOnly: true }).catch(function (e) { alert(e.message); }); } });
+  document.getElementById('nextPageBtn').addEventListener('click', function () { curPage++; refresh({ usersOnly: true }).catch(function (e) { alert(e.message); }); });
   document.getElementById('refreshBtn').addEventListener('click', function () {
     refresh().then(function () { showToast('已刷新最新数据'); }).catch(function (e) { alert(e.message); });
   });
@@ -419,12 +428,17 @@
     } catch (e) { alert(e.message); }
   });
   document.getElementById('saveUpdBtn').addEventListener('click', async function () {
+    var ver = document.getElementById('upVer').value.trim();
+    var dlUrl = document.getElementById('upUrl').value.trim();
+    if (!/^\d+\.\d+\.\d+$/.test(ver)) return alert('版本号格式请写成如 3.4.1');
+    if (ver !== '3.4.0' && !/^https:\/\//i.test(dlUrl)) return alert('发布新版本时请填写 https:// 开头的安装包下载地址，避免老用户点下载跳空页');
+    if (!confirm('确认立即向全网软件用户推送 V' + ver + ' 更新与公告？')) return;
     var shaVal = (document.getElementById('upSha256').value || '').trim();
     var payload = {
       action: 'set_update',
-      version: document.getElementById('upVer').value.trim(),
+      version: ver,
       minVersion: document.getElementById('upMinVer').value.trim() || '1.0.0',
-      downloadUrl: document.getElementById('upUrl').value.trim(),
+      downloadUrl: dlUrl,
       notes: document.getElementById('upNotes').value.trim(),
       announcement: document.getElementById('upAnn').value.trim()
     };
