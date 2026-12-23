@@ -244,7 +244,7 @@ async function callAliyunDypnsapi(env, action, params) {
 function dispatchFeishuNonBlocking(context, env, text) {
   const run = (async () => {
     try {
-      const hook = String(env?.FEISHU_STUDIO_WEBHOOK || "").trim();
+      const hook = String(env?.FEISHU_STUDIO_WEBHOOK || env?.FEISHU_WEBHOOK_URL || "").trim();
       if (!/^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(hook)) {
         return false;
       }

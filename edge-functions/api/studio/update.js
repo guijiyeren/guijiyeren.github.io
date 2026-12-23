@@ -3,10 +3,10 @@
  */
 
 const FALLBACK_MANIFEST = {
-  version: "3.5.0",
-  latestVersion: "3.5.0",
+  version: "3.5.1",
+  latestVersion: "3.5.1",
   minVersion: "1.0.0",
-  notes: "V3.5.0：新增软件内月卡/季卡/年卡微信扫码自动开通会员、3秒到账弹窗提示、到期自动续费提醒与后台实时调价。",
+  notes: "V3.5.1：加固收银台自动续费与两阶段入账一致性，修复暗色模式文字可读性与后台手机排版，付款后通常数秒内自动到账。",
   downloadUrl: "",
   sha256: "",
   announcement: "",

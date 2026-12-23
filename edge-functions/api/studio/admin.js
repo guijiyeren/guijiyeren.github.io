@@ -400,10 +400,14 @@ async function readFullUserGovernance(kv, phone, legacyUser = null, preloaded = 
     events.push({ ts: Number(ev.ts || Date.parse(ev.iso || "") || 0), sortId: `A_${String(ev.id || "")}`, kind: String(ev.kind || ""), days: Number(ev.days || 0) });
   }
   let totalPaidCents = 0;
+  const provSet = preloaded?.provisioningOrderSet || null;
   for (const en of entEvents) {
     if (!en || typeof en !== "object" || en.status === "needs_refund") continue;
     if (refOrderSet && refOrderSet.has(en.orderId)) continue;
-    totalPaidCents += Number(en.amountCents || 0);
+    // R02: 尚未完成最终入账提交的 paid_provisioning 订单不计入用户累计实付，与全局实收保持一分不差的一致！
+    if (!provSet || !provSet.has(en.orderId)) {
+      totalPaidCents += Number(en.amountCents || 0);
+    }
     events.push({ ts: Number(en.paidAtMs || Date.parse(en.paidAt || "") || 0), sortId: `P_${String(en.orderId || "")}`, kind: "grant", days: Number(en.days || 0) });
   }
   events.sort((a, b) => (a.ts - b.ts) || a.sortId.localeCompare(b.sortId));
@@ -446,9 +450,9 @@ function countActiveDevices(devices, clearedAtMs, nowMs = Date.now()) {
 }
 
 async function sendFeishu(env, text) {
-  const hook = String(env?.FEISHU_STUDIO_WEBHOOK || "").trim();
+  const hook = String(env?.FEISHU_STUDIO_WEBHOOK || env?.FEISHU_WEBHOOK_URL || "").trim();
   if (!/^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(hook)) {
-    return { ok: false, error: "尚未配置有效的飞书群机器人 Webhook（环境变量 FEISHU_STUDIO_WEBHOOK）" };
+    return { ok: false, error: "尚未配置有效的飞书群机器人 Webhook（环境变量 FEISHU_STUDIO_WEBHOOK / FEISHU_WEBHOOK_URL）" };
   }
   try {
     const r = await fetch(hook, {
@@ -510,13 +514,13 @@ export async function onRequestPost(context) {
     let plansRev = 0;
     let recentOrders = [];
     let pendingRefunds = [];
-    let orderStats = { todayPaidCny: 0, totalPaidCny: 0, paidCount: 0, pendingCount: 0, refundAlertCount: 0, statsComplete: true, ordersTruncated: false, orderReadErrors: 0 };
-    let updateConfig = { version: "3.5.0", minVersion: "1.0.0", notes: "", downloadUrl: "", sha256: "", announcement: "", updatedAt: "" };
+    let orderStats = { todayPaidCny: 0, totalPaidCny: 0, paidCount: 0, pendingCount: 0, provisioningCount: 0, refundAlertCount: 0, statsComplete: true, ordersTruncated: false, orderReadErrors: 0 };
+    let updateConfig = { version: "3.5.1", minVersion: "1.0.0", notes: "", downloadUrl: "", sha256: "", announcement: "", updatedAt: "" };
     let allUsers = [];
     let listTruncated = false;
 
     if (hasKv) {
-      const [rResv, rSub, rEn, rCap, rUpd, rPlans, rPhones, rOrdKeys, rRefList, rRefDoneList] = await Promise.all([
+      const [rResv, rSub, rEn, rCap, rUpd, rPlans, rPhones, rOrdKeys, rRefList, rRefDoneList, rPaidList] = await Promise.all([
         kvGetObjStrict(kv, `studio_cnt_all_${dayKey}`),
         kvGetObjStrict(kv, `studio_cnt_sub_${dayKey}`),
         kvGetObjStrict(kv, "studio_cfg_sms_enabled"),
@@ -527,8 +531,9 @@ export async function onRequestPost(context) {
         listKeysByPrefix(kv, "studio_ord_", 50),
         listPrefixValuesStrict(kv, "studio_ref_", 25),
         listPrefixValuesStrict(kv, "studio_refdone_", 25),
+        listPrefixValuesStrict(kv, "studio_paid_", 25),
       ]);
-      if (!rResv.ok || !rSub.ok || !rEn.ok || !rCap.ok || !rUpd.ok || !rPlans.ok || !rPhones.ok || !rOrdKeys.ok || !rRefList.ok || !rRefDoneList.ok) {
+      if (!rResv.ok || !rSub.ok || !rEn.ok || !rCap.ok || !rUpd.ok || !rPlans.ok || !rPhones.ok || !rOrdKeys.ok || !rRefList.ok || !rRefDoneList.ok || !rPaidList.ok) {
         return json({ ok: false, error: "云端存储读取暂忙，请稍后点击刷新重试" }, 503);
       }
       smsReservedToday = readExpiringInt(rResv.value);
@@ -555,6 +560,8 @@ export async function onRequestPost(context) {
       }
       const refListsComplete = !rRefList.truncated && !rRefDoneList.truncated;
       const refOrderSet = refListsComplete ? new Set(refByOrderId.keys()) : null;
+      const paidProofByOrderId = new Map(rPaidList.items.filter((x) => x && x.orderId).map((x) => [x.orderId, x]));
+      const paidListComplete = !rPaidList.truncated;
 
       // 订单严格过滤历史 studio_ord_granted_*，并把已列举却读为空(幽灵键)也计入 orderReadErrors（P2-R2-02）
       const pureOrdKeys = rOrdKeys.keys.filter((k) => !k.startsWith("studio_ord_granted_"));
@@ -592,6 +599,17 @@ export async function onRequestPost(context) {
           }
         }
       }
+      if (!paidListComplete && loadedOrders.length) {
+        const needCheck = loadedOrders.filter((o) => o.status === "paid_provisioning" && !paidProofByOrderId.has(o.orderId));
+        for (let i = 0; i < needCheck.length; i += 50) {
+          const slice = needCheck.slice(i, i + 50);
+          const pr = await Promise.all(slice.map((o) => kvGetObjStrict(kv, `studio_paid_${o.orderId}`)));
+          for (let j = 0; j < slice.length; j++) {
+            if (!pr[j].ok) { orderReadErrors++; continue; }
+            if (pr[j].found && pr[j].value) paidProofByOrderId.set(slice[j].orderId, pr[j].value);
+          }
+        }
+      }
       pendingRefunds = Array.from(refByOrderId.values())
         .filter((x) => x && x.orderId)
         .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
@@ -603,16 +621,22 @@ export async function onRequestPost(context) {
       let totalCents = 0;
       let paidCount = 0;
       let pendingCount = 0;
+      let provisioningCount = 0;
+      const provisioningOrderSet = new Set();
       for (const o of loadedOrders) {
         const rf = refByOrderId.get(o.orderId);
         // Fail-Closed：存在退款裁决 OR 退款键读取失败的订单，绝不计入正常实收！
         if (refReadFailedOrderIds.has(o.orderId)) continue;
-        if (!rf && o.status === "paid") {
+        const paidProof = paidProofByOrderId.get(o.orderId);
+        if (!rf && (paidProof || o.status === "paid")) {
           paidCount++;
           const c = Number(o.amountCents || Math.round(Number(o.amountYuan || 0) * 100));
           totalCents += c;
-          const paidMs = Number(o.paidAtMs || Date.parse(o.paidAt || "") || 0);
+          const paidMs = Number(paidProof?.paidAtMs || o.paidAtMs || Date.parse(paidProof?.paidAt || o.paidAt || "") || 0);
           if (paidMs > 0 && bjDay(paidMs).isoDate === isoDate) todayCents += c;
+        } else if (!rf && o.status === "paid_provisioning") {
+          provisioningCount++;
+          provisioningOrderSet.add(o.orderId);
         } else if (!rf && o.status === "pending") {
           const expMs = Date.parse(o.expiresAt || "") || 0;
           if (!expMs || expMs > nowMs) pendingCount++;
@@ -623,15 +647,19 @@ export async function onRequestPost(context) {
         totalPaidCny: Number((totalCents / 100).toFixed(2)),
         paidCount,
         pendingCount,
+        provisioningCount,
         refundAlertCount: pendingRefundOpen,
-        ordersTruncated: Boolean(rOrdKeys.truncated || rRefList.truncated || rRefDoneList.truncated),
+        ordersTruncated: Boolean(rOrdKeys.truncated || rRefList.truncated || rRefDoneList.truncated || rPaidList.truncated),
         orderReadErrors,
-        statsComplete: !rOrdKeys.truncated && !rRefList.truncated && !rRefDoneList.truncated && orderReadErrors === 0,
+        statsComplete: !rOrdKeys.truncated && !rRefList.truncated && !rRefDoneList.truncated && !rPaidList.truncated && orderReadErrors === 0,
       };
       recentOrders = loadedOrders.slice(0, 60).map((o) => {
         const rf = refByOrderId.get(o.orderId);
+        const paidProof = paidProofByOrderId.get(o.orderId);
         const expMs = Date.parse(o.expiresAt || "") || 0;
-        let effStatus = (o.status === "pending" && expMs > 0 && expMs <= nowMs) ? "expired" : (o.status || "pending");
+        let effStatus = paidProof
+          ? "paid"
+          : ((o.status === "pending" && expMs > 0 && expMs <= nowMs) ? "expired" : (o.status || "pending"));
         let effNeedsRefund = Boolean(o.needsRefund);
         if (rf) {
           if (rf.status === "refunded") { effStatus = "refunded"; effNeedsRefund = false; }
@@ -649,8 +677,8 @@ export async function onRequestPost(context) {
           needsRefund: effNeedsRefund,
           refundReason: rf ? String(rf.reason || "") : (o.refundReason || ""),
           createdAt: o.createdAt || "",
-          paidAt: o.paidAt || "",
-          newVipExpiresAt: rf ? null : (o.newVipExpiresAt || null),
+          paidAt: paidProof?.paidAt || o.paidAt || "",
+          newVipExpiresAt: rf ? null : (paidProof?.newVipExpiresAt || o.newVipExpiresAt || null),
         };
       });
 
@@ -661,6 +689,7 @@ export async function onRequestPost(context) {
         govPhones: rPhones.govPhones,
         banPhones: rPhones.banPhones,
         refOrderSet,
+        provisioningOrderSet,
       };
       const phones = rPhones.phones;
       for (let i = 0; i < phones.length; i += 50) {
@@ -756,16 +785,17 @@ export async function onRequestPost(context) {
 
   if (!hasKv) return json({ ok: false, error: "尚未绑定 WIKI_KV 存储空间，无法保存更改" }, 503);
 
-  // 按订单号精确查单（以 studio_refdone_ > studio_ref_ > studio_ord_ 单调裁决最终状态）
+  // 按订单号精确查单（以 studio_refdone_ > studio_ref_ > studio_paid_ > studio_ord_ 单调裁决最终状态）
   if (action === "lookup_order") {
     const orderId = sanitizeText(body.orderId || "", 40);
     if (!/^[A-Za-z0-9_]{8,40}$/.test(orderId)) return json({ ok: false, error: "订单号格式不正确" }, 400);
-    const [ordRes, refRes, refDoneRes] = await Promise.all([
+    const [ordRes, paidRes, refRes, refDoneRes] = await Promise.all([
       kvGetObjStrict(kv, `studio_ord_${orderId}`),
+      kvGetObjStrict(kv, `studio_paid_${orderId}`),
       kvGetObjStrict(kv, `studio_ref_${orderId}`),
       kvGetObjStrict(kv, `studio_refdone_${orderId}`),
     ]);
-    if (!ordRes.ok || !refRes.ok || !refDoneRes.ok) return json({ ok: false, error: "查询订单存储失败，请重试" }, 503);
+    if (!ordRes.ok || !paidRes.ok || !refRes.ok || !refDoneRes.ok) return json({ ok: false, error: "查询订单存储失败，请重试" }, 503);
     if (!ordRes.found || !ordRes.value) return json({ ok: false, error: "未找到该订单号" }, 404);
     const entRes = await kvGetObjStrict(kv, `studio_ent_${ordRes.value.phone}_${orderId}`);
     const effRefund = refDoneRes.found
@@ -775,6 +805,11 @@ export async function onRequestPost(context) {
     if (effRefund) {
       if (effRefund.status === "refunded") { ordOut.status = "refunded"; ordOut.needsRefund = false; }
       else { ordOut.status = effRefund.reason === "banned_user_late_pay" ? "paid_but_banned" : "paid_needs_refund"; ordOut.needsRefund = true; }
+    } else if (paidRes.found && paidRes.value) {
+      ordOut.status = "paid";
+      ordOut.needsRefund = false;
+      ordOut.paidAt = paidRes.value.paidAt || ordOut.paidAt || "";
+      ordOut.newVipExpiresAt = paidRes.value.newVipExpiresAt || ordOut.newVipExpiresAt || null;
     }
     return json({ ok: true, order: ordOut, entitlement: entRes.ok && entRes.found ? entRes.value : null, refund: effRefund });
   }

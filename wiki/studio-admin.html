@@ -45,6 +45,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
   .stat .s { font-size:12px; color:var(--ink2); margin-top:2px; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
   .pill { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--line); background:var(--surface2); }
   .pill.ok { color:#047857; background:#ecfdf5; border-color:#a7f3d0; }
   .pill.vip { color:#b45309; background:#fef3c7; border-color:#fcd34d; }
@@ -52,6 +53,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
   .pill.err { color:#b91c1c; background:#fef2f2; border-color:#fecaca; }
   html[data-theme="night"] .pill.ok { color:#6ee7b7; background:#064e3b; border-color:#047857; }
   html[data-theme="night"] .pill.vip { color:#fde68a; background:#78350f; border-color:#b45309; }
+  html[data-theme="night"] .pill.warn { color:#fde68a; background:#78350f; border-color:#b45309; }
   html[data-theme="night"] .pill.err { color:#fca5a5; background:#7f1d1d; border-color:#b91c1c; }
   .tbl-wrap { overflow-x:auto; margin-top:10px; }
   table { width:100%; border-collapse:collapse; font-size:13px; }
@@ -61,7 +63,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
   .acts { display:flex; gap:5px; flex-wrap:wrap; }
   .pager { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; font-size:12.5px; color:var(--ink2); }
   .toast { position:fixed; bottom:20px; right:20px; z-index:99; padding:10px 16px; border-radius:10px; background:#0f172a; color:#fff; font-size:13px; font-weight:600; box-shadow:0 12px 30px rgba(0,0,0,.3); }
-  @media(max-width:860px){ .grid4{ grid-template-columns:repeat(2,minmax(0,1fr)); } .grid2{ grid-template-columns:1fr; } }
+  @media(max-width:860px){ .grid4{ grid-template-columns:repeat(2,minmax(0,1fr)); } .grid2, .grid3{ grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -92,10 +94,10 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
     </div>
 
     <div class="grid4">
-      <div class="stat"><div class="k">累计手机注册用户</div><div class="v" id="stTotal">0</div><div class="s" id="stBanned">封禁 0 人</div></div>
+      <div class="stat"><div class="k">累计用户（含预开会员）</div><div class="v" id="stTotal">0</div><div class="s" id="stBanned">封禁 0 人</div></div>
       <div class="stat"><div class="k">有效专业会员</div><div class="v" id="stVip" style="color:var(--amber)">0</div><div class="s" id="stRev">今日实收 ¥0.00 · 累计 ¥0.00</div></div>
       <div class="stat"><div class="k">今日短信提交 / 预占 / 上限</div><div class="v" id="stSms">0 / 0 / 100</div><div class="s" id="stCost">今日实际提交约 ¥0.00</div></div>
-      <div class="stat"><div class="k">当前全网推送版本</div><div class="v" id="stVer">V3.5.0</div><div class="s" id="stChannels">检查通道中…</div></div>
+      <div class="stat"><div class="k">当前全网推送版本</div><div class="v" id="stVer">V3.5.1</div><div class="s" id="stChannels">检查通道中…</div></div>
     </div>
 
     <div class="card">
@@ -105,8 +107,9 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
           <input type="text" class="inp" id="searchInp" placeholder="搜手机号 / 编号 / 备注…" style="width:200px">
           <button type="button" class="btn" id="searchBtn">搜索</button>
           <input type="text" class="inp" id="prePhoneInp" placeholder="输入手机号预开会员" style="width:165px">
-          <select class="inp" id="preDaysSel" style="width:112px">
-            <option value="365">年费 365 天</option>
+          <select class="inp" id="preDaysSel" style="width:118px">
+            <option value="365">年卡 365 天</option>
+            <option value="90">季卡 90 天</option>
             <option value="30">月卡 30 天</option>
             <option value="0">永久会员</option>
           </select>
@@ -142,7 +145,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
         <span>💳 会员三档实时定价与微信/支付宝自动收款（改价实时同步，不用重发安装包）</span>
         <div class="row" id="payStatusPills"></div>
       </h3>
-      <div class="grid2" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
+      <div class="grid3">
         <div style="border:1px solid var(--line);border-radius:12px;padding:12px">
           <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>月卡（studio_m1）</b><label style="font-size:12px;cursor:pointer"><input type="checkbox" id="plM1Enabled" checked> 上架</label></div>
           <div class="row" style="margin-bottom:6px"><label style="font-size:12px;color:var(--muted)">价格(¥)</label><input type="number" class="inp" id="plM1Price" min="1" max="99999" step="0.01" value="59" style="width:94px"><label style="font-size:12px;color:var(--muted)">天数</label><input type="number" class="inp" id="plM1Days" min="1" max="3650" step="1" value="30" style="width:74px"></div>
@@ -208,8 +211,8 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
         <h3>🚀 推送新版安装包与软件内公告（全网老用户即时收到）</h3>
         <div class="grid2" style="margin-bottom:8px">
           <div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:3px">最新版本号（如 3.4.0）</div>
-            <input type="text" class="inp" id="upVer" placeholder="3.4.0">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:3px">最新版本号（如 3.5.1）</div>
+            <input type="text" class="inp" id="upVer" placeholder="3.5.1">
           </div>
           <div>
             <div style="font-size:12px;color:var(--muted);margin-bottom:3px">最低兼容版本（通常 1.0.0）</div>
@@ -308,12 +311,13 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
             : (u.tier === 'vip'
               ? '<span class="pill vip">💎 专业会员</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (u.vipExpiresAt ? '至 ' + esc(fmtBjDate(u.vipExpiresAt)) : '永久有效') + '</div>'
               : '<span class="pill">免费版</span>'));
+        var paidTag = Number(u.totalPaidCny || 0) > 0 ? '<div style="font-size:11.5px;color:var(--green);margin-top:2px">累计实付 ¥' + esc(Number(u.totalPaidCny).toFixed(2)) + '</div>' : '';
         return '<tr>' +
           '<td><b>' + esc(u.phone) + '</b><div style="font-size:11.5px;color:var(--muted)"><code>' + esc(u.uid) + '</code> · ' + esc(u.nickname) + '</div></td>' +
-          '<td>' + stPill + '</td>' +
+          '<td>' + stPill + paidTag + '</td>' +
           '<td>' + esc(u.deviceCount) + ' / ' + esc(u.maxDevices) + ' 台</td>' +
           '<td>V' + esc(u.appVersion || '-') + '<div style="font-size:11.5px;color:var(--muted)">' + (u.rhBound ? '✅ 已接拍短剧引擎' : '未接引擎') + '</div></td>' +
-          '<td>' + esc(fmtTime(u.lastLoginAt || u.createdAt)) + (u.remark ? '<div style="font-size:11.5px;color:var(--link)">📝 ' + esc(u.remark) + '</div>' : '') + '</td>' +
+          '<td>' + esc(fmtTime(u.lastSeenAt || u.lastLoginAt || u.createdAt)) + (u.remark ? '<div style="font-size:11.5px;color:var(--link)">📝 ' + esc(u.remark) + '</div>' : '') + '</td>' +
           '<td><div class="acts">' +
             (u.isPermanentVip ? '' : '<button class="btn sm green" data-act="grant_vip" data-days="365" data-p="' + esc(u.phone) + '">开年费</button>') +
             (u.isPermanentVip ? '' : '<button class="btn sm primary" data-act="grant_vip" data-days="0" data-p="' + esc(u.phone) + '">开永久</button>') +
@@ -381,7 +385,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
     document.getElementById('stRev').textContent = '今日实收 ¥' + Number(os.todayPaidCny || 0).toFixed(2) + ' · ' + (os.statsComplete === false ? '已加载 ¥' : '累计 ¥') + Number(os.totalPaidCny || 0).toFixed(2);
     document.getElementById('stSms').textContent = d.smsSubmittedToday + ' / ' + d.smsReservedToday + ' / ' + d.smsDailyCap;
     document.getElementById('stCost').textContent = '今日实发约 ¥' + d.estTodayCostCny.toFixed(2) + '（当日封顶保护 ¥' + d.estMaxReservedCostCny.toFixed(2) + '）';
-    document.getElementById('stVer').textContent = 'V' + (d.updateConfig.version || '3.5.0');
+    document.getElementById('stVer').textContent = 'V' + (d.updateConfig.version || '3.5.1');
     var chSummary = (!d.hasKv ? '⚠️ 待绑定云存储' : ((d.hasAliyunSms ? '✅ 短信' : '⏳ 短信') + ' · ' + (d.hasLantuWx ? '✅ 微信' : '⏳ 微信') + (d.hasLantuAli ? ' · ✅ 支付宝' : ''))) + ' · ' + (d.hasFeishuWebhook ? '✅ 飞书' : '飞书可选');
     document.getElementById('stChannels').textContent = chSummary;
 
@@ -389,6 +393,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       '<span class="pill ' + (d.hasLantuWx ? 'ok' : 'warn') + '">' + (d.hasLantuWx ? '✅ 微信收款已接通' : '⏳ 待填蓝兔微信商户号') + '</span>' +
       '<span class="pill ' + (d.hasLantuAli ? 'ok' : '') + '">' + (d.hasLantuAli ? '✅ 支付宝已接通' : '支付宝可选未配') + '</span>' +
       (os.statsComplete === false ? '<span class="pill warn">⚠️ 订单量较大或存在读取异常，汇总为已加载部分</span>' : '') +
+      (os.provisioningCount > 0 ? '<span class="pill warn">⏳ 有 ' + esc(os.provisioningCount) + ' 笔已收款·权益补发中</span>' : '') +
       (os.refundAlertCount > 0 ? '<span class="pill err">🚨 有 ' + esc(os.refundAlertCount) + ' 笔待人工退款核对</span>' : '');
     document.getElementById('orderStatsSummary').textContent = (os.statsComplete === false ? '⚠️ 已加载已成交 ' : '累计已成交 ') + esc(os.paidCount) + ' 笔（¥' + Number(os.totalPaidCny || 0).toFixed(2) + '，今日 ¥' + Number(os.todayPaidCny || 0).toFixed(2) + '，待付中 ' + esc(os.pendingCount) + ' 笔）';
 
@@ -433,7 +438,9 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
             ? '<span class="pill err">🚨 待核对·需退款</span>'
             : (o.status === 'paid'
               ? '<span class="pill ok">✅ 已到账开通</span>'
-              : (o.status === 'expired' ? '<span class="pill">已过期</span>' : '<span class="pill warn">待支付</span>')));
+              : (o.status === 'paid_provisioning'
+                ? '<span class="pill warn">⏳ 已付款·权益补发中</span>'
+                : (o.status === 'expired' ? '<span class="pill">已过期</span>' : '<span class="pill warn">待支付</span>'))));
         var chLbl = o.channel === 'alipay' ? '支付宝' : '微信';
         return '<tr>' +
           '<td><code>' + esc(o.orderId) + '</code> <span class="pill">' + chLbl + '</span></td>' +
@@ -474,7 +481,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       if (byId.studio_m1) { document.getElementById('plM1Price').value = byId.studio_m1.priceCny; document.getElementById('plM1Days').value = byId.studio_m1.days; document.getElementById('plM1Badge').value = byId.studio_m1.badge || ''; document.getElementById('plM1Enabled').checked = byId.studio_m1.enabled !== false; }
       if (byId.studio_q1) { document.getElementById('plQ1Price').value = byId.studio_q1.priceCny; document.getElementById('plQ1Days').value = byId.studio_q1.days; document.getElementById('plQ1Badge').value = byId.studio_q1.badge || ''; document.getElementById('plQ1Enabled').checked = byId.studio_q1.enabled !== false; }
       if (byId.studio_y1) { document.getElementById('plY1Price').value = byId.studio_y1.priceCny; document.getElementById('plY1Days').value = byId.studio_y1.days; document.getElementById('plY1Badge').value = byId.studio_y1.badge || ''; document.getElementById('plY1Enabled').checked = byId.studio_y1.enabled !== false; }
-      document.getElementById('upVer').value = d.updateConfig.version || '3.5.0';
+      document.getElementById('upVer').value = d.updateConfig.version || '3.5.1';
       document.getElementById('upMinVer').value = d.updateConfig.minVersion || '1.0.0';
       document.getElementById('upUrl').value = d.updateConfig.downloadUrl || '';
       document.getElementById('upSha256').value = d.updateConfig.sha256 || '';
@@ -516,88 +523,124 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
   document.getElementById('refreshBtn').addEventListener('click', function () {
     refresh().then(function () { showToast('已刷新最新数据'); }).catch(function (e) { alert(e.message); });
   });
-  document.getElementById('testFeishuBtn').addEventListener('click', async function () {
-    try { await api({ action: 'test_feishu' }); showToast('已发送测试提醒到你的飞书！'); } catch (e) { alert(e.message); }
+  function ordStatusCn(st) {
+    var m = { paid: '✅ 已到账开通', paid_provisioning: '⏳ 已付款·权益补发中', pending: '待支付', expired: '已过期', refunded: '已原路退款', paid_but_banned: '🚨 封停账号付款·待退款', paid_needs_refund: '🚨 待核对·需退款' };
+    return m[st] || st || '未知';
+  }
+  function entStatusCn(st) {
+    var m = { active: '✅ 会员权益已发放', needs_refund: '🚨 已拦发·待退款' };
+    return m[st] || st || '未到账';
+  }
+  async function withBtnBusy(btn, fn) {
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    try { await fn(); } finally { btn.disabled = false; }
+  }
+  document.getElementById('testFeishuBtn').addEventListener('click', function () {
+    withBtnBusy(this, async function () {
+      try { await api({ action: 'test_feishu' }); showToast('已发送测试提醒到你的飞书！'); } catch (e) { alert(e.message); }
+    });
   });
-  document.getElementById('preGrantBtn').addEventListener('click', async function () {
+  document.getElementById('preGrantBtn').addEventListener('click', function () {
     var p = (document.getElementById('prePhoneInp').value || '').trim();
     var days = Number(document.getElementById('preDaysSel').value || 0);
     if (!/^1[3-9]\d{9}$/.test(p)) return alert('请输入正确的 11 位手机号');
     if (!confirm('确认直接给手机号 ' + p + ' 开通' + (days === 0 ? '永久' : days + '天') + '专业会员？对方登录后自动生效！')) return;
-    try {
-      await api({ action: 'set_user', phone: p, subAction: 'grant_vip', days: days, remark: '老板后台直开', requestId: newReqId() });
-      document.getElementById('prePhoneInp').value = '';
-      showToast('已开通！对方用该手机号登录自动变会员');
-      await refresh();
-    } catch (e) { alert(e.message); }
+    withBtnBusy(this, async function () {
+      try {
+        await api({ action: 'set_user', phone: p, subAction: 'grant_vip', days: days, remark: '老板后台直开', requestId: newReqId() });
+        document.getElementById('prePhoneInp').value = '';
+        showToast('已开通！对方用该手机号登录自动变会员');
+        await refresh();
+      } catch (e) { alert(e.message); }
+    });
   });
   document.getElementById('smsCapInp').addEventListener('input', function () {
     var n = Math.max(10, Math.min(1000, Number(this.value) || 100));
     var unit = lastData ? Number(lastData.unitPriceCny || 0.06) : 0.06;
     document.getElementById('smsCapCost').textContent = '约 ¥' + (n * unit).toFixed(2) + '/天封顶';
   });
-  document.getElementById('saveSmsBtn').addEventListener('click', async function () {
-    try {
-      await api({
-        action: 'set_sms_cap',
-        dailyCap: Number(document.getElementById('smsCapInp').value || 100),
-        expectedRev: formRevs.smsCapRev
-      });
-      showToast('每日短信上限已保存');
-      await refresh();
-    } catch (e) { alert(e.message); }
+  document.getElementById('saveSmsBtn').addEventListener('click', function () {
+    withBtnBusy(this, async function () {
+      try {
+        await api({
+          action: 'set_sms_cap',
+          dailyCap: Number(document.getElementById('smsCapInp').value || 100),
+          expectedRev: formRevs.smsCapRev
+        });
+        showToast('每日短信上限已保存');
+        await refresh();
+      } catch (e) { alert(e.message); }
+    });
   });
-  document.getElementById('toggleSmsBtn').addEventListener('click', async function () {
+  document.getElementById('toggleSmsBtn').addEventListener('click', function () {
     var next = !(lastData && lastData.smsEnabled);
     if (!confirm(next ? '确认恢复全站短信验证码发送？' : '确认立即暂停全站短信发送（防刷紧急止损）？')) return;
-    try {
-      await api({
-        action: 'set_sms_enabled',
-        enabled: next,
-        expectedRev: formRevs.smsEnabledRev
-      });
-      showToast(next ? '已恢复短信发送' : '已紧急暂停发送短信');
-      await refresh();
-    } catch (e) { alert(e.message); }
+    withBtnBusy(this, async function () {
+      try {
+        await api({
+          action: 'set_sms_enabled',
+          enabled: next,
+          expectedRev: formRevs.smsEnabledRev
+        });
+        showToast(next ? '已恢复短信发送' : '已紧急暂停发送短信');
+        await refresh();
+      } catch (e) { alert(e.message); }
+    });
   });
-  document.getElementById('lookupOrdBtn').addEventListener('click', async function () {
+  function doLookupOrder() {
+    var btn = document.getElementById('lookupOrdBtn');
     var oid = (document.getElementById('lookupOrdInp').value || '').trim();
     var out = document.getElementById('lookupOrdOut');
     if (!oid) { out.hidden = true; return; }
-    try {
-      var res = await api({ action: 'lookup_order', orderId: oid });
-      var o = res.order;
-      out.hidden = false;
-      out.innerHTML = '<b>查单结果：</b><code>' + esc(o.orderId) + '</code> · ' + (o.channel === 'alipay' ? '支付宝' : '微信') + ' · 手机 <b>' + esc(o.phone) + '</b> · ' + esc(o.planName) + ' ¥' + esc(Number(o.amountYuan || 0).toFixed(2)) + ' · 状态：<b>' + esc(o.status) + '</b> · 权益账本：' + (res.entitlement ? esc(res.entitlement.status) : '未到账') + ' <button type="button" class="btn sm" id="reconcileOneBtn" style="margin-left:8px">向蓝兔核对</button>';
-      document.getElementById('reconcileOneBtn').addEventListener('click', async function () {
-        try {
-          var rr = await api({ action: 'reconcile_order', orderId: o.orderId });
-          alert('蓝兔通道返回：' + (rr.remotePayStatus === 1 ? '已支付（¥' + rr.remoteTotalFee + '，流水 ' + rr.remotePayNo + '）' : '未支付（pay_status=' + rr.remotePayStatus + '）'));
-        } catch (err) { alert(err.message); }
-      });
-    } catch (e) {
-      out.hidden = false;
-      out.textContent = '查单提示：' + e.message;
-    }
-  });
-  document.getElementById('savePlansBtn').addEventListener('click', async function () {
+    withBtnBusy(btn, async function () {
+      try {
+        var res = await api({ action: 'lookup_order', orderId: oid });
+        var o = res.order;
+        out.hidden = false;
+        out.innerHTML = '<b>查单结果：</b><code>' + esc(o.orderId) + '</code> · ' + (o.channel === 'alipay' ? '支付宝' : '微信') + ' · 手机 <b>' + esc(o.phone) + '</b> · ' + esc(o.planName) + ' ¥' + esc(Number(o.amountYuan || 0).toFixed(2)) + ' · 状态：<b>' + esc(ordStatusCn(o.status)) + '</b> · 权益账本：' + esc(res.entitlement ? entStatusCn(res.entitlement.status) : '未到账') + ' <button type="button" class="btn sm" id="reconcileOneBtn" style="margin-left:8px">向蓝兔核对</button>';
+        document.getElementById('reconcileOneBtn').addEventListener('click', function () {
+          withBtnBusy(this, async function () {
+            try {
+              var rr = await api({ action: 'reconcile_order', orderId: o.orderId });
+              alert('蓝兔通道返回：' + (rr.remotePayStatus === 1 ? '已支付（¥' + rr.remoteTotalFee + '，流水 ' + rr.remotePayNo + '）' : '未支付（pay_status=' + rr.remotePayStatus + '）'));
+            } catch (err) { alert(err.message); }
+          });
+        });
+      } catch (e) {
+        out.hidden = false;
+        out.textContent = '查单提示：' + e.message;
+      }
+    });
+  }
+  document.getElementById('lookupOrdBtn').addEventListener('click', doLookupOrder);
+  document.getElementById('lookupOrdInp').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLookupOrder(); });
+  document.getElementById('savePlansBtn').addEventListener('click', function () {
     var plans = [
       { id: 'studio_m1', name: formRevs.planNames.studio_m1 || '月卡专业会员', priceCny: Number(document.getElementById('plM1Price').value), days: Number(document.getElementById('plM1Days').value), badge: document.getElementById('plM1Badge').value.trim(), enabled: document.getElementById('plM1Enabled').checked },
       { id: 'studio_q1', name: formRevs.planNames.studio_q1 || '季卡专业会员', priceCny: Number(document.getElementById('plQ1Price').value), days: Number(document.getElementById('plQ1Days').value), badge: document.getElementById('plQ1Badge').value.trim(), enabled: document.getElementById('plQ1Enabled').checked },
       { id: 'studio_y1', name: formRevs.planNames.studio_y1 || '年卡专业会员', priceCny: Number(document.getElementById('plY1Price').value), days: Number(document.getElementById('plY1Days').value), badge: document.getElementById('plY1Badge').value.trim(), enabled: document.getElementById('plY1Enabled').checked }
     ];
     if (!confirm('确认保存三档会员价格配置（月卡 ¥' + plans[0].priceCny + ' / 季卡 ¥' + plans[1].priceCny + ' / 年卡 ¥' + plans[2].priceCny + '）？')) return;
-    try {
-      await api({ action: 'set_plans', plans: plans, expectedRev: formRevs.plansRev });
-      showToast('三档价格已更新，客户端打开收银台自动同步！');
-      await refresh();
-    } catch (e) { alert(e.message); }
+    withBtnBusy(this, async function () {
+      try {
+        await api({ action: 'set_plans', plans: plans, expectedRev: formRevs.plansRev });
+        showToast('三档价格已更新，客户端打开收银台自动同步！');
+        await refresh();
+      } catch (e) { alert(e.message); }
+    });
   });
-  document.getElementById('saveUpdBtn').addEventListener('click', async function () {
+  document.getElementById('saveUpdBtn').addEventListener('click', function () {
     var ver = document.getElementById('upVer').value.trim();
     var dlUrl = document.getElementById('upUrl').value.trim();
     if (!/^\d+\.\d+\.\d+$/.test(ver)) return alert('版本号格式请写成如 3.5.1');
-    if (ver !== '3.5.0' && !/^https:\/\//i.test(dlUrl)) return alert('发布新版本时请填写 https:// 开头的安装包下载地址，避免老用户点下载跳空页');
+    if (!/^https:\/\//i.test(dlUrl)) {
+      var curVer = (lastData && lastData.updateConfig && lastData.updateConfig.version) || '3.5.1';
+      if (ver !== curVer) {
+        return alert('发布新版本（V' + ver + '）时必须填写 https:// 开头的安装包下载地址，否则老用户点下载只能跳回官网首页！');
+      }
+      if (!confirm('当前未填安装包下载地址（仅修改公告或同版本说明可留空）。确认继续保存吗？')) return;
+    }
     if (!confirm('确认立即向全网软件用户推送 V' + ver + ' 更新与公告？')) return;
     var shaVal = (document.getElementById('upSha256').value || '').trim();
     var payload = {
@@ -609,11 +652,13 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       announcement: document.getElementById('upAnn').value.trim()
     };
     if (shaVal) payload.sha256 = shaVal;
-    try {
-      await api(payload);
-      showToast('新版推送已生效！老用户打开软件即可收到提示');
-      await refresh();
-    } catch (e) { alert(e.message); }
+    withBtnBusy(this, async function () {
+      try {
+        await api(payload);
+        showToast('新版推送已生效！老用户打开软件即可收到提示');
+        await refresh();
+      } catch (e) { alert(e.message); }
+    });
   });
   document.getElementById('themeBtn').addEventListener('click', function () {
     var h = document.documentElement;

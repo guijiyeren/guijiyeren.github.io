@@ -492,12 +492,14 @@ async function settlePaidOrderStrict({ context, env, kv, ord, paidFeeCents, trad
   const orderId = ord.orderId;
   const nowMs = Date.now();
   const entKey = `studio_ent_${ord.phone}_${orderId}`;
+  const paidKey = `studio_paid_${orderId}`;
   const refKey = `studio_ref_${orderId}`;
   const refDoneKey = `studio_refdone_${orderId}`;
   const ordKey = `studio_ord_${orderId}`;
 
-  const [existingEntRes, existingRefRes, existingRefDoneRes, userRes, banRes, legacyGovRes, admRes, entListRes] = await Promise.all([
+  const [existingEntRes, existingPaidRes, existingRefRes, existingRefDoneRes, userRes, banRes, legacyGovRes, admRes, entListRes] = await Promise.all([
     kvGetObjStrict(kv, entKey),
+    kvGetObjStrict(kv, paidKey),
     kvGetObjStrict(kv, refKey),
     kvGetObjStrict(kv, refDoneKey),
     kvGetObjStrict(kv, `studio_u_${ord.phone}`),
@@ -506,7 +508,7 @@ async function settlePaidOrderStrict({ context, env, kv, ord, paidFeeCents, trad
     listPrefixValuesStrict(kv, `studio_admvip_${ord.phone}_`),
     listPrefixValuesStrict(kv, `studio_ent_${ord.phone}_`),
   ]);
-  if (!existingEntRes.ok || !existingRefRes.ok || !existingRefDoneRes.ok || !userRes.ok || !banRes.ok || !legacyGovRes.ok || !admRes.ok || !entListRes.ok) {
+  if (!existingEntRes.ok || !existingPaidRes.ok || !existingRefRes.ok || !existingRefDoneRes.ok || !userRes.ok || !banRes.ok || !legacyGovRes.ok || !admRes.ok || !entListRes.ok) {
     return { ok: false, status: 503, retry: true };
   }
   const refSetRes = await loadRefOrderSetStrict(kv, entListRes.items);
@@ -526,12 +528,42 @@ async function settlePaidOrderStrict({ context, env, kv, ord, paidFeeCents, trad
   });
 
   let entRec = existingEntRes.found ? existingEntRes.value : null;
+  const alreadyCommittedPaid = Boolean(
+    !existingRefRes.found
+    && !existingRefDoneRes.found
+    && (existingPaidRes.found || (entRec && entRec.status === "active" && ord.status === "paid"))
+  );
+  // R01: 只要已存在不可逆 studio_paid_ 证明（或旧单已是 active+paid）且无退款键，绝不因旧快照+后续永久升级/封禁而反转待退款！
+  if (alreadyCommittedPaid) {
+    const pObj = existingPaidRes.value || {};
+    if (ord.status !== "paid") {
+      const wRepair = await kvPutStrict(kv, ordKey, {
+        ...ord,
+        status: "paid",
+        needsRefund: false,
+        refundReason: "",
+        paidAt: pObj.paidAt || entRec?.paidAt || ord.paidAt || new Date(paidAtMs).toISOString(),
+        paidAtMs: pObj.paidAtMs || entRec?.paidAtMs || paidAtMs,
+        grantedAt: pObj.grantedAt || entRec?.grantedAt || new Date(nowMs).toISOString(),
+        tradeNo: tradeNo || pObj.tradeNo || entRec?.tradeNo || ord.tradeNo || "",
+        newVipExpiresAt: pObj.newVipExpiresAt || ord.newVipExpiresAt || null,
+      });
+      if (!wRepair.ok) return { ok: false, status: 503, retry: true };
+    }
+    return {
+      ok: true,
+      finalRef: null,
+      status: "paid",
+      newVipExpiresAt: pObj.newVipExpiresAt || ord.newVipExpiresAt || null,
+      paidAt: pObj.paidAt || entRec?.paidAt || ord.paidAt || "",
+    };
+  }
   const isFirst = !entRec;
   let refundReason = existingRefRes.found ? String(existingRefRes.value.reason || "") : "";
   if (!refundReason) {
     if (preState.banned) refundReason = "banned_user_late_pay";
-    else if (preState.isPermanent) refundReason = "permanent_vip_late_pay";
-    else if (userMissingOrMismatch) refundReason = "account_missing_or_mismatch";
+    else if (!entRec && preState.isPermanent) refundReason = "permanent_vip_late_pay";
+    else if (!entRec && userMissingOrMismatch) refundReason = "account_missing_or_mismatch";
   }
 
   let refRec = existingRefRes.found ? existingRefRes.value : null;
@@ -559,8 +591,35 @@ async function settlePaidOrderStrict({ context, env, kv, ord, paidFeeCents, trad
     grantedAt: grantedAtIso,
   });
 
-  // 分支 A：已判定需退款 -> 先写 studio_ref_，再写 needs_refund 凭证，再写 studio_ord_，绝不写 active 凭证！
+  // 分支 A：已判定需退款 -> 写 studio_ref_ 前先做 happens-before 复检 paidKey（防止并行快照读穿导致已提交订单被误判待退款！）
   if (needsRefundVerdict) {
+    if (!refRec && !refDoneRec) {
+      const recheckPaid = await kvGetObjStrict(kv, paidKey);
+      if (!recheckPaid.ok) return { ok: false, status: 503, retry: true };
+      if (recheckPaid.found && recheckPaid.value) {
+        if (ord.status !== "paid") {
+          const wRepA = await kvPutStrict(kv, ordKey, {
+            ...ord,
+            status: "paid",
+            needsRefund: false,
+            refundReason: "",
+            paidAt: recheckPaid.value.paidAt || paidAtIso,
+            paidAtMs: recheckPaid.value.paidAtMs || paidAtMs,
+            grantedAt: recheckPaid.value.grantedAt || grantedAtIso,
+            tradeNo: tradeNo || recheckPaid.value.tradeNo || ord.tradeNo || "",
+            newVipExpiresAt: recheckPaid.value.newVipExpiresAt || ord.newVipExpiresAt || null,
+          });
+          if (!wRepA.ok) return { ok: false, status: 503, retry: true, provisioning: true };
+        }
+        return {
+          ok: true,
+          finalRef: null,
+          status: "paid",
+          newVipExpiresAt: recheckPaid.value.newVipExpiresAt || ord.newVipExpiresAt || null,
+          paidAt: recheckPaid.value.paidAt || paidAtIso,
+        };
+      }
+    }
     refOrderSet.add(orderId);
     if (!refRec && !refDoneRec) {
       refRec = {
@@ -631,8 +690,7 @@ async function settlePaidOrderStrict({ context, env, kv, ord, paidFeeCents, trad
     return { ok: true, finalRef: refDoneRec || refRec, status: stA, newVipExpiresAt: null, paidAt: paidAtIso };
   }
 
-  // 分支 B（正常入账两阶段提交）：
-  // 阶段 1：先写 studio_ord_，尚未写入 active studio_ent_！即使此处暂停或失败、并发封禁且退款键连续写失败，也绝不产生未受保护的 active 凭证！
+  // 分支 B（正常入账严格两阶段提交，R02：先写 paid_provisioning -> 落盘 active studio_ent_ -> 升格 paid）：
   const candEnt = entRec || buildEntObj(false);
   const allEntsPreview = entListRes.items.filter((e) => e.orderId !== orderId).concat([candEnt]);
   const previewState = computeUserLedgerState({
@@ -645,29 +703,64 @@ async function settlePaidOrderStrict({ context, env, kv, ord, paidFeeCents, trad
     nowMs,
   });
 
-  const wOrd = await kvPutStrict(kv, ordKey, {
-    ...ord,
-    status: "paid",
-    needsRefund: false,
-    refundReason: "",
-    paidAt: paidAtIso,
-    paidAtMs: candEnt.paidAtMs,
-    grantedAt: grantedAtIso,
-    tradeNo: tradeNo || ord.tradeNo || "",
-    newVipExpiresAt: previewState.vipExpiresAt,
-  });
-  if (!wOrd.ok) return { ok: false, status: 503, retry: true };
+  if (ord.status !== "paid" && ord.status !== "paid_provisioning") {
+    const wOrdProv = await kvPutStrict(kv, ordKey, {
+      ...ord,
+      status: "paid_provisioning",
+      needsRefund: false,
+      refundReason: "",
+      paidAt: paidAtIso,
+      paidAtMs: candEnt.paidAtMs,
+      grantedAt: grantedAtIso,
+      tradeNo: tradeNo || ord.tradeNo || "",
+      newVipExpiresAt: previewState.vipExpiresAt,
+    });
+    if (!wOrdProv.ok) return { ok: false, status: 503, retry: true };
+  }
 
-  // 阶段 2（写入 active studio_ent_ 之前复检 ban + ref + refdone）：发现封禁或退款立刻中止激活！
-  const [midBan, midRef, midDone] = await Promise.all([
+  // 阶段 2（写入 active studio_ent_ 之前复检 ban + ref + refdone + paid）
+  const [midBan, midRef, midDone, midPaid] = await Promise.all([
     kvGetObjStrict(kv, `studio_ban_${ord.phone}`),
     kvGetObjStrict(kv, refKey),
     kvGetObjStrict(kv, refDoneKey),
+    kvGetObjStrict(kv, paidKey),
   ]);
-  if (!midBan.ok || !midRef.ok || !midDone.ok) return { ok: false, status: 503, retry: true };
+  if (!midBan.ok || !midRef.ok || !midDone.ok || !midPaid.ok) return { ok: false, status: 503, retry: true };
+  if (midPaid.found && !midRef.found && !midDone.found) {
+    const wRepairMid = await kvPutStrict(kv, ordKey, {
+      ...ord,
+      status: "paid",
+      needsRefund: false,
+      refundReason: "",
+      paidAt: midPaid.value?.paidAt || paidAtIso,
+      paidAtMs: midPaid.value?.paidAtMs || candEnt.paidAtMs,
+      grantedAt: midPaid.value?.grantedAt || grantedAtIso,
+      tradeNo: tradeNo || midPaid.value?.tradeNo || ord.tradeNo || "",
+      newVipExpiresAt: midPaid.value?.newVipExpiresAt || previewState.vipExpiresAt,
+    });
+    if (!wRepairMid.ok) return { ok: false, status: 503, retry: true };
+    return { ok: true, finalRef: null, status: "paid", newVipExpiresAt: midPaid.value?.newVipExpiresAt || previewState.vipExpiresAt, paidAt: midPaid.value?.paidAt || paidAtIso };
+  }
   let effDone = midDone.found ? midDone.value : null;
   let effRef = midRef.found ? midRef.value : null;
   if (!effDone && !effRef && midBan.found && midBan.value?.banned) {
+    const midPaid2 = await kvGetObjStrict(kv, paidKey);
+    if (!midPaid2.ok) return { ok: false, status: 503, retry: true, provisioning: true };
+    if (midPaid2.found && midPaid2.value) {
+      const wRepMid2 = await kvPutStrict(kv, ordKey, {
+        ...ord,
+        status: "paid",
+        needsRefund: false,
+        refundReason: "",
+        paidAt: midPaid2.value.paidAt || paidAtIso,
+        paidAtMs: midPaid2.value.paidAtMs || candEnt.paidAtMs,
+        grantedAt: midPaid2.value.grantedAt || grantedAtIso,
+        tradeNo: tradeNo || midPaid2.value.tradeNo || ord.tradeNo || "",
+        newVipExpiresAt: midPaid2.value.newVipExpiresAt || previewState.vipExpiresAt,
+      });
+      if (!wRepMid2.ok) return { ok: false, status: 503, retry: true, provisioning: true };
+      return { ok: true, finalRef: null, status: "paid", newVipExpiresAt: midPaid2.value.newVipExpiresAt || previewState.vipExpiresAt, paidAt: midPaid2.value.paidAt || paidAtIso };
+    }
     effRef = {
       orderId,
       phone: ord.phone,
@@ -733,19 +826,52 @@ async function settlePaidOrderStrict({ context, env, kv, ord, paidFeeCents, trad
   if (!entRec) {
     entRec = candEnt;
     const wEnt = await kvPutStrict(kv, entKey, entRec);
-    if (!wEnt.ok) return { ok: false, status: 503, retry: true };
+    if (!wEnt.ok) return { ok: false, status: 503, retry: true, provisioning: true };
   }
 
-  // 阶段 4：落盘 active 凭证后最终复检一次 ban + ref + refdone
-  const [finBan, finRef, finDone] = await Promise.all([
+  // 阶段 4：落盘 active 凭证后复检 ban + ref + refdone + paid
+  const [finBan, finRef, finDone, finPaid] = await Promise.all([
     kvGetObjStrict(kv, `studio_ban_${ord.phone}`),
     kvGetObjStrict(kv, refKey),
     kvGetObjStrict(kv, refDoneKey),
+    kvGetObjStrict(kv, paidKey),
   ]);
-  if (!finBan.ok || !finRef.ok || !finDone.ok) return { ok: false, status: 503, retry: true };
+  if (!finBan.ok || !finRef.ok || !finDone.ok || !finPaid.ok) return { ok: false, status: 503, retry: true, provisioning: true };
+  if (finPaid.found && !finRef.found && !finDone.found) {
+    const wRepairFin = await kvPutStrict(kv, ordKey, {
+      ...ord,
+      status: "paid",
+      needsRefund: false,
+      refundReason: "",
+      paidAt: finPaid.value?.paidAt || paidAtIso,
+      paidAtMs: finPaid.value?.paidAtMs || entRec.paidAtMs,
+      grantedAt: finPaid.value?.grantedAt || grantedAtIso,
+      tradeNo: tradeNo || finPaid.value?.tradeNo || ord.tradeNo || "",
+      newVipExpiresAt: finPaid.value?.newVipExpiresAt || previewState.vipExpiresAt,
+    });
+    if (!wRepairFin.ok) return { ok: false, status: 503, retry: true, provisioning: true };
+    return { ok: true, finalRef: null, status: "paid", newVipExpiresAt: finPaid.value?.newVipExpiresAt || previewState.vipExpiresAt, paidAt: finPaid.value?.paidAt || paidAtIso };
+  }
   effDone = finDone.found ? finDone.value : null;
   effRef = finRef.found ? finRef.value : null;
   if (!effDone && !effRef && finBan.found && finBan.value?.banned) {
+    const finPaid2 = await kvGetObjStrict(kv, paidKey);
+    if (!finPaid2.ok) return { ok: false, status: 503, retry: true, provisioning: true };
+    if (finPaid2.found && finPaid2.value) {
+      const wRepFin2 = await kvPutStrict(kv, ordKey, {
+        ...ord,
+        status: "paid",
+        needsRefund: false,
+        refundReason: "",
+        paidAt: finPaid2.value.paidAt || paidAtIso,
+        paidAtMs: finPaid2.value.paidAtMs || entRec.paidAtMs,
+        grantedAt: finPaid2.value.grantedAt || grantedAtIso,
+        tradeNo: tradeNo || finPaid2.value.tradeNo || ord.tradeNo || "",
+        newVipExpiresAt: finPaid2.value.newVipExpiresAt || previewState.vipExpiresAt,
+      });
+      if (!wRepFin2.ok) return { ok: false, status: 503, retry: true, provisioning: true };
+      return { ok: true, finalRef: null, status: "paid", newVipExpiresAt: finPaid2.value.newVipExpiresAt || previewState.vipExpiresAt, paidAt: finPaid2.value.paidAt || paidAtIso };
+    }
     effRef = {
       orderId,
       phone: ord.phone,
@@ -805,6 +931,81 @@ async function settlePaidOrderStrict({ context, env, kv, ord, paidFeeCents, trad
       }
     }
     return { ok: true, finalRef: effDone || effRef, status: effStatus, newVipExpiresAt: null, paidAt: paidAtIso };
+  }
+
+  // 阶段 5（单点线性化终态提交）：先落盘不可逆 studio_paid_ 证明（唯一提交点）-> 升格 studio_ord_ 为 paid
+  // 提交后仅复检已存在的 studio_ref_ / studio_refdone_（绝不因提交之后的后续封禁反向撤销已入账实收！）
+  const wPaidProof = await kvPutStrict(kv, paidKey, {
+    orderId,
+    phone: ord.phone,
+    uid: ord.uid,
+    channel: ord.channel || "wechat",
+    amountCents: ord.amountCents,
+    amountYuan: ord.amountYuan,
+    paidAt: paidAtIso,
+    paidAtMs: entRec.paidAtMs,
+    grantedAt: grantedAtIso,
+    tradeNo: tradeNo || ord.tradeNo || "",
+    newVipExpiresAt: previewState.vipExpiresAt,
+  });
+  if (!wPaidProof.ok) return { ok: false, status: 503, retry: true, provisioning: true };
+  const wOrdCommit = await kvPutStrict(kv, ordKey, {
+    ...ord,
+    status: "paid",
+    needsRefund: false,
+    refundReason: "",
+    paidAt: paidAtIso,
+    paidAtMs: entRec.paidAtMs,
+    grantedAt: grantedAtIso,
+    tradeNo: tradeNo || ord.tradeNo || "",
+    newVipExpiresAt: previewState.vipExpiresAt,
+  });
+  if (!wOrdCommit.ok) return { ok: false, status: 503, retry: true, provisioning: true };
+  const [postRef, postDone] = await Promise.all([
+    kvGetObjStrict(kv, refKey),
+    kvGetObjStrict(kv, refDoneKey),
+  ]);
+  if (!postRef.ok || !postDone.ok) return { ok: false, status: 503, retry: true, provisioning: true };
+  const rObj = postRef.found ? postRef.value : null;
+  if (postDone.found || rObj) {
+    let stFin = (postDone.found || rObj?.status === "refunded")
+      ? "refunded"
+      : (rObj?.reason === "banned_user_late_pay" ? "paid_but_banned" : "paid_needs_refund");
+    const wRevert = await kvPutStrict(kv, ordKey, {
+      ...ord,
+      status: stFin,
+      needsRefund: stFin !== "refunded",
+      refundedAt: postDone.found ? (postDone.value?.resolvedAt || new Date().toISOString()) : undefined,
+      refundReason: rObj ? String(rObj.reason || "") : "",
+      paidAt: paidAtIso,
+      paidAtMs: entRec.paidAtMs,
+      grantedAt: grantedAtIso,
+      tradeNo: tradeNo || ord.tradeNo || "",
+      newVipExpiresAt: null,
+    });
+    if (!wRevert.ok) return { ok: false, status: 503, retry: true };
+    if (stFin !== "refunded") {
+      const postRevDone = await kvGetObjStrict(kv, refDoneKey);
+      if (!postRevDone.ok) return { ok: false, status: 503, retry: true };
+      if (postRevDone.found && postRevDone.value) {
+        stFin = "refunded";
+        const wRevDone = await kvPutStrict(kv, ordKey, {
+          ...ord,
+          status: "refunded",
+          needsRefund: false,
+          refundedAt: postRevDone.value.resolvedAt || new Date().toISOString(),
+          refundReason: rObj ? String(rObj.reason || "") : "",
+          paidAt: paidAtIso,
+          paidAtMs: entRec.paidAtMs,
+          grantedAt: grantedAtIso,
+          tradeNo: tradeNo || ord.tradeNo || "",
+          newVipExpiresAt: null,
+        });
+        if (!wRevDone.ok) return { ok: false, status: 503, retry: true };
+        return { ok: true, finalRef: postRevDone.value, status: "refunded", newVipExpiresAt: null, paidAt: paidAtIso };
+      }
+    }
+    return { ok: true, finalRef: (postDone.found ? postDone.value : rObj), status: stFin, newVipExpiresAt: null, paidAt: paidAtIso };
   }
 
   if (isFirst) {
@@ -872,6 +1073,23 @@ export async function onRequestPost(context) {
     const planId = sanitizeText(body.planId || "", 24);
     const plan = plansRes.plans.find((p) => p.id === planId && p.enabled === true);
     if (!plan) return json({ ok: false, error: "所选套餐已调整或暂不可售，请刷新后重选" }, 400);
+
+    // O03: 价格/天数一致性校验——若老板在买家选单期间实时改价，明确返回 409 让客户端刷新确认，绝不静默按新价扣款！
+    const planCentsCheck = Math.round(plan.priceCny * 100);
+    if (body.expectedPriceCny !== undefined && body.expectedPriceCny !== null && body.expectedPriceCny !== "") {
+      const expCents = Math.round(Number(body.expectedPriceCny) * 100);
+      const expDaysProvided = body.expectedDays !== undefined && body.expectedDays !== null && body.expectedDays !== "";
+      const expDays = expDaysProvided ? Math.round(Number(body.expectedDays)) : plan.days;
+      if (!Number.isFinite(expCents) || expCents !== planCentsCheck || !Number.isFinite(expDays) || expDays !== plan.days) {
+        return json({
+          ok: false,
+          priceChanged: true,
+          latestPriceCny: plan.priceCny,
+          latestDays: plan.days,
+          error: "套餐价格或有效期刚刚已更新，已为您刷新最新方案，请核对后再点扫码支付。",
+        }, 409);
+      }
+    }
 
     const { hourKey } = bjTimeParts();
     const rateKey = `studio_ordrate_${hourKey}_${auth.tok.phone}`;
@@ -979,13 +1197,14 @@ export async function onRequestPost(context) {
     const orderId = sanitizeText(body.orderId || "", 40);
     if (!/^[A-Za-z0-9_]{8,40}$/.test(orderId)) return json({ ok: false, error: "订单号格式不正确" }, 400);
 
-    const [ordRes, entRes, refRes, refDoneRes] = await Promise.all([
+    const [ordRes, entRes, paidRes, refRes, refDoneRes] = await Promise.all([
       kvGetObjStrict(kv, `studio_ord_${orderId}`),
       kvGetObjStrict(kv, `studio_ent_${auth.tok.phone}_${orderId}`),
+      kvGetObjStrict(kv, `studio_paid_${orderId}`),
       kvGetObjStrict(kv, `studio_ref_${orderId}`),
       kvGetObjStrict(kv, `studio_refdone_${orderId}`),
     ]);
-    if (!ordRes.ok || !entRes.ok || !refRes.ok || !refDoneRes.ok) return json({ ok: false, transientError: true, error: "查询订单状态暂忙，请稍后重试" }, 503);
+    if (!ordRes.ok || !entRes.ok || !paidRes.ok || !refRes.ok || !refDoneRes.ok) return json({ ok: false, transientError: true, error: "查询订单状态暂忙，请稍后重试" }, 503);
     if (!ordRes.found || !ordRes.value) return json({ ok: false, error: "未找到该订单记录" }, 404);
     const ord = ordRes.value;
     if (ord.phone !== auth.tok.phone || ord.uid !== auth.tok.uid) return json({ ok: false, error: "无权查询该订单" }, 403);
@@ -1089,7 +1308,132 @@ export async function onRequestPost(context) {
         }
         return json({ ok: false, transientError: true, error: "订单状态同步中，请稍后重试" }, 503);
       }
-      if (ord.status !== "paid" || !ord.paidAt) {
+      if (ord.status !== "paid" || !ord.paidAt || !paidRes.found) {
+        if (!paidRes.found) {
+          // 写 studio_paid_ 提交点之前先复检 ban / ref / refdone / paidKey：未提交前被封禁则绝不写 studio_paid_！
+          const [preBan, preRef, preDone, prePaid2] = await Promise.all([
+            kvGetObjStrict(kv, `studio_ban_${ord.phone}`),
+            kvGetObjStrict(kv, `studio_ref_${orderId}`),
+            kvGetObjStrict(kv, `studio_refdone_${orderId}`),
+            kvGetObjStrict(kv, `studio_paid_${orderId}`),
+          ]);
+          if (!preBan.ok || !preRef.ok || !preDone.ok || !prePaid2.ok) {
+            if (ord.status === "paid_provisioning") {
+              return json({ ok: true, orderId, status: "paid_provisioning", planName: ord.planName, amountYuan: ord.amountYuan, days: ord.days, channel: ord.channel || "wechat", message: "已收到您的付款，正在为您自动同步会员权益，请稍候片刻，切勿重复扫码。" });
+            }
+            return json({ ok: false, transientError: true, error: "订单状态终检暂忙，请稍后重试" }, 503);
+          }
+          let alreadyPaidSeq = Boolean(prePaid2.found);
+          if (!alreadyPaidSeq && !preDone.found && !preRef.found && preBan.found && preBan.value?.banned) {
+            // R02: 写 studio_ref_ 前做顺序 happens-before 复检 studio_paid_，杜绝并行快照读穿导致已入账订单被后续封禁反悔！
+            const prePaidSeq = await kvGetObjStrict(kv, `studio_paid_${orderId}`);
+            if (!prePaidSeq.ok) {
+              if (ord.status === "paid_provisioning") {
+                return json({ ok: true, orderId, status: "paid_provisioning", planName: ord.planName, amountYuan: ord.amountYuan, days: ord.days, channel: ord.channel || "wechat", message: "已收到您的付款，正在为您自动同步会员权益，请稍候片刻，切勿重复扫码。" });
+              }
+              return json({ ok: false, transientError: true, error: "订单状态终检暂忙，请稍后重试" }, 503);
+            }
+            if (prePaidSeq.found && prePaidSeq.value) alreadyPaidSeq = true;
+          }
+          if (!alreadyPaidSeq && (preDone.found || preRef.found || (preBan.found && preBan.value?.banned))) {
+            let lateRefPre = preRef.found ? preRef.value : null;
+            if (!preDone.found && !lateRefPre && preBan.found && preBan.value?.banned) {
+              lateRefPre = {
+                orderId,
+                phone: ord.phone,
+                uid: ord.uid,
+                planId: ord.planId,
+                planName: ord.planName,
+                channel: ord.channel || "wechat",
+                amountCents: ord.amountCents,
+                amountYuan: ord.amountYuan,
+                days: ord.days,
+                tradeNo: en.tradeNo || ord.tradeNo || "",
+                reason: "banned_user_late_pay",
+                status: "pending_refund",
+                paidAt: en.paidAt,
+                createdAt: new Date().toISOString(),
+                resolvedAt: null,
+                resolvedNote: "",
+              };
+              const wLrPre = await kvPutStrict(kv, `studio_ref_${orderId}`, lateRefPre);
+              if (!wLrPre.ok) return json({ ok: false, transientError: true, error: "退款记录落盘暂忙，请稍后重试" }, 503);
+            }
+            let stPre = (preDone.found || lateRefPre?.status === "refunded")
+              ? "refunded"
+              : (lateRefPre?.reason === "banned_user_late_pay" ? "paid_but_banned" : "paid_needs_refund");
+            const wBackPre = await kvPutStrict(kv, `studio_ord_${orderId}`, {
+              ...ord,
+              status: stPre,
+              needsRefund: stPre !== "refunded",
+              refundedAt: preDone.found ? (preDone.value?.resolvedAt || new Date().toISOString()) : undefined,
+              refundReason: lateRefPre ? String(lateRefPre.reason || "") : "",
+              paidAt: en.paidAt,
+              paidAtMs: en.paidAtMs,
+              grantedAt: en.grantedAt,
+              tradeNo: en.tradeNo || ord.tradeNo || "",
+              newVipExpiresAt: null,
+            });
+            if (!wBackPre.ok) return json({ ok: false, transientError: true, error: "订单状态同步中，请稍后重试" }, 503);
+            if (stPre !== "refunded") {
+              const postDonePre = await kvGetObjStrict(kv, `studio_refdone_${orderId}`);
+              if (!postDonePre.ok) return json({ ok: false, transientError: true, error: "订单状态终检暂忙，请稍后重试" }, 503);
+              if (postDonePre.found && postDonePre.value) {
+                stPre = "refunded";
+                const wDonePre = await kvPutStrict(kv, `studio_ord_${orderId}`, {
+                  ...ord,
+                  status: "refunded",
+                  needsRefund: false,
+                  refundedAt: postDonePre.value.resolvedAt || new Date().toISOString(),
+                  refundReason: lateRefPre ? String(lateRefPre.reason || "") : "",
+                  paidAt: en.paidAt,
+                  paidAtMs: en.paidAtMs,
+                  grantedAt: en.grantedAt,
+                  tradeNo: en.tradeNo || ord.tradeNo || "",
+                  newVipExpiresAt: null,
+                });
+                if (!wDonePre.ok) return json({ ok: false, transientError: true, error: "订单状态同步中，请稍后重试" }, 503);
+              }
+            }
+            return json({
+              ok: true,
+              orderId,
+              status: stPre,
+              needsRefund: stPre !== "refunded",
+              error: stPre === "refunded" ? "该笔订单已原路退款处理完成。" : "该笔付款已列入后台待退款核对，请联系作者处理。",
+            });
+          }
+          if (!alreadyPaidSeq) {
+            const wPaidFix = await kvPutStrict(kv, `studio_paid_${orderId}`, {
+              orderId,
+              phone: ord.phone,
+              uid: ord.uid,
+              channel: ord.channel || "wechat",
+              amountCents: ord.amountCents,
+              amountYuan: ord.amountYuan,
+              paidAt: en.paidAt,
+              paidAtMs: en.paidAtMs,
+              grantedAt: en.grantedAt,
+              tradeNo: en.tradeNo || ord.tradeNo || "",
+              newVipExpiresAt: ledger.state.vipExpiresAt,
+            });
+            if (!wPaidFix.ok) {
+              if (ord.status === "paid_provisioning") {
+                return json({
+                  ok: true,
+                  orderId,
+                  status: "paid_provisioning",
+                  planName: ord.planName,
+                  amountYuan: ord.amountYuan,
+                  days: ord.days,
+                  channel: ord.channel || "wechat",
+                  message: "已收到您的付款，正在为您自动同步会员权益，请稍候片刻，切勿重复扫码。",
+                });
+              }
+              return json({ ok: false, transientError: true, error: "订单状态落盘暂忙，请稍后自动重试" }, 503);
+            }
+          }
+        }
         const wFix = await kvPutStrict(kv, `studio_ord_${orderId}`, {
           ...ord,
           status: "paid",
@@ -1100,37 +1444,27 @@ export async function onRequestPost(context) {
           tradeNo: en.tradeNo || ord.tradeNo || "",
           newVipExpiresAt: ledger.state.vipExpiresAt,
         });
-        if (!wFix.ok) return json({ ok: false, transientError: true, error: "订单状态落盘暂忙，请稍后自动重试" }, 503);
-        // 补写 studio_ord_ 后复核 ban / ref / refdone，杜绝写挂起期间并发退款/封禁导致订单回退为 paid！
-        const [fBan, fRef, fDone] = await Promise.all([
-          kvGetObjStrict(kv, `studio_ban_${ord.phone}`),
+        if (!wFix.ok) {
+          if (ord.status === "paid_provisioning") {
+            return json({
+              ok: true,
+              orderId,
+              status: "paid_provisioning",
+              planName: ord.planName,
+              amountYuan: ord.amountYuan,
+              days: ord.days,
+              channel: ord.channel || "wechat",
+              message: "已收到您的付款，正在为您自动同步会员权益，请稍候片刻，切勿重复扫码。",
+            });
+          }
+          return json({ ok: false, transientError: true, error: "订单状态落盘暂忙，请稍后自动重试" }, 503);
+        }
+        const [fRef, fDone] = await Promise.all([
           kvGetObjStrict(kv, `studio_ref_${orderId}`),
           kvGetObjStrict(kv, `studio_refdone_${orderId}`),
         ]);
-        if (!fBan.ok || !fRef.ok || !fDone.ok) return json({ ok: false, transientError: true, error: "订单状态终检暂忙，请稍后重试" }, 503);
-        let lateRef = fRef.found ? fRef.value : null;
-        if (!fDone.found && !lateRef && fBan.found && fBan.value?.banned) {
-          lateRef = {
-            orderId,
-            phone: ord.phone,
-            uid: ord.uid,
-            planId: ord.planId,
-            planName: ord.planName,
-            channel: ord.channel || "wechat",
-            amountCents: ord.amountCents,
-            amountYuan: ord.amountYuan,
-            days: ord.days,
-            tradeNo: en.tradeNo || ord.tradeNo || "",
-            reason: "banned_user_late_pay",
-            status: "pending_refund",
-            paidAt: en.paidAt,
-            createdAt: new Date().toISOString(),
-            resolvedAt: null,
-            resolvedNote: "",
-          };
-          const wLr = await kvPutStrict(kv, `studio_ref_${orderId}`, lateRef);
-          if (!wLr.ok) return json({ ok: false, transientError: true, error: "退款记录落盘暂忙，请稍后重试" }, 503);
-        }
+        if (!fRef.ok || !fDone.ok) return json({ ok: false, transientError: true, error: "订单状态终检暂忙，请稍后重试" }, 503);
+        const lateRef = fRef.found ? fRef.value : null;
         if (fDone.found || lateRef) {
           const st = (fDone.found || lateRef?.status === "refunded")
             ? "refunded"
@@ -1195,6 +1529,52 @@ export async function onRequestPost(context) {
       return json({ ok: true, orderId, status: "refunded", needsRefund: false, error: "该笔订单已原路退款处理完成。" });
     }
 
+    // 2.5 (R02): 已收到通道付款通知但权益账本写入曾短暂波动（paid_provisioning）-> 立即尝试自动补发权益，绝不误报过期让买家重复付款！
+    if (ord.status === "paid_provisioning") {
+      const healed = await settlePaidOrderStrict({
+        context,
+        env,
+        kv,
+        ord,
+        paidFeeCents: ord.amountCents,
+        tradeNo: ord.tradeNo || "",
+        paidAtMs: Number(ord.paidAtMs || Date.parse(ord.paidAt || "") || Date.now()),
+      });
+      if (healed.ok) {
+        if (healed.finalRef) {
+          return json({
+            ok: true,
+            orderId,
+            status: healed.status,
+            needsRefund: healed.status !== "refunded",
+            error: healed.status === "refunded" ? "该笔订单已原路退款处理完成。" : "该笔付款已列入后台待退款核对，请联系作者安排原路退回。",
+          });
+        }
+        return json({
+          ok: true,
+          orderId,
+          creditedOrderId: orderId,
+          status: "paid",
+          planName: ord.planName,
+          amountYuan: ord.amountYuan,
+          days: ord.days,
+          channel: ord.channel || "wechat",
+          vipExpiresAt: healed.newVipExpiresAt || null,
+          paidAt: healed.paidAt || ord.paidAt || "",
+        });
+      }
+      return json({
+        ok: true,
+        orderId,
+        status: "paid_provisioning",
+        planName: ord.planName,
+        amountYuan: ord.amountYuan,
+        days: ord.days,
+        channel: ord.channel || "wechat",
+        message: "已收到您的付款，正在为您自动开通会员，请稍候片刻，切勿重复扫码。",
+      });
+    }
+
     // 3. 可选双通道主动补查（开启 LANTU_ENABLE_ACTIVE_QUERY=1 后生效；写入失败严格返回 503！）
     const lantu = getLantuChannels(env);
     const createdMs = Date.parse(ord.createdAt || "") || 0;
@@ -1226,6 +1606,18 @@ export async function onRequestPost(context) {
           paidAtMs: parsePaidAtMs(qJson.data.success_time, Date.now()),
         });
         if (!g.ok) {
+          if (g.provisioning) {
+            return json({
+              ok: true,
+              orderId,
+              status: "paid_provisioning",
+              planName: ord.planName,
+              amountYuan: ord.amountYuan,
+              days: ord.days,
+              channel: ord.channel || "wechat",
+              message: "已收到您的付款，正在为您自动开通会员，请稍候片刻，切勿重复扫码。",
+            });
+          }
           return json({ ok: false, transientError: true, error: "已收到付款，账务落盘暂忙，正在自动重试…" }, g.status || 503);
         }
         if (g.finalRef) {
@@ -1237,6 +1629,39 @@ export async function onRequestPost(context) {
 
     const expMs = Date.parse(ord.expiresAt || "") || 0;
     const isExpired = expMs > 0 && Date.now() > expMs;
+    if (isExpired) {
+      // R02: 返回 expired 之前做一次实时 O(1) 终检，绝不允许并发已进入 paid_provisioning / paid 的订单因旧 pending 快照被误报过期！
+      const [freshOrd, freshEnt, freshPaid, freshRef, freshDone] = await Promise.all([
+        kvGetObjStrict(kv, `studio_ord_${orderId}`),
+        kvGetObjStrict(kv, `studio_ent_${auth.tok.phone}_${orderId}`),
+        kvGetObjStrict(kv, `studio_paid_${orderId}`),
+        kvGetObjStrict(kv, `studio_ref_${orderId}`),
+        kvGetObjStrict(kv, `studio_refdone_${orderId}`),
+      ]);
+      if (!freshOrd.ok || !freshEnt.ok || !freshPaid.ok || !freshRef.ok || !freshDone.ok) {
+        return json({ ok: false, transientError: true, error: "终态核验暂忙，请稍后重试" }, 503);
+      }
+      if (freshDone.found && freshDone.value) {
+        return json({ ok: true, orderId, status: "refunded", needsRefund: false, error: "该笔订单已原路退款处理完成。" });
+      }
+      if (freshRef.found && freshRef.value) {
+        const rf = freshRef.value;
+        const st = rf.status === "refunded" ? "refunded" : (rf.reason === "banned_user_late_pay" ? "paid_but_banned" : "paid_needs_refund");
+        return json({ ok: true, orderId, status: st, needsRefund: st !== "refunded", error: st === "refunded" ? "该笔订单已原路退款处理完成。" : "该笔付款已列入后台待退款核对，请联系作者处理。" });
+      }
+      if (freshPaid.found || freshEnt.found || freshOrd.value?.status === "paid_provisioning" || freshOrd.value?.status === "paid") {
+        return json({
+          ok: true,
+          orderId,
+          status: "paid_provisioning",
+          planName: ord.planName,
+          amountYuan: ord.amountYuan,
+          days: ord.days,
+          channel: ord.channel || "wechat",
+          message: "已收到您的付款，正在为您自动开通会员，请稍候片刻，切勿重复扫码。",
+        });
+      }
+    }
     return json({ ok: true, orderId, status: isExpired ? "expired" : "pending", planName: ord.planName, amountYuan: ord.amountYuan, days: ord.days, channel: ord.channel || "wechat", expiresAt: ord.expiresAt });
   }
 
