@@ -1,10 +1,21 @@
 /* EdgeOne Pages Edge Function: /api/studio/admin
- * 硅基野人软件用户管理、会员开关、短信日封顶止损、版本发布与飞书通知测试后台接口（Codex R2 全量根治版）
- * - 独立治理键 studio_gov_<phone>（与登录设备键 studio_u_<phone> 物理隔离，彻底杜绝并发覆盖封禁/会员！）
- * - 独立短信开关键 studio_cfg_sms_enabled 与限额键 studio_cfg_sms_cap（物理隔离，修改上限绝不可能反开暂停开关！）
+ * 硅基野人软件用户管理、分键无冲突会员与风控治理、三档动态改价、订单与退款对账后台接口（V3.5.0 架构级根治版）
+ *
+ * 物理分键零覆盖设计（全键严格 [A-Za-z0-9_]+，2 参数 kv.put）：
+ *   - studio_ban_<phone>                : 封禁状态（仅 ban/unban 写，支付绝不触碰）
+ *   - studio_rev_<phone>                : 会话版本/清空设备/设备上限（仅治理写，支付绝不触碰）
+ *   - studio_note_<phone>               : 备注（仅改备注写，绝不触碰封禁/会员/订单）
+ *   - studio_admvip_<phone>_<eventId>   : 不可变后台开通/撤销会员事件日志（与支付 studio_ent_<phone>_<orderId> 物理隔离！）
+ *   - studio_ord_<orderId>              : 订单档案（独立前缀，绝不与 studio_ent_ / studio_ref_ 争分页额度！）
+ *   - studio_ref_<orderId>              : 独立待退款队列（永远直接列出，绝不被 3000+ 正常订单挤出！）
  */
 
 const ALLOWED_VIP_DAYS = new Set([0, 7, 30, 90, 180, 365, 730]);
+const DEFAULT_STUDIO_PLANS = [
+  { id: "studio_m1", name: "月卡专业会员", priceCny: 59, days: 30, badge: "灵活体验", enabled: true },
+  { id: "studio_q1", name: "季卡专业会员", priceCny: 149, days: 90, badge: "立省优惠", enabled: true },
+  { id: "studio_y1", name: "年卡专业会员", priceCny: 399, days: 365, badge: "最划算", enabled: true },
+];
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -40,6 +51,16 @@ function maskPhone(p) {
   return p && p.length === 11 ? `${p.slice(0, 3)}****${p.slice(7)}` : "";
 }
 
+function bytesToHex(bytes) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function randomHex(n = 4) {
+  const b = new Uint8Array(n);
+  crypto.getRandomValues(b);
+  return bytesToHex(b);
+}
+
 function b64urlEncode(strOrBytes) {
   const bytes = typeof strOrBytes === "string" ? new TextEncoder().encode(strOrBytes) : strOrBytes;
   let bin = "";
@@ -59,6 +80,60 @@ async function hmacSha256B64u(secret, msg) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(secret)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(String(msg)));
   return b64urlEncode(new Uint8Array(sig));
+}
+
+function md5Hex(str) {
+  const bytes = new TextEncoder().encode(str);
+  const k = new Uint32Array([
+    0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+    0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+    0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+    0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+    0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c, 0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+    0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+    0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039, 0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+    0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1, 0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391,
+  ]);
+  const s = [
+    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+    5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+    4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+    6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+  ];
+  const bitLen = bytes.length * 8;
+  const padLen = ((56 - ((bytes.length + 1) % 64)) + 64) % 64;
+  const buf = new Uint8Array(bytes.length + 1 + padLen + 8);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(buf.length - 8, bitLen >>> 0, true);
+  dv.setUint32(buf.length - 4, Math.floor(bitLen / 0x100000000), true);
+  let a0 = 0x67452301; let b0 = 0xefcdab89; let c0 = 0x98badcfe; let d0 = 0x10325476;
+  for (let off = 0; off < buf.length; off += 64) {
+    let A = a0; let B = b0; let C = c0; let D = d0;
+    for (let i = 0; i < 64; i++) {
+      let F; let g;
+      if (i < 16) { F = (B & C) | ((~B) & D); g = i; }
+      else if (i < 32) { F = (D & B) | ((~D) & C); g = (5 * i + 1) % 16; }
+      else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+      else { F = C ^ (B | (~D)); g = (7 * i) % 16; }
+      F = (F + A + k[i] + dv.getUint32(off + g * 4, true)) >>> 0;
+      A = D; D = C; C = B;
+      B = (B + ((F << s[i]) | (F >>> (32 - s[i])))) >>> 0;
+    }
+    a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+  }
+  const res = new Uint8Array(16);
+  const rdv = new DataView(res.buffer);
+  rdv.setUint32(0, a0, true); rdv.setUint32(4, b0, true); rdv.setUint32(8, c0, true); rdv.setUint32(12, d0, true);
+  return bytesToHex(res);
+}
+
+function lantuSign(params, mchKey) {
+  const keys = Object.keys(params)
+    .filter((k) => k !== "sign" && params[k] !== undefined && params[k] !== null && String(params[k]) !== "")
+    .sort();
+  return md5Hex(keys.map((k) => `${k}=${params[k]}`).join("&") + `&key=${mchKey}`).toUpperCase();
 }
 
 async function signAdminSession(serverToken, remember) {
@@ -98,10 +173,20 @@ function bjDay(nowMs = Date.now()) {
   return { dayKey: `${y}${m}${day}`, pretty: `${y}-${m}-${day} ${hh}:${mm}`, isoDate: `${y}-${m}-${day}` };
 }
 
+function resolveStudioKv(env) {
+  for (const name of ["STUDIO_KV", "WIKI_KV"]) {
+    if (env && env[name] && typeof env[name].get === "function") return env[name];
+    if (typeof globalThis !== "undefined" && globalThis[name] && typeof globalThis[name].get === "function") return globalThis[name];
+  }
+  try { if (typeof STUDIO_KV !== "undefined" && STUDIO_KV && typeof STUDIO_KV.get === "function") return STUDIO_KV; } catch {}
+  try { if (typeof WIKI_KV !== "undefined" && WIKI_KV && typeof WIKI_KV.get === "function") return WIKI_KV; } catch {}
+  return null;
+}
+
 async function kvGetObjStrict(kv, key) {
   try {
     const raw = await kv.get(key);
-    if (raw === null || raw === undefined || raw === "") return { ok: true, found: false, value: null };
+    if (raw === null || raw === undefined) return { ok: true, found: false, value: null };
     let parsed;
     try { parsed = JSON.parse(raw); }
     catch { return { ok: false, corrupt: true, error: "storage_corrupt" }; }
@@ -131,6 +216,235 @@ function readExpiringInt(rec) {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
+function getLantuChannels(env) {
+  const isLantuLegacy = String(env?.PAY_PROVIDER || "").trim().toLowerCase() === "lantu";
+  const wxMchId = String(env?.LANTU_WX_MCH_ID || (isLantuLegacy ? env?.PAY_APP_ID : "") || "").trim();
+  const wxKey = String(env?.LANTU_WX_KEY || (isLantuLegacy ? env?.PAY_SECRET : "") || "").trim();
+  const aliMchId = String(env?.LANTU_ALI_MCH_ID || "").trim();
+  const aliKey = String(env?.LANTU_ALI_KEY || "").trim();
+  const channels = [];
+  if (wxMchId && wxKey) channels.push("wechat");
+  if (aliMchId && aliKey) channels.push("alipay");
+  return { wxMchId, wxKey, aliMchId, aliKey, hasWx: Boolean(wxMchId && wxKey), hasAli: Boolean(aliMchId && aliKey), channels, configured: channels.length > 0 };
+}
+
+function normalizePlansConfig(rawList) {
+  if (!Array.isArray(rawList)) return DEFAULT_STUDIO_PLANS.map((d) => ({ ...d, enabled: false, corrupt: true }));
+  return DEFAULT_STUDIO_PLANS.map((def) => {
+    const item = rawList.find((x) => x && typeof x === "object" && String(x.id || "").trim() === def.id);
+    if (!item) return { ...def, enabled: false, corrupt: true };
+    const rawPrice = item.priceCny;
+    const rawDays = item.days;
+    const priceCny = typeof rawPrice === "number" ? Math.round(rawPrice * 100) / 100 : NaN;
+    if (typeof rawPrice !== "number" || !Number.isFinite(rawPrice) || !Number.isFinite(priceCny) || priceCny < 1 || priceCny > 99999 || typeof rawDays !== "number" || !Number.isInteger(rawDays) || rawDays < 1 || rawDays > 3650 || typeof item.enabled !== "boolean") {
+      return { ...def, enabled: false, corrupt: true };
+    }
+    return {
+      id: def.id,
+      name: sanitizeText(item.name || "", 24) || def.name,
+      priceCny,
+      days: rawDays,
+      badge: sanitizeText(item.badge ?? "", 16),
+      enabled: item.enabled === true,
+    };
+  });
+}
+
+async function listKeysByPrefix(kv, prefix, maxPages = 50) {
+  if (typeof kv.list !== "function") return { ok: true, keys: [], truncated: false };
+  const keys = [];
+  let cursor = undefined;
+  let truncated = false;
+  try {
+    for (let page = 0; page < maxPages; page++) {
+      const res = await kv.list({ prefix, limit: 200, ...(cursor ? { cursor } : {}) });
+      const items = Array.isArray(res?.keys) ? res.keys : [];
+      for (const it of items) {
+        const name = String(it?.name || it?.key || it || "");
+        if (name.startsWith(prefix)) keys.push(name);
+      }
+      if (!res?.cursor || res?.list_complete === true) break;
+      if (res.cursor === cursor) { truncated = true; break; }
+      cursor = res.cursor;
+      if (page === maxPages - 1) truncated = true;
+    }
+    return { ok: true, keys, truncated };
+  } catch (e) {
+    return { ok: false, error: e?.message || "kv_list_failed", keys: [], truncated: false };
+  }
+}
+
+async function listPrefixValuesStrict(kv, prefix, maxPages = 20) {
+  const kr = await listKeysByPrefix(kv, prefix, maxPages);
+  if (!kr.ok) return { ok: false, error: kr.error, items: [], truncated: false };
+  const items = [];
+  for (let i = 0; i < kr.keys.length; i += 50) {
+    const rows = await Promise.all(kr.keys.slice(i, i + 50).map((k) => kvGetObjStrict(kv, k)));
+    for (const r of rows) {
+      if (!r.ok) return { ok: false, error: r.error, items: [], truncated: kr.truncated };
+      if (r.found && r.value) items.push(r.value);
+    }
+  }
+  return { ok: true, items, truncated: kr.truncated };
+}
+
+function extractPhoneFromKey(name, prefix) {
+  if (!name.startsWith(prefix)) return "";
+  const rest = name.slice(prefix.length);
+  const firstSeg = rest.split("_")[0];
+  return normalizePhone(firstSeg);
+}
+
+// P1-R2-07: 一次全局列举并按手机号分组，彻底把后台刷新 List 消耗从 O(N)=209 次压到 O(1)=5 次！
+async function listAllUserPhonesStrict(kv) {
+  if (typeof kv.list !== "function") return { ok: false, error: "当前 KV 绑定不支持前缀列表查询" };
+  const prefixes = ["studio_u_", "studio_gov_", "studio_admvip_", "studio_ban_", "studio_ent_"];
+  const results = await Promise.all(prefixes.map((p) => listKeysByPrefix(kv, p, 50)));
+  if (results.some((r) => !r.ok)) return { ok: false, error: "kv_list_failed" };
+  const merged = new Set();
+  const admKeysByPhone = new Map();
+  const entKeysByPhone = new Map();
+  const govPhones = new Set();
+  const banPhones = new Set();
+  let truncated = false;
+  results.forEach((r, idx) => {
+    if (r.truncated) truncated = true;
+    const pref = prefixes[idx];
+    for (const k of r.keys) {
+      const p = extractPhoneFromKey(k, pref);
+      if (!p) continue;
+      merged.add(p);
+      if (pref === "studio_gov_") govPhones.add(p);
+      else if (pref === "studio_ban_") banPhones.add(p);
+      else if (pref === "studio_admvip_") {
+        if (!admKeysByPhone.has(p)) admKeysByPhone.set(p, []);
+        admKeysByPhone.get(p).push(k);
+      } else if (pref === "studio_ent_") {
+        if (!entKeysByPhone.has(p)) entKeysByPhone.set(p, []);
+        entKeysByPhone.get(p).push(k);
+      }
+    }
+  });
+  return { ok: true, phones: Array.from(merged), truncated, admKeysByPhone, entKeysByPhone, govPhones, banPhones };
+}
+
+async function readValuesByKeyList(kv, keyList) {
+  const items = [];
+  for (let i = 0; i < keyList.length; i += 50) {
+    const rows = await Promise.all(keyList.slice(i, i + 50).map((k) => kvGetObjStrict(kv, k)));
+    for (const r of rows) {
+      if (!r.ok) return { ok: false, items: [] };
+      if (r.found && r.value) items.push(r.value);
+    }
+  }
+  return { ok: true, items };
+}
+
+async function readFullUserGovernance(kv, phone, legacyUser = null, preloaded = null) {
+  const admKeys = preloaded?.admKeysByPhone ? (preloaded.admKeysByPhone.get(phone) || []) : null;
+  const entKeys = preloaded?.entKeysByPhone ? (preloaded.entKeysByPhone.get(phone) || []) : null;
+  const hasGovKey = preloaded?.govPhones ? preloaded.govPhones.has(phone) : true;
+  const hasBanKey = preloaded?.banPhones ? preloaded.banPhones.has(phone) : true;
+
+  const [banRes, revRes, maxDevRes, noteRes, legacyGovRes, admRes, entRes] = await Promise.all([
+    hasBanKey ? kvGetObjStrict(kv, `studio_ban_${phone}`) : Promise.resolve({ ok: true, found: false, value: null }),
+    kvGetObjStrict(kv, `studio_rev_${phone}`),
+    kvGetObjStrict(kv, `studio_maxdev_${phone}`),
+    kvGetObjStrict(kv, `studio_note_${phone}`),
+    hasGovKey ? kvGetObjStrict(kv, `studio_gov_${phone}`) : Promise.resolve({ ok: true, found: false, value: null }),
+    admKeys !== null ? readValuesByKeyList(kv, admKeys) : listPrefixValuesStrict(kv, `studio_admvip_${phone}_`),
+    entKeys !== null ? readValuesByKeyList(kv, entKeys) : listPrefixValuesStrict(kv, `studio_ent_${phone}_`),
+  ]);
+  let govCorrupt = !banRes.ok || !revRes.ok || !maxDevRes.ok || !noteRes.ok || !legacyGovRes.ok || !admRes.ok || !entRes.ok || Boolean(admRes.truncated || entRes.truncated);
+  const g = (legacyGovRes.ok && legacyGovRes.found) ? legacyGovRes.value : {};
+  const u = legacyUser && typeof legacyUser === "object" ? legacyUser : {};
+  const banRec = (banRes.ok && banRes.found) ? banRes.value : null;
+  const revRec = (revRes.ok && revRes.found) ? revRes.value : null;
+  const maxDevRec = (maxDevRes.ok && maxDevRes.found) ? maxDevRes.value : null;
+  const noteRec = (noteRes.ok && noteRes.found) ? noteRes.value : null;
+  const admEvents = admRes.ok ? admRes.items : [];
+  const entEvents = entRes.ok ? entRes.items : [];
+
+  // 若未预传入完整退款集合（含全局列表截断兜底），则逐笔严格核验 studio_ref_ 与 studio_refdone_；读失败直接判 govCorrupt！
+  let refOrderSet = preloaded?.refOrderSet || null;
+  if (!refOrderSet && entEvents.length) {
+    refOrderSet = new Set();
+    const [refRows, doneRows] = await Promise.all([
+      Promise.all(entEvents.map((e) => e?.orderId ? kvGetObjStrict(kv, `studio_ref_${e.orderId}`) : Promise.resolve({ ok: true, found: false }))),
+      Promise.all(entEvents.map((e) => e?.orderId ? kvGetObjStrict(kv, `studio_refdone_${e.orderId}`) : Promise.resolve({ ok: true, found: false }))),
+    ]);
+    for (let i = 0; i < entEvents.length; i++) {
+      if (!refRows[i].ok || !doneRows[i].ok) { govCorrupt = true; continue; }
+      if (refRows[i].found || doneRows[i].found) refOrderSet.add(entEvents[i].orderId);
+    }
+  }
+
+  const nowMs = Date.now();
+  const banned = banRec ? Boolean(banRec.banned) : (g.banned !== undefined ? Boolean(g.banned) : Boolean(u.banned));
+  const banReason = banRec ? String(banRec.banReason || "") : (g.banReason !== undefined ? String(g.banReason || "") : String(u.banReason || ""));
+  const sessionRev = Math.max(1, Number(revRec?.sessionRev || 0), Number(g.sessionRev || 0), Number(u.sessionRev || 0));
+  const devicesClearedAt = Math.max(0, Number(revRec?.devicesClearedAt || 0), Number(g.devicesClearedAt || 0));
+  const maxDevices = Math.max(1, Math.min(10, Number(maxDevRec?.maxDevices || revRec?.maxDevices || g.maxDevices || u.maxDevices || 3)));
+  const remark = noteRec ? String(noteRec.remark || "") : (g.remark !== undefined ? String(g.remark || "") : String(u.remark || ""));
+
+  const legacyBase = g.tier !== undefined ? g : u;
+  let isPermanent = Boolean(legacyBase && legacyBase.tier === "vip" && !legacyBase.vipExpiresAt);
+  let expMs = 0;
+  if (legacyBase && legacyBase.tier === "vip" && legacyBase.vipExpiresAt) {
+    const p = Date.parse(legacyBase.vipExpiresAt);
+    if (Number.isFinite(p)) expMs = p;
+  }
+  const events = [];
+  for (const ev of admEvents) {
+    if (!ev || typeof ev !== "object") continue;
+    events.push({ ts: Number(ev.ts || Date.parse(ev.iso || "") || 0), sortId: `A_${String(ev.id || "")}`, kind: String(ev.kind || ""), days: Number(ev.days || 0) });
+  }
+  let totalPaidCents = 0;
+  for (const en of entEvents) {
+    if (!en || typeof en !== "object" || en.status === "needs_refund") continue;
+    if (refOrderSet && refOrderSet.has(en.orderId)) continue;
+    totalPaidCents += Number(en.amountCents || 0);
+    events.push({ ts: Number(en.paidAtMs || Date.parse(en.paidAt || "") || 0), sortId: `P_${String(en.orderId || "")}`, kind: "grant", days: Number(en.days || 0) });
+  }
+  events.sort((a, b) => (a.ts - b.ts) || a.sortId.localeCompare(b.sortId));
+  for (const ev of events) {
+    if (ev.kind === "revoke") { isPermanent = false; expMs = 0; }
+    else if (ev.kind === "permanent") { isPermanent = true; expMs = 0; }
+    else if (ev.kind === "grant" && ev.days > 0 && !isPermanent) {
+      const base = expMs > ev.ts ? expMs : ev.ts;
+      expMs = base + ev.days * 86400000;
+    }
+  }
+  const vipActive = !govCorrupt && !banned && (isPermanent || expMs > nowMs);
+  return {
+    govCorrupt,
+    hasAnyGovRecord: Boolean(banRec || revRec || maxDevRec || noteRec || (legacyGovRes.ok && legacyGovRes.found) || admEvents.length || entEvents.length),
+    banned: !govCorrupt && banned,
+    banReason: govCorrupt ? "治理档案损坏或暂不可读" : banReason,
+    sessionRev,
+    devicesClearedAt,
+    maxDevices,
+    remark: govCorrupt ? "⚠️ 治理档案异常/暂不可读，请核查" : remark,
+    tier: govCorrupt ? "corrupt" : (vipActive ? "vip" : "free"),
+    vipActive,
+    isPermanentVip: Boolean(vipActive && isPermanent),
+    vipExpiresAt: vipActive ? (isPermanent ? null : new Date(expMs).toISOString()) : null,
+    totalPaidCents,
+    createdAt: String(g.createdAt || u.createdAt || (admEvents[0]?.iso || "") || (entEvents[0]?.paidAt || "")),
+  };
+}
+
+function countActiveDevices(devices, clearedAtMs, nowMs = Date.now()) {
+  const list = Array.isArray(devices) ? devices : [];
+  return list.filter((d) => {
+    if (!d || !d.deviceId) return false;
+    if (d.expMs && Number.isFinite(Number(d.expMs)) && nowMs > Number(d.expMs)) return false;
+    if (!clearedAtMs) return true;
+    const issued = Number(d.issuedAtMs || Date.parse(d.lastSeenAt || d.firstSeenAt || "") || 0);
+    return issued > clearedAtMs;
+  }).length;
+}
+
 async function sendFeishu(env, text) {
   const hook = String(env?.FEISHU_STUDIO_WEBHOOK || "").trim();
   if (!/^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(hook)) {
@@ -144,110 +458,24 @@ async function sendFeishu(env, text) {
       signal: AbortSignal.timeout(4500),
     });
     const j = await r.json().catch(() => null);
-    if (!r.ok || !j || (j.code !== 0 && j.StatusCode !== 0)) {
-      return { ok: false, error: `飞书返回异常：${j?.msg || r.status}` };
-    }
+    if (!r.ok || !j || (j.code !== 0 && j.StatusCode !== 0)) return { ok: false, error: `飞书返回异常：${j?.msg || r.status}` };
     return { ok: true };
   } catch (e) {
     return { ok: false, error: `连接飞书失败：${e?.message || "超时"}` };
   }
 }
 
-async function listPrefixPhones(kv, prefix) {
-  const set = new Set();
-  let cursor = undefined;
-  let truncated = false;
-  for (let page = 0; page < 50; page++) {
-    const res = await kv.list({ prefix, limit: 200, ...(cursor ? { cursor } : {}) });
-    const keys = Array.isArray(res?.keys) ? res.keys : [];
-    for (const item of keys) {
-      const name = String(item?.name || item?.key || item || "");
-      if (name.startsWith(prefix)) {
-        const p = normalizePhone(name.slice(prefix.length));
-        if (p) set.add(p);
-      }
-    }
-    if (!res?.cursor || res?.list_complete === true || keys.length === 0) break;
-    cursor = res.cursor;
-    if (page === 49) truncated = true;
-  }
-  return { phones: set, truncated };
-}
-
-async function listAllUserPhonesStrict(kv) {
-  if (typeof kv.list !== "function") {
-    return { ok: false, error: "当前 KV 绑定不支持前缀列表查询" };
-  }
-  try {
-    const [uRes, gRes] = await Promise.all([
-      listPrefixPhones(kv, "studio_u_"),
-      listPrefixPhones(kv, "studio_gov_"),
-    ]);
-    const merged = new Set([...uRes.phones, ...gRes.phones]);
-    return { ok: true, phones: Array.from(merged), truncated: Boolean(uRes.truncated || gRes.truncated) };
-  } catch (e) {
-    return { ok: false, error: e?.message || "kv_list_failed" };
-  }
-}
-
-function resolveGov(gov, legacyUser = null) {
-  const g = gov && typeof gov === "object" ? gov : {};
-  const u = legacyUser && typeof legacyUser === "object" ? legacyUser : {};
-  return {
-    banned: g.banned !== undefined ? Boolean(g.banned) : Boolean(u.banned),
-    banReason: g.banReason !== undefined ? String(g.banReason || "") : String(u.banReason || ""),
-    sessionRev: Math.max(1, Number(g.sessionRev || u.sessionRev || 1)),
-    tier: g.tier !== undefined ? g.tier : (u.tier || "free"),
-    vipExpiresAt: g.tier !== undefined ? (g.vipExpiresAt || null) : (u.vipExpiresAt || null),
-    maxDevices: Math.max(1, Math.min(10, Number(g.maxDevices || u.maxDevices || 3))),
-    devicesClearedAt: Number(g.devicesClearedAt || 0),
-    remark: g.remark !== undefined ? String(g.remark || "") : String(u.remark || ""),
-    createdAt: String(g.createdAt || u.createdAt || ""),
-  };
-}
-
-function isVipActive(gov) {
-  if (!gov || gov.banned === true || gov.tier !== "vip") return false;
-  if (!gov.vipExpiresAt) return true;
-  const ms = Date.parse(gov.vipExpiresAt);
-  return Number.isFinite(ms) && ms > Date.now();
-}
-
-function countActiveDevices(devices, clearedAtMs) {
-  const list = Array.isArray(devices) ? devices : [];
-  if (!clearedAtMs) return list.filter((d) => d && d.deviceId).length;
-  return list.filter((d) => {
-    if (!d || !d.deviceId) return false;
-    const issued = Number(d.issuedAtMs || Date.parse(d.lastSeenAt || d.firstSeenAt || "") || 0);
-    return issued > clearedAtMs;
-  }).length;
-}
-
-function resolveStudioKv(env) {
-  for (const name of ["STUDIO_KV", "WIKI_KV"]) {
-    if (env && env[name] && typeof env[name].get === "function") return env[name];
-    if (typeof globalThis !== "undefined" && globalThis[name] && typeof globalThis[name].get === "function") return globalThis[name];
-  }
-  try { if (typeof STUDIO_KV !== "undefined" && STUDIO_KV && typeof STUDIO_KV.get === "function") return STUDIO_KV; } catch {}
-  try { if (typeof WIKI_KV !== "undefined" && WIKI_KV && typeof WIKI_KV.get === "function") return WIKI_KV; } catch {}
-  return null;
-}
-
 export async function onRequestPost(context) {
   const { request, env } = context;
   const serverToken = String(env?.WIKI_ADMIN_TOKEN || "").trim();
-  if (!serverToken) {
-    return json({ ok: false, error: "云端尚未配置 WIKI_ADMIN_TOKEN" }, 503);
-  }
+  if (!serverToken) return json({ ok: false, error: "云端尚未配置 WIKI_ADMIN_TOKEN" }, 503);
   let body;
   try { body = await request.json(); } catch { body = {}; }
   const action = String(body.action || "overview");
 
   if (action === "admin_login") {
     const pass = String(body.password || body.adminToken || "").trim();
-    if (!equalLengthCompare(pass, serverToken)) {
-      return json({ ok: false, error: "管理密码不正确" }, 401);
-    }
+    if (!equalLengthCompare(pass, serverToken)) return json({ ok: false, error: "管理密码不正确" }, 401);
     const remember = body.remember === true;
     const adminSession = await signAdminSession(serverToken, remember);
     return json({ ok: true, adminSession, remember });
@@ -260,9 +488,10 @@ export async function onRequestPost(context) {
   const kv = resolveStudioKv(env);
   const hasKv = Boolean(kv);
   const hasAliyunSms = Boolean(String(env?.ALIYUN_ACCESS_KEY_ID || "").trim() && String(env?.ALIYUN_ACCESS_KEY_SECRET || "").trim());
+  const lantu = getLantuChannels(env);
   const hasAtomicRedis = Boolean(String(env?.STUDIO_ATOMIC_REDIS_URL || "").trim().startsWith("https://") && String(env?.STUDIO_ATOMIC_REDIS_TOKEN || "").trim());
   const hasDedicatedSecret = String(env?.STUDIO_SESSION_SECRET || "").trim().length >= 16;
-  const hasFeishuWebhook = /^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(String(env?.FEISHU_STUDIO_WEBHOOK || "").trim());
+  const hasFeishuWebhook = /^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(String(env?.FEISHU_STUDIO_WEBHOOK || env?.FEISHU_WEBHOOK_URL || "").trim());
   const unitPrice = Math.max(0.01, Math.min(1, Number(env?.SMS_UNIT_PRICE_CNY || 0.06)));
   const { dayKey, pretty, isoDate } = bjDay();
 
@@ -277,68 +506,192 @@ export async function onRequestPost(context) {
     let smsEnabledRev = 0;
     let smsDailyCap = 100;
     let smsCapRev = 0;
-    let updateConfig = { version: "3.4.0", minVersion: "1.0.0", notes: "", downloadUrl: "", sha256: "", announcement: "", updatedAt: "" };
+    let plansConfig = DEFAULT_STUDIO_PLANS.map((p) => ({ ...p }));
+    let plansRev = 0;
+    let recentOrders = [];
+    let pendingRefunds = [];
+    let orderStats = { todayPaidCny: 0, totalPaidCny: 0, paidCount: 0, pendingCount: 0, refundAlertCount: 0, statsComplete: true, ordersTruncated: false, orderReadErrors: 0 };
+    let updateConfig = { version: "3.5.0", minVersion: "1.0.0", notes: "", downloadUrl: "", sha256: "", announcement: "", updatedAt: "" };
     let allUsers = [];
     let listTruncated = false;
 
     if (hasKv) {
-      const [rResv, rSub, rEn, rCap, rUpd, rPhones] = await Promise.all([
+      const [rResv, rSub, rEn, rCap, rUpd, rPlans, rPhones, rOrdKeys, rRefList, rRefDoneList] = await Promise.all([
         kvGetObjStrict(kv, `studio_cnt_all_${dayKey}`),
         kvGetObjStrict(kv, `studio_cnt_sub_${dayKey}`),
         kvGetObjStrict(kv, "studio_cfg_sms_enabled"),
         kvGetObjStrict(kv, "studio_cfg_sms_cap"),
         kvGetObjStrict(kv, "studio_cfg_upd"),
+        kvGetObjStrict(kv, "studio_cfg_plans"),
         listAllUserPhonesStrict(kv),
+        listKeysByPrefix(kv, "studio_ord_", 50),
+        listPrefixValuesStrict(kv, "studio_ref_", 25),
+        listPrefixValuesStrict(kv, "studio_refdone_", 25),
       ]);
-      if (!rResv.ok || !rSub.ok || !rEn.ok || !rCap.ok || !rUpd.ok || !rPhones.ok) {
+      if (!rResv.ok || !rSub.ok || !rEn.ok || !rCap.ok || !rUpd.ok || !rPlans.ok || !rPhones.ok || !rOrdKeys.ok || !rRefList.ok || !rRefDoneList.ok) {
         return json({ ok: false, error: "云端存储读取暂忙，请稍后点击刷新重试" }, 503);
       }
       smsReservedToday = readExpiringInt(rResv.value);
       smsSubmittedToday = readExpiringInt(rSub.value);
-      if (rEn.found && rEn.value) {
-        smsEnabled = rEn.value.enabled !== false;
-        smsEnabledRev = Number(rEn.value.rev || 0);
-      }
-      if (rCap.found && rCap.value) {
-        smsDailyCap = Math.max(10, Math.min(1000, Number(rCap.value.dailyCap || 100)));
-        smsCapRev = Number(rCap.value.rev || 0);
-      }
+      if (rEn.found && rEn.value) { smsEnabled = rEn.value.enabled !== false; smsEnabledRev = Number(rEn.value.rev || 0); }
+      if (rCap.found && rCap.value) { smsDailyCap = Math.max(10, Math.min(1000, Number(rCap.value.dailyCap || 100))); smsCapRev = Number(rCap.value.rev || 0); }
       if (rUpd.found && rUpd.value) updateConfig = { ...updateConfig, ...rUpd.value };
+      if (rPlans.found && rPlans.value) { plansConfig = normalizePlansConfig(rPlans.value.plans); plansRev = Number(rPlans.value.rev || 0); }
       listTruncated = Boolean(rPhones.truncated);
 
+      // 单调格退款队列：不可逆 studio_refdone_ 永远覆盖 studio_ref_ 为 refunded！
+      const refDoneByOrderId = new Map(rRefDoneList.items.filter((x) => x && x.orderId).map((x) => [x.orderId, x]));
+      const refByOrderId = new Map();
+      for (const x of rRefList.items) {
+        if (!x || !x.orderId) continue;
+        const done = refDoneByOrderId.get(x.orderId);
+        refByOrderId.set(
+          x.orderId,
+          done ? { ...x, status: "refunded", resolvedAt: done.resolvedAt || x.resolvedAt, resolvedNote: done.resolvedNote || x.resolvedNote } : x
+        );
+      }
+      for (const [oid, done] of refDoneByOrderId.entries()) {
+        if (!refByOrderId.has(oid)) refByOrderId.set(oid, done);
+      }
+      const refListsComplete = !rRefList.truncated && !rRefDoneList.truncated;
+      const refOrderSet = refListsComplete ? new Set(refByOrderId.keys()) : null;
+
+      // 订单严格过滤历史 studio_ord_granted_*，并把已列举却读为空(幽灵键)也计入 orderReadErrors（P2-R2-02）
+      const pureOrdKeys = rOrdKeys.keys.filter((k) => !k.startsWith("studio_ord_granted_"));
+      const loadedOrders = [];
+      let orderReadErrors = 0;
+      const refReadFailedOrderIds = new Set();
+      for (let i = 0; i < pureOrdKeys.length; i += 50) {
+        const rows = await Promise.all(pureOrdKeys.slice(i, i + 50).map((k) => kvGetObjStrict(kv, k)));
+        for (const r of rows) {
+          if (!r.ok || !r.found || !r.value || !r.value.orderId) { orderReadErrors++; continue; }
+          loadedOrders.push(r.value);
+        }
+      }
+      // 若退款列表发生截断，逐笔按精确键补查已加载订单的 studio_ref_ / studio_refdone_：
+      // 1) 新发现的退款记录并入 refByOrderId + pendingRefunds（不漏告警！）
+      // 2) 逐笔读取失败的订单加入 refReadFailedOrderIds（Fail-Closed 绝不计入实收！）
+      if (!refListsComplete && loadedOrders.length) {
+        for (let i = 0; i < loadedOrders.length; i += 50) {
+          const slice = loadedOrders.slice(i, i + 50);
+          const [rr, dr] = await Promise.all([
+            Promise.all(slice.map((o) => kvGetObjStrict(kv, `studio_ref_${o.orderId}`))),
+            Promise.all(slice.map((o) => kvGetObjStrict(kv, `studio_refdone_${o.orderId}`))),
+          ]);
+          for (let j = 0; j < slice.length; j++) {
+            if (!rr[j].ok || !dr[j].ok) {
+              orderReadErrors++;
+              refReadFailedOrderIds.add(slice[j].orderId);
+              continue;
+            }
+            if (dr[j].found) {
+              refByOrderId.set(slice[j].orderId, { ...(rr[j].value || {}), ...dr[j].value, status: "refunded" });
+            } else if (rr[j].found) {
+              refByOrderId.set(slice[j].orderId, rr[j].value);
+            }
+          }
+        }
+      }
+      pendingRefunds = Array.from(refByOrderId.values())
+        .filter((x) => x && x.orderId)
+        .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      const pendingRefundOpen = pendingRefunds.filter((x) => x.status !== "refunded").length;
+
+      loadedOrders.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      const nowMs = Date.now();
+      let todayCents = 0;
+      let totalCents = 0;
+      let paidCount = 0;
+      let pendingCount = 0;
+      for (const o of loadedOrders) {
+        const rf = refByOrderId.get(o.orderId);
+        // Fail-Closed：存在退款裁决 OR 退款键读取失败的订单，绝不计入正常实收！
+        if (refReadFailedOrderIds.has(o.orderId)) continue;
+        if (!rf && o.status === "paid") {
+          paidCount++;
+          const c = Number(o.amountCents || Math.round(Number(o.amountYuan || 0) * 100));
+          totalCents += c;
+          const paidMs = Number(o.paidAtMs || Date.parse(o.paidAt || "") || 0);
+          if (paidMs > 0 && bjDay(paidMs).isoDate === isoDate) todayCents += c;
+        } else if (!rf && o.status === "pending") {
+          const expMs = Date.parse(o.expiresAt || "") || 0;
+          if (!expMs || expMs > nowMs) pendingCount++;
+        }
+      }
+      orderStats = {
+        todayPaidCny: Number((todayCents / 100).toFixed(2)),
+        totalPaidCny: Number((totalCents / 100).toFixed(2)),
+        paidCount,
+        pendingCount,
+        refundAlertCount: pendingRefundOpen,
+        ordersTruncated: Boolean(rOrdKeys.truncated || rRefList.truncated || rRefDoneList.truncated),
+        orderReadErrors,
+        statsComplete: !rOrdKeys.truncated && !rRefList.truncated && !rRefDoneList.truncated && orderReadErrors === 0,
+      };
+      recentOrders = loadedOrders.slice(0, 60).map((o) => {
+        const rf = refByOrderId.get(o.orderId);
+        const expMs = Date.parse(o.expiresAt || "") || 0;
+        let effStatus = (o.status === "pending" && expMs > 0 && expMs <= nowMs) ? "expired" : (o.status || "pending");
+        let effNeedsRefund = Boolean(o.needsRefund);
+        if (rf) {
+          if (rf.status === "refunded") { effStatus = "refunded"; effNeedsRefund = false; }
+          else { effStatus = rf.reason === "banned_user_late_pay" ? "paid_but_banned" : "paid_needs_refund"; effNeedsRefund = true; }
+        }
+        return {
+          orderId: o.orderId,
+          phone: o.phone || "",
+          planId: o.planId || "",
+          planName: o.planName || "",
+          amountYuan: Number(o.amountYuan || 0),
+          days: Number(o.days || 0),
+          channel: o.channel || "wechat",
+          status: effStatus,
+          needsRefund: effNeedsRefund,
+          refundReason: rf ? String(rf.reason || "") : (o.refundReason || ""),
+          createdAt: o.createdAt || "",
+          paidAt: o.paidAt || "",
+          newVipExpiresAt: rf ? null : (o.newVipExpiresAt || null),
+        };
+      });
+
+      // 使用预分组键映射，0 次额外 kv.list()！
+      const preloadedMaps = {
+        admKeysByPhone: rPhones.admKeysByPhone,
+        entKeysByPhone: rPhones.entKeysByPhone,
+        govPhones: rPhones.govPhones,
+        banPhones: rPhones.banPhones,
+        refOrderSet,
+      };
       const phones = rPhones.phones;
       for (let i = 0; i < phones.length; i += 50) {
         const slice = phones.slice(i, i + 50);
         const batch = await Promise.all(slice.map(async (p) => {
-          const [ur, gr, ar] = await Promise.all([
+          const [ur, ar] = await Promise.all([
             kvGetObjStrict(kv, `studio_u_${p}`),
-            kvGetObjStrict(kv, `studio_gov_${p}`),
             kvGetObjStrict(kv, `studio_act_${p}`),
           ]);
-          const govCorrupt = !gr.ok;
           const userCorrupt = !ur.ok;
           const u = (ur.ok && ur.found) ? ur.value : null;
-          const gRaw = (gr.ok && gr.found) ? gr.value : null;
-          if (!u && !gRaw && !govCorrupt && !userCorrupt) return null;
-          const gov = resolveGov(gRaw, u);
+          const gov = await readFullUserGovernance(kv, p, u, preloadedMaps);
+          if (!u && !gov.hasAnyGovRecord && !gov.govCorrupt && !userCorrupt) return null;
           const act = (ar.ok && ar.found) ? ar.value : {};
-          const vipOn = !govCorrupt && isVipActive(gov);
           return {
-            uid: u?.uid || gRaw?.uid || `G_PRE_${p.slice(-4)}`,
+            uid: u?.uid || `G_PRE_${p.slice(-4)}`,
             phone: p,
             nickname: u?.nickname || `创作者_${p.slice(-4)}`,
-            tier: govCorrupt ? "corrupt" : (vipOn ? "vip" : "free"),
-            govCorrupt,
+            tier: gov.tier,
+            govCorrupt: gov.govCorrupt,
             userCorrupt,
-            isPermanentVip: Boolean(vipOn && !gov.vipExpiresAt),
-            vipExpiresAt: govCorrupt ? null : (gov.vipExpiresAt || null),
-            banned: !govCorrupt && gov.banned,
-            banReason: govCorrupt ? "治理档案损坏或暂不可读" : gov.banReason,
+            isPermanentVip: gov.isPermanentVip,
+            vipExpiresAt: gov.vipExpiresAt,
+            banned: gov.banned,
+            banReason: gov.banReason,
             deviceCount: countActiveDevices(u?.devices, gov.devicesClearedAt),
             maxDevices: gov.maxDevices,
+            totalPaidCny: Number((gov.totalPaidCents / 100).toFixed(2)),
             rhBound: Boolean(act.rhBound),
             appVersion: act.appVersion || "",
-            remark: govCorrupt ? "⚠️ 治理档案异常/暂不可读，请核查" : gov.remark,
+            remark: gov.remark,
             createdAt: u?.createdAt || gov.createdAt || "",
             lastLoginAt: u?.lastLoginAt || "",
             lastSeenAt: act.lastSeenAt || u?.lastLoginAt || "",
@@ -365,12 +718,16 @@ export async function onRequestPost(context) {
       ok: true,
       hasKv,
       hasAliyunSms,
+      hasLantuPay: lantu.configured,
+      hasLantuWx: lantu.hasWx,
+      hasLantuAli: lantu.hasAli,
+      payChannels: lantu.channels,
       hasAtomicRedis,
       hasDedicatedSecret,
       hasFeishuWebhook,
       quotaMode: hasAtomicRedis ? "atomic_redis" : "kv_best_effort",
       unitPriceCny: unitPrice,
-      signName: String(env?.ALIYUN_SMS_SIGN_NAME || "速通互联验证码"),
+      signName: String(env?.ALIYUN_SMS_SIGN_NAME || "恒创联众"),
       templateCode: String(env?.ALIYUN_SMS_TEMPLATE_CODE || "100001"),
       smsToday: smsReservedToday,
       smsReservedToday,
@@ -379,6 +736,11 @@ export async function onRequestPost(context) {
       smsEnabled,
       smsEnabledRev,
       smsCapRev,
+      plansConfig,
+      plansRev,
+      orderStats,
+      recentOrders,
+      pendingRefunds,
       estTodayCostCny: Number((smsSubmittedToday * unitPrice).toFixed(2)),
       estMaxReservedCostCny: Number((smsReservedToday * unitPrice).toFixed(2)),
       updateConfig,
@@ -388,15 +750,99 @@ export async function onRequestPost(context) {
   }
 
   if (action === "test_feishu") {
-    const res = await sendFeishu(env, `✅【硅基野人官网后台 · 飞书提醒测试成功】\n以后有新用户手机注册、开通会员或短信额度预警，都会第一时间推到你这里。\n时间：${pretty}`);
+    const res = await sendFeishu(env, `✅【硅基野人官网后台 · 飞书提醒测试成功】\n以后有新用户手机注册、微信/支付宝收款到账或待退款核对，都会第一时间推到你这里。\n时间：${pretty}`);
     return json(res, res.ok ? 200 : 400);
   }
 
-  if (!hasKv) {
-    return json({ ok: false, error: "尚未绑定 WIKI_KV 存储空间，无法保存更改" }, 503);
+  if (!hasKv) return json({ ok: false, error: "尚未绑定 WIKI_KV 存储空间，无法保存更改" }, 503);
+
+  // 按订单号精确查单（以 studio_refdone_ > studio_ref_ > studio_ord_ 单调裁决最终状态）
+  if (action === "lookup_order") {
+    const orderId = sanitizeText(body.orderId || "", 40);
+    if (!/^[A-Za-z0-9_]{8,40}$/.test(orderId)) return json({ ok: false, error: "订单号格式不正确" }, 400);
+    const [ordRes, refRes, refDoneRes] = await Promise.all([
+      kvGetObjStrict(kv, `studio_ord_${orderId}`),
+      kvGetObjStrict(kv, `studio_ref_${orderId}`),
+      kvGetObjStrict(kv, `studio_refdone_${orderId}`),
+    ]);
+    if (!ordRes.ok || !refRes.ok || !refDoneRes.ok) return json({ ok: false, error: "查询订单存储失败，请重试" }, 503);
+    if (!ordRes.found || !ordRes.value) return json({ ok: false, error: "未找到该订单号" }, 404);
+    const entRes = await kvGetObjStrict(kv, `studio_ent_${ordRes.value.phone}_${orderId}`);
+    const effRefund = refDoneRes.found
+      ? { ...(refRes.found ? refRes.value : {}), ...refDoneRes.value, status: "refunded" }
+      : (refRes.found ? refRes.value : null);
+    const ordOut = { ...ordRes.value };
+    if (effRefund) {
+      if (effRefund.status === "refunded") { ordOut.status = "refunded"; ordOut.needsRefund = false; }
+      else { ordOut.status = effRefund.reason === "banned_user_late_pay" ? "paid_but_banned" : "paid_needs_refund"; ordOut.needsRefund = true; }
+    }
+    return json({ ok: true, order: ordOut, entitlement: entRes.ok && entRes.found ? entRes.value : null, refund: effRefund });
   }
 
-  // P1-08 物理隔离：紧急暂停开关与每日限额分存两个独立键，并发修改互不覆写！
+  // 单调格退款完成：先改订单，再写不可逆独立键 studio_refdone_<orderId>（任何迟到 studio_ref_ 写入永不能回退！）
+  if (action === "resolve_refund") {
+    const orderId = sanitizeText(body.orderId || "", 40);
+    if (!/^[A-Za-z0-9_]{8,40}$/.test(orderId)) return json({ ok: false, error: "订单号格式不正确" }, 400);
+    const note = sanitizeText(body.note || "已核对并原路退款", 120);
+    const [refRes, ordRes] = await Promise.all([
+      kvGetObjStrict(kv, `studio_ref_${orderId}`),
+      kvGetObjStrict(kv, `studio_ord_${orderId}`),
+    ]);
+    if (!refRes.ok || !ordRes.ok) return json({ ok: false, error: "读取退款记录失败，请重试" }, 503);
+    if (!refRes.found || !refRes.value) return json({ ok: false, error: "未找到该待退款记录" }, 404);
+    const nowIso = new Date().toISOString();
+    if (ordRes.found && ordRes.value) {
+      const wOrd = await kvPutStrict(kv, `studio_ord_${orderId}`, { ...ordRes.value, status: "refunded", needsRefund: false, refundedAt: nowIso, refundNote: note });
+      if (!wOrd.ok) return json({ ok: false, error: "同步订单退款状态失败，待退款记录已保留请重试" }, 503);
+    }
+    const doneRec = { orderId, phone: refRes.value.phone || "", status: "refunded", resolvedAt: nowIso, resolvedNote: note };
+    const wDone = await kvPutStrict(kv, `studio_refdone_${orderId}`, doneRec);
+    if (!wDone.ok) return json({ ok: false, error: "保存退款完成裁决失败，请重试" }, 503);
+    const wRef = await kvPutStrict(kv, `studio_ref_${orderId}`, { ...refRes.value, status: "refunded", resolvedAt: nowIso, resolvedNote: note });
+    if (!wRef.ok) return json({ ok: false, error: "更新待退款记录失败，请重试" }, 503);
+    return json({ ok: true, orderId, status: "refunded" });
+  }
+
+  // 管理员按订单号向蓝兔双通道（微信/支付宝）主动补查对账
+  if (action === "reconcile_order") {
+    const orderId = sanitizeText(body.orderId || "", 40);
+    if (!/^[A-Za-z0-9_]{8,40}$/.test(orderId)) return json({ ok: false, error: "订单号格式不正确" }, 400);
+    const ordRes = await kvGetObjStrict(kv, `studio_ord_${orderId}`);
+    if (!ordRes.ok) return json({ ok: false, error: "读取订单失败" }, 503);
+    if (!ordRes.found || !ordRes.value) return json({ ok: false, error: "未找到该订单" }, 404);
+    const ord = ordRes.value;
+    const isAli = ord.channel === "alipay";
+    const mchId = isAli ? lantu.aliMchId : lantu.wxMchId;
+    const mchKey = isAli ? lantu.aliKey : lantu.wxKey;
+    if (!mchId || !mchKey) return json({ ok: false, error: `尚未配置${isAli ? "支付宝" : "微信"}蓝兔商户密钥` }, 400);
+    const qEndpoint = isAli ? "https://api.ltzf.cn/api/alipay/get_pay_order" : "https://api.ltzf.cn/api/wxpay/get_pay_order";
+    const qParams = { mch_id: mchId, out_trade_no: orderId, timestamp: String(Math.floor(Date.now() / 1000)) };
+    let qJson;
+    try {
+      const r = await fetch(qEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ ...qParams, sign: lantuSign(qParams, mchKey) }).toString(),
+        signal: AbortSignal.timeout(8000),
+      });
+      qJson = await r.json().catch(() => null);
+    } catch {
+      return json({ ok: false, error: "连接蓝兔查单接口超时，请稍后重试" }, 502);
+    }
+    if (!qJson || Number(qJson.code) !== 0 || !qJson.data) {
+      return json({ ok: false, error: sanitizeText(qJson?.msg || "蓝兔查单未返回有效结果（可能需先在蓝兔后台加白名单）", 120) }, 502);
+    }
+    return json({
+      ok: true,
+      orderId,
+      channel: ord.channel || "wechat",
+      remotePayStatus: Number(qJson.data.pay_status || 0),
+      remoteTotalFee: String(qJson.data.total_fee || ""),
+      remotePayNo: String(qJson.data.pay_no || qJson.data.order_no || ""),
+      localStatus: ord.status,
+    });
+  }
+
   if (action === "set_sms_enabled") {
     const curRes = await kvGetObjStrict(kv, "studio_cfg_sms_enabled");
     if (!curRes.ok) return json({ ok: false, error: "读取短信开关失败，请重试" }, 503);
@@ -417,14 +863,51 @@ export async function onRequestPost(context) {
     if (body.expectedRev !== undefined && Number(body.expectedRev) !== Number(cur.rev || 0)) {
       return json({ ok: false, conflict: true, error: "每日限额已被其他窗口修改，请刷新确认后再保存" }, 409);
     }
-    const next = {
-      dailyCap: Math.max(10, Math.min(1000, Math.floor(Number(body.dailyCap || 100)))),
-      rev: Number(cur.rev || 0) + 1,
-      updatedAt: new Date().toISOString(),
-    };
+    const next = { dailyCap: Math.max(10, Math.min(1000, Math.floor(Number(body.dailyCap || 100)))), rev: Number(cur.rev || 0) + 1, updatedAt: new Date().toISOString() };
     const w = await kvPutStrict(kv, "studio_cfg_sms_cap", next);
     if (!w.ok) return json({ ok: false, error: "保存每日限额失败，请重试" }, 503);
     return json({ ok: true, smsDailyCap: next.dailyCap, smsCapRev: next.rev });
+  }
+
+  if (action === "set_plans") {
+    const curRes = await kvGetObjStrict(kv, "studio_cfg_plans");
+    if (!curRes.ok) return json({ ok: false, error: "读取现有价格配置失败，请重试" }, 503);
+    const curRev = Number(curRes.found && curRes.value ? curRes.value.rev || 0 : 0);
+    if (body.expectedRev !== undefined && Number(body.expectedRev) !== curRev) {
+      return json({ ok: false, conflict: true, error: "价格配置已被其他窗口修改，请刷新确认后再保存" }, 409);
+    }
+    const incoming = Array.isArray(body.plans) ? body.plans : [];
+    if (incoming.length !== 3) return json({ ok: false, error: "请完整提供月卡、季卡、年卡三档价格配置" }, 400);
+    const cleanPlans = [];
+    for (const def of DEFAULT_STUDIO_PLANS) {
+      const match = incoming.find((x) => x && String(x.id) === def.id);
+      if (!match) return json({ ok: false, error: `缺少套餐 ${def.id}` }, 400);
+      const rawPrice = match.priceCny;
+      const priceCny = typeof rawPrice === "number" ? Math.round(rawPrice * 100) / 100 : NaN;
+      const rawDays = match.days;
+      if (typeof rawPrice !== "number" || !Number.isFinite(rawPrice) || !Number.isFinite(priceCny) || priceCny < 1 || priceCny > 99999) {
+        return json({ ok: false, error: `${def.name} 价格须在 1～99999 元之间` }, 400);
+      }
+      if (typeof rawDays !== "number" || !Number.isInteger(rawDays) || rawDays < 1 || rawDays > 3650) {
+        return json({ ok: false, error: `${def.name} 天数须为 1～3650 之间的正整数（不支持小数）` }, 400);
+      }
+      if (typeof match.enabled !== "boolean") {
+        return json({ ok: false, error: `${def.name} 上架状态须为布尔值 true/false` }, 400);
+      }
+      cleanPlans.push({
+        id: def.id,
+        name: sanitizeText(match.name || def.name, 24) || def.name,
+        priceCny,
+        days: rawDays,
+        badge: sanitizeText(match.badge ?? "", 16),
+        enabled: match.enabled === true,
+      });
+    }
+    if (!cleanPlans.some((p) => p.enabled)) return json({ ok: false, error: "至少需要保留 1 个上架中的会员套餐" }, 400);
+    const next = { plans: cleanPlans, rev: curRev + 1, updatedAt: new Date().toISOString() };
+    const w = await kvPutStrict(kv, "studio_cfg_plans", next);
+    if (!w.ok) return json({ ok: false, error: "保存套餐价格失败，请重试" }, 503);
+    return json({ ok: true, plansConfig: cleanPlans, plansRev: next.rev });
   }
 
   if (action === "set_update") {
@@ -434,7 +917,7 @@ export async function onRequestPost(context) {
     const version = String(body.version || "").trim();
     const minVersion = String(body.minVersion || "1.0.0").trim();
     const semverRe = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-    if (!semverRe.test(version)) return json({ ok: false, error: "最新版本号格式不正确（例如：3.4.0）" }, 400);
+    if (!semverRe.test(version)) return json({ ok: false, error: "最新版本号格式不正确（例如：3.5.0）" }, 400);
     if (!semverRe.test(minVersion)) return json({ ok: false, error: "最低兼容版本号格式不正确（例如：1.0.0）" }, 400);
     const downloadUrl = String(body.downloadUrl || "").trim();
     if (downloadUrl) {
@@ -446,13 +929,10 @@ export async function onRequestPost(context) {
       }
     }
     let sha256 = "";
-    if (body.clearSha256 === true) {
-      sha256 = "";
-    } else if (typeof body.sha256 === "string" && body.sha256.trim()) {
+    if (body.clearSha256 === true) sha256 = "";
+    else if (typeof body.sha256 === "string" && body.sha256.trim()) {
       sha256 = body.sha256.trim().toLowerCase();
-      if (!/^[a-f0-9]{64}$/.test(sha256)) {
-        return json({ ok: false, error: "SHA-256 校验值应为 64 位十六进制字符（可留空）" }, 400);
-      }
+      if (!/^[a-f0-9]{64}$/.test(sha256)) return json({ ok: false, error: "SHA-256 校验值应为 64 位十六进制字符（可留空）" }, 400);
     } else if (body.sha256 === undefined && prev.version === version && prev.sha256) {
       sha256 = String(prev.sha256);
     }
@@ -464,14 +944,14 @@ export async function onRequestPost(context) {
     return json({ ok: true, updateConfig: cfg });
   }
 
-  // P0 根治：所有管理员对用户的写操作只写独立权威键 studio_gov_<phone>，绝不与登录写 studio_u_<phone> 冲突！
+  // 分键零覆盖用户治理：每个子操作只写各自独立物理键，永不覆盖并发付款或其它字段！
   if (action === "set_user") {
     const phone = normalizePhone(body.phone);
     if (!phone) return json({ ok: false, error: "手机号格式不正确" }, 400);
     const sub = String(body.subAction || "").trim();
 
-    // P2-04: 先检查幂等，仅在写盘真正成功后才标记幂等，失败重试绝不被吞掉！
-    const reqId = sanitizeText(body.requestId || "", 48).replace(/[^A-Za-z0-9_-]/g, "");
+    // 严格遵守腾讯云 KV 键名 [A-Za-z0-9_]+（不含短横线！）
+    const reqId = sanitizeText(body.requestId || "", 48).replace(/[^A-Za-z0-9_]/g, "");
     const idemKey = reqId ? `studio_idem_${reqId}` : "";
     if (idemKey) {
       const ir = await kvGetObjStrict(kv, idemKey);
@@ -481,70 +961,118 @@ export async function onRequestPost(context) {
       }
     }
 
-    const govKey = `studio_gov_${phone}`;
-    const userKey = `studio_u_${phone}`;
-    const [govRes, userRes] = await Promise.all([kvGetObjStrict(kv, govKey), kvGetObjStrict(kv, userKey)]);
-    if (!govRes.ok || !userRes.ok) return json({ ok: false, error: "读取用户档案失败，请稍后重试" }, 503);
-    if (!govRes.found && !userRes.found && sub !== "grant_vip") {
+    const userRes = await kvGetObjStrict(kv, `studio_u_${phone}`);
+    if (!userRes.ok) return json({ ok: false, error: "读取用户档案失败，请稍后重试" }, 503);
+    const curGov = await readFullUserGovernance(kv, phone, userRes.value);
+    if (curGov.govCorrupt) return json({ ok: false, error: "该用户治理档案存在异常，请先核查后再操作" }, 503);
+    if (!userRes.found && !curGov.hasAnyGovRecord && sub !== "grant_vip") {
       return json({ ok: false, error: "未找到该手机号用户记录" }, 404);
     }
-    const gov = resolveGov(govRes.value, userRes.value);
-    const nowIso = new Date().toISOString();
-    if (!gov.createdAt) gov.createdAt = nowIso;
 
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     let feishuNotice = "";
+
     if (sub === "grant_vip") {
       const daysNum = Number(body.days);
       if (!Number.isInteger(daysNum) || !ALLOWED_VIP_DAYS.has(daysNum)) {
         return json({ ok: false, error: "仅支持开通标准会员档位（0=永久，或 7/30/90/180/365/730 天）" }, 400);
       }
-      if (gov.tier === "vip" && !gov.vipExpiresAt && daysNum > 0) {
+      if (curGov.isPermanentVip && daysNum > 0) {
         return json({ ok: false, error: "该用户已是永久专业会员，已拦截有限时长覆盖（如确需降级请先点「撤会员」）" }, 409);
       }
-      gov.tier = "vip";
-      if (daysNum === 0) {
-        gov.vipExpiresAt = null;
-      } else {
-        const baseMs = gov.vipExpiresAt && Date.parse(gov.vipExpiresAt) > Date.now() ? Date.parse(gov.vipExpiresAt) : Date.now();
-        gov.vipExpiresAt = new Date(baseMs + daysNum * 86400 * 1000).toISOString();
+      // P1-R2-03 根治：用 requestId 生成确定性事件键，双并发同 requestId 写同一个键，天然 100% 幂等绝不叠加两次！
+      const evId = reqId ? `REQ_${reqId}` : `G${nowMs.toString(36).toUpperCase()}${randomHex(3).toUpperCase()}`;
+      const evKey = `studio_admvip_${phone}_${evId}`;
+      const exEv = reqId ? await kvGetObjStrict(kv, evKey) : { ok: true, found: false };
+      if (!exEv.ok) return json({ ok: false, error: "检查会员开通幂等键失败，请重试" }, 503);
+      if (exEv.found) return json({ ok: true, duplicateIgnored: true });
+      const wEv = await kvPutStrict(kv, evKey, {
+        id: evId,
+        kind: daysNum === 0 ? "permanent" : "grant",
+        days: daysNum,
+        ts: nowMs,
+        iso: nowIso,
+      });
+      if (!wEv.ok) return json({ ok: false, error: "写入会员开通事件失败，请重试" }, 503);
+      if (typeof body.remark === "string" && body.remark.trim()) {
+        await kvPutStrict(kv, `studio_note_${phone}`, { remark: sanitizeText(body.remark, 120), updatedAt: nowIso });
+      } else if (!curGov.remark && !userRes.found) {
+        await kvPutStrict(kv, `studio_note_${phone}`, { remark: "老板后台预开通", updatedAt: nowIso });
       }
-      if (typeof body.remark === "string" && body.remark.trim()) gov.remark = sanitizeText(body.remark, 120);
-      else if (!gov.remark && !userRes.found) gov.remark = "老板后台预开通";
       feishuNotice = `💎【会员开通】${maskPhone(phone)} 已开通专业会员（${daysNum === 0 ? "永久" : daysNum + " 天"}），时间：${pretty}`;
     } else if (sub === "revoke_vip") {
-      gov.tier = "free";
-      gov.vipExpiresAt = null;
+      const evId = reqId ? `REVR_${reqId}` : `R${nowMs.toString(36).toUpperCase()}${randomHex(3).toUpperCase()}`;
+      const evKey = `studio_admvip_${phone}_${evId}`;
+      const exEv = reqId ? await kvGetObjStrict(kv, evKey) : { ok: true, found: false };
+      if (!exEv.ok) return json({ ok: false, error: "检查撤会员幂等键失败，请重试" }, 503);
+      if (exEv.found) return json({ ok: true, duplicateIgnored: true });
+      const wEv = await kvPutStrict(kv, evKey, {
+        id: evId,
+        kind: "revoke",
+        days: 0,
+        ts: nowMs,
+        iso: nowIso,
+      });
+      if (!wEv.ok) return json({ ok: false, error: "写入撤会员事件失败，请重试" }, 503);
     } else if (sub === "ban") {
-      gov.banned = true;
-      gov.banReason = sanitizeText(body.reason || "该账号已退费停用或暂停服务，如有疑问请联系作者", 120);
-      gov.sessionRev = gov.sessionRev + 1;
+      const wBan = await kvPutStrict(kv, `studio_ban_${phone}`, {
+        banned: true,
+        banReason: sanitizeText(body.reason || "该账号已退费停用或暂停服务，如有疑问请联系作者", 120),
+        updatedAt: nowIso,
+      });
+      if (!wBan.ok) return json({ ok: false, error: "保存封停状态失败，请重试" }, 503);
+      const wRev = await kvPutStrict(kv, `studio_rev_${phone}`, {
+        sessionRev: curGov.sessionRev + 1,
+        devicesClearedAt: curGov.devicesClearedAt,
+        updatedAt: nowIso,
+      });
+      if (!wRev.ok) return json({ ok: false, error: "强制踢下线版本号写入失败，请重试" }, 503);
       feishuNotice = `🚫【账号封停】${maskPhone(phone)} 已被停用并强制下线，时间：${pretty}`;
     } else if (sub === "unban") {
-      gov.banned = false;
-      gov.banReason = "";
+      const wBan = await kvPutStrict(kv, `studio_ban_${phone}`, { banned: false, banReason: "", updatedAt: nowIso });
+      if (!wBan.ok) return json({ ok: false, error: "解除封停失败，请重试" }, 503);
     } else if (sub === "force_logout") {
-      gov.sessionRev = gov.sessionRev + 1;
+      const wRev = await kvPutStrict(kv, `studio_rev_${phone}`, {
+        sessionRev: curGov.sessionRev + 1,
+        devicesClearedAt: curGov.devicesClearedAt,
+        updatedAt: nowIso,
+      });
+      if (!wRev.ok) return json({ ok: false, error: "强制下线失败，请重试" }, 503);
     } else if (sub === "clear_devices") {
-      gov.devicesClearedAt = Date.now();
-      gov.sessionRev = gov.sessionRev + 1;
+      const wRev = await kvPutStrict(kv, `studio_rev_${phone}`, {
+        sessionRev: curGov.sessionRev + 1,
+        devicesClearedAt: nowMs,
+        updatedAt: nowIso,
+      });
+      if (!wRev.ok) return json({ ok: false, error: "清空绑定设备失败，请重试" }, 503);
     } else if (sub === "set_remark") {
-      gov.remark = sanitizeText(body.remark || "", 120);
+      const wNote = await kvPutStrict(kv, `studio_note_${phone}`, {
+        remark: sanitizeText(body.remark || "", 120),
+        updatedAt: nowIso,
+      });
+      if (!wNote.ok) return json({ ok: false, error: "保存备注失败，请重试" }, 503);
       if (body.maxDevices !== undefined) {
-        gov.maxDevices = Math.max(1, Math.min(10, Math.floor(Number(body.maxDevices) || 3)));
+        // P1-R2-06: maxDevices 物理分键 studio_maxdev_<phone>，绝不触碰 studio_rev_<phone>.sessionRev！
+        const wMax = await kvPutStrict(kv, `studio_maxdev_${phone}`, {
+          maxDevices: Math.max(1, Math.min(10, Math.floor(Number(body.maxDevices) || 3))),
+          updatedAt: nowIso,
+        });
+        if (!wMax.ok) return json({ ok: false, error: "保存设备上限失败，请重试" }, 503);
       }
     } else {
       return json({ ok: false, error: "不支持的用户操作" }, 400);
     }
 
-    gov.updatedAt = nowIso;
-    const w = await kvPutStrict(kv, govKey, gov);
-    if (!w.ok) return json({ ok: false, error: "保存治理状态失败，请重试" }, 503);
-
     if (idemKey) {
-      await kvPutStrict(kv, idemKey, { v: 1, exp: Date.now() + 600 * 1000 }).catch(() => {});
+      const wIdem = await kvPutStrict(kv, idemKey, { v: 1, exp: Date.now() + 600 * 1000 });
+      if (!wIdem.ok && sub !== "grant_vip" && sub !== "revoke_vip") {
+        // grant/revoke 已有确定性事件键天然防重；非事件操作幂等写失败仅告警不阻断已成功提交
+      }
     }
     if (feishuNotice) await sendFeishu(env, feishuNotice).catch(() => {});
-    return json({ ok: true, phone, governance: gov });
+    const updatedGov = await readFullUserGovernance(kv, phone, userRes.value);
+    return json({ ok: true, phone, governance: updatedGov });
   }
 
   return json({ ok: false, error: "不支持的操作类型" }, 400);

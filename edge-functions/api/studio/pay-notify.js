@@ -1,0 +1,664 @@
+/* EdgeOne Pages Edge Function: /api/studio/pay-notify
+ * 硅基野人桌面软件 V3.5.0 蓝兔支付（微信 / 支付宝 Native）专用无查询参数异步回调接口（R3 终审架构版）。
+ *
+ * 核心铁律：
+ *   1. 回调地址严格无查询参数（https://guijiyeren.com/api/studio/pay-notify），符合蓝兔官方文档。
+ *   2. 退款裁决键 studio_ref_<orderId> 永远高于收款凭证键 studio_ent_<phone>_<orderId>：
+ *      即使并发主动补查与回调交错，只要写入了 studio_ref_<orderId>，该笔款项在任何接口均严格视为待退款/已退款（0 天数、0 实收）。
+ *   3. 账号不存在或 uid 不匹配、账号已封停、已是永久会员 -> 一律写入 studio_ref_<orderId> 进入退款队列，绝不发放权益。
+ *   4. 权益列表若发生截断（truncated=true）则 fail-closed 返回 500 触发重试，绝不静默截断。
+ *   5. 全部关键写入严格检查 ok:true，任一失败返回 HTTP 500，绝不返回虚假 SUCCESS。
+ */
+
+function resolveStudioKv(env) {
+  for (const name of ["STUDIO_KV", "WIKI_KV"]) {
+    if (env && env[name] && typeof env[name].get === "function") return env[name];
+    if (typeof globalThis !== "undefined" && globalThis[name] && typeof globalThis[name].get === "function") return globalThis[name];
+  }
+  try { if (typeof STUDIO_KV !== "undefined" && STUDIO_KV && typeof STUDIO_KV.get === "function") return STUDIO_KV; } catch {}
+  try { if (typeof WIKI_KV !== "undefined" && WIKI_KV && typeof WIKI_KV.get === "function") return WIKI_KV; } catch {}
+  return null;
+}
+
+function sanitizeText(raw, maxLen = 64) {
+  return String(raw || "").replace(/[\x00-\x1f\x7f\u200b-\u200f\ufeff]/g, "").trim().slice(0, maxLen);
+}
+
+function maskPhone(p) {
+  const s = String(p || "");
+  return /^1[3-9]\d{9}$/.test(s) ? `${s.slice(0, 3)}****${s.slice(7)}` : s;
+}
+
+function equalLengthCompare(a, b) {
+  const sa = String(a || "");
+  const sb = String(b || "");
+  if (!sa || !sb || sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  return diff === 0;
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function md5Hex(str) {
+  const bytes = new TextEncoder().encode(str);
+  const k = new Uint32Array([
+    0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+    0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+    0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+    0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+    0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c, 0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+    0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+    0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039, 0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+    0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1, 0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391,
+  ]);
+  const s = [
+    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+    5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+    4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+    6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+  ];
+  const bitLen = bytes.length * 8;
+  const padLen = ((56 - ((bytes.length + 1) % 64)) + 64) % 64;
+  const buf = new Uint8Array(bytes.length + 1 + padLen + 8);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(buf.length - 8, bitLen >>> 0, true);
+  dv.setUint32(buf.length - 4, Math.floor(bitLen / 0x100000000), true);
+  let a0 = 0x67452301; let b0 = 0xefcdab89; let c0 = 0x98badcfe; let d0 = 0x10325476;
+  for (let off = 0; off < buf.length; off += 64) {
+    let A = a0; let B = b0; let C = c0; let D = d0;
+    for (let i = 0; i < 64; i++) {
+      let F; let g;
+      if (i < 16) { F = (B & C) | ((~B) & D); g = i; }
+      else if (i < 32) { F = (D & B) | ((~D) & C); g = (5 * i + 1) % 16; }
+      else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+      else { F = C ^ (B | (~D)); g = (7 * i) % 16; }
+      F = (F + A + k[i] + dv.getUint32(off + g * 4, true)) >>> 0;
+      A = D; D = C; C = B;
+      B = (B + ((F << s[i]) | (F >>> (32 - s[i])))) >>> 0;
+    }
+    a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+  }
+  const res = new Uint8Array(16);
+  const rdv = new DataView(res.buffer);
+  rdv.setUint32(0, a0, true); rdv.setUint32(4, b0, true); rdv.setUint32(8, c0, true); rdv.setUint32(12, d0, true);
+  return bytesToHex(res);
+}
+
+function lantuSign(params, mchKey) {
+  const keys = Object.keys(params)
+    .filter((k) => k !== "sign" && params[k] !== undefined && params[k] !== null && String(params[k]) !== "")
+    .sort();
+  return md5Hex(keys.map((k) => `${k}=${params[k]}`).join("&") + `&key=${mchKey}`).toUpperCase();
+}
+
+function getLantuChannels(env) {
+  const isLantuLegacy = String(env?.PAY_PROVIDER || "").trim().toLowerCase() === "lantu";
+  const wxMchId = String(env?.LANTU_WX_MCH_ID || (isLantuLegacy ? env?.PAY_APP_ID : "") || "").trim();
+  const wxKey = String(env?.LANTU_WX_KEY || (isLantuLegacy ? env?.PAY_SECRET : "") || "").trim();
+  const aliMchId = String(env?.LANTU_ALI_MCH_ID || "").trim();
+  const aliKey = String(env?.LANTU_ALI_KEY || "").trim();
+  const channels = [];
+  if (wxMchId && wxKey) channels.push("wechat");
+  if (aliMchId && aliKey) channels.push("alipay");
+  return { wxMchId, wxKey, aliMchId, aliKey, channels, configured: channels.length > 0 };
+}
+
+function bjTimePretty(nowMs = Date.now()) {
+  const bj = new Date(nowMs + 8 * 3600 * 1000);
+  const y = bj.getUTCFullYear();
+  const m = String(bj.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(bj.getUTCDate()).padStart(2, "0");
+  const h = String(bj.getUTCHours()).padStart(2, "0");
+  const mi = String(bj.getUTCMinutes()).padStart(2, "0");
+  return { date: `${y}-${m}-${d}`, pretty: `${y}-${m}-${d} ${h}:${mi}` };
+}
+
+function parsePaidAtMs(rawTime, fallbackMs = Date.now()) {
+  const s = String(rawTime || "").trim();
+  if (!s) return fallbackMs;
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/);
+  if (m) {
+    const ms = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]) - 8, Number(m[5]), Number(m[6]));
+    if (Number.isFinite(ms) && Math.abs(ms - fallbackMs) < 365 * 86400000) return ms;
+  }
+  const parsed = Date.parse(s);
+  if (Number.isFinite(parsed) && Math.abs(parsed - fallbackMs) < 365 * 86400000) return parsed;
+  return fallbackMs;
+}
+
+async function kvGetObjStrict(kv, key) {
+  try {
+    const raw = await kv.get(key);
+    if (raw === null || raw === undefined) return { ok: true, found: false, value: null };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { ok: false, corrupt: true, error: "storage_corrupt" };
+    }
+    return { ok: true, found: true, value: parsed };
+  } catch (e) {
+    return { ok: false, unavailable: true, error: e?.message || "storage_unavailable" };
+  }
+}
+
+async function kvPutStrict(kv, key, obj) {
+  try {
+    await kv.put(key, JSON.stringify(obj));
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e?.message || "storage_write_failed" };
+  }
+}
+
+async function listPrefixValuesStrict(kv, prefix, maxPages = 20) {
+  if (typeof kv.list !== "function") return { ok: true, items: [], truncated: false };
+  const keys = [];
+  let cursor = undefined;
+  let truncated = false;
+  try {
+    for (let page = 0; page < maxPages; page++) {
+      const res = await kv.list({ prefix, limit: 200, ...(cursor ? { cursor } : {}) });
+      const arr = Array.isArray(res?.keys) ? res.keys : [];
+      for (const it of arr) {
+        const name = String(it?.name || it?.key || it || "");
+        if (name.startsWith(prefix)) keys.push(name);
+      }
+      if (!res?.cursor || res?.list_complete === true) break;
+      if (res.cursor === cursor) { truncated = true; break; }
+      cursor = res.cursor;
+      if (page === maxPages - 1) truncated = true;
+    }
+    if (truncated) return { ok: false, truncated: true, error: "kv_list_truncated" };
+    const items = [];
+    for (let i = 0; i < keys.length; i += 50) {
+      const rows = await Promise.all(keys.slice(i, i + 50).map((k) => kvGetObjStrict(kv, k)));
+      for (const r of rows) {
+        if (!r.ok) return { ok: false, error: r.error };
+        if (r.found && r.value) items.push(r.value);
+      }
+    }
+    return { ok: true, items, truncated: false };
+  } catch (e) {
+    return { ok: false, error: e?.message || "kv_list_failed" };
+  }
+}
+
+async function loadRefOrderSetStrict(kv, entItems) {
+  const refSet = new Set();
+  const ids = Array.from(new Set((entItems || []).map((e) => e?.orderId).filter(Boolean)));
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50);
+    const [refRows, doneRows] = await Promise.all([
+      Promise.all(batch.map((oid) => kvGetObjStrict(kv, `studio_ref_${oid}`))),
+      Promise.all(batch.map((oid) => kvGetObjStrict(kv, `studio_refdone_${oid}`))),
+    ]);
+    for (let j = 0; j < batch.length; j++) {
+      if (!refRows[j].ok || !doneRows[j].ok) return { ok: false, error: refRows[j].error || doneRows[j].error };
+      if (refRows[j].found || doneRows[j].found) refSet.add(batch[j]);
+    }
+  }
+  return { ok: true, refSet };
+}
+
+function computeUserLedgerState({ banRec, admEvents, entEvents, refOrderSet, legacyGov, legacyUser, nowMs = Date.now() }) {
+  const banned = banRec ? Boolean(banRec.banned) : (legacyGov?.banned !== undefined ? Boolean(legacyGov.banned) : Boolean(legacyUser?.banned));
+  const legacyBase = legacyGov && legacyGov.tier !== undefined ? legacyGov : legacyUser;
+  let isPermanent = Boolean(legacyBase && legacyBase.tier === "vip" && !legacyBase.vipExpiresAt);
+  let expMs = 0;
+  if (legacyBase && legacyBase.tier === "vip" && legacyBase.vipExpiresAt) {
+    const p = Date.parse(legacyBase.vipExpiresAt);
+    if (Number.isFinite(p)) expMs = p;
+  }
+  const events = [];
+  for (const ev of (admEvents || [])) {
+    if (!ev || typeof ev !== "object") continue;
+    events.push({ ts: Number(ev.ts || Date.parse(ev.iso || "") || 0), sortId: `A_${String(ev.id || "")}`, kind: String(ev.kind || ""), days: Number(ev.days || 0) });
+  }
+  for (const en of (entEvents || [])) {
+    if (!en || typeof en !== "object" || en.status === "needs_refund") continue;
+    if (refOrderSet && refOrderSet.has(en.orderId)) continue; // 退款裁决键永远优先于收款凭证！
+    events.push({ ts: Number(en.paidAtMs || Date.parse(en.paidAt || "") || 0), sortId: `P_${String(en.orderId || "")}`, kind: "grant", days: Number(en.days || 0) });
+  }
+  events.sort((a, b) => (a.ts - b.ts) || a.sortId.localeCompare(b.sortId));
+  for (const ev of events) {
+    if (ev.kind === "revoke") { isPermanent = false; expMs = 0; }
+    else if (ev.kind === "permanent") { isPermanent = true; expMs = 0; }
+    else if (ev.kind === "grant" && ev.days > 0 && !isPermanent) {
+      const base = expMs > ev.ts ? expMs : ev.ts;
+      expMs = base + ev.days * 86400000;
+    }
+  }
+  const vipActive = !banned && (isPermanent || expMs > nowMs);
+  return {
+    banned,
+    isPermanent: Boolean(isPermanent),
+    vipActive,
+    vipExpiresAt: vipActive ? (isPermanent ? null : new Date(expMs).toISOString()) : null,
+  };
+}
+
+function dispatchFeishuNonBlocking(context, env, text) {
+  const hook = String(env?.FEISHU_STUDIO_WEBHOOK || env?.FEISHU_WEBHOOK_URL || "").trim();
+  if (!/^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(hook)) return;
+  const job = fetch(hook, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ msg_type: "text", content: { text: String(text || "").slice(0, 1200) } }),
+    signal: AbortSignal.timeout(4000),
+  }).catch(() => {});
+  if (context && typeof context.waitUntil === "function") {
+    try { context.waitUntil(job); } catch {}
+  }
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  const kv = resolveStudioKv(env);
+  if (!kv) return new Response("RETRY_NO_KV", { status: 500 });
+
+  const ct = (request.headers.get("content-type") || "").toLowerCase();
+  let payload = {};
+  if (ct.includes("application/json")) {
+    payload = await request.json().catch(() => ({}));
+  } else if (ct.includes("application/x-www-form-urlencoded") || ct.includes("multipart/form-data")) {
+    const fd = await request.formData().catch(() => null);
+    if (fd) for (const [k, v] of fd.entries()) payload[k] = String(v);
+  } else {
+    const txt = await request.text().catch(() => "");
+    if (txt.includes("=")) {
+      for (const [k, v] of new URLSearchParams(txt).entries()) payload[k] = v;
+    }
+  }
+
+  const lantu = getLantuChannels(env);
+  const mchIdGot = String(payload.mch_id || "").trim();
+  const isWx = Boolean(lantu.wxMchId && equalLengthCompare(mchIdGot, lantu.wxMchId));
+  const isAli = Boolean(lantu.aliMchId && equalLengthCompare(mchIdGot, lantu.aliMchId));
+  if (!isWx && !isAli) return new Response("invalid merchant", { status: 403 });
+  const mchKey = isAli ? lantu.aliKey : lantu.wxKey;
+  if (!mchKey) return new Response("missing key", { status: 500 });
+
+  const reqFields = ["code", "timestamp", "mch_id", "order_no", "out_trade_no", "pay_no", "total_fee"];
+  const signedObj = {};
+  for (const f of reqFields) {
+    if (payload[f] !== undefined && payload[f] !== "") signedObj[f] = payload[f];
+  }
+  const expectedSign = lantuSign(signedObj, mchKey);
+  const gotSign = String(payload.sign || "").trim().toUpperCase();
+  if (!equalLengthCompare(gotSign, expectedSign)) return new Response("invalid signature", { status: 403 });
+  if (String(payload.code) !== "0") return new Response("FAIL", { status: 400 });
+
+  const orderId = sanitizeText(payload.out_trade_no || "", 40);
+  if (!/^[A-Za-z0-9_]{8,40}$/.test(orderId)) return new Response("invalid order", { status: 400 });
+
+  const ordKey = `studio_ord_${orderId}`;
+  const ordRes = await kvGetObjStrict(kv, ordKey);
+  if (!ordRes.ok) return new Response("RETRY", { status: 500 });
+  if (!ordRes.found || !ordRes.value) return new Response("order not found", { status: 404 });
+  const ord = ordRes.value;
+
+  const notifyChannel = isAli ? "alipay" : "wechat";
+  if (ord.mchId && !equalLengthCompare(ord.mchId, mchIdGot)) return new Response("merchant mismatch", { status: 403 });
+  if (ord.channel && ord.channel !== notifyChannel) return new Response("channel mismatch", { status: 403 });
+  const paidFeeCents = Math.round(Number(payload.total_fee) * 100);
+  if (!Number.isFinite(paidFeeCents) || paidFeeCents <= 0 || paidFeeCents !== Number(ord.amountCents)) {
+    return new Response("amount mismatch", { status: 400 });
+  }
+
+  const nowMs = Date.now();
+  const paidAtMs = parsePaidAtMs(payload.success_time, nowMs);
+  const paidAtIso = new Date(paidAtMs).toISOString();
+  const tradeNo = sanitizeText(payload.pay_no || payload.order_no || "", 64);
+  const entKey = `studio_ent_${ord.phone}_${orderId}`;
+  const refKey = `studio_ref_${orderId}`;
+  const refDoneKey = `studio_refdone_${orderId}`;
+
+  const [existingEntRes, existingRefRes, existingRefDoneRes, userRes, banRes, legacyGovRes, admRes, entListRes] = await Promise.all([
+    kvGetObjStrict(kv, entKey),
+    kvGetObjStrict(kv, refKey),
+    kvGetObjStrict(kv, refDoneKey),
+    kvGetObjStrict(kv, `studio_u_${ord.phone}`),
+    kvGetObjStrict(kv, `studio_ban_${ord.phone}`),
+    kvGetObjStrict(kv, `studio_gov_${ord.phone}`),
+    listPrefixValuesStrict(kv, `studio_admvip_${ord.phone}_`),
+    listPrefixValuesStrict(kv, `studio_ent_${ord.phone}_`),
+  ]);
+  if (!existingEntRes.ok || !existingRefRes.ok || !existingRefDoneRes.ok || !userRes.ok || !banRes.ok || !legacyGovRes.ok || !admRes.ok || !entListRes.ok) {
+    return new Response("RETRY_KV_READ", { status: 500 });
+  }
+
+  const refSetRes = await loadRefOrderSetStrict(kv, entListRes.items);
+  if (!refSetRes.ok) return new Response("RETRY_REF_READ", { status: 500 });
+  const refOrderSet = refSetRes.refSet;
+  if (existingRefRes.found || existingRefDoneRes.found) refOrderSet.add(orderId);
+
+  // P1-R2-01: 账号不存在或 uid 不匹配一律进入待退款队列，绝不发放有效权益！
+  const userMissingOrMismatch = !userRes.found || !userRes.value || (ord.uid && String(userRes.value.uid || "") !== String(ord.uid));
+  const preState = computeUserLedgerState({
+    banRec: banRes.value,
+    admEvents: admRes.items,
+    entEvents: entListRes.items.filter((e) => e.orderId !== orderId),
+    refOrderSet,
+    legacyGov: legacyGovRes.value,
+    legacyUser: userRes.value,
+    nowMs,
+  });
+
+  let entRec = existingEntRes.found ? existingEntRes.value : null;
+  const isFirstReceipt = !entRec;
+  let refundReason = existingRefRes.found ? String(existingRefRes.value.reason || "") : "";
+  if (!refundReason) {
+    if (preState.banned) refundReason = "banned_user_late_pay";
+    else if (preState.isPermanent) refundReason = "permanent_vip_late_pay";
+    else if (userMissingOrMismatch) refundReason = "account_missing_or_mismatch";
+  }
+
+  // 1. 单调状态格：区分「需退款分支」与「正常两阶段提交分支」
+  let refRec = existingRefRes.found ? existingRefRes.value : null;
+  let refDoneRec = existingRefDoneRes.found ? existingRefDoneRes.value : null;
+  const needsRefundVerdict = Boolean(refDoneRec || refRec || refundReason || entRec?.status === "needs_refund");
+  const effPaidAtIso = entRec?.paidAt || paidAtIso;
+  const effPaidAtMs = entRec?.paidAtMs || paidAtMs;
+  const effGrantedAtIso = entRec?.grantedAt || new Date(nowMs).toISOString();
+
+  const buildEntObj = (isRef) => ({
+    orderId,
+    phone: ord.phone,
+    uid: ord.uid,
+    planId: ord.planId,
+    planName: ord.planName,
+    channel: notifyChannel,
+    mchId: mchIdGot,
+    amountCents: ord.amountCents,
+    amountYuan: ord.amountYuan,
+    days: ord.days,
+    paidAtMs: effPaidAtMs,
+    paidAt: effPaidAtIso,
+    tradeNo,
+    status: isRef ? "needs_refund" : "active",
+    refundReason: isRef ? (refundReason || entRec?.refundReason || "late_pay_review") : "",
+    grantedAt: effGrantedAtIso,
+  });
+
+  // 分支 A：需退款路径 -> 先落盘 studio_ref_，再落盘 needs_refund 凭证，最后落盘 studio_ord_，绝不产生 active 凭证！
+  if (needsRefundVerdict) {
+    refOrderSet.add(orderId);
+    if (!refRec && !refDoneRec) {
+      refRec = {
+        orderId,
+        phone: ord.phone,
+        uid: ord.uid,
+        planId: ord.planId,
+        planName: ord.planName,
+        channel: notifyChannel,
+        amountCents: ord.amountCents,
+        amountYuan: ord.amountYuan,
+        days: ord.days,
+        tradeNo,
+        reason: refundReason || entRec?.refundReason || "late_pay_review",
+        status: "pending_refund",
+        paidAt: effPaidAtIso,
+        createdAt: new Date(nowMs).toISOString(),
+        resolvedAt: null,
+        resolvedNote: "",
+      };
+      const wRef = await kvPutStrict(kv, refKey, refRec);
+      if (!wRef.ok) return new Response("RETRY_REF_WRITE", { status: 500 });
+    }
+    if (!entRec) {
+      entRec = buildEntObj(true);
+      const wEnt = await kvPutStrict(kv, entKey, entRec);
+      if (!wEnt.ok) return new Response("RETRY_ENT_WRITE", { status: 500 });
+    }
+    const done1 = await kvGetObjStrict(kv, refDoneKey);
+    if (!done1.ok) return new Response("RETRY_POST_REF", { status: 500 });
+    if (done1.found) refDoneRec = done1.value;
+    let stA = (refDoneRec || refRec?.status === "refunded")
+      ? "refunded"
+      : (refRec?.reason === "banned_user_late_pay" ? "paid_but_banned" : "paid_needs_refund");
+    const wOrdA = await kvPutStrict(kv, ordKey, {
+      ...ord,
+      channel: notifyChannel,
+      status: stA,
+      needsRefund: stA !== "refunded",
+      refundReason: refRec ? String(refRec.reason || "") : "",
+      paidAt: effPaidAtIso,
+      paidAtMs: effPaidAtMs,
+      grantedAt: effGrantedAtIso,
+      tradeNo: tradeNo || ord.tradeNo || "",
+      newVipExpiresAt: null,
+    });
+    if (!wOrdA.ok) return new Response("RETRY_ORD_WRITE", { status: 500 });
+    if (stA !== "refunded") {
+      const done2 = await kvGetObjStrict(kv, refDoneKey);
+      if (!done2.ok) return new Response("RETRY_ORD_POST", { status: 500 });
+      if (done2.found && done2.value) {
+        refDoneRec = done2.value;
+        stA = "refunded";
+        const wOrdDone = await kvPutStrict(kv, ordKey, {
+          ...ord,
+          channel: notifyChannel,
+          status: "refunded",
+          needsRefund: false,
+          refundedAt: refDoneRec.resolvedAt || new Date().toISOString(),
+          refundReason: refRec ? String(refRec.reason || "") : "",
+          paidAt: effPaidAtIso,
+          paidAtMs: effPaidAtMs,
+          grantedAt: effGrantedAtIso,
+          tradeNo: tradeNo || ord.tradeNo || "",
+          newVipExpiresAt: null,
+        });
+        if (!wOrdDone.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+      }
+    }
+    if (isFirstReceipt && refRec && !refDoneRec && refRec.status !== "refunded") {
+      const chLabel = notifyChannel === "alipay" ? "支付宝" : "微信";
+      const { pretty } = bjTimePretty(nowMs);
+      const reasonCn = refRec.reason === "banned_user_late_pay"
+        ? "账号处于封停态，系统已拦截自动解封"
+        : (refRec.reason === "permanent_vip_late_pay" ? "该用户已是永久会员，本次支付无新增权益" : "账号不存在或档案与下单人不匹配");
+      dispatchFeishuNonBlocking(
+        context,
+        env,
+        `🚨【待原路退款核对 · ${chLabel}】¥${ord.amountYuan}\n订单号：${orderId}\n套餐：${ord.planName}\n手机：${maskPhone(ord.phone)}\n原因：${reasonCn}，已自动列入后台「待退款队列」。\n时间：${pretty}`
+      );
+    }
+    return new Response("SUCCESS", { status: 200 });
+  }
+
+  // 分支 B（正常入账两阶段提交）：
+  // 阶段 1：先写 studio_ord_，尚未写入 active studio_ent_！即使此处失败或暂停期间发生封禁且退款键写失败，也绝不产生误激活权益！
+  const candEnt = entRec || buildEntObj(false);
+  const allEntsPreview = entListRes.items.filter((e) => e.orderId !== orderId).concat([candEnt]);
+  const postState = computeUserLedgerState({
+    banRec: banRes.value,
+    admEvents: admRes.items,
+    entEvents: allEntsPreview,
+    refOrderSet,
+    legacyGov: legacyGovRes.value,
+    legacyUser: userRes.value,
+    nowMs,
+  });
+
+  const wOrd = await kvPutStrict(kv, ordKey, {
+    ...ord,
+    channel: notifyChannel,
+    status: "paid",
+    needsRefund: false,
+    refundReason: "",
+    paidAt: effPaidAtIso,
+    paidAtMs: effPaidAtMs,
+    grantedAt: effGrantedAtIso,
+    tradeNo: tradeNo || ord.tradeNo || "",
+    newVipExpiresAt: postState.vipExpiresAt,
+  });
+  if (!wOrd.ok) return new Response("RETRY_ORD_WRITE", { status: 500 });
+
+  // 阶段 2（写入 active studio_ent_ 之前复检 ban + ref + refdone）：发现封禁或退款立刻中止激活！
+  const [midBan, midRef, midDone] = await Promise.all([
+    kvGetObjStrict(kv, `studio_ban_${ord.phone}`),
+    kvGetObjStrict(kv, refKey),
+    kvGetObjStrict(kv, refDoneKey),
+  ]);
+  if (!midBan.ok || !midRef.ok || !midDone.ok) return new Response("RETRY_POST_REF", { status: 500 });
+  let finalRefDone = midDone.found ? midDone.value : null;
+  let finalRef = midRef.found ? midRef.value : null;
+  if (!finalRefDone && !finalRef && midBan.found && midBan.value?.banned) {
+    finalRef = {
+      orderId,
+      phone: ord.phone,
+      uid: ord.uid,
+      planId: ord.planId,
+      planName: ord.planName,
+      channel: notifyChannel,
+      amountCents: ord.amountCents,
+      amountYuan: ord.amountYuan,
+      days: ord.days,
+      tradeNo,
+      reason: "banned_user_late_pay",
+      status: "pending_refund",
+      paidAt: effPaidAtIso,
+      createdAt: new Date(nowMs).toISOString(),
+      resolvedAt: null,
+      resolvedNote: "",
+    };
+    const wLateRef = await kvPutStrict(kv, refKey, finalRef);
+    if (!wLateRef.ok) return new Response("RETRY_REF_WRITE", { status: 500 });
+  }
+  if (finalRefDone || finalRef) {
+    let effOrdStatus = (finalRefDone || finalRef?.status === "refunded")
+      ? "refunded"
+      : (finalRef?.reason === "banned_user_late_pay" ? "paid_but_banned" : "paid_needs_refund");
+    const wOrdFix = await kvPutStrict(kv, ordKey, {
+      ...ord,
+      channel: notifyChannel,
+      status: effOrdStatus,
+      needsRefund: effOrdStatus !== "refunded",
+      refundReason: finalRef ? String(finalRef.reason || "") : "",
+      paidAt: effPaidAtIso,
+      paidAtMs: effPaidAtMs,
+      grantedAt: effGrantedAtIso,
+      tradeNo: tradeNo || ord.tradeNo || "",
+      newVipExpiresAt: null,
+    });
+    if (!wOrdFix.ok) return new Response("RETRY_ORD_FIX", { status: 500 });
+    if (effOrdStatus !== "refunded") {
+      const postFixDone = await kvGetObjStrict(kv, refDoneKey);
+      if (!postFixDone.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+      if (postFixDone.found && postFixDone.value) {
+        finalRefDone = postFixDone.value;
+        const wFixDone = await kvPutStrict(kv, ordKey, {
+          ...ord,
+          channel: notifyChannel,
+          status: "refunded",
+          needsRefund: false,
+          refundedAt: postFixDone.value.resolvedAt || new Date().toISOString(),
+          refundReason: finalRef ? String(finalRef.reason || "") : "",
+          paidAt: effPaidAtIso,
+          paidAtMs: effPaidAtMs,
+          grantedAt: effGrantedAtIso,
+          tradeNo: tradeNo || ord.tradeNo || "",
+          newVipExpiresAt: null,
+        });
+        if (!wFixDone.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+      }
+    }
+    return new Response("SUCCESS", { status: 200 });
+  }
+
+  // 阶段 3（确认未封禁且无退款裁决后才落盘 active studio_ent_！）
+  if (!entRec) {
+    entRec = candEnt;
+    const wEnt = await kvPutStrict(kv, entKey, entRec);
+    if (!wEnt.ok) return new Response("RETRY_ENT_WRITE", { status: 500 });
+  }
+
+  // 阶段 4：落盘 active 凭证后最终复检一次 ban + ref + refdone
+  const [finBan, finRef, finDone] = await Promise.all([
+    kvGetObjStrict(kv, `studio_ban_${ord.phone}`),
+    kvGetObjStrict(kv, refKey),
+    kvGetObjStrict(kv, refDoneKey),
+  ]);
+  if (!finBan.ok || !finRef.ok || !finDone.ok) return new Response("RETRY_ORD_POST", { status: 500 });
+  finalRefDone = finDone.found ? finDone.value : null;
+  finalRef = finRef.found ? finRef.value : null;
+  if (!finalRefDone && !finalRef && finBan.found && finBan.value?.banned) {
+    finalRef = {
+      orderId,
+      phone: ord.phone,
+      uid: ord.uid,
+      planId: ord.planId,
+      planName: ord.planName,
+      channel: notifyChannel,
+      amountCents: ord.amountCents,
+      amountYuan: ord.amountYuan,
+      days: ord.days,
+      tradeNo,
+      reason: "banned_user_late_pay",
+      status: "pending_refund",
+      paidAt: effPaidAtIso,
+      createdAt: new Date(nowMs).toISOString(),
+      resolvedAt: null,
+      resolvedNote: "",
+    };
+    const wLate2 = await kvPutStrict(kv, refKey, finalRef);
+    if (!wLate2.ok) return new Response("RETRY_REF_WRITE", { status: 500 });
+  }
+  if (finalRefDone || finalRef) {
+    let effOrdStatus2 = (finalRefDone || finalRef?.status === "refunded")
+      ? "refunded"
+      : (finalRef?.reason === "banned_user_late_pay" ? "paid_but_banned" : "paid_needs_refund");
+    const wOrdFix2 = await kvPutStrict(kv, ordKey, {
+      ...ord,
+      channel: notifyChannel,
+      status: effOrdStatus2,
+      needsRefund: effOrdStatus2 !== "refunded",
+      refundReason: finalRef ? String(finalRef.reason || "") : "",
+      paidAt: effPaidAtIso,
+      paidAtMs: effPaidAtMs,
+      grantedAt: effGrantedAtIso,
+      tradeNo: tradeNo || ord.tradeNo || "",
+      newVipExpiresAt: null,
+    });
+    if (!wOrdFix2.ok) return new Response("RETRY_ORD_FIX", { status: 500 });
+    if (effOrdStatus2 !== "refunded") {
+      const postFixDone2 = await kvGetObjStrict(kv, refDoneKey);
+      if (!postFixDone2.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+      if (postFixDone2.found && postFixDone2.value) {
+        finalRefDone = postFixDone2.value;
+        const wFixDone2 = await kvPutStrict(kv, ordKey, {
+          ...ord,
+          channel: notifyChannel,
+          status: "refunded",
+          needsRefund: false,
+          refundedAt: postFixDone2.value.resolvedAt || new Date().toISOString(),
+          refundReason: finalRef ? String(finalRef.reason || "") : "",
+          paidAt: effPaidAtIso,
+          paidAtMs: effPaidAtMs,
+          grantedAt: effGrantedAtIso,
+          tradeNo: tradeNo || ord.tradeNo || "",
+          newVipExpiresAt: null,
+        });
+        if (!wFixDone2.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+      }
+    }
+    return new Response("SUCCESS", { status: 200 });
+  }
+
+  if (isFirstReceipt) {
+    const chLabel = notifyChannel === "alipay" ? "支付宝" : "微信";
+    const { pretty } = bjTimePretty(nowMs);
+    const expLabel = postState.vipExpiresAt ? bjTimePretty(Date.parse(postState.vipExpiresAt)).date : "永久有效";
+    dispatchFeishuNonBlocking(
+      context,
+      env,
+      `💰【软件${chLabel}自动收款到账】¥${ord.amountYuan}\n套餐：${ord.planName}（+${ord.days} 天）\n手机：${maskPhone(ord.phone)}（完整号见官网后台）\n新到期日：${expLabel}\n订单号：${orderId}\n时间：${pretty}`
+    );
+  }
+
+  return new Response("SUCCESS", { status: 200 });
+}

@@ -3,14 +3,14 @@
  */
 
 const FALLBACK_MANIFEST = {
-  version: "3.4.0",
-  latestVersion: "3.4.0",
+  version: "3.5.0",
+  latestVersion: "3.5.0",
   minVersion: "1.0.0",
-  notes: "V3.4.0：正式接入国内手机短信验证码登录、防刷保护、云端会员同步与官网实时更新推送。",
+  notes: "V3.5.0：新增软件内月卡/季卡/年卡微信扫码自动开通会员、3秒到账弹窗提示、到期自动续费提醒与后台实时调价。",
   downloadUrl: "",
   sha256: "",
   announcement: "",
-  updatedAt: "2026-12-22",
+  updatedAt: "2026-12-23",
 };
 
 function json(data, status = 200) {

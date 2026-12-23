@@ -17,8 +17,8 @@
 })();
 </script>
 <style>
-  :root { --bg:#f4f7fb; --surface:#fff; --surface2:#f8fafc; --ink:#0f172a; --ink2:#475569; --muted:#64748b; --line:#e2e8f0; --blue:#2563eb; --green:#059669; --amber:#d97706; --red:#dc2626; }
-  html[data-theme="night"] { --bg:#070b16; --surface:#0f172a; --surface2:#111c33; --ink:#e2e8f0; --ink2:#94a3b8; --muted:#94a3b8; --line:#243247; --blue:#60a5fa; color-scheme:dark; }
+  :root { --bg:#f4f7fb; --surface:#fff; --surface2:#f8fafc; --ink:#0f172a; --ink2:#475569; --muted:#64748b; --line:#e2e8f0; --blue:#1d4ed8; --link:#1d4ed8; --green:#047857; --amber:#b45309; --red:#b91c1c; }
+  html[data-theme="night"] { --bg:#070b16; --surface:#0f172a; --surface2:#111c33; --ink:#e2e8f0; --ink2:#cbd5e1; --muted:#94a3b8; --line:#243247; --blue:#1d4ed8; --link:#93c5fd; --green:#34d399; --amber:#fbbf24; --red:#fca5a5; color-scheme:dark; }
   * { box-sizing:border-box; margin:0; padding:0; }
   [hidden] { display:none !important; }
   body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
@@ -29,7 +29,8 @@
   .btns { display:flex; gap:8px; flex-wrap:wrap; }
   .btn { border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:10px; padding:7px 13px; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
   .btn.primary { background:var(--blue); border-color:transparent; color:#fff; }
-  .btn.green { background:var(--green); border-color:transparent; color:#fff; }
+  .btn.green { background:#047857; border-color:transparent; color:#fff; }
+html[data-theme="night"] .btn.green { background:#065f46; border-color:transparent; color:#fff; }
   .btn.danger { color:var(--red); border-color:rgba(220,38,38,.35); }
   .btn.sm { padding:4px 9px; font-size:12px; border-radius:8px; }
   .btn:disabled { opacity:.55; cursor:not-allowed; }
@@ -92,9 +93,9 @@
 
     <div class="grid4">
       <div class="stat"><div class="k">累计手机注册用户</div><div class="v" id="stTotal">0</div><div class="s" id="stBanned">封禁 0 人</div></div>
-      <div class="stat"><div class="k">有效专业会员</div><div class="v" id="stVip" style="color:var(--amber)">0</div><div class="s">跟随手机号换电脑不丢</div></div>
+      <div class="stat"><div class="k">有效专业会员</div><div class="v" id="stVip" style="color:var(--amber)">0</div><div class="s" id="stRev">今日实收 ¥0.00 · 累计 ¥0.00</div></div>
       <div class="stat"><div class="k">今日短信提交 / 预占 / 上限</div><div class="v" id="stSms">0 / 0 / 100</div><div class="s" id="stCost">今日实际提交约 ¥0.00</div></div>
-      <div class="stat"><div class="k">当前全网推送版本</div><div class="v" id="stVer">V3.4.0</div><div class="s" id="stChannels">检查通道中…</div></div>
+      <div class="stat"><div class="k">当前全网推送版本</div><div class="v" id="stVer">V3.5.0</div><div class="s" id="stChannels">检查通道中…</div></div>
     </div>
 
     <div class="card">
@@ -133,6 +134,58 @@
           <button type="button" class="btn sm" id="prevPageBtn">上一页</button>
           <button type="button" class="btn sm" id="nextPageBtn">下一页</button>
         </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>
+        <span>💳 会员三档实时定价与微信/支付宝自动收款（改价实时同步，不用重发安装包）</span>
+        <div class="row" id="payStatusPills"></div>
+      </h3>
+      <div class="grid2" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
+        <div style="border:1px solid var(--line);border-radius:12px;padding:12px">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>月卡（studio_m1）</b><label style="font-size:12px;cursor:pointer"><input type="checkbox" id="plM1Enabled" checked> 上架</label></div>
+          <div class="row" style="margin-bottom:6px"><label style="font-size:12px;color:var(--muted)">价格(¥)</label><input type="number" class="inp" id="plM1Price" min="1" max="99999" step="0.01" value="59" style="width:94px"><label style="font-size:12px;color:var(--muted)">天数</label><input type="number" class="inp" id="plM1Days" min="1" max="3650" step="1" value="30" style="width:74px"></div>
+          <input type="text" class="inp" id="plM1Badge" value="灵活体验" placeholder="角标文案（如 灵活体验）">
+        </div>
+        <div style="border:1px solid var(--line);border-radius:12px;padding:12px">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>季卡（studio_q1）</b><label style="font-size:12px;cursor:pointer"><input type="checkbox" id="plQ1Enabled" checked> 上架</label></div>
+          <div class="row" style="margin-bottom:6px"><label style="font-size:12px;color:var(--muted)">价格(¥)</label><input type="number" class="inp" id="plQ1Price" min="1" max="99999" step="0.01" value="149" style="width:94px"><label style="font-size:12px;color:var(--muted)">天数</label><input type="number" class="inp" id="plQ1Days" min="1" max="3650" step="1" value="90" style="width:74px"></div>
+          <input type="text" class="inp" id="plQ1Badge" value="立省优惠" placeholder="角标文案（如 立省优惠）">
+        </div>
+        <div style="border:1px solid var(--line);border-radius:12px;padding:12px">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>年卡（studio_y1）</b><label style="font-size:12px;cursor:pointer"><input type="checkbox" id="plY1Enabled" checked> 上架</label></div>
+          <div class="row" style="margin-bottom:6px"><label style="font-size:12px;color:var(--muted)">价格(¥)</label><input type="number" class="inp" id="plY1Price" min="1" max="99999" step="0.01" value="399" style="width:94px"><label style="font-size:12px;color:var(--muted)">天数</label><input type="number" class="inp" id="plY1Days" min="1" max="3650" step="1" value="365" style="width:74px"></div>
+          <input type="text" class="inp" id="plY1Badge" value="最划算" placeholder="角标文案（如 最划算）">
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+        <span style="font-size:12.5px;color:var(--muted)" id="orderStatsSummary">今日自动收款 0 笔 ¥0.00 · 累计实收 ¥0.00</span>
+        <div class="row">
+          <input type="text" class="inp" id="lookupOrdInp" placeholder="按订单号精确查单（GYS...）" style="width:205px">
+          <button type="button" class="btn sm" id="lookupOrdBtn">查单</button>
+          <button type="button" class="btn primary" id="savePlansBtn">保存三档价格</button>
+        </div>
+      </div>
+      <div id="lookupOrdOut" hidden style="margin-bottom:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:12.5px"></div>
+      <div id="refundQueueWrap" hidden style="margin-bottom:14px;padding:12px;border-radius:12px;border:1px solid rgba(220,38,38,.4);background:rgba(220,38,38,.06)">
+        <div style="font-weight:700;color:var(--red);margin-bottom:6px">🚨 待人工核对 / 原路退款队列（独立保存，绝不遗漏）</div>
+        <div id="refundQueueBody"></div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>订单号 / 渠道</th>
+              <th>付款手机号</th>
+              <th>套餐 / 金额</th>
+              <th>状态</th>
+              <th>新到期日</th>
+              <th>付款时间</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"><tr><td colspan="6" style="color:var(--muted)">暂无自动收款订单</td></tr></tbody>
+        </table>
       </div>
     </div>
 
@@ -193,6 +246,7 @@
   var adminSession = '';
   var fromLocal = false;
   var lastData = null;
+  var formRevs = { plansRev: undefined, smsCapRev: undefined, smsEnabledRev: undefined, planNames: {} };
   var curPage = 1;
   try {
     var l = localStorage.getItem(SESS_KEY);
@@ -219,7 +273,13 @@
     if (!iso) return '-';
     var d = new Date(iso);
     if (isNaN(d.getTime())) return iso;
-    return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+  function fmtBjDate(iso) {
+    if (!iso) return '-';
+    var ms = Date.parse(iso);
+    if (!isFinite(ms)) return String(iso).slice(0, 10);
+    return new Date(ms + 8 * 3600000).toISOString().slice(0, 10);
   }
   async function api(payload, skipAuth) {
     var headers = { 'Content-Type': 'application/json' };
@@ -246,14 +306,14 @@
           : (u.banned
             ? '<span class="pill err">已封停</span>'
             : (u.tier === 'vip'
-              ? '<span class="pill vip">💎 专业会员</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (u.vipExpiresAt ? '至 ' + esc(u.vipExpiresAt.slice(0, 10)) : '永久有效') + '</div>'
+              ? '<span class="pill vip">💎 专业会员</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (u.vipExpiresAt ? '至 ' + esc(fmtBjDate(u.vipExpiresAt)) : '永久有效') + '</div>'
               : '<span class="pill">免费版</span>'));
         return '<tr>' +
           '<td><b>' + esc(u.phone) + '</b><div style="font-size:11.5px;color:var(--muted)"><code>' + esc(u.uid) + '</code> · ' + esc(u.nickname) + '</div></td>' +
           '<td>' + stPill + '</td>' +
           '<td>' + esc(u.deviceCount) + ' / ' + esc(u.maxDevices) + ' 台</td>' +
           '<td>V' + esc(u.appVersion || '-') + '<div style="font-size:11.5px;color:var(--muted)">' + (u.rhBound ? '✅ 已接拍短剧引擎' : '未接引擎') + '</div></td>' +
-          '<td>' + esc(fmtTime(u.lastLoginAt || u.createdAt)) + (u.remark ? '<div style="font-size:11.5px;color:var(--blue)">📝 ' + esc(u.remark) + '</div>' : '') + '</td>' +
+          '<td>' + esc(fmtTime(u.lastLoginAt || u.createdAt)) + (u.remark ? '<div style="font-size:11.5px;color:var(--link)">📝 ' + esc(u.remark) + '</div>' : '') + '</td>' +
           '<td><div class="acts">' +
             (u.isPermanentVip ? '' : '<button class="btn sm green" data-act="grant_vip" data-days="365" data-p="' + esc(u.phone) + '">开年费</button>') +
             (u.isPermanentVip ? '' : '<button class="btn sm primary" data-act="grant_vip" data-days="0" data-p="' + esc(u.phone) + '">开永久</button>') +
@@ -317,10 +377,74 @@
     document.getElementById('stTotal').textContent = String(d.stats.totalUsers);
     document.getElementById('stBanned').textContent = '封禁 ' + d.stats.bannedUsers + ' 人';
     document.getElementById('stVip').textContent = String(d.stats.vipUsers);
+    var os = d.orderStats || { todayPaidCny: 0, totalPaidCny: 0, paidCount: 0, pendingCount: 0, refundAlertCount: 0, statsComplete: true };
+    document.getElementById('stRev').textContent = '今日实收 ¥' + Number(os.todayPaidCny || 0).toFixed(2) + ' · ' + (os.statsComplete === false ? '已加载 ¥' : '累计 ¥') + Number(os.totalPaidCny || 0).toFixed(2);
     document.getElementById('stSms').textContent = d.smsSubmittedToday + ' / ' + d.smsReservedToday + ' / ' + d.smsDailyCap;
     document.getElementById('stCost').textContent = '今日实发约 ¥' + d.estTodayCostCny.toFixed(2) + '（当日封顶保护 ¥' + d.estMaxReservedCostCny.toFixed(2) + '）';
-    document.getElementById('stVer').textContent = 'V' + (d.updateConfig.version || '3.4.0');
-    document.getElementById('stChannels').textContent = (!d.hasKv ? '⚠️ 待绑定云存储' : (d.hasAliyunSms ? '✅ 短信已连' : '⏳ 待接阿里云短信')) + ' · ' + (d.hasFeishuWebhook ? '✅ 飞书已连' : '飞书可选');
+    document.getElementById('stVer').textContent = 'V' + (d.updateConfig.version || '3.5.0');
+    var chSummary = (!d.hasKv ? '⚠️ 待绑定云存储' : ((d.hasAliyunSms ? '✅ 短信' : '⏳ 短信') + ' · ' + (d.hasLantuWx ? '✅ 微信' : '⏳ 微信') + (d.hasLantuAli ? ' · ✅ 支付宝' : ''))) + ' · ' + (d.hasFeishuWebhook ? '✅ 飞书' : '飞书可选');
+    document.getElementById('stChannels').textContent = chSummary;
+
+    document.getElementById('payStatusPills').innerHTML =
+      '<span class="pill ' + (d.hasLantuWx ? 'ok' : 'warn') + '">' + (d.hasLantuWx ? '✅ 微信收款已接通' : '⏳ 待填蓝兔微信商户号') + '</span>' +
+      '<span class="pill ' + (d.hasLantuAli ? 'ok' : '') + '">' + (d.hasLantuAli ? '✅ 支付宝已接通' : '支付宝可选未配') + '</span>' +
+      (os.statsComplete === false ? '<span class="pill warn">⚠️ 订单量较大或存在读取异常，汇总为已加载部分</span>' : '') +
+      (os.refundAlertCount > 0 ? '<span class="pill err">🚨 有 ' + esc(os.refundAlertCount) + ' 笔待人工退款核对</span>' : '');
+    document.getElementById('orderStatsSummary').textContent = (os.statsComplete === false ? '⚠️ 已加载已成交 ' : '累计已成交 ') + esc(os.paidCount) + ' 笔（¥' + Number(os.totalPaidCny || 0).toFixed(2) + '，今日 ¥' + Number(os.todayPaidCny || 0).toFixed(2) + '，待付中 ' + esc(os.pendingCount) + ' 笔）';
+
+    var rqWrap = document.getElementById('refundQueueWrap');
+    var rqBody = document.getElementById('refundQueueBody');
+    var refs = Array.isArray(d.pendingRefunds) ? d.pendingRefunds : [];
+    var openRefs = refs.filter(function (x) { return x.status !== 'refunded'; });
+    if (openRefs.length) {
+      rqWrap.hidden = false;
+      rqBody.innerHTML = openRefs.map(function (rf) {
+        var rText = rf.reason === 'banned_user_late_pay' ? '封停账号迟到付款（已防自动解封）'
+          : (rf.reason === 'permanent_vip_late_pay' ? '永久会员误付（无新增权益）' : '账号信息核对异常');
+        return '<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px">' +
+          '<span><code>' + esc(rf.orderId) + '</code> · <b>' + esc(rf.phone) + '</b> · ' + (rf.channel === 'alipay' ? '支付宝' : '微信') + ' <b>¥' + esc(Number(rf.amountYuan || 0).toFixed(2)) + '</b> · ' + esc(rText) + '</span>' +
+          '<button type="button" class="btn sm green" data-resolve-ref="' + esc(rf.orderId) + '">标记已原路退款</button>' +
+        '</div>';
+      }).join('');
+      rqBody.querySelectorAll('[data-resolve-ref]').forEach(function (b) {
+        b.addEventListener('click', async function () {
+          var oid = b.getAttribute('data-resolve-ref');
+          var note = prompt('确认已在蓝兔/微信商户后台给订单 ' + oid + ' 完成原路退款？可填备注：', '已原路退回');
+          if (note === null) return;
+          b.disabled = true;
+          try { await api({ action: 'resolve_refund', orderId: oid, note: note }); showToast('已标记退款完成'); await refresh(); }
+          catch (e) { alert(e.message); b.disabled = false; }
+        });
+      });
+    } else {
+      rqWrap.hidden = true;
+      rqBody.innerHTML = '';
+    }
+
+    var ob = document.getElementById('ordersBody');
+    var ords = Array.isArray(d.recentOrders) ? d.recentOrders : [];
+    if (!ords.length) {
+      ob.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">暂无自动收款订单</td></tr>';
+    } else {
+      ob.innerHTML = ords.map(function (o) {
+        var stHtml = o.status === 'refunded'
+          ? '<span class="pill">已原路退款</span>'
+          : ((o.needsRefund || o.status === 'paid_but_banned' || o.status === 'paid_needs_refund')
+            ? '<span class="pill err">🚨 待核对·需退款</span>'
+            : (o.status === 'paid'
+              ? '<span class="pill ok">✅ 已到账开通</span>'
+              : (o.status === 'expired' ? '<span class="pill">已过期</span>' : '<span class="pill warn">待支付</span>')));
+        var chLbl = o.channel === 'alipay' ? '支付宝' : '微信';
+        return '<tr>' +
+          '<td><code>' + esc(o.orderId) + '</code> <span class="pill">' + chLbl + '</span></td>' +
+          '<td><b>' + esc(o.phone) + '</b></td>' +
+          '<td>' + esc(o.planName) + ' · <b>¥' + esc(Number(o.amountYuan || 0).toFixed(2)) + '</b></td>' +
+          '<td>' + stHtml + '</td>' +
+          '<td>' + esc(o.newVipExpiresAt ? fmtBjDate(o.newVipExpiresAt) : (o.status === 'paid' ? '永久有效' : '-')) + '</td>' +
+          '<td>' + esc(fmtTime(o.paidAt || o.createdAt)) + '</td>' +
+        '</tr>';
+      }).join('');
+    }
 
     document.getElementById('smsStatusPills').innerHTML =
       '<span class="pill ' + (d.hasKv ? 'ok' : 'err') + '">' + (d.hasKv ? '✅ 云端存储已绑定' : '⚠️ 未绑定云端存储（暂不能发短信或保存设置）') + '</span>' +
@@ -329,7 +453,7 @@
       '<span class="pill ' + (d.hasAtomicRedis ? 'ok' : 'warn') + '">' + (d.hasAtomicRedis ? '🔒 高并发防刷锁' : '标准防护模式（建议同步开阿里云日限额）') + '</span>' +
       '<span class="pill">签名：' + esc(d.signName) + ' / 模板 ' + esc(d.templateCode) + '</span>';
 
-    ['saveSmsBtn', 'toggleSmsBtn', 'saveUpdBtn', 'preGrantBtn'].forEach(function (id) {
+    ['saveSmsBtn', 'toggleSmsBtn', 'saveUpdBtn', 'preGrantBtn', 'savePlansBtn'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.disabled = !d.hasKv;
     });
@@ -339,9 +463,18 @@
     tBtn.className = d.smsEnabled ? 'btn danger' : 'btn green';
 
     if (!usersOnly) {
+      formRevs.plansRev = d.plansRev;
+      formRevs.smsCapRev = d.smsCapRev;
+      formRevs.smsEnabledRev = d.smsEnabledRev;
       document.getElementById('smsCapInp').value = d.smsDailyCap;
       document.getElementById('smsCapCost').textContent = '约 ¥' + (d.smsDailyCap * unit).toFixed(2) + '/天封顶';
-      document.getElementById('upVer').value = d.updateConfig.version || '3.4.0';
+      var pls = Array.isArray(d.plansConfig) ? d.plansConfig : [];
+      var byId = {};
+      pls.forEach(function (p) { byId[p.id] = p; formRevs.planNames[p.id] = p.name; });
+      if (byId.studio_m1) { document.getElementById('plM1Price').value = byId.studio_m1.priceCny; document.getElementById('plM1Days').value = byId.studio_m1.days; document.getElementById('plM1Badge').value = byId.studio_m1.badge || ''; document.getElementById('plM1Enabled').checked = byId.studio_m1.enabled !== false; }
+      if (byId.studio_q1) { document.getElementById('plQ1Price').value = byId.studio_q1.priceCny; document.getElementById('plQ1Days').value = byId.studio_q1.days; document.getElementById('plQ1Badge').value = byId.studio_q1.badge || ''; document.getElementById('plQ1Enabled').checked = byId.studio_q1.enabled !== false; }
+      if (byId.studio_y1) { document.getElementById('plY1Price').value = byId.studio_y1.priceCny; document.getElementById('plY1Days').value = byId.studio_y1.days; document.getElementById('plY1Badge').value = byId.studio_y1.badge || ''; document.getElementById('plY1Enabled').checked = byId.studio_y1.enabled !== false; }
+      document.getElementById('upVer').value = d.updateConfig.version || '3.5.0';
       document.getElementById('upMinVer').value = d.updateConfig.minVersion || '1.0.0';
       document.getElementById('upUrl').value = d.updateConfig.downloadUrl || '';
       document.getElementById('upSha256').value = d.updateConfig.sha256 || '';
@@ -408,7 +541,7 @@
       await api({
         action: 'set_sms_cap',
         dailyCap: Number(document.getElementById('smsCapInp').value || 100),
-        expectedRev: lastData ? lastData.smsCapRev : undefined
+        expectedRev: formRevs.smsCapRev
       });
       showToast('每日短信上限已保存');
       await refresh();
@@ -421,17 +554,50 @@
       await api({
         action: 'set_sms_enabled',
         enabled: next,
-        expectedRev: lastData ? lastData.smsEnabledRev : undefined
+        expectedRev: formRevs.smsEnabledRev
       });
       showToast(next ? '已恢复短信发送' : '已紧急暂停发送短信');
+      await refresh();
+    } catch (e) { alert(e.message); }
+  });
+  document.getElementById('lookupOrdBtn').addEventListener('click', async function () {
+    var oid = (document.getElementById('lookupOrdInp').value || '').trim();
+    var out = document.getElementById('lookupOrdOut');
+    if (!oid) { out.hidden = true; return; }
+    try {
+      var res = await api({ action: 'lookup_order', orderId: oid });
+      var o = res.order;
+      out.hidden = false;
+      out.innerHTML = '<b>查单结果：</b><code>' + esc(o.orderId) + '</code> · ' + (o.channel === 'alipay' ? '支付宝' : '微信') + ' · 手机 <b>' + esc(o.phone) + '</b> · ' + esc(o.planName) + ' ¥' + esc(Number(o.amountYuan || 0).toFixed(2)) + ' · 状态：<b>' + esc(o.status) + '</b> · 权益账本：' + (res.entitlement ? esc(res.entitlement.status) : '未到账') + ' <button type="button" class="btn sm" id="reconcileOneBtn" style="margin-left:8px">向蓝兔核对</button>';
+      document.getElementById('reconcileOneBtn').addEventListener('click', async function () {
+        try {
+          var rr = await api({ action: 'reconcile_order', orderId: o.orderId });
+          alert('蓝兔通道返回：' + (rr.remotePayStatus === 1 ? '已支付（¥' + rr.remoteTotalFee + '，流水 ' + rr.remotePayNo + '）' : '未支付（pay_status=' + rr.remotePayStatus + '）'));
+        } catch (err) { alert(err.message); }
+      });
+    } catch (e) {
+      out.hidden = false;
+      out.textContent = '查单提示：' + e.message;
+    }
+  });
+  document.getElementById('savePlansBtn').addEventListener('click', async function () {
+    var plans = [
+      { id: 'studio_m1', name: formRevs.planNames.studio_m1 || '月卡专业会员', priceCny: Number(document.getElementById('plM1Price').value), days: Number(document.getElementById('plM1Days').value), badge: document.getElementById('plM1Badge').value.trim(), enabled: document.getElementById('plM1Enabled').checked },
+      { id: 'studio_q1', name: formRevs.planNames.studio_q1 || '季卡专业会员', priceCny: Number(document.getElementById('plQ1Price').value), days: Number(document.getElementById('plQ1Days').value), badge: document.getElementById('plQ1Badge').value.trim(), enabled: document.getElementById('plQ1Enabled').checked },
+      { id: 'studio_y1', name: formRevs.planNames.studio_y1 || '年卡专业会员', priceCny: Number(document.getElementById('plY1Price').value), days: Number(document.getElementById('plY1Days').value), badge: document.getElementById('plY1Badge').value.trim(), enabled: document.getElementById('plY1Enabled').checked }
+    ];
+    if (!confirm('确认保存三档会员价格配置（月卡 ¥' + plans[0].priceCny + ' / 季卡 ¥' + plans[1].priceCny + ' / 年卡 ¥' + plans[2].priceCny + '）？')) return;
+    try {
+      await api({ action: 'set_plans', plans: plans, expectedRev: formRevs.plansRev });
+      showToast('三档价格已更新，客户端打开收银台自动同步！');
       await refresh();
     } catch (e) { alert(e.message); }
   });
   document.getElementById('saveUpdBtn').addEventListener('click', async function () {
     var ver = document.getElementById('upVer').value.trim();
     var dlUrl = document.getElementById('upUrl').value.trim();
-    if (!/^\d+\.\d+\.\d+$/.test(ver)) return alert('版本号格式请写成如 3.4.1');
-    if (ver !== '3.4.0' && !/^https:\/\//i.test(dlUrl)) return alert('发布新版本时请填写 https:// 开头的安装包下载地址，避免老用户点下载跳空页');
+    if (!/^\d+\.\d+\.\d+$/.test(ver)) return alert('版本号格式请写成如 3.5.1');
+    if (ver !== '3.5.0' && !/^https:\/\//i.test(dlUrl)) return alert('发布新版本时请填写 https:// 开头的安装包下载地址，避免老用户点下载跳空页');
     if (!confirm('确认立即向全网软件用户推送 V' + ver + ' 更新与公告？')) return;
     var shaVal = (document.getElementById('upSha256').value || '').trim();
     var payload = {

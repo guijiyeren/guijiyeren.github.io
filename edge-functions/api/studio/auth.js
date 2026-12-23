@@ -11,7 +11,7 @@
 const EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 const ALIYUN_HOST = "dypnsapi.aliyuncs.com";
 const ALIYUN_VERSION = "2017-05-25";
-const DEFAULT_SMS_SIGN = "速通互联验证码";
+const DEFAULT_SMS_SIGN = "恒创联众";
 const DEFAULT_SMS_TEMPLATE = "100001";
 const DEFAULT_SMS_PARAM = '{"code":"##code##","min":"5"}';
 const CHAL_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -299,7 +299,7 @@ function buildVectorCaptchaSvg(code) {
 async function kvGetObjStrict(kv, key) {
   try {
     const raw = await kv.get(key);
-    if (raw === null || raw === undefined || raw === "") {
+    if (raw === null || raw === undefined) {
       return { ok: true, found: false, value: null };
     }
     let parsed;
@@ -455,7 +455,7 @@ async function verifySessionToken(secret, token) {
   try {
     const obj = JSON.parse(b64urlDecodeToStr(parts[1]));
     if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
-    if (!obj.phone || !obj.uid || !obj.did || typeof obj.sid !== "string" || !/^[A-Za-z0-9_-]{8,64}$/.test(obj.sid)) return null;
+    if (!obj.phone || !obj.uid || !obj.did || typeof obj.sid !== "string" || !/^[A-Za-z0-9_]{8,64}$/.test(obj.sid)) return null;
     if (!Number.isFinite(Number(obj.exp)) || Date.now() > Number(obj.exp)) return null;
     return obj;
   } catch {
@@ -463,18 +463,125 @@ async function verifySessionToken(secret, token) {
   }
 }
 
-// 权威治理态严格只读合并（studio_gov_<phone> 永远优先于 studio_u_<phone>，auth.js 从不写 studio_gov_*）
-function resolveGov(gov, legacyUser = null) {
-  const g = gov && typeof gov === "object" ? gov : {};
+async function listPrefixValuesStrict(kv, prefix, maxPages = 20) {
+  if (typeof kv.list !== "function") return { ok: true, items: [], truncated: false };
+  const keys = [];
+  let cursor = undefined;
+  let truncated = false;
+  try {
+    for (let page = 0; page < maxPages; page++) {
+      const res = await kv.list({ prefix, limit: 200, ...(cursor ? { cursor } : {}) });
+      const arr = Array.isArray(res?.keys) ? res.keys : [];
+      for (const it of arr) {
+        const name = String(it?.name || it?.key || it || "");
+        if (name.startsWith(prefix)) keys.push(name);
+      }
+      if (!res?.cursor || res?.list_complete === true) break;
+      if (res.cursor === cursor) { truncated = true; break; }
+      cursor = res.cursor;
+      if (page === maxPages - 1) truncated = true;
+    }
+    if (truncated) return { ok: false, truncated: true, error: "kv_list_truncated" };
+    const items = [];
+    for (let i = 0; i < keys.length; i += 50) {
+      const rows = await Promise.all(keys.slice(i, i + 50).map((k) => kvGetObjStrict(kv, k)));
+      for (const r of rows) {
+        if (!r.ok) return { ok: false, error: r.error };
+        if (r.found && r.value) items.push(r.value);
+      }
+    }
+    return { ok: true, items, truncated: false };
+  } catch (e) {
+    return { ok: false, error: e?.message || "kv_list_failed" };
+  }
+}
+
+async function loadRefOrderSetStrict(kv, entItems) {
+  const refSet = new Set();
+  const ids = Array.from(new Set((entItems || []).map((e) => e?.orderId).filter(Boolean)));
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50);
+    const [refRows, doneRows] = await Promise.all([
+      Promise.all(batch.map((oid) => kvGetObjStrict(kv, `studio_ref_${oid}`))),
+      Promise.all(batch.map((oid) => kvGetObjStrict(kv, `studio_refdone_${oid}`))),
+    ]);
+    for (let j = 0; j < batch.length; j++) {
+      if (!refRows[j].ok || !doneRows[j].ok) return { ok: false, error: refRows[j].error || doneRows[j].error };
+      if (refRows[j].found || doneRows[j].found) refSet.add(batch[j]);
+    }
+  }
+  return { ok: true, refSet };
+}
+
+// 权威分键事件溯源只读合并：studio_ban_ + studio_rev_ + studio_maxdev_ + studio_admvip_* + studio_ent_* - studio_ref_* + 永久兼容旧基准
+async function readAuthoritativeGov(kv, phone, legacyUser = null) {
+  const [banRes, revRes, maxDevRes, legacyGovRes, admRes, entRes] = await Promise.all([
+    kvGetObjStrict(kv, `studio_ban_${phone}`),
+    kvGetObjStrict(kv, `studio_rev_${phone}`),
+    kvGetObjStrict(kv, `studio_maxdev_${phone}`),
+    kvGetObjStrict(kv, `studio_gov_${phone}`),
+    listPrefixValuesStrict(kv, `studio_admvip_${phone}_`),
+    listPrefixValuesStrict(kv, `studio_ent_${phone}_`),
+  ]);
+  if (!banRes.ok || !revRes.ok || !maxDevRes.ok || !legacyGovRes.ok || !admRes.ok || !entRes.ok) {
+    return { ok: false, error: "gov_read_failed" };
+  }
+  const refSetRes = await loadRefOrderSetStrict(kv, entRes.items);
+  if (!refSetRes.ok) return { ok: false, error: "ref_read_failed" };
+  const refOrderSet = refSetRes.refSet;
+
+  const banRec = banRes.value;
+  const revRec = revRes.value;
+  const g = legacyGovRes.value && typeof legacyGovRes.value === "object" ? legacyGovRes.value : {};
   const u = legacyUser && typeof legacyUser === "object" ? legacyUser : {};
+  const nowMs = Date.now();
+  const banned = banRec ? Boolean(banRec.banned) : (g.banned !== undefined ? Boolean(g.banned) : Boolean(u.banned));
+  const banReason = banRec ? String(banRec.banReason || "") : (g.banReason !== undefined ? String(g.banReason || "") : String(u.banReason || ""));
+  const sessionRev = Math.max(1, Number(revRec?.sessionRev || 0), Number(g.sessionRev || 0), Number(u.sessionRev || 0));
+  const devicesClearedAt = Math.max(0, Number(revRec?.devicesClearedAt || 0), Number(g.devicesClearedAt || 0));
+  const maxDevices = Math.max(1, Math.min(10, Number(maxDevRes.value?.maxDevices || revRec?.maxDevices || g.maxDevices || u.maxDevices || 3)));
+
+  const legacyBase = g.tier !== undefined ? g : u;
+  let isPermanent = Boolean(legacyBase && legacyBase.tier === "vip" && !legacyBase.vipExpiresAt);
+  let expMs = 0;
+  if (legacyBase && legacyBase.tier === "vip" && legacyBase.vipExpiresAt) {
+    const p = Date.parse(legacyBase.vipExpiresAt);
+    if (Number.isFinite(p)) expMs = p;
+  }
+  const events = [];
+  for (const ev of admRes.items) {
+    if (!ev || typeof ev !== "object") continue;
+    events.push({ ts: Number(ev.ts || Date.parse(ev.iso || "") || 0), sortId: `A_${String(ev.id || "")}`, kind: String(ev.kind || ""), days: Number(ev.days || 0) });
+  }
+  for (const en of entRes.items) {
+    if (!en || typeof en !== "object" || en.status === "needs_refund") continue;
+    if (refOrderSet.has(en.orderId)) continue; // 退款裁决键永远高于收款凭证！
+    events.push({ ts: Number(en.paidAtMs || Date.parse(en.paidAt || "") || 0), sortId: `P_${String(en.orderId || "")}`, kind: "grant", days: Number(en.days || 0), orderId: en.orderId });
+  }
+  events.sort((a, b) => (a.ts - b.ts) || a.sortId.localeCompare(b.sortId));
+  const creditedOrderIds = [];
+  for (const ev of events) {
+    if (ev.kind === "revoke") { isPermanent = false; expMs = 0; creditedOrderIds.length = 0; }
+    else if (ev.kind === "permanent") { isPermanent = true; expMs = 0; }
+    else if (ev.kind === "grant" && ev.days > 0 && !isPermanent) {
+      const base = expMs > ev.ts ? expMs : ev.ts;
+      expMs = base + ev.days * 86400000;
+      if (ev.orderId) creditedOrderIds.push(ev.orderId);
+    }
+  }
+  const vipActive = !banned && (isPermanent || expMs > nowMs);
   return {
-    banned: g.banned !== undefined ? Boolean(g.banned) : Boolean(u.banned),
-    banReason: g.banReason !== undefined ? String(g.banReason || "") : String(u.banReason || ""),
-    sessionRev: Math.max(1, Number(g.sessionRev || u.sessionRev || 1)),
-    tier: g.tier !== undefined ? g.tier : (u.tier || "free"),
-    vipExpiresAt: g.tier !== undefined ? (g.vipExpiresAt || null) : (u.vipExpiresAt || null),
-    maxDevices: Math.max(1, Math.min(10, Number(g.maxDevices || u.maxDevices || 3))),
-    devicesClearedAt: Number(g.devicesClearedAt || 0),
+    ok: true,
+    gov: {
+      banned,
+      banReason,
+      sessionRev,
+      tier: vipActive ? "vip" : "free",
+      vipExpiresAt: vipActive ? (isPermanent ? null : new Date(expMs).toISOString()) : null,
+      creditedOrderIds: vipActive ? creditedOrderIds.slice(-100) : [],
+      maxDevices,
+      devicesClearedAt,
+    },
   };
 }
 
@@ -485,11 +592,12 @@ function isVipActive(gov) {
   return Number.isFinite(expMs) && expMs > Date.now();
 }
 
-function filterActiveDevices(devices, clearedAtMs) {
+function filterActiveDevices(devices, clearedAtMs, nowMs = Date.now()) {
   const list = Array.isArray(devices) ? devices : [];
-  if (!clearedAtMs) return list.filter((d) => d && d.deviceId);
   return list.filter((d) => {
     if (!d || !d.deviceId) return false;
+    if (d.expMs && Number.isFinite(Number(d.expMs)) && nowMs > Number(d.expMs)) return false;
+    if (!clearedAtMs) return true;
     const issued = Number(d.issuedAtMs || Date.parse(d.lastSeenAt || d.firstSeenAt || "") || 0);
     return issued > clearedAtMs;
   });
@@ -498,6 +606,13 @@ function filterActiveDevices(devices, clearedAtMs) {
 function publicUserShape(user, gov) {
   const vipActive = isVipActive(gov);
   const activeDevs = filterActiveDevices(user.devices, gov.devicesClearedAt);
+  let vipDaysLeft = null;
+  if (vipActive && gov.vipExpiresAt) {
+    const expMs = Date.parse(gov.vipExpiresAt);
+    if (Number.isFinite(expMs)) {
+      vipDaysLeft = Math.max(0, Math.ceil((expMs - Date.now()) / 86400000));
+    }
+  }
   return {
     uid: user.uid,
     account: user.phone,
@@ -506,6 +621,8 @@ function publicUserShape(user, gov) {
     tier: vipActive ? "vip" : "free",
     vipActive,
     vipExpiresAt: vipActive ? (gov.vipExpiresAt || null) : null,
+    vipDaysLeft,
+    creditedOrderIds: Array.isArray(gov.creditedOrderIds) ? gov.creditedOrderIds : [],
     deviceCount: activeDevs.length,
     maxDevices: gov.maxDevices,
     createdAt: user.createdAt || "",
@@ -638,17 +755,19 @@ export async function onRequestPost(context) {
       return json({ ok: false, refreshCaptcha: true, error: "图形验证码填错了，请重新输入" }, 400);
     }
 
-    // 检查独立治理键 studio_gov_<phone>（含兼容旧 studio_u_<phone>）：已封禁一律发短信前拦截
-    const [govRes, legacyU] = await Promise.all([
+    // 检查独立封禁键 studio_ban_<phone>（含兼容旧 studio_gov_ / studio_u_）：已封禁一律发短信前拦截
+    const [banRes, govRes, legacyU] = await Promise.all([
+      kvGetObjStrict(kv, `studio_ban_${phone}`),
       kvGetObjStrict(kv, `studio_gov_${phone}`),
       kvGetObjStrict(kv, `studio_u_${phone}`),
     ]);
-    if (!govRes.ok || !legacyU.ok) {
+    if (!banRes.ok || !govRes.ok || !legacyU.ok) {
       return json({ ok: false, transientError: true, error: "账号状态读取暂忙，请稍后重试" }, 503);
     }
-    const gov = resolveGov(govRes.value, legacyU.value);
-    if (gov.banned) {
-      return json({ ok: false, error: gov.banReason || "该手机号账号已被暂停使用，请联系作者处理" }, 403);
+    const isBannedNow = banRes.found ? Boolean(banRes.value?.banned) : (govRes.value?.banned !== undefined ? Boolean(govRes.value.banned) : Boolean(legacyU.value?.banned));
+    const banReasonNow = banRes.found ? String(banRes.value?.banReason || "") : String(govRes.value?.banReason || legacyU.value?.banReason || "");
+    if (isBannedNow) {
+      return json({ ok: false, error: banReasonNow || "该手机号账号已被暂停使用，请联系作者处理" }, 403);
     }
 
     const { dayKey, hourKey, pretty } = bjTimeParts();
@@ -752,20 +871,22 @@ export async function onRequestPost(context) {
 
     const failKey = `studio_vfail_${phone}`;
     const userKey = `studio_u_${phone}`;
-    const govKey = `studio_gov_${phone}`;
-    const [failRes, preGovRes, preUserRes] = await Promise.all([
+    const [failRes, preUserRes] = await Promise.all([
       kvGetObjStrict(kv, failKey),
-      kvGetObjStrict(kv, govKey),
       kvGetObjStrict(kv, userKey),
     ]);
-    if (!failRes.ok || !preGovRes.ok || !preUserRes.ok) {
+    if (!failRes.ok || !preUserRes.ok) {
+      return json({ ok: false, transientError: true, error: "账号服务暂忙，请稍后重试（原有会员权益绝对安全）" }, 503);
+    }
+    const preGovRead = await readAuthoritativeGov(kv, phone, preUserRes.value);
+    if (!preGovRead.ok) {
       return json({ ok: false, transientError: true, error: "账号服务暂忙，请稍后重试（原有会员权益绝对安全）" }, 503);
     }
     const fails = readExpiringInt(failRes.value);
     if (fails >= 5) {
       return json({ ok: false, error: "验证码连续输错过多，请 10 分钟后重新获取" }, 429);
     }
-    const preGov = resolveGov(preGovRes.value, preUserRes.value);
+    const preGov = preGovRead.gov;
     if (preGov.banned) {
       return json({ ok: false, error: preGov.banReason || "该手机号账号已被暂停使用，如有疑问请联系作者" }, 403);
     }
@@ -804,16 +925,16 @@ export async function onRequestPost(context) {
     }
     await kvPutStrict(kv, failKey, { v: 0, exp: Date.now() + 1000 }).catch(() => {});
 
-    // P0 根治：通过阿里云核验后、写会话前，重新读取权威 studio_gov_<phone> 与 studio_u_<phone>！
-    // 若审核期间管理员刚封禁该号，立即拦下并绝不触碰 studio_gov_<phone>！
-    const [freshGovRes, freshUserRes] = await Promise.all([
-      kvGetObjStrict(kv, govKey),
-      kvGetObjStrict(kv, userKey),
-    ]);
-    if (!freshGovRes.ok || !freshUserRes.ok) {
+    // P0 根治：通过阿里云核验后、写会话前，重新读取权威分键治理态与 studio_u_<phone>！
+    const freshUserRes = await kvGetObjStrict(kv, userKey);
+    if (!freshUserRes.ok) {
       return json({ ok: false, transientError: true, error: "账号治理状态核验暂忙，请稍后重试" }, 503);
     }
-    const gov = resolveGov(freshGovRes.value, freshUserRes.value);
+    const freshGovRead = await readAuthoritativeGov(kv, phone, freshUserRes.value);
+    if (!freshGovRead.ok) {
+      return json({ ok: false, transientError: true, error: "账号治理状态核验暂忙，请稍后重试" }, 503);
+    }
+    const gov = freshGovRead.gov;
     if (gov.banned) {
       return json({ ok: false, error: gov.banReason || "该手机号账号已被暂停使用，如有疑问请联系作者" }, 403);
     }
@@ -828,11 +949,27 @@ export async function onRequestPost(context) {
     const isNew = !existing;
     const wasFirstLogin = !existing || !existing.lastLoginAt;
 
-    // 仅保留 devicesClearedAt 之后且未被独立墓碑 studio_revsid_<sid> 吊销的有效设备，杜绝并发登录复活已退出会话
-    const rawDevs = filterActiveDevices(existing?.devices, gov.devicesClearedAt);
+    // P1-R2-06: 合并独立设备键 studio_dev_<phone>_* 与历史 devices[]，双设备并发登录写各自独立键永不互踩 401！
+    const devHash = (await sha256Hex(`dev|${deviceId}`)).slice(0, 16);
+    const devPrefixRes = await listPrefixValuesStrict(kv, `studio_dev_${phone}_`, 5);
+    if (!devPrefixRes.ok) {
+      return json({ ok: false, transientError: true, error: "设备列表核验暂忙，请稍后重试" }, 503);
+    }
+    const devById = new Map();
+    for (const d of filterActiveDevices(existing?.devices, gov.devicesClearedAt, nowMs)) {
+      if (d && d.deviceId) devById.set(d.deviceId, d);
+    }
+    for (const d of (devPrefixRes.items || [])) {
+      if (!d || !d.deviceId) continue;
+      if (d.revoked) { devById.delete(d.deviceId); continue; }
+      if (d.expMs && Number.isFinite(Number(d.expMs)) && nowMs > Number(d.expMs)) { devById.delete(d.deviceId); continue; }
+      if (gov.devicesClearedAt && Number(d.issuedAtMs || 0) <= gov.devicesClearedAt) { devById.delete(d.deviceId); continue; }
+      devById.set(d.deviceId, d);
+    }
+    const rawDevs = Array.from(devById.values());
     const revChecks = await Promise.all(
       rawDevs.map((d) =>
-        d && typeof d.sid === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(d.sid)
+        d && typeof d.sid === "string" && /^[A-Za-z0-9_]{8,64}$/.test(d.sid)
           ? kvGetObjStrict(kv, `studio_revsid_${d.sid}`)
           : Promise.resolve({ ok: true, found: false })
       )
@@ -841,9 +978,10 @@ export async function onRequestPost(context) {
       return json({ ok: false, transientError: true, error: "设备会话状态核验暂忙，请稍后重试" }, 503);
     }
     const devs = rawDevs.filter((_, i) => !revChecks[i].found);
+    const curDevRec = { deviceId, deviceName, sid, issuedAtMs: nowMs, expMs, revoked: false, appVersion, firstSeenAt: devById.get(deviceId)?.firstSeenAt || nowIso, lastSeenAt: nowIso };
     const idx = devs.findIndex((d) => d && d.deviceId === deviceId);
     if (idx >= 0) {
-      devs[idx] = { ...devs[idx], deviceName, sid, issuedAtMs: nowMs, appVersion: appVersion || devs[idx].appVersion || "", lastSeenAt: nowIso };
+      devs[idx] = curDevRec;
     } else if (devs.length >= gov.maxDevices) {
       return json({
         ok: false,
@@ -851,13 +989,12 @@ export async function onRequestPost(context) {
         error: `该手机号已绑定 ${devs.length}/${gov.maxDevices} 台电脑；请先在旧电脑点「退出登录」，或联系作者一键解绑旧设备`,
       }, 403);
     } else {
-      devs.push({ deviceId, deviceName, sid, issuedAtMs: nowMs, appVersion, firstSeenAt: nowIso, lastSeenAt: nowIso });
+      devs.push(curDevRec);
     }
 
-    // 严格保持单写者模型（auth.js 永不写 studio_gov_*）：
-    // 若历史老账号尚无 studio_gov_<phone>，只读原样保留旧治理字段不丢弃；一旦管理员写入 studio_gov_<phone> 则后者拥有 100% 权威。
+    // P0-R2-02 根治：永久原样保留旧 studio_u_<phone> 上的历史治理基准字段，绝不因新分键存在而丢弃旧会员 100 天或永久基准！
     const legacyPreserve = {};
-    if (!freshGovRes.found && existing) {
+    if (existing) {
       for (const k of ["banned", "banReason", "sessionRev", "tier", "vipExpiresAt", "maxDevices", "devicesClearedAt", "remark"]) {
         if (existing[k] !== undefined) legacyPreserve[k] = existing[k];
       }
@@ -872,8 +1009,11 @@ export async function onRequestPost(context) {
       lastLoginAt: nowIso,
     };
 
-    const wUser = await kvPutStrict(kv, userKey, nextUser);
-    if (!wUser.ok) {
+    const [wDev, wUser] = await Promise.all([
+      kvPutStrict(kv, `studio_dev_${phone}_${devHash}`, curDevRec),
+      kvPutStrict(kv, userKey, nextUser),
+    ]);
+    if (!wDev.ok || !wUser.ok) {
       return json({ ok: false, transientError: true, error: "保存云端账号档案失败，请稍后重试" }, 503);
     }
     await kvPutStrict(kv, `studio_act_${phone}`, {
@@ -896,7 +1036,7 @@ export async function onRequestPost(context) {
       dispatchFeishuNonBlocking(
         context,
         env,
-        `🎉【硅基野人软件 · ${isNew ? "新用户手机注册" : "预开会员首次登录"}】\n编号：${nextUser.uid}\n手机：${maskPhone(phone)}（完整号仅在官网后台查看）\n版本：V${appVersion || "3.4.0"}\n时间：${pretty}`
+        `🎉【硅基野人软件 · ${isNew ? "新用户手机注册" : "预开会员首次登录"}】\n编号：${nextUser.uid}\n手机：${maskPhone(phone)}（完整号仅在官网后台查看）\n版本：V${appVersion || "3.5.0"}\n时间：${pretty}`
       );
     }
 
@@ -915,12 +1055,13 @@ export async function onRequestPost(context) {
     if (!kv) {
       return json({ ok: false, transientError: true, error: "云端存储暂不可用" }, 503);
     }
-    const [userRes, govRes, revRes] = await Promise.all([
+    const devHashMe = (await sha256Hex(`dev|${tok.did}`)).slice(0, 16);
+    const [userRes, revRes, devKeyRes] = await Promise.all([
       kvGetObjStrict(kv, `studio_u_${tok.phone}`),
-      kvGetObjStrict(kv, `studio_gov_${tok.phone}`),
       kvGetObjStrict(kv, `studio_revsid_${tok.sid}`),
+      kvGetObjStrict(kv, `studio_dev_${tok.phone}_${devHashMe}`),
     ]);
-    if (!userRes.ok || !govRes.ok || !revRes.ok) {
+    if (!userRes.ok || !revRes.ok || !devKeyRes.ok) {
       return json({ ok: false, transientError: true, error: "云端账号库暂时繁忙，请稍后再同步" }, 503);
     }
     if (revRes.found) {
@@ -930,7 +1071,11 @@ export async function onRequestPost(context) {
       return json({ ok: false, kicked: true, reason: "账号记录不存在，请重新验证登录" }, 401);
     }
     const user = userRes.value;
-    const gov = resolveGov(govRes.value, user);
+    const govRead = await readAuthoritativeGov(kv, tok.phone, user);
+    if (!govRead.ok) {
+      return json({ ok: false, transientError: true, error: "云端账号库暂时繁忙，请稍后再同步" }, 503);
+    }
+    const gov = govRead.gov;
     if (gov.banned) {
       return json({ ok: false, kicked: true, banned: true, reason: gov.banReason || "该账号已被暂停使用，如有疑问请联系作者" }, 403);
     }
@@ -940,8 +1085,14 @@ export async function onRequestPost(context) {
     if (gov.sessionRev !== Number(tok.rev || 0)) {
       return json({ ok: false, kicked: true, reason: "登录状态已被管理员重置，请重新验证手机号登录" }, 401);
     }
-    const activeDevs = filterActiveDevices(user.devices, gov.devicesClearedAt);
-    const devMatch = activeDevs.find((d) => d && d.deviceId === tok.did && d.sid === tok.sid);
+    let devMatch = false;
+    if (devKeyRes.found && devKeyRes.value) {
+      const dk = devKeyRes.value;
+      devMatch = !dk.revoked && dk.deviceId === tok.did && dk.sid === tok.sid && (!gov.devicesClearedAt || Number(dk.issuedAtMs || 0) > gov.devicesClearedAt) && (!dk.expMs || Date.now() <= Number(dk.expMs));
+    } else {
+      const activeDevs = filterActiveDevices(user.devices, gov.devicesClearedAt);
+      devMatch = Boolean(activeDevs.find((d) => d && d.deviceId === tok.did && d.sid === tok.sid));
+    }
     if (!devMatch) {
       return json({ ok: false, kicked: true, reason: "当前会话已注销或电脑已解绑，请重新验证手机号登录" }, 401);
     }
@@ -979,9 +1130,13 @@ export async function onRequestPost(context) {
     if (!kv) {
       return json({ ok: false, released: false, transientError: true, error: "云端存储暂不可用，未能释放绑定名额" }, 503);
     }
-    // R3 P1: 先写入独立会话吊销墓碑 studio_revsid_<sid>，确保即便并发设备登录覆写 studio_u_<phone>，已退出会话也永不复活！
-    const wRev = await kvPutStrict(kv, `studio_revsid_${tok.sid}`, { v: 1, exp: Number(tok.exp || Date.now()) + 3600 * 1000 });
-    if (!wRev.ok) {
+    // R3 P1: 先写入独立会话吊销墓碑 studio_revsid_<sid> 与独立设备吊销标记 studio_dev_<phone>_<hash>！
+    const devHashLo = (await sha256Hex(`dev|${tok.did}`)).slice(0, 16);
+    const [wRev, wDevLo] = await Promise.all([
+      kvPutStrict(kv, `studio_revsid_${tok.sid}`, { v: 1, exp: Number(tok.exp || Date.now()) + 3600 * 1000 }),
+      kvPutStrict(kv, `studio_dev_${tok.phone}_${devHashLo}`, { deviceId: tok.did, sid: tok.sid, revoked: true, revokedAt: new Date().toISOString() }),
+    ]);
+    if (!wRev.ok || !wDevLo.ok) {
       return json({ ok: false, released: false, transientError: true, error: "吊销当前会话失败，请稍后重试" }, 503);
     }
     const userKey = `studio_u_${tok.phone}`;
