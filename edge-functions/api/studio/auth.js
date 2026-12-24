@@ -644,24 +644,54 @@ function resolveBlobKvFallback() {
   if (_cachedBlobKv) return _cachedBlobKv;
   try {
     const store = getStore({ name: "studio-kv", consistency: "strong" });
+    const MAX_CONCURRENCY = 3;
+    let active = 0;
+    const queue = [];
+    const runLimited = (fn) => new Promise((resolve, reject) => {
+      const exec = () => {
+        active++;
+        Promise.resolve()
+          .then(fn)
+          .then(resolve, reject)
+          .finally(() => {
+            active--;
+            if (queue.length > 0 && active < MAX_CONCURRENCY) {
+              const next = queue.shift();
+              next();
+            }
+          });
+      };
+      if (active < MAX_CONCURRENCY) exec();
+      else queue.push(exec);
+    });
+    const retryRead = async (fn) => {
+      try {
+        return await runLimited(fn);
+      } catch (e) {
+        const sc = Number(e?.statusCode || 0);
+        if (sc >= 400 && sc < 500 && sc !== 429 && sc !== 408) throw e;
+        await new Promise((r) => setTimeout(r, 250 + Math.floor(Math.random() * 150)));
+        return await runLimited(fn);
+      }
+    };
     _cachedBlobKv = {
       async get(key) {
-        return await store.get(String(key), { type: "text", consistency: "strong" });
+        return await retryRead(() => store.get(String(key), { type: "text", consistency: "strong" }));
       },
       async put(key, val) {
-        await store.set(String(key), String(val), { cacheControl: "no-store" });
+        await runLimited(() => store.set(String(key), String(val), { cacheControl: "no-store" }));
       },
       async delete(key) {
-        await store.delete(String(key));
+        await runLimited(() => store.delete(String(key)));
       },
       async list(opts = {}) {
-        const res = await store.list({
+        const res = await retryRead(() => store.list({
           prefix: opts.prefix || "",
           limit: opts.limit || 200,
           cursor: opts.cursor || undefined,
           paginate: false,
           consistency: "strong",
-        });
+        }));
         const blobs = Array.isArray(res?.blobs) ? res.blobs : [];
         return {
           keys: blobs.map((b) => ({ name: b.key, key: b.key })),
