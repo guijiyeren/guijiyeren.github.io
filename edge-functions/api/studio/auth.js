@@ -74,12 +74,26 @@ function hasAtomicRedis(env) {
   return Boolean(u.startsWith("https://") && t);
 }
 
+const VALID_CN_MOBILE_PREFIX = /^(13[0-9]|14[5-9]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
+
+function isObviousFakePhone(phone) {
+  if (!phone || phone.length !== 11) return true;
+  if (phone === "13800138000" || phone === "13800000000" || phone === "13900000000") return true;
+  const tail8 = phone.slice(3);
+  if (/(\d)\1{6,}/.test(tail8)) return true; // 7+ 连号，如 0000000 / 1111111 / 8888888
+  if (/^0{6}\d{2}$/.test(tail8)) return true; // 000000xx 测试号段
+  if (/^(01234567|12345678|23456789|98765432|87654321|76543210|12341234|11112222|00001111)$/.test(tail8)) return true;
+  return false;
+}
+
 function normalizePhone(raw) {
   let s = String(raw || "").replace(/[\s\-()]/g, "");
   if (s.startsWith("+86")) s = s.slice(3);
   else if (s.startsWith("0086")) s = s.slice(4);
   else if (s.length === 13 && s.startsWith("86")) s = s.slice(2);
-  return /^1[3-9]\d{9}$/.test(s) ? s : "";
+  if (!VALID_CN_MOBILE_PREFIX.test(s)) return "";
+  if (isObviousFakePhone(s)) return "";
+  return s;
 }
 
 function maskPhone(p) {
@@ -268,30 +282,60 @@ function dispatchFeishuNonBlocking(context, env, text) {
   run.catch(() => {});
 }
 
+function jitterSvgPath(d, randBytes, seedRef) {
+  let idx = seedRef.i;
+  const nextJitter = (amp = 1.1) => {
+    const b = randBytes[idx++ % randBytes.length];
+    return (((b / 255) * 2 - 1) * amp);
+  };
+  let lastX = 0;
+  let lastY = 0;
+  const out = String(d).replace(/([ML])\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/g, (_m, cmd, xs, ys) => {
+    const x = +(Number(xs) + nextJitter(1.05)).toFixed(1);
+    const y = +(Number(ys) + nextJitter(1.05)).toFixed(1);
+    let seg;
+    if (cmd === "L" && (randBytes[idx++ % randBytes.length] & 1) === 1) {
+      const cx = +(((lastX + x) / 2) + nextJitter(1.25)).toFixed(1);
+      const cy = +(((lastY + y) / 2) + nextJitter(1.25)).toFixed(1);
+      seg = `Q${cx},${cy} ${x},${y}`;
+    } else {
+      seg = `${cmd}${x},${y}`;
+    }
+    lastX = x;
+    lastY = y;
+    return seg;
+  });
+  seedRef.i = idx;
+  return out;
+}
+
 function buildVectorCaptchaSvg(code) {
-  const rand = new Uint8Array(40);
+  const rand = new Uint8Array(128);
   crypto.getRandomValues(rand);
+  const seedRef = { i: 40 };
   const palette = ["#1e3a8a", "#065f46", "#5b21b6", "#9a3412", "#881337"];
   const groups = String(code).split("").map((ch, idx) => {
     const strokes = GLYPH_STROKES[ch] || GLYPH_STROKES["8"];
-    const tx = 14 + idx * 27 + (rand[idx] % 4);
-    const ty = 9 + (rand[idx + 4] % 5);
-    const rot = (rand[idx + 8] % 27) - 13;
-    const sk = ((rand[idx + 12] % 13) - 6);
+    const tx = 13 + idx * 27 + (rand[idx] % 5);
+    const ty = 8 + (rand[idx + 4] % 6);
+    const rot = (rand[idx + 8] % 29) - 14;
+    const sk = ((rand[idx + 12] % 15) - 7);
     const col = palette[rand[idx + 16] % palette.length];
-    const dStr = strokes.map((d) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+    const sw = (2.15 + (rand[idx + 20] % 7) * 0.1).toFixed(2);
+    const dStr = strokes.map((d) => `<path d="${jitterSvgPath(d, rand, seedRef)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
     return `<g transform="translate(${tx},${ty}) rotate(${rot} 7 11) skewX(${sk})">${dStr}</g>`;
   }).join("");
-  const lines = [0, 1, 2].map((i) => {
-    const y1 = 5 + (rand[20 + i * 3] % 32);
-    const cy = 4 + (rand[21 + i * 3] % 34);
-    const y2 = 5 + (rand[22 + i * 3] % 32);
-    return `<path d="M4 ${y1} Q63 ${cy} 122 ${y2}" stroke="#94a3b8" stroke-width="1.25" fill="none" opacity="0.6"/>`;
+  const lines = [0, 1, 2, 3].map((i) => {
+    const y1 = 4 + (rand[24 + i * 3] % 34);
+    const cy = 3 + (rand[25 + i * 3] % 36);
+    const y2 = 4 + (rand[26 + i * 3] % 34);
+    return `<path d="M3 ${y1} Q63 ${cy} 123 ${y2}" stroke="#94a3b8" stroke-width="1.2" fill="none" opacity="0.58"/>`;
   }).join("");
-  const dots = [0, 1, 2, 3, 4, 5].map((i) => {
-    const cx = 10 + (rand[30 + i] % 108);
-    const cy = 6 + (rand[34 + (i % 6)] % 30);
-    return `<circle cx="${cx}" cy="${cy}" r="1.2" fill="#64748b" opacity="0.55"/>`;
+  const dots = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+    const cx = 8 + (rand[100 + i] % 110);
+    const cy = 5 + (rand[108 + i] % 32);
+    const r = (1.0 + (rand[116 + i] % 5) * 0.15).toFixed(2);
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#64748b" opacity="0.52"/>`;
   }).join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="126" height="42" viewBox="0 0 126 42"><rect width="126" height="42" rx="8" fill="#f1f5f9"/>${lines}${dots}${groups}</svg>`;
   return "data:image/svg+xml;base64," + btoa(svg);
@@ -372,6 +416,22 @@ local nextAll = redis.call('INCR', KEYS[7]); redis.call('EXPIRE', KEYS[7], 17280
 return {'OK', nextAll}
 `;
 
+async function kvPutIfNewStrict(kv, key, obj) {
+  if (typeof kv.putIfNew !== "function") return { ok: true, unsupported: true, created: true };
+  try {
+    return await kv.putIfNew(key, JSON.stringify(obj));
+  } catch (e) {
+    return { ok: false, created: false, error: e?.message || "storage_atomic_write_failed" };
+  }
+}
+
+function readDistinctPhones(rec, nowMs = Date.now()) {
+  if (!rec || typeof rec !== "object") return [];
+  const exp = Number(rec.exp || 0);
+  if (exp > 0 && nowMs >= exp) return [];
+  return Array.isArray(rec.phones) ? rec.phones.filter((x) => typeof x === "string").slice(0, 20) : [];
+}
+
 async function reserveSmsQuota({ env, kv, nonce, phone, ipHash, ipTrusted, devHash, dayKey, hourKey, dailyCap }) {
   const kChal = `studio_chal_${nonce}`;
   const kCd = `studio_cd_${phone}`;
@@ -380,12 +440,16 @@ async function reserveSmsQuota({ env, kv, nonce, phone, ipHash, ipTrusted, devHa
   const kIpD = `studio_cnt_ipd_${dayKey}_${ipHash}`;
   const kDev = `studio_cnt_dev_${dayKey}_${devHash}`;
   const kAll = `studio_cnt_all_${dayKey}`;
-  const ipHourCap = ipTrusted ? 15 : 5;
-  const ipDayCap = ipTrusted ? 30 : 10;
+  const ipHourCap = ipTrusted ? 6 : 3;
+  const ipDayCap = ipTrusted ? 12 : 6;
+  const ipHourDistinctCap = ipTrusted ? 3 : 2;
+  const ipDayDistinctCap = ipTrusted ? 5 : 3;
+  const devDayCap = 5;
+  const phoneTag = (await sha256Hex(`ptag|${phone}`)).slice(0, 10);
 
   if (hasAtomicRedis(env)) {
     try {
-      const res = await redisEval(env, LUA_ATOMIC_RESERVE_SMS, [kChal, kCd, kPhone, kIpH, kIpD, kDev, kAll], [5, ipHourCap, ipDayCap, 8, dailyCap]);
+      const res = await redisEval(env, LUA_ATOMIC_RESERVE_SMS, [kChal, kCd, kPhone, kIpH, kIpD, kDev, kAll], [5, ipHourCap, ipDayCap, devDayCap, dailyCap]);
       const tag = String(Array.isArray(res) ? res[0] : "");
       const val = Number(Array.isArray(res) ? res[1] : 0);
       if (tag === "OK") {
@@ -399,8 +463,15 @@ async function reserveSmsQuota({ env, kv, nonce, phone, ipHash, ipTrusted, devHa
   }
 
   const now = Date.now();
+  // 1. 硬件原子抢占图形验证码一次性锁（COS x-cos-forbid-overwrite:true）：100 并发重放同一张验证码只放行 1 次！
+  const chalAtomic = await kvPutIfNewStrict(kv, kChal, { v: 1, exp: now + 300 * 1000 });
+  if (!chalAtomic.ok) return { ok: false, reason: "STORAGE_UNAVAILABLE" };
+  if (!chalAtomic.unsupported && !chalAtomic.created) {
+    return { ok: false, reason: "CHAL_USED" };
+  }
+
   const [rChal, rCd, rPhone, rIpH, rIpD, rDev, rAll] = await Promise.all([
-    kvGetObjStrict(kv, kChal),
+    chalAtomic.unsupported ? kvGetObjStrict(kv, kChal) : Promise.resolve({ ok: true, found: false, value: null }),
     kvGetObjStrict(kv, kCd),
     kvGetObjStrict(kv, kPhone),
     kvGetObjStrict(kv, kIpH),
@@ -411,7 +482,7 @@ async function reserveSmsQuota({ env, kv, nonce, phone, ipHash, ipTrusted, devHa
   if (!rChal.ok || !rCd.ok || !rPhone.ok || !rIpH.ok || !rIpD.ok || !rDev.ok || !rAll.ok) {
     return { ok: false, reason: "STORAGE_UNAVAILABLE" };
   }
-  if (rChal.found && (!rChal.value?.exp || now < Number(rChal.value.exp))) {
+  if (chalAtomic.unsupported && rChal.found && (!rChal.value?.exp || now < Number(rChal.value.exp))) {
     return { ok: false, reason: "CHAL_USED" };
   }
   if (rCd.found && Number(rCd.value?.exp || 0) > now) {
@@ -422,25 +493,62 @@ async function reserveSmsQuota({ env, kv, nonce, phone, ipHash, ipTrusted, devHa
   const ipDCnt = readExpiringInt(rIpD.value, now);
   const devCnt = readExpiringInt(rDev.value, now);
   const allCnt = readExpiringInt(rAll.value, now);
+  const ipHPhones = readDistinctPhones(rIpH.value, now);
+  const ipDPhones = readDistinctPhones(rIpD.value, now);
 
   if (phoneCnt >= 5) return { ok: false, reason: "PHONE_CAP" };
   if (ipHCnt >= ipHourCap) return { ok: false, reason: "IP_H_CAP" };
   if (ipDCnt >= ipDayCap) return { ok: false, reason: "IP_D_CAP" };
-  if (devCnt >= 8) return { ok: false, reason: "DEV_CAP" };
+  if (!ipHPhones.includes(phoneTag) && ipHPhones.length >= ipHourDistinctCap) return { ok: false, reason: "IP_SPRAY_CAP" };
+  if (!ipDPhones.includes(phoneTag) && ipDPhones.length >= ipDayDistinctCap) return { ok: false, reason: "IP_SPRAY_CAP" };
+  if (devCnt >= devDayCap) return { ok: false, reason: "DEV_CAP" };
   if (allCnt >= dailyCap) return { ok: false, reason: "GLOBAL_CAP", value: allCnt };
 
-  const nextAll = allCnt + 1;
+  // 2. 硬件原子单号 60 秒槽位锁 + 同 IP 5 秒突发防并发锁
+  const phoneSlotKey = `studio_cdslot_${phone}_${Math.floor(now / 60000)}`;
+  const ipBurstKey = `studio_ipburst_${ipHash}_${Math.floor(now / 5000)}`;
+  const [phoneLock, ipBurstLock] = await Promise.all([
+    kvPutIfNewStrict(kv, phoneSlotKey, { v: 1, exp: now + 65000 }),
+    kvPutIfNewStrict(kv, ipBurstKey, { v: 1, exp: now + 10000 }),
+  ]);
+  if (!phoneLock.ok || !ipBurstLock.ok) return { ok: false, reason: "STORAGE_UNAVAILABLE" };
+  if (!phoneLock.unsupported && !phoneLock.created) return { ok: false, reason: "COOLDOWN", value: 60 };
+  if (!ipBurstLock.unsupported && !ipBurstLock.created) return { ok: false, reason: "IP_BURST" };
+
+  // 3. 硬件原子全站每日配额票据槽位（COS onlyIfNew）：即使千台肉鸡同毫秒并发，全天总发送量数学上绝对 <= dailyCap！
+  let claimedSlot = allCnt + 1;
+  let atomicClaimed = false;
+  if (typeof kv.putIfNew === "function") {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      if (claimedSlot > dailyCap) {
+        await kvPutStrict(kv, kAll, { v: dailyCap, exp: now + 172800 * 1000 }).catch(() => {});
+        return { ok: false, reason: "GLOBAL_CAP", value: dailyCap };
+      }
+      const tk = await kvPutIfNewStrict(kv, `studio_smsticket_${dayKey}_${claimedSlot}`, { v: claimedSlot, at: now });
+      if (!tk.ok) return { ok: false, reason: "STORAGE_UNAVAILABLE" };
+      if (tk.created) { atomicClaimed = true; break; }
+      claimedSlot++;
+    }
+    if (!atomicClaimed) {
+      await kvPutStrict(kv, kAll, { v: Math.max(allCnt, claimedSlot - 1), exp: now + 172800 * 1000 }).catch(() => {});
+      return { ok: false, reason: "IP_BURST" };
+    }
+  }
+
+  const nextIpHPhones = ipHPhones.includes(phoneTag) ? ipHPhones : [...ipHPhones, phoneTag];
+  const nextIpDPhones = ipDPhones.includes(phoneTag) ? ipDPhones : [...ipDPhones, phoneTag];
+  const nextAll = claimedSlot;
   const writes = await Promise.all([
-    kvPutStrict(kv, kChal, { v: 1, exp: now + 300 * 1000 }),
-    kvPutStrict(kv, kCd, { v: 1, exp: now + 60 * 1000 }),
+    chalAtomic.unsupported ? kvPutStrict(kv, kChal, { v: 1, exp: now + 300 * 1000 }) : Promise.resolve({ ok: true }),
+    kvPutStrict(kv, kCd, { v: 1, sentAt: now, exp: now + 60 * 1000 }),
     kvPutStrict(kv, kPhone, { v: phoneCnt + 1, exp: now + 172800 * 1000 }),
-    kvPutStrict(kv, kIpH, { v: ipHCnt + 1, exp: now + 4000 * 1000 }),
-    kvPutStrict(kv, kIpD, { v: ipDCnt + 1, exp: now + 172800 * 1000 }),
+    kvPutStrict(kv, kIpH, { v: ipHCnt + 1, phones: nextIpHPhones, exp: now + 4000 * 1000 }),
+    kvPutStrict(kv, kIpD, { v: ipDCnt + 1, phones: nextIpDPhones, exp: now + 172800 * 1000 }),
     kvPutStrict(kv, kDev, { v: devCnt + 1, exp: now + 172800 * 1000 }),
     kvPutStrict(kv, kAll, { v: nextAll, exp: now + 172800 * 1000 }),
   ]);
   if (writes.some((w) => !w.ok)) return { ok: false, reason: "STORAGE_UNAVAILABLE" };
-  return { ok: true, nextAll, atomic: false };
+  return { ok: true, nextAll, atomic: atomicClaimed };
 }
 
 async function signSessionToken(secret, payload) {
@@ -681,6 +789,17 @@ function resolveBlobKvFallback() {
       async put(key, val) {
         await runLimited(() => store.set(String(key), String(val), { cacheControl: "no-store" }));
       },
+      async putIfNew(key, val) {
+        try {
+          await runLimited(() => store.set(String(key), String(val), { onlyIfNew: true, cacheControl: "no-store" }));
+          return { ok: true, created: true };
+        } catch (e) {
+          if (e?.code === "PRECONDITION_FAILED" || Number(e?.statusCode) === 412 || Number(e?.statusCode) === 409) {
+            return { ok: true, created: false };
+          }
+          throw e;
+        }
+      },
       async delete(key) {
         await runLimited(() => store.delete(String(key)));
       },
@@ -750,7 +869,7 @@ export async function onRequestPost(context) {
       return json({ ok: false, transientError: true, error: "验证服务暂忙，请稍后重试" }, 503);
     }
     const cur = readExpiringInt(cr.value);
-    const cap = trusted ? 30 : 10;
+    const cap = trusted ? 20 : 8;
     if (cur >= cap) {
       return json({ ok: false, error: "获取图形验证码过于频繁，请几分钟后再试" }, 429);
     }
@@ -843,7 +962,7 @@ export async function onRequestPost(context) {
     const { ip, trusted } = getAuthoritativeClientIp(request);
     const ipHash = (await sha256Hex(`ip|${ip}`)).slice(0, 16);
     const devHash = (await sha256Hex(`dev|${deviceId}`)).slice(0, 16);
-    const dailyCap = Math.max(10, Math.min(1000, Number(capRes.value?.dailyCap || 100)));
+    const dailyCap = Math.max(10, Math.min(1000, Number(capRes.value?.dailyCap || 50)));
 
     const rsv = await reserveSmsQuota({
       env, kv, nonce: chalObj.n, phone, ipHash, ipTrusted: trusted, devHash, dayKey, hourKey, dailyCap,
@@ -852,8 +971,10 @@ export async function onRequestPost(context) {
       if (rsv.reason === "CHAL_USED") return json({ ok: false, refreshCaptcha: true, error: "该图形验证码已使用，请刷新后再发" }, 400);
       if (rsv.reason === "COOLDOWN") return json({ ok: false, cooldownSec: rsv.value || 60, refreshCaptcha: true, error: `发送太频繁啦，请 ${rsv.value || 60} 秒后再试` }, 429);
       if (rsv.reason === "PHONE_CAP") return json({ ok: false, refreshCaptcha: true, error: "该手机号今日验证码次数已达上限（5 次），请明天再试" }, 429);
+      if (rsv.reason === "IP_SPRAY_CAP") return json({ ok: false, refreshCaptcha: true, error: "当前网络已向过多不同手机号请求验证码，请稍后再试" }, 429);
+      if (rsv.reason === "IP_BURST") return json({ ok: false, refreshCaptcha: true, error: "操作过于频繁，请 5 秒后再试" }, 429);
       if (rsv.reason === "IP_H_CAP" || rsv.reason === "IP_D_CAP") return json({ ok: false, refreshCaptcha: true, error: "当前网络发送验证码过于频繁，请稍后再试" }, 429);
-      if (rsv.reason === "DEV_CAP") return json({ ok: false, refreshCaptcha: true, error: "当前电脑今日发送验证码已达上限，请明天再试" }, 429);
+      if (rsv.reason === "DEV_CAP") return json({ ok: false, refreshCaptcha: true, error: "当前电脑今日发送验证码已达上限（5 次），请明天再试" }, 429);
       if (rsv.reason === "GLOBAL_CAP") {
         const alKey = `studio_alert_${dayKey}_100`;
         const alr = await kvGetObjStrict(kv, alKey);
@@ -940,12 +1061,19 @@ export async function onRequestPost(context) {
 
     const failKey = `studio_vfail_${phone}`;
     const userKey = `studio_u_${phone}`;
-    const [failRes, preUserRes] = await Promise.all([
+    const cdKey = `studio_cd_${phone}`;
+    const [failRes, preUserRes, cdRes] = await Promise.all([
       kvGetObjStrict(kv, failKey),
       kvGetObjStrict(kv, userKey),
+      kvGetObjStrict(kv, cdKey),
     ]);
-    if (!failRes.ok || !preUserRes.ok) {
+    if (!failRes.ok || !preUserRes.ok || !cdRes.ok) {
       return json({ ok: false, transientError: true, error: "账号服务暂忙，请稍后重试（原有会员权益绝对安全）" }, 503);
+    }
+    const nowVerifyMs = Date.now();
+    const sentAtMs = Number(cdRes.value?.sentAt || (cdRes.value?.exp ? Number(cdRes.value.exp) - 60000 : 0));
+    if (!cdRes.found || !Number.isFinite(sentAtMs) || nowVerifyMs - sentAtMs > 600000) {
+      return json({ ok: false, error: "请先点击「获取验证码」收到短信后再登录" }, 400);
     }
     const preGovRead = await readAuthoritativeGov(kv, phone, preUserRes.value);
     if (!preGovRead.ok) {

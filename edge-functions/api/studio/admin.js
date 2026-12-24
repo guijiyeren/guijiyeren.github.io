@@ -577,7 +577,7 @@ export async function onRequestPost(context) {
     let smsSubmittedToday = 0;
     let smsEnabled = true;
     let smsEnabledRev = 0;
-    let smsDailyCap = 100;
+    let smsDailyCap = 50;
     let smsCapRev = 0;
     let plansConfig = DEFAULT_STUDIO_PLANS.map((p) => ({ ...p }));
     let plansRev = 0;
@@ -608,7 +608,7 @@ export async function onRequestPost(context) {
       smsReservedToday = readExpiringInt(rResv.value);
       smsSubmittedToday = readExpiringInt(rSub.value);
       if (rEn.found && rEn.value) { smsEnabled = rEn.value.enabled !== false; smsEnabledRev = Number(rEn.value.rev || 0); }
-      if (rCap.found && rCap.value) { smsDailyCap = Math.max(10, Math.min(1000, Number(rCap.value.dailyCap || 100))); smsCapRev = Number(rCap.value.rev || 0); }
+      if (rCap.found && rCap.value) { smsDailyCap = Math.max(10, Math.min(1000, Number(rCap.value.dailyCap || 50))); smsCapRev = Number(rCap.value.rev || 0); }
       if (rUpd.found && rUpd.value) updateConfig = { ...updateConfig, ...rUpd.value };
       if (rPlans.found && rPlans.value) { plansConfig = normalizePlansConfig(rPlans.value.plans); plansRev = Number(rPlans.value.rev || 0); }
       listTruncated = Boolean(rPhones.truncated);
