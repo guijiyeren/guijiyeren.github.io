@@ -6,7 +6,6 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>软件用户与版本管理后台 · 硅基野人</title>
 <link rel="icon" href="../assets/logo.png">
-<script src="../assets/site-guard.js?v=2"></script>
 <script>
 (function(){
   try {
@@ -96,8 +95,8 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
     <div class="grid4">
       <div class="stat"><div class="k">累计用户（含预开会员）</div><div class="v" id="stTotal">0</div><div class="s" id="stBanned">封禁 0 人</div></div>
       <div class="stat"><div class="k">有效专业会员</div><div class="v" id="stVip" style="color:var(--amber)">0</div><div class="s" id="stRev">今日实收 ¥0.00 · 累计 ¥0.00</div></div>
-      <div class="stat"><div class="k">今日短信提交 / 预占 / 上限</div><div class="v" id="stSms">0 / 0 / 100</div><div class="s" id="stCost">今日实际提交约 ¥0.00</div></div>
-      <div class="stat"><div class="k">当前全网推送版本</div><div class="v" id="stVer">V3.5.1</div><div class="s" id="stChannels">检查通道中…</div></div>
+      <div class="stat"><div class="k">今日短信提交 / 预占 / 上限</div><div class="v" id="stSms">0 / 0 / 50</div><div class="s" id="stCost">今日实际提交约 ¥0.00</div></div>
+      <div class="stat"><div class="k">当前全网推送版本</div><div class="v" id="stVer">V3.5.5</div><div class="s" id="stChannels">检查通道中…</div></div>
     </div>
 
     <div class="card">
@@ -198,8 +197,8 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
         <div class="row" style="margin-bottom:12px" id="smsStatusPills"></div>
         <div class="row" style="margin-bottom:10px">
           <label style="font-size:13px;font-weight:600">每日全站封顶条数：</label>
-          <input type="number" class="inp" id="smsCapInp" min="10" max="1000" value="100" style="width:110px">
-          <span style="font-size:12.5px;color:var(--muted)" id="smsCapCost">约 ¥6.00/天封顶</span>
+          <input type="number" class="inp" id="smsCapInp" min="10" max="1000" value="50" style="width:110px">
+          <span style="font-size:12.5px;color:var(--muted)" id="smsCapCost">约 ¥3.00/天封顶</span>
         </div>
         <div class="row">
           <button type="button" class="btn primary" id="saveSmsBtn">保存每日上限</button>
@@ -211,8 +210,8 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
         <h3>🚀 推送新版安装包与软件内公告（全网老用户即时收到）</h3>
         <div class="grid2" style="margin-bottom:8px">
           <div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:3px">最新版本号（如 3.5.1）</div>
-            <input type="text" class="inp" id="upVer" placeholder="3.5.1">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:3px">最新版本号（如 3.5.5）</div>
+            <input type="text" class="inp" id="upVer" placeholder="3.5.5">
           </div>
           <div>
             <div style="font-size:12px;color:var(--muted);margin-bottom:3px">最低兼容版本（通常 1.0.0）</div>
@@ -251,6 +250,8 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
   var lastData = null;
   var formRevs = { plansRev: undefined, smsCapRev: undefined, smsEnabledRev: undefined, planNames: {} };
   var curPage = 1;
+  var overviewReqSeq = 0;
+  var KV_BTNS = { saveSmsBtn: 1, toggleSmsBtn: 1, saveUpdBtn: 1, preGrantBtn: 1, savePlansBtn: 1 };
   try {
     var l = localStorage.getItem(SESS_KEY);
     var s = sessionStorage.getItem(SESS_KEY);
@@ -284,16 +285,41 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
     if (!isFinite(ms)) return String(iso).slice(0, 10);
     return new Date(ms + 8 * 3600000).toISOString().slice(0, 10);
   }
+  function forceBackToGate(msg) {
+    adminSession = '';
+    try { localStorage.removeItem(SESS_KEY); sessionStorage.removeItem(SESS_KEY); } catch (e) {}
+    document.getElementById('app').hidden = true;
+    document.getElementById('gate').hidden = false;
+    document.getElementById('loginErr').textContent = msg || '管理登录已失效，请重新登录（已填写内容已保留）';
+  }
   async function api(payload, skipAuth) {
     var headers = { 'Content-Type': 'application/json' };
     if (!skipAuth && adminSession) headers['Authorization'] = 'Bearer ' + adminSession;
-    var res = await fetch('/api/studio/admin', {
-      method: 'POST',
-      headers: headers,
-      body: JSON.stringify(payload || {})
-    });
+    var timeoutMs = (payload && payload.action === 'overview') ? 25000 : 15000;
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var tm = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs) : null;
+    var res;
+    try {
+      res = await fetch('/api/studio/admin', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(payload || {}),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+    } catch (e) {
+      if (tm) clearTimeout(tm);
+      var netErr = new Error((e && e.name === 'AbortError') ? '请求云端后台超时，请稍后重试' : ('网络连接失败：' + (e && e.message || '请检查网络')));
+      netErr.status = 0;
+      throw netErr;
+    }
+    if (tm) clearTimeout(tm);
     var j = await res.json().catch(function () { return { ok: false, error: '接口返回异常' }; });
-    if (!res.ok || !j.ok) throw new Error(j.error || ('请求失败 ' + res.status));
+    if (!res.ok || !j.ok) {
+      var err = new Error(j.error || ('请求失败 ' + res.status));
+      err.status = res.status;
+      if (res.status === 401 && !skipAuth) forceBackToGate(err.message);
+      throw err;
+    }
     return j;
   }
 
@@ -304,7 +330,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">暂无匹配的注册用户</td></tr>';
     } else {
       tb.innerHTML = list.map(function (u) {
-        var stPill = u.govCorrupt
+        var stPill = (u.govCorrupt || u.userCorrupt)
           ? '<span class="pill err">⚠️ 档案异常</span>'
           : (u.banned
             ? '<span class="pill err">已封停</span>'
@@ -373,8 +399,11 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
 
   async function refresh(opts) {
     var usersOnly = Boolean(opts && opts.usersOnly);
+    var targetPage = (opts && Number.isFinite(Number(opts.page))) ? Math.max(1, Number(opts.page)) : curPage;
+    var mySeq = ++overviewReqSeq;
     var q = (document.getElementById('searchInp').value || '').trim();
-    var d = await api({ action: 'overview', page: curPage, pageSize: 50, query: q });
+    var d = await api({ action: 'overview', page: targetPage, pageSize: 50, query: q });
+    if (mySeq !== overviewReqSeq) return;
     lastData = d;
     curPage = d.stats.page || 1;
     var unit = Number(d.unitPriceCny || 0.06);
@@ -385,7 +414,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
     document.getElementById('stRev').textContent = '今日实收 ¥' + Number(os.todayPaidCny || 0).toFixed(2) + ' · ' + (os.statsComplete === false ? '已加载 ¥' : '累计 ¥') + Number(os.totalPaidCny || 0).toFixed(2);
     document.getElementById('stSms').textContent = d.smsSubmittedToday + ' / ' + d.smsReservedToday + ' / ' + d.smsDailyCap;
     document.getElementById('stCost').textContent = '今日实发约 ¥' + d.estTodayCostCny.toFixed(2) + '（当日封顶保护 ¥' + d.estMaxReservedCostCny.toFixed(2) + '）';
-    document.getElementById('stVer').textContent = 'V' + (d.updateConfig.version || '3.5.1');
+    document.getElementById('stVer').textContent = 'V' + (d.updateConfig.version || '3.5.5');
     var chSummary = (!d.hasKv ? '⚠️ 待绑定云存储' : ((d.hasAliyunSms ? '✅ 短信' : '⏳ 短信') + ' · ' + (d.hasLantuWx ? '✅ 微信' : '⏳ 微信') + (d.hasLantuAli ? ' · ✅ 支付宝' : ''))) + ' · ' + (d.hasFeishuWebhook ? '✅ 飞书' : '飞书可选');
     document.getElementById('stChannels').textContent = chSummary;
 
@@ -458,6 +487,8 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       '<span class="pill ' + (d.hasAliyunSms ? 'ok' : 'warn') + '">' + (d.hasAliyunSms ? '✅ 阿里云短信已接通' : '⏳ 待接阿里云短信') + '</span>' +
       '<span class="pill ' + (!d.hasKv ? 'warn' : (d.smsEnabled ? 'ok' : 'err')) + '">' + (!d.hasKv ? '待绑定存储后启用' : (d.smsEnabled ? '发送中（正常）' : '已紧急暂停发送')) + '</span>' +
       '<span class="pill ' + (d.hasAtomicRedis ? 'ok' : 'warn') + '">' + (d.hasAtomicRedis ? '🔒 高并发防刷锁' : '标准防护模式（建议同步开阿里云日限额）') + '</span>' +
+      (d.hasDedicatedSecret === false ? '<span class="pill warn">⚠️ 未配置独立会话密钥</span>' : '') +
+      ((d.stats && d.stats.corruptRecords > 0) ? '<span class="pill err">⚠️ ' + esc(d.stats.corruptRecords) + ' 条用户档案异常</span>' : '') +
       '<span class="pill">签名：' + esc(d.signName) + ' / 模板 ' + esc(d.templateCode) + '</span>';
 
     ['saveSmsBtn', 'toggleSmsBtn', 'saveUpdBtn', 'preGrantBtn', 'savePlansBtn'].forEach(function (id) {
@@ -468,11 +499,11 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
     var tBtn = document.getElementById('toggleSmsBtn');
     tBtn.textContent = d.smsEnabled ? '⏸ 紧急暂停发送短信' : '▶ 恢复发送短信';
     tBtn.className = d.smsEnabled ? 'btn danger' : 'btn green';
+    formRevs.smsEnabledRev = d.smsEnabledRev;
 
     if (!usersOnly) {
       formRevs.plansRev = d.plansRev;
       formRevs.smsCapRev = d.smsCapRev;
-      formRevs.smsEnabledRev = d.smsEnabledRev;
       document.getElementById('smsCapInp').value = d.smsDailyCap;
       document.getElementById('smsCapCost').textContent = '约 ¥' + (d.smsDailyCap * unit).toFixed(2) + '/天封顶';
       var pls = Array.isArray(d.plansConfig) ? d.plansConfig : [];
@@ -481,7 +512,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       if (byId.studio_m1) { document.getElementById('plM1Price').value = byId.studio_m1.priceCny; document.getElementById('plM1Days').value = byId.studio_m1.days; document.getElementById('plM1Badge').value = byId.studio_m1.badge || ''; document.getElementById('plM1Enabled').checked = byId.studio_m1.enabled !== false; }
       if (byId.studio_q1) { document.getElementById('plQ1Price').value = byId.studio_q1.priceCny; document.getElementById('plQ1Days').value = byId.studio_q1.days; document.getElementById('plQ1Badge').value = byId.studio_q1.badge || ''; document.getElementById('plQ1Enabled').checked = byId.studio_q1.enabled !== false; }
       if (byId.studio_y1) { document.getElementById('plY1Price').value = byId.studio_y1.priceCny; document.getElementById('plY1Days').value = byId.studio_y1.days; document.getElementById('plY1Badge').value = byId.studio_y1.badge || ''; document.getElementById('plY1Enabled').checked = byId.studio_y1.enabled !== false; }
-      document.getElementById('upVer').value = d.updateConfig.version || '3.5.1';
+      document.getElementById('upVer').value = d.updateConfig.version || '3.5.5';
       document.getElementById('upMinVer').value = d.updateConfig.minVersion || '1.0.0';
       document.getElementById('upUrl').value = d.updateConfig.downloadUrl || '';
       document.getElementById('upSha256').value = d.updateConfig.sha256 || '';
@@ -516,12 +547,12 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       document.getElementById('loginErr').textContent = e.message;
     }
   });
-  document.getElementById('searchBtn').addEventListener('click', function () { curPage = 1; refresh({ usersOnly: true }).catch(function (e) { alert(e.message); }); });
-  document.getElementById('searchInp').addEventListener('keydown', function (e) { if (e.key === 'Enter') { curPage = 1; refresh({ usersOnly: true }).catch(function (err) { alert(err.message); }); } });
-  document.getElementById('prevPageBtn').addEventListener('click', function () { if (curPage > 1) { curPage--; refresh({ usersOnly: true }).catch(function (e) { alert(e.message); }); } });
-  document.getElementById('nextPageBtn').addEventListener('click', function () { curPage++; refresh({ usersOnly: true }).catch(function (e) { alert(e.message); }); });
+  document.getElementById('searchBtn').addEventListener('click', function () { refresh({ usersOnly: true, page: 1 }).catch(function (e) { if (e.status !== 401) alert(e.message); }); });
+  document.getElementById('searchInp').addEventListener('keydown', function (e) { if (e.key === 'Enter') { refresh({ usersOnly: true, page: 1 }).catch(function (err) { if (err.status !== 401) alert(err.message); }); } });
+  document.getElementById('prevPageBtn').addEventListener('click', function () { if (curPage > 1) { refresh({ usersOnly: true, page: curPage - 1 }).catch(function (e) { if (e.status !== 401) alert(e.message); }); } });
+  document.getElementById('nextPageBtn').addEventListener('click', function () { refresh({ usersOnly: true, page: curPage + 1 }).catch(function (e) { if (e.status !== 401) alert(e.message); }); });
   document.getElementById('refreshBtn').addEventListener('click', function () {
-    refresh().then(function () { showToast('已刷新最新数据'); }).catch(function (e) { alert(e.message); });
+    refresh().then(function () { showToast('已刷新最新数据'); }).catch(function (e) { if (e.status !== 401) alert(e.message); });
   });
   function ordStatusCn(st) {
     var m = { paid: '✅ 已到账开通', paid_provisioning: '⏳ 已付款·权益补发中', pending: '待支付', expired: '已过期', refunded: '已原路退款', paid_but_banned: '🚨 封停账号付款·待退款', paid_needs_refund: '🚨 待核对·需退款' };
@@ -534,7 +565,9 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
   async function withBtnBusy(btn, fn) {
     if (!btn || btn.disabled) return;
     btn.disabled = true;
-    try { await fn(); } finally { btn.disabled = false; }
+    try { await fn(); } finally {
+      btn.disabled = Boolean(lastData && !lastData.hasKv && KV_BTNS[btn.id]);
+    }
   }
   document.getElementById('testFeishuBtn').addEventListener('click', function () {
     withBtnBusy(this, async function () {
@@ -556,7 +589,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
     });
   });
   document.getElementById('smsCapInp').addEventListener('input', function () {
-    var n = Math.max(10, Math.min(1000, Number(this.value) || 100));
+    var n = Math.max(10, Math.min(1000, Number(this.value) || 50));
     var unit = lastData ? Number(lastData.unitPriceCny || 0.06) : 0.06;
     document.getElementById('smsCapCost').textContent = '约 ¥' + (n * unit).toFixed(2) + '/天封顶';
   });
@@ -565,12 +598,12 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       try {
         await api({
           action: 'set_sms_cap',
-          dailyCap: Number(document.getElementById('smsCapInp').value || 100),
+          dailyCap: Number(document.getElementById('smsCapInp').value || 50),
           expectedRev: formRevs.smsCapRev
         });
         showToast('每日短信上限已保存');
         await refresh();
-      } catch (e) { alert(e.message); }
+      } catch (e) { if (e.status !== 401) alert(e.message); }
     });
   });
   document.getElementById('toggleSmsBtn').addEventListener('click', function () {
@@ -633,9 +666,9 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
   document.getElementById('saveUpdBtn').addEventListener('click', function () {
     var ver = document.getElementById('upVer').value.trim();
     var dlUrl = document.getElementById('upUrl').value.trim();
-    if (!/^\d+\.\d+\.\d+$/.test(ver)) return alert('版本号格式请写成如 3.5.1');
+    if (!/^\d+\.\d+\.\d+$/.test(ver)) return alert('版本号格式请写成如 3.5.5');
     if (!/^https:\/\//i.test(dlUrl)) {
-      var curVer = (lastData && lastData.updateConfig && lastData.updateConfig.version) || '3.5.1';
+      var curVer = (lastData && lastData.updateConfig && lastData.updateConfig.version) || '3.5.5';
       if (ver !== curVer) {
         return alert('发布新版本（V' + ver + '）时必须填写 https:// 开头的安装包下载地址，否则老用户点下载只能跳回官网首页！');
       }
@@ -670,8 +703,12 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
     try { localStorage.removeItem(SESS_KEY); sessionStorage.removeItem(SESS_KEY); } catch (e) {}
     location.reload();
   });
-  if (adminSession) enterWithSession(adminSession, fromLocal).catch(function () {
-    try { localStorage.removeItem(SESS_KEY); sessionStorage.removeItem(SESS_KEY); } catch (e) {}
+  if (adminSession) enterWithSession(adminSession, fromLocal).catch(function (e) {
+    if (e && e.status === 401) {
+      try { localStorage.removeItem(SESS_KEY); sessionStorage.removeItem(SESS_KEY); } catch (ex) {}
+    } else {
+      document.getElementById('loginErr').textContent = (e && e.message) ? (e.message + '（已保留登录状态，请刷新重试）') : '云端服务暂忙，请刷新页面重试';
+    }
   });
 })();
 </script>

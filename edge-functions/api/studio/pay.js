@@ -53,15 +53,24 @@ function resolveBlobKvFallback() {
   try {
     const store = getStore({ name: "studio-kv", consistency: "strong" });
     const MAX_CONCURRENCY = 3;
+    const MAX_QUEUE = 120;
+    const OP_TIMEOUT_MS = 8000;
+    const NON_RETRY_CODES = new Set(["QUOTA_EXCEEDED", "INVALID_KEY", "INVALID_STORE_NAME", "MISSING_ENVIRONMENT", "CREDENTIAL_ERROR", "MISSING_PROJECT_ID"]);
     let active = 0;
     const queue = [];
     const runLimited = (fn) => new Promise((resolve, reject) => {
+      if (queue.length >= MAX_QUEUE) return reject(new Error("blob_queue_full"));
       const exec = () => {
         active++;
-        Promise.resolve()
-          .then(fn)
+        let tm;
+        const raced = Promise.race([
+          Promise.resolve().then(fn),
+          new Promise((_, rej) => { tm = setTimeout(() => rej(new Error("blob_op_timeout")), OP_TIMEOUT_MS); }),
+        ]);
+        raced
           .then(resolve, reject)
           .finally(() => {
+            clearTimeout(tm);
             active--;
             if (queue.length > 0 && active < MAX_CONCURRENCY) {
               const next = queue.shift();
@@ -77,7 +86,7 @@ function resolveBlobKvFallback() {
         return await runLimited(fn);
       } catch (e) {
         const sc = Number(e?.statusCode || 0);
-        if (sc >= 400 && sc < 500 && sc !== 429 && sc !== 408) throw e;
+        if (NON_RETRY_CODES.has(String(e?.code || "")) || (sc >= 400 && sc < 500 && sc !== 429 && sc !== 408)) throw e;
         await new Promise((r) => setTimeout(r, 250 + Math.floor(Math.random() * 150)));
         return await runLimited(fn);
       }

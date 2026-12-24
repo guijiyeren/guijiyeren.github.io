@@ -184,18 +184,32 @@ function bjTimeParts(nowMs = Date.now()) {
   };
 }
 
-// P1-04: 仅 EdgeOne 官方属性 request.eo.clientIp 视为可信 IP；缺失时即使有头回退也标 trusted=false 走严格窄额度
+function canonicalizeIpv6Prefix64(raw) {
+  let s = String(raw || "").toLowerCase().trim();
+  if (!s.includes(":")) return s;
+  const pct = s.indexOf("%");
+  if (pct >= 0) s = s.slice(0, pct);
+  const parts = s.split("::");
+  if (parts.length > 2) return s;
+  const left = parts[0] ? parts[0].split(":").filter(Boolean) : [];
+  const right = parts.length === 2 && parts[1] ? parts[1].split(":").filter(Boolean) : [];
+  const missing = 8 - (left.length + right.length);
+  if (missing < 0) return s;
+  const full = [...left, ...Array(missing).fill("0"), ...right].slice(0, 8).map((g) => g.padStart(4, "0"));
+  if (full.length < 4) return s;
+  return `${full.slice(0, 4).join(":")}::/64`;
+}
+
+// P1-04: 仅 EdgeOne 官方属性 request.eo.clientIp 视为可信 IP；IPv6 归并至 /64 防 2^64 轮换绕过；缺失时统一走共享严格窄桶
 function getAuthoritativeClientIp(request) {
   const eoIp = (request && request.eo && typeof request.eo.clientIp === "string") ? request.eo.clientIp.trim() : "";
   if (eoIp) {
     const norm = eoIp.toLowerCase().replace(/^::ffff:/, "").slice(0, 64);
-    if (/^[0-9a-f.:]{3,64}$/.test(norm)) return { ip: norm, trusted: true };
+    if (/^[0-9a-f.:]{3,64}$/.test(norm)) {
+      return { ip: norm.includes(":") ? canonicalizeIpv6Prefix64(norm) : norm, trusted: true };
+    }
   }
-  const hdrIp = String(request.headers.get("eo-connecting-ip") || "").trim().toLowerCase().replace(/^::ffff:/, "").slice(0, 64);
-  if (hdrIp && /^[0-9a-f.:]{3,64}$/.test(hdrIp)) {
-    return { ip: `untrusted_${hdrIp}`, trusted: false };
-  }
-  return { ip: "unknown", trusted: false };
+  return { ip: "untrusted_fallback", trusted: false };
 }
 
 function percentEncode(str) {
@@ -396,6 +410,7 @@ const LUA_ATOMIC_RESERVE_SMS = `
 if redis.call('EXISTS', KEYS[1]) == 1 then return {'CHAL_USED', 0} end
 local cd = redis.call('TTL', KEYS[2])
 if cd > 0 then return {'COOLDOWN', cd} end
+if redis.call('EXISTS', KEYS[8]) == 1 then return {'IP_BURST', 5} end
 local pCnt = tonumber(redis.call('GET', KEYS[3]) or '0')
 if pCnt >= tonumber(ARGV[1]) then return {'PHONE_CAP', pCnt} end
 local ipH = tonumber(redis.call('GET', KEYS[4]) or '0')
@@ -406,23 +421,43 @@ local dCnt = tonumber(redis.call('GET', KEYS[6]) or '0')
 if dCnt >= tonumber(ARGV[4]) then return {'DEV_CAP', dCnt} end
 local aCnt = tonumber(redis.call('GET', KEYS[7]) or '0')
 if aCnt >= tonumber(ARGV[5]) then return {'GLOBAL_CAP', aCnt} end
+if redis.call('SISMEMBER', KEYS[9], ARGV[6]) == 0 and tonumber(redis.call('SCARD', KEYS[9]) or '0') >= tonumber(ARGV[7]) then return {'IP_SPRAY_CAP', 0} end
+if redis.call('SISMEMBER', KEYS[10], ARGV[6]) == 0 and tonumber(redis.call('SCARD', KEYS[10]) or '0') >= tonumber(ARGV[8]) then return {'IP_SPRAY_CAP', 0} end
 redis.call('SET', KEYS[1], '1', 'EX', 300)
 redis.call('SET', KEYS[2], '1', 'EX', 60)
+redis.call('SET', KEYS[8], '1', 'EX', 5)
 redis.call('INCR', KEYS[3]); redis.call('EXPIRE', KEYS[3], 172800)
 redis.call('INCR', KEYS[4]); redis.call('EXPIRE', KEYS[4], 4000)
 redis.call('INCR', KEYS[5]); redis.call('EXPIRE', KEYS[5], 172800)
 redis.call('INCR', KEYS[6]); redis.call('EXPIRE', KEYS[6], 172800)
+redis.call('SADD', KEYS[9], ARGV[6]); redis.call('EXPIRE', KEYS[9], 4000)
+redis.call('SADD', KEYS[10], ARGV[6]); redis.call('EXPIRE', KEYS[10], 172800)
 local nextAll = redis.call('INCR', KEYS[7]); redis.call('EXPIRE', KEYS[7], 172800)
 return {'OK', nextAll}
 `;
 
-async function kvPutIfNewStrict(kv, key, obj) {
-  if (typeof kv.putIfNew !== "function") return { ok: true, unsupported: true, created: true };
-  try {
-    return await kv.putIfNew(key, JSON.stringify(obj));
-  } catch (e) {
-    return { ok: false, created: false, error: e?.message || "storage_atomic_write_failed" };
+// 同 V8 实例内的同步并发护栏（0 额外存储写，瞬间拦住单实例内百并发重放/突发）
+const _inFlightNonces = new Set();
+const _inFlightPhones = new Set();
+const _inFlightIps = new Set();
+const _isolateChalRate = new Map();
+
+function checkIsolateChalRate(ipKey, cap) {
+  const now = Date.now();
+  if (_isolateChalRate.size > 4000) {
+    for (const [k, v] of _isolateChalRate) {
+      if (now >= v.exp) _isolateChalRate.delete(k);
+    }
+    if (_isolateChalRate.size > 4000) _isolateChalRate.clear();
   }
+  const cur = _isolateChalRate.get(ipKey);
+  if (!cur || now >= cur.exp) {
+    _isolateChalRate.set(ipKey, { v: 1, exp: now + 600 * 1000 });
+    return true;
+  }
+  if (cur.v >= cap) return false;
+  cur.v += 1;
+  return true;
 }
 
 function readDistinctPhones(rec, nowMs = Date.now()) {
@@ -440,6 +475,9 @@ async function reserveSmsQuota({ env, kv, nonce, phone, ipHash, ipTrusted, devHa
   const kIpD = `studio_cnt_ipd_${dayKey}_${ipHash}`;
   const kDev = `studio_cnt_dev_${dayKey}_${devHash}`;
   const kAll = `studio_cnt_all_${dayKey}`;
+  const kIpBurst = `studio_ipburst_${ipHash}`;
+  const kIpHSet = `studio_siph_${hourKey}_${ipHash}`;
+  const kIpDSet = `studio_sipd_${dayKey}_${ipHash}`;
   const ipHourCap = ipTrusted ? 6 : 3;
   const ipDayCap = ipTrusted ? 12 : 6;
   const ipHourDistinctCap = ipTrusted ? 3 : 2;
@@ -447,108 +485,99 @@ async function reserveSmsQuota({ env, kv, nonce, phone, ipHash, ipTrusted, devHa
   const devDayCap = 5;
   const phoneTag = (await sha256Hex(`ptag|${phone}`)).slice(0, 10);
 
-  if (hasAtomicRedis(env)) {
-    try {
-      const res = await redisEval(env, LUA_ATOMIC_RESERVE_SMS, [kChal, kCd, kPhone, kIpH, kIpD, kDev, kAll], [5, ipHourCap, ipDayCap, devDayCap, dailyCap]);
-      const tag = String(Array.isArray(res) ? res[0] : "");
-      const val = Number(Array.isArray(res) ? res[1] : 0);
-      if (tag === "OK") {
-        await kvPutStrict(kv, kAll, { v: val, exp: Date.now() + 172800000 }).catch(() => {});
-        return { ok: true, nextAll: val, atomic: true };
+  if (_inFlightNonces.has(nonce)) return { ok: false, reason: "CHAL_USED" };
+  if (_inFlightPhones.has(phone)) return { ok: false, reason: "COOLDOWN", value: 60 };
+  if (_inFlightIps.has(ipHash)) return { ok: false, reason: "IP_BURST" };
+  _inFlightNonces.add(nonce);
+  _inFlightPhones.add(phone);
+  _inFlightIps.add(ipHash);
+
+  try {
+    if (hasAtomicRedis(env)) {
+      try {
+        const res = await redisEval(
+          env,
+          LUA_ATOMIC_RESERVE_SMS,
+          [kChal, kCd, kPhone, kIpH, kIpD, kDev, kAll, kIpBurst, kIpHSet, kIpDSet],
+          [5, ipHourCap, ipDayCap, devDayCap, dailyCap, phoneTag, ipHourDistinctCap, ipDayDistinctCap]
+        );
+        const tag = String(Array.isArray(res) ? res[0] : "");
+        const val = Number(Array.isArray(res) ? res[1] : 0);
+        if (tag === "OK") {
+          const nowR = Date.now();
+          const [wCd] = await Promise.all([
+            kvPutStrict(kv, kCd, { v: 1, sentAt: nowR, exp: nowR + 60 * 1000 }),
+            kvPutStrict(kv, kAll, { v: val, exp: nowR + 172800000 }).catch(() => ({ ok: true })),
+          ]);
+          if (!wCd.ok) return { ok: false, reason: "STORAGE_UNAVAILABLE" };
+          return { ok: true, nextAll: val, atomic: true };
+        }
+        return { ok: false, reason: tag, value: val };
+      } catch {
+        return { ok: false, reason: "STORAGE_UNAVAILABLE" };
       }
-      return { ok: false, reason: tag, value: val };
-    } catch {
+    }
+
+    const now = Date.now();
+    // 强制先读 kChal 与 kIpBurst（EdgeOne Pages Blob 底层不支持 onlyIfNew 互斥锁，必须读后验再写）
+    const [rChal, rCd, rBurst, rPhone, rIpH, rIpD, rDev, rAll] = await Promise.all([
+      kvGetObjStrict(kv, kChal),
+      kvGetObjStrict(kv, kCd),
+      kvGetObjStrict(kv, kIpBurst),
+      kvGetObjStrict(kv, kPhone),
+      kvGetObjStrict(kv, kIpH),
+      kvGetObjStrict(kv, kIpD),
+      kvGetObjStrict(kv, kDev),
+      kvGetObjStrict(kv, kAll),
+    ]);
+    if (!rChal.ok || !rCd.ok || !rBurst.ok || !rPhone.ok || !rIpH.ok || !rIpD.ok || !rDev.ok || !rAll.ok) {
       return { ok: false, reason: "STORAGE_UNAVAILABLE" };
     }
-  }
-
-  const now = Date.now();
-  // 1. 硬件原子抢占图形验证码一次性锁（COS x-cos-forbid-overwrite:true）：100 并发重放同一张验证码只放行 1 次！
-  const chalAtomic = await kvPutIfNewStrict(kv, kChal, { v: 1, exp: now + 300 * 1000 });
-  if (!chalAtomic.ok) return { ok: false, reason: "STORAGE_UNAVAILABLE" };
-  if (!chalAtomic.unsupported && !chalAtomic.created) {
-    return { ok: false, reason: "CHAL_USED" };
-  }
-
-  const [rChal, rCd, rPhone, rIpH, rIpD, rDev, rAll] = await Promise.all([
-    chalAtomic.unsupported ? kvGetObjStrict(kv, kChal) : Promise.resolve({ ok: true, found: false, value: null }),
-    kvGetObjStrict(kv, kCd),
-    kvGetObjStrict(kv, kPhone),
-    kvGetObjStrict(kv, kIpH),
-    kvGetObjStrict(kv, kIpD),
-    kvGetObjStrict(kv, kDev),
-    kvGetObjStrict(kv, kAll),
-  ]);
-  if (!rChal.ok || !rCd.ok || !rPhone.ok || !rIpH.ok || !rIpD.ok || !rDev.ok || !rAll.ok) {
-    return { ok: false, reason: "STORAGE_UNAVAILABLE" };
-  }
-  if (chalAtomic.unsupported && rChal.found && (!rChal.value?.exp || now < Number(rChal.value.exp))) {
-    return { ok: false, reason: "CHAL_USED" };
-  }
-  if (rCd.found && Number(rCd.value?.exp || 0) > now) {
-    return { ok: false, reason: "COOLDOWN", value: Math.max(1, Math.ceil((Number(rCd.value.exp) - now) / 1000)) };
-  }
-  const phoneCnt = readExpiringInt(rPhone.value, now);
-  const ipHCnt = readExpiringInt(rIpH.value, now);
-  const ipDCnt = readExpiringInt(rIpD.value, now);
-  const devCnt = readExpiringInt(rDev.value, now);
-  const allCnt = readExpiringInt(rAll.value, now);
-  const ipHPhones = readDistinctPhones(rIpH.value, now);
-  const ipDPhones = readDistinctPhones(rIpD.value, now);
-
-  if (phoneCnt >= 5) return { ok: false, reason: "PHONE_CAP" };
-  if (ipHCnt >= ipHourCap) return { ok: false, reason: "IP_H_CAP" };
-  if (ipDCnt >= ipDayCap) return { ok: false, reason: "IP_D_CAP" };
-  if (!ipHPhones.includes(phoneTag) && ipHPhones.length >= ipHourDistinctCap) return { ok: false, reason: "IP_SPRAY_CAP" };
-  if (!ipDPhones.includes(phoneTag) && ipDPhones.length >= ipDayDistinctCap) return { ok: false, reason: "IP_SPRAY_CAP" };
-  if (devCnt >= devDayCap) return { ok: false, reason: "DEV_CAP" };
-  if (allCnt >= dailyCap) return { ok: false, reason: "GLOBAL_CAP", value: allCnt };
-
-  // 2. 硬件原子单号 60 秒槽位锁 + 同 IP 5 秒突发防并发锁
-  const phoneSlotKey = `studio_cdslot_${phone}_${Math.floor(now / 60000)}`;
-  const ipBurstKey = `studio_ipburst_${ipHash}_${Math.floor(now / 5000)}`;
-  const [phoneLock, ipBurstLock] = await Promise.all([
-    kvPutIfNewStrict(kv, phoneSlotKey, { v: 1, exp: now + 65000 }),
-    kvPutIfNewStrict(kv, ipBurstKey, { v: 1, exp: now + 10000 }),
-  ]);
-  if (!phoneLock.ok || !ipBurstLock.ok) return { ok: false, reason: "STORAGE_UNAVAILABLE" };
-  if (!phoneLock.unsupported && !phoneLock.created) return { ok: false, reason: "COOLDOWN", value: 60 };
-  if (!ipBurstLock.unsupported && !ipBurstLock.created) return { ok: false, reason: "IP_BURST" };
-
-  // 3. 硬件原子全站每日配额票据槽位（COS onlyIfNew）：即使千台肉鸡同毫秒并发，全天总发送量数学上绝对 <= dailyCap！
-  let claimedSlot = allCnt + 1;
-  let atomicClaimed = false;
-  if (typeof kv.putIfNew === "function") {
-    for (let attempt = 0; attempt < 8; attempt++) {
-      if (claimedSlot > dailyCap) {
-        await kvPutStrict(kv, kAll, { v: dailyCap, exp: now + 172800 * 1000 }).catch(() => {});
-        return { ok: false, reason: "GLOBAL_CAP", value: dailyCap };
-      }
-      const tk = await kvPutIfNewStrict(kv, `studio_smsticket_${dayKey}_${claimedSlot}`, { v: claimedSlot, at: now });
-      if (!tk.ok) return { ok: false, reason: "STORAGE_UNAVAILABLE" };
-      if (tk.created) { atomicClaimed = true; break; }
-      claimedSlot++;
+    if (rChal.found && (!rChal.value?.exp || now < Number(rChal.value.exp))) {
+      return { ok: false, reason: "CHAL_USED" };
     }
-    if (!atomicClaimed) {
-      await kvPutStrict(kv, kAll, { v: Math.max(allCnt, claimedSlot - 1), exp: now + 172800 * 1000 }).catch(() => {});
+    if (rCd.found && Number(rCd.value?.exp || 0) > now) {
+      return { ok: false, reason: "COOLDOWN", value: Math.max(1, Math.ceil((Number(rCd.value.exp) - now) / 1000)) };
+    }
+    if (rBurst.found && Number(rBurst.value?.exp || 0) > now) {
       return { ok: false, reason: "IP_BURST" };
     }
-  }
+    const phoneCnt = readExpiringInt(rPhone.value, now);
+    const ipHCnt = readExpiringInt(rIpH.value, now);
+    const ipDCnt = readExpiringInt(rIpD.value, now);
+    const devCnt = readExpiringInt(rDev.value, now);
+    const allCnt = readExpiringInt(rAll.value, now);
+    const ipHPhones = readDistinctPhones(rIpH.value, now);
+    const ipDPhones = readDistinctPhones(rIpD.value, now);
 
-  const nextIpHPhones = ipHPhones.includes(phoneTag) ? ipHPhones : [...ipHPhones, phoneTag];
-  const nextIpDPhones = ipDPhones.includes(phoneTag) ? ipDPhones : [...ipDPhones, phoneTag];
-  const nextAll = claimedSlot;
-  const writes = await Promise.all([
-    chalAtomic.unsupported ? kvPutStrict(kv, kChal, { v: 1, exp: now + 300 * 1000 }) : Promise.resolve({ ok: true }),
-    kvPutStrict(kv, kCd, { v: 1, sentAt: now, exp: now + 60 * 1000 }),
-    kvPutStrict(kv, kPhone, { v: phoneCnt + 1, exp: now + 172800 * 1000 }),
-    kvPutStrict(kv, kIpH, { v: ipHCnt + 1, phones: nextIpHPhones, exp: now + 4000 * 1000 }),
-    kvPutStrict(kv, kIpD, { v: ipDCnt + 1, phones: nextIpDPhones, exp: now + 172800 * 1000 }),
-    kvPutStrict(kv, kDev, { v: devCnt + 1, exp: now + 172800 * 1000 }),
-    kvPutStrict(kv, kAll, { v: nextAll, exp: now + 172800 * 1000 }),
-  ]);
-  if (writes.some((w) => !w.ok)) return { ok: false, reason: "STORAGE_UNAVAILABLE" };
-  return { ok: true, nextAll, atomic: atomicClaimed };
+    if (phoneCnt >= 5) return { ok: false, reason: "PHONE_CAP" };
+    if (ipHCnt >= ipHourCap) return { ok: false, reason: "IP_H_CAP" };
+    if (ipDCnt >= ipDayCap) return { ok: false, reason: "IP_D_CAP" };
+    if (!ipHPhones.includes(phoneTag) && ipHPhones.length >= ipHourDistinctCap) return { ok: false, reason: "IP_SPRAY_CAP" };
+    if (!ipDPhones.includes(phoneTag) && ipDPhones.length >= ipDayDistinctCap) return { ok: false, reason: "IP_SPRAY_CAP" };
+    if (devCnt >= devDayCap) return { ok: false, reason: "DEV_CAP" };
+    if (allCnt >= dailyCap) return { ok: false, reason: "GLOBAL_CAP", value: allCnt };
+
+    const nextIpHPhones = ipHPhones.includes(phoneTag) ? ipHPhones : [...ipHPhones, phoneTag];
+    const nextIpDPhones = ipDPhones.includes(phoneTag) ? ipDPhones : [...ipDPhones, phoneTag];
+    const nextAll = allCnt + 1;
+    const writes = await Promise.all([
+      kvPutStrict(kv, kChal, { v: 1, exp: now + 300 * 1000 }),
+      kvPutStrict(kv, kCd, { v: 1, sentAt: now, exp: now + 60 * 1000 }),
+      kvPutStrict(kv, kIpBurst, { v: 1, exp: now + 5 * 1000 }),
+      kvPutStrict(kv, kPhone, { v: phoneCnt + 1, exp: now + 172800 * 1000 }),
+      kvPutStrict(kv, kIpH, { v: ipHCnt + 1, phones: nextIpHPhones, exp: now + 4000 * 1000 }),
+      kvPutStrict(kv, kIpD, { v: ipDCnt + 1, phones: nextIpDPhones, exp: now + 172800 * 1000 }),
+      kvPutStrict(kv, kDev, { v: devCnt + 1, exp: now + 172800 * 1000 }),
+      kvPutStrict(kv, kAll, { v: nextAll, exp: now + 172800 * 1000 }),
+    ]);
+    if (writes.some((w) => !w.ok)) return { ok: false, reason: "STORAGE_UNAVAILABLE" };
+    return { ok: true, nextAll, atomic: false };
+  } finally {
+    _inFlightNonces.delete(nonce);
+    _inFlightPhones.delete(phone);
+    _inFlightIps.delete(ipHash);
+  }
 }
 
 async function signSessionToken(secret, payload) {
@@ -753,15 +782,24 @@ function resolveBlobKvFallback() {
   try {
     const store = getStore({ name: "studio-kv", consistency: "strong" });
     const MAX_CONCURRENCY = 3;
+    const MAX_QUEUE = 120;
+    const OP_TIMEOUT_MS = 8000;
+    const NON_RETRY_CODES = new Set(["QUOTA_EXCEEDED", "INVALID_KEY", "INVALID_STORE_NAME", "MISSING_ENVIRONMENT", "CREDENTIAL_ERROR", "MISSING_PROJECT_ID"]);
     let active = 0;
     const queue = [];
     const runLimited = (fn) => new Promise((resolve, reject) => {
+      if (queue.length >= MAX_QUEUE) return reject(new Error("blob_queue_full"));
       const exec = () => {
         active++;
-        Promise.resolve()
-          .then(fn)
+        let tm;
+        const raced = Promise.race([
+          Promise.resolve().then(fn),
+          new Promise((_, rej) => { tm = setTimeout(() => rej(new Error("blob_op_timeout")), OP_TIMEOUT_MS); }),
+        ]);
+        raced
           .then(resolve, reject)
           .finally(() => {
+            clearTimeout(tm);
             active--;
             if (queue.length > 0 && active < MAX_CONCURRENCY) {
               const next = queue.shift();
@@ -777,7 +815,7 @@ function resolveBlobKvFallback() {
         return await runLimited(fn);
       } catch (e) {
         const sc = Number(e?.statusCode || 0);
-        if (sc >= 400 && sc < 500 && sc !== 429 && sc !== 408) throw e;
+        if (NON_RETRY_CODES.has(String(e?.code || "")) || (sc >= 400 && sc < 500 && sc !== 429 && sc !== 408)) throw e;
         await new Promise((r) => setTimeout(r, 250 + Math.floor(Math.random() * 150)));
         return await runLimited(fn);
       }
@@ -788,17 +826,6 @@ function resolveBlobKvFallback() {
       },
       async put(key, val) {
         await runLimited(() => store.set(String(key), String(val), { cacheControl: "no-store" }));
-      },
-      async putIfNew(key, val) {
-        try {
-          await runLimited(() => store.set(String(key), String(val), { onlyIfNew: true, cacheControl: "no-store" }));
-          return { ok: true, created: true };
-        } catch (e) {
-          if (e?.code === "PRECONDITION_FAILED" || Number(e?.statusCode) === 412 || Number(e?.statusCode) === 409) {
-            return { ok: true, created: false };
-          }
-          throw e;
-        }
       },
       async delete(key) {
         await runLimited(() => store.delete(String(key)));
@@ -848,10 +875,11 @@ export async function onRequestPost(context) {
   } catch {
     return json({ ok: false, error: "请求格式异常" }, 400);
   }
-  const action = String(body?.action || "").trim();
+  if (!body || typeof body !== "object" || Array.isArray(body)) body = {};
+  const action = String(body.action || "").trim();
   const unitPrice = Math.max(0.01, Math.min(1, Number(env?.SMS_UNIT_PRICE_CNY || 0.06)));
 
-  // 1. 图形防刷验证码（P1-03: 缺失 KV 绑定或存储故障一律 fail-closed 503，绝不放行未计数的签发）
+  // 1. 图形防刷验证码（未鉴权接口走实例内存滑窗限流，避免恶意刷图打爆 Pages Blob 复合写配额！）
   if (action === "challenge") {
     if (!kv) {
       return json({ ok: false, smsNotConfigured: true, transientError: true, error: "云端存储空间尚未绑定，暂无法发放验证码" }, 503);
@@ -860,21 +888,12 @@ export async function onRequestPost(context) {
     const { ip, trusted } = getAuthoritativeClientIp(request);
     let smsEnabled = true;
     const ipHash = (await sha256Hex(`chal_ip|${ip}`)).slice(0, 16);
-    const ck = `studio_chalrate_${tenMinKey}_${ipHash}`;
-    const [cr, sr] = await Promise.all([
-      kvGetObjStrict(kv, ck),
-      kvGetObjStrict(kv, "studio_cfg_sms_enabled"),
-    ]);
-    if (!cr.ok || !sr.ok) {
-      return json({ ok: false, transientError: true, error: "验证服务暂忙，请稍后重试" }, 503);
-    }
-    const cur = readExpiringInt(cr.value);
     const cap = trusted ? 20 : 8;
-    if (cur >= cap) {
+    if (!checkIsolateChalRate(`${tenMinKey}_${ipHash}`, cap)) {
       return json({ ok: false, error: "获取图形验证码过于频繁，请几分钟后再试" }, 429);
     }
-    const wr = await kvPutStrict(kv, ck, { v: cur + 1, exp: Date.now() + 700 * 1000 });
-    if (!wr.ok) {
+    const sr = await kvGetObjStrict(kv, "studio_cfg_sms_enabled");
+    if (!sr.ok) {
       return json({ ok: false, transientError: true, error: "验证服务暂忙，请稍后重试" }, 503);
     }
     if (sr.found && sr.value?.enabled === false) smsEnabled = false;
@@ -1327,14 +1346,21 @@ export async function onRequestPost(context) {
     if (!kv) {
       return json({ ok: false, released: false, transientError: true, error: "云端存储暂不可用，未能释放绑定名额" }, 503);
     }
-    // R3 P1: 先写入独立会话吊销墓碑 studio_revsid_<sid> 与独立设备吊销标记 studio_dev_<phone>_<hash>！
+    // R3 P1: 先写入独立会话吊销墓碑 studio_revsid_<sid>，再校验同设备是否仍为本 sid 后才吊销设备键（防旧会话迟到退出误杀新会话）
     const devHashLo = (await sha256Hex(`dev|${tok.did}`)).slice(0, 16);
-    const [wRev, wDevLo] = await Promise.all([
+    const devKeyLo = `studio_dev_${tok.phone}_${devHashLo}`;
+    const [wRev, curDevLo] = await Promise.all([
       kvPutStrict(kv, `studio_revsid_${tok.sid}`, { v: 1, exp: Number(tok.exp || Date.now()) + 3600 * 1000 }),
-      kvPutStrict(kv, `studio_dev_${tok.phone}_${devHashLo}`, { deviceId: tok.did, sid: tok.sid, revoked: true, revokedAt: new Date().toISOString() }),
+      kvGetObjStrict(kv, devKeyLo),
     ]);
-    if (!wRev.ok || !wDevLo.ok) {
+    if (!wRev.ok || !curDevLo.ok) {
       return json({ ok: false, released: false, transientError: true, error: "吊销当前会话失败，请稍后重试" }, 503);
+    }
+    if (!curDevLo.found || curDevLo.value?.sid === tok.sid) {
+      const wDevLo = await kvPutStrict(kv, devKeyLo, { deviceId: tok.did, sid: tok.sid, revoked: true, revokedAt: new Date().toISOString() });
+      if (!wDevLo.ok) {
+        return json({ ok: false, released: false, transientError: true, error: "吊销当前会话失败，请稍后重试" }, 503);
+      }
     }
     const userKey = `studio_u_${tok.phone}`;
     const userRes = await kvGetObjStrict(kv, userKey);

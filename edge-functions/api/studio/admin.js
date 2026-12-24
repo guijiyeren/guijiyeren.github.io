@@ -181,15 +181,24 @@ function resolveBlobKvFallback() {
   try {
     const store = getStore({ name: "studio-kv", consistency: "strong" });
     const MAX_CONCURRENCY = 3;
+    const MAX_QUEUE = 120;
+    const OP_TIMEOUT_MS = 8000;
+    const NON_RETRY_CODES = new Set(["QUOTA_EXCEEDED", "INVALID_KEY", "INVALID_STORE_NAME", "MISSING_ENVIRONMENT", "CREDENTIAL_ERROR", "MISSING_PROJECT_ID"]);
     let active = 0;
     const queue = [];
     const runLimited = (fn) => new Promise((resolve, reject) => {
+      if (queue.length >= MAX_QUEUE) return reject(new Error("blob_queue_full"));
       const exec = () => {
         active++;
-        Promise.resolve()
-          .then(fn)
+        let tm;
+        const raced = Promise.race([
+          Promise.resolve().then(fn),
+          new Promise((_, rej) => { tm = setTimeout(() => rej(new Error("blob_op_timeout")), OP_TIMEOUT_MS); }),
+        ]);
+        raced
           .then(resolve, reject)
           .finally(() => {
+            clearTimeout(tm);
             active--;
             if (queue.length > 0 && active < MAX_CONCURRENCY) {
               const next = queue.shift();
@@ -205,7 +214,7 @@ function resolveBlobKvFallback() {
         return await runLimited(fn);
       } catch (e) {
         const sc = Number(e?.statusCode || 0);
-        if (sc >= 400 && sc < 500 && sc !== 429 && sc !== 408) throw e;
+        if (NON_RETRY_CODES.has(String(e?.code || "")) || (sc >= 400 && sc < 500 && sc !== 429 && sc !== 408)) throw e;
         await new Promise((r) => setTimeout(r, 250 + Math.floor(Math.random() * 150)));
         return await runLimited(fn);
       }
@@ -223,7 +232,7 @@ function resolveBlobKvFallback() {
       async list(opts = {}) {
         const res = await retryRead(() => store.list({
           prefix: opts.prefix || "",
-          limit: opts.limit || 200,
+          limit: opts.limit || 1000,
           cursor: opts.cursor || undefined,
           paginate: false,
           consistency: "strong",
@@ -326,7 +335,7 @@ async function listKeysByPrefix(kv, prefix, maxPages = 50) {
   let truncated = false;
   try {
     for (let page = 0; page < maxPages; page++) {
-      const res = await kv.list({ prefix, limit: 200, ...(cursor ? { cursor } : {}) });
+      const res = await kv.list({ prefix, limit: 1000, ...(cursor ? { cursor } : {}) });
       const items = Array.isArray(res?.keys) ? res.keys : [];
       for (const it of items) {
         const name = String(it?.name || it?.key || it || "");
@@ -364,17 +373,22 @@ function extractPhoneFromKey(name, prefix) {
   return normalizePhone(firstSeg);
 }
 
-// P1-R2-07: 一次全局列举并按手机号分组，彻底把后台刷新 List 消耗从 O(N)=209 次压到 O(1)=5 次！
+// P1-R2-07 + Pages Blob 降放大：预列举所有稀疏分键集合，不存在的键 0 次 GET，彻底避免 100+ 用户刷新超时！
 async function listAllUserPhonesStrict(kv) {
   if (typeof kv.list !== "function") return { ok: false, error: "当前 KV 绑定不支持前缀列表查询" };
-  const prefixes = ["studio_u_", "studio_gov_", "studio_admvip_", "studio_ban_", "studio_ent_"];
-  const results = await Promise.all(prefixes.map((p) => listKeysByPrefix(kv, p, 50)));
+  const prefixes = ["studio_u_", "studio_gov_", "studio_admvip_", "studio_ban_", "studio_ent_", "studio_act_", "studio_rev_", "studio_maxdev_", "studio_note_"];
+  const results = await Promise.all(prefixes.map((p) => listKeysByPrefix(kv, p, 20)));
   if (results.some((r) => !r.ok)) return { ok: false, error: "kv_list_failed" };
   const merged = new Set();
   const admKeysByPhone = new Map();
   const entKeysByPhone = new Map();
+  const userPhones = new Set();
   const govPhones = new Set();
   const banPhones = new Set();
+  const actPhones = new Set();
+  const revPhones = new Set();
+  const maxDevPhones = new Set();
+  const notePhones = new Set();
   let truncated = false;
   results.forEach((r, idx) => {
     if (r.truncated) truncated = true;
@@ -382,19 +396,24 @@ async function listAllUserPhonesStrict(kv) {
     for (const k of r.keys) {
       const p = extractPhoneFromKey(k, pref);
       if (!p) continue;
-      merged.add(p);
-      if (pref === "studio_gov_") govPhones.add(p);
-      else if (pref === "studio_ban_") banPhones.add(p);
+      if (pref === "studio_u_") { merged.add(p); userPhones.add(p); }
+      else if (pref === "studio_gov_") { merged.add(p); govPhones.add(p); }
+      else if (pref === "studio_ban_") { merged.add(p); banPhones.add(p); }
       else if (pref === "studio_admvip_") {
+        merged.add(p);
         if (!admKeysByPhone.has(p)) admKeysByPhone.set(p, []);
         admKeysByPhone.get(p).push(k);
       } else if (pref === "studio_ent_") {
+        merged.add(p);
         if (!entKeysByPhone.has(p)) entKeysByPhone.set(p, []);
         entKeysByPhone.get(p).push(k);
-      }
+      } else if (pref === "studio_act_") actPhones.add(p);
+      else if (pref === "studio_rev_") revPhones.add(p);
+      else if (pref === "studio_maxdev_") maxDevPhones.add(p);
+      else if (pref === "studio_note_") notePhones.add(p);
     }
   });
-  return { ok: true, phones: Array.from(merged), truncated, admKeysByPhone, entKeysByPhone, govPhones, banPhones };
+  return { ok: true, phones: Array.from(merged), truncated, admKeysByPhone, entKeysByPhone, userPhones, govPhones, banPhones, actPhones, revPhones, maxDevPhones, notePhones };
 }
 
 async function readValuesByKeyList(kv, keyList) {
@@ -414,12 +433,15 @@ async function readFullUserGovernance(kv, phone, legacyUser = null, preloaded = 
   const entKeys = preloaded?.entKeysByPhone ? (preloaded.entKeysByPhone.get(phone) || []) : null;
   const hasGovKey = preloaded?.govPhones ? preloaded.govPhones.has(phone) : true;
   const hasBanKey = preloaded?.banPhones ? preloaded.banPhones.has(phone) : true;
+  const hasRevKey = preloaded?.revPhones ? preloaded.revPhones.has(phone) : true;
+  const hasMaxDevKey = preloaded?.maxDevPhones ? preloaded.maxDevPhones.has(phone) : true;
+  const hasNoteKey = preloaded?.notePhones ? preloaded.notePhones.has(phone) : true;
 
   const [banRes, revRes, maxDevRes, noteRes, legacyGovRes, admRes, entRes] = await Promise.all([
     hasBanKey ? kvGetObjStrict(kv, `studio_ban_${phone}`) : Promise.resolve({ ok: true, found: false, value: null }),
-    kvGetObjStrict(kv, `studio_rev_${phone}`),
-    kvGetObjStrict(kv, `studio_maxdev_${phone}`),
-    kvGetObjStrict(kv, `studio_note_${phone}`),
+    hasRevKey ? kvGetObjStrict(kv, `studio_rev_${phone}`) : Promise.resolve({ ok: true, found: false, value: null }),
+    hasMaxDevKey ? kvGetObjStrict(kv, `studio_maxdev_${phone}`) : Promise.resolve({ ok: true, found: false, value: null }),
+    hasNoteKey ? kvGetObjStrict(kv, `studio_note_${phone}`) : Promise.resolve({ ok: true, found: false, value: null }),
     hasGovKey ? kvGetObjStrict(kv, `studio_gov_${phone}`) : Promise.resolve({ ok: true, found: false, value: null }),
     admKeys !== null ? readValuesByKeyList(kv, admKeys) : listPrefixValuesStrict(kv, `studio_admvip_${phone}_`),
     entKeys !== null ? readValuesByKeyList(kv, entKeys) : listPrefixValuesStrict(kv, `studio_ent_${phone}_`),
@@ -544,6 +566,7 @@ export async function onRequestPost(context) {
   if (!serverToken) return json({ ok: false, error: "云端尚未配置 WIKI_ADMIN_TOKEN" }, 503);
   let body;
   try { body = await request.json(); } catch { body = {}; }
+  if (!body || typeof body !== "object" || Array.isArray(body)) body = {};
   const action = String(body.action || "overview");
 
   if (action === "admin_login") {
@@ -751,12 +774,15 @@ export async function onRequestPost(context) {
         };
       });
 
-      // 使用预分组键映射，0 次额外 kv.list()！
+      // 使用预分组键映射，0 次额外 kv.list() 且稀疏键 0 次盲 GET！
       const preloadedMaps = {
         admKeysByPhone: rPhones.admKeysByPhone,
         entKeysByPhone: rPhones.entKeysByPhone,
         govPhones: rPhones.govPhones,
         banPhones: rPhones.banPhones,
+        revPhones: rPhones.revPhones,
+        maxDevPhones: rPhones.maxDevPhones,
+        notePhones: rPhones.notePhones,
         refOrderSet,
         provisioningOrderSet,
       };
@@ -765,8 +791,8 @@ export async function onRequestPost(context) {
         const slice = phones.slice(i, i + 50);
         const batch = await Promise.all(slice.map(async (p) => {
           const [ur, ar] = await Promise.all([
-            kvGetObjStrict(kv, `studio_u_${p}`),
-            kvGetObjStrict(kv, `studio_act_${p}`),
+            rPhones.userPhones.has(p) ? kvGetObjStrict(kv, `studio_u_${p}`) : Promise.resolve({ ok: true, found: false, value: null }),
+            rPhones.actPhones.has(p) ? kvGetObjStrict(kv, `studio_act_${p}`) : Promise.resolve({ ok: true, found: false, value: null }),
           ]);
           const userCorrupt = !ur.ok;
           const u = (ur.ok && ur.found) ? ur.value : null;
@@ -961,13 +987,17 @@ export async function onRequestPost(context) {
   }
 
   if (action === "set_sms_cap") {
+    const capNum = Number(body.dailyCap);
+    if (body.dailyCap === "" || body.dailyCap === null || body.dailyCap === undefined || !Number.isFinite(capNum) || capNum < 10 || capNum > 1000) {
+      return json({ ok: false, error: "每日限额须为 10～1000 之间的数字" }, 400);
+    }
     const curRes = await kvGetObjStrict(kv, "studio_cfg_sms_cap");
     if (!curRes.ok) return json({ ok: false, error: "读取每日限额失败，请重试" }, 503);
-    const cur = curRes.found ? curRes.value : { dailyCap: 100, rev: 0 };
+    const cur = curRes.found ? curRes.value : { dailyCap: 50, rev: 0 };
     if (body.expectedRev !== undefined && Number(body.expectedRev) !== Number(cur.rev || 0)) {
       return json({ ok: false, conflict: true, error: "每日限额已被其他窗口修改，请刷新确认后再保存" }, 409);
     }
-    const next = { dailyCap: Math.max(10, Math.min(1000, Math.floor(Number(body.dailyCap || 100)))), rev: Number(cur.rev || 0) + 1, updatedAt: new Date().toISOString() };
+    const next = { dailyCap: Math.max(10, Math.min(1000, Math.floor(capNum))), rev: Number(cur.rev || 0) + 1, updatedAt: new Date().toISOString() };
     const w = await kvPutStrict(kv, "studio_cfg_sms_cap", next);
     if (!w.ok) return json({ ok: false, error: "保存每日限额失败，请重试" }, 503);
     return json({ ok: true, smsDailyCap: next.dailyCap, smsCapRev: next.rev });
@@ -1129,6 +1159,7 @@ export async function onRequestPost(context) {
       const wRev = await kvPutStrict(kv, `studio_rev_${phone}`, {
         sessionRev: curGov.sessionRev + 1,
         devicesClearedAt: curGov.devicesClearedAt,
+        maxDevices: curGov.maxDevices,
         updatedAt: nowIso,
       });
       if (!wRev.ok) return json({ ok: false, error: "强制踢下线版本号写入失败，请重试" }, 503);
@@ -1140,6 +1171,7 @@ export async function onRequestPost(context) {
       const wRev = await kvPutStrict(kv, `studio_rev_${phone}`, {
         sessionRev: curGov.sessionRev + 1,
         devicesClearedAt: curGov.devicesClearedAt,
+        maxDevices: curGov.maxDevices,
         updatedAt: nowIso,
       });
       if (!wRev.ok) return json({ ok: false, error: "强制下线失败，请重试" }, 503);
@@ -1147,6 +1179,7 @@ export async function onRequestPost(context) {
       const wRev = await kvPutStrict(kv, `studio_rev_${phone}`, {
         sessionRev: curGov.sessionRev + 1,
         devicesClearedAt: nowMs,
+        maxDevices: curGov.maxDevices,
         updatedAt: nowIso,
       });
       if (!wRev.ok) return json({ ok: false, error: "清空绑定设备失败，请重试" }, 503);
