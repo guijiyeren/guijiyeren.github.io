@@ -3,5 +3,8 @@
   "private": true,
   "scripts": {
     "build": "node scripts/edgeone-slim-build.mjs"
+  },
+  "dependencies": {
+    "@edgeone/pages-blob": "^0.0.21"
   }
 }

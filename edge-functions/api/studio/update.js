@@ -2,15 +2,17 @@
  * 桌面软件实时检查更新清单接口：优先读取老板在官网后台保存的最新版信息，未配置时回退默认清单。
  */
 
+import { getStore } from "@edgeone/pages-blob";
+
 const FALLBACK_MANIFEST = {
-  version: "3.5.1",
-  latestVersion: "3.5.1",
+  version: "3.5.5",
+  latestVersion: "3.5.5",
   minVersion: "1.0.0",
-  notes: "V3.5.1：加固收银台自动续费与两阶段入账一致性，修复暗色模式文字可读性与后台手机排版，付款后通常数秒内自动到账。",
+  notes: "V3.5.5：爆款选题支持访客试看前 3 行（12 条），手机号 1 步免费注册即解锁全库、我的导入、1-2-3-4 步出片与 8 款本地工具无限次导出。",
   downloadUrl: "",
   sha256: "",
   announcement: "",
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-24",
 };
 
 function json(data, status = 200) {
@@ -24,6 +26,43 @@ function json(data, status = 200) {
   });
 }
 
+let _cachedBlobKv = null;
+function resolveBlobKvFallback() {
+  if (_cachedBlobKv) return _cachedBlobKv;
+  try {
+    const store = getStore({ name: "studio-kv", consistency: "strong" });
+    _cachedBlobKv = {
+      async get(key) {
+        return await store.get(String(key), { type: "text", consistency: "strong" });
+      },
+      async put(key, val) {
+        await store.set(String(key), String(val), { cacheControl: "no-store" });
+      },
+      async delete(key) {
+        await store.delete(String(key));
+      },
+      async list(opts = {}) {
+        const res = await store.list({
+          prefix: opts.prefix || "",
+          limit: opts.limit || 200,
+          cursor: opts.cursor || undefined,
+          paginate: false,
+          consistency: "strong",
+        });
+        const blobs = Array.isArray(res?.blobs) ? res.blobs : [];
+        return {
+          keys: blobs.map((b) => ({ name: b.key, key: b.key })),
+          cursor: res?.cursor || "",
+          list_complete: !res?.cursor,
+        };
+      },
+    };
+    return _cachedBlobKv;
+  } catch {
+    return null;
+  }
+}
+
 function resolveStudioKv(env) {
   for (const name of ["STUDIO_KV", "WIKI_KV"]) {
     if (env && env[name] && typeof env[name].get === "function") return env[name];
@@ -31,7 +70,7 @@ function resolveStudioKv(env) {
   }
   try { if (typeof STUDIO_KV !== "undefined" && STUDIO_KV && typeof STUDIO_KV.get === "function") return STUDIO_KV; } catch {}
   try { if (typeof WIKI_KV !== "undefined" && WIKI_KV && typeof WIKI_KV.get === "function") return WIKI_KV; } catch {}
-  return null;
+  return resolveBlobKvFallback();
 }
 
 export async function onRequestGet(context) {
