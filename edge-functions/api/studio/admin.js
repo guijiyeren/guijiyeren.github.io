@@ -139,7 +139,7 @@ function lantuSign(params, mchKey) {
 }
 
 async function signAdminSession(serverToken, remember) {
-  const ttlMs = remember ? 7 * 86400 * 1000 : 8 * 3600 * 1000;
+  const ttlMs = remember ? 90 * 86400 * 1000 : 8 * 3600 * 1000;
   const payloadB64 = b64urlEncode(JSON.stringify({ role: "admin", iat: Date.now(), exp: Date.now() + ttlMs }));
   const sig = await hmacSha256B64u(serverToken, `GYRA-ADMIN-V1|${payloadB64}`);
   return `GYRA1.${payloadB64}.${sig}`;
