@@ -38,36 +38,7 @@
   }
 
   function trackVisit() {
-    try {
-      if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-      if (localStorage.getItem('guiji_ignore_self') === '1') return;
-      var p = location.pathname;
-      if (p.indexOf('/stats/') >= 0 || window.__guijiHitTracked) return;
-      window.__guijiHitTracked = true;
-
-      var segs = p.replace(/^\/+|\/+$/g, '').split('/');
-      var page = (segs[0] && segs[0] !== 'index.html') ? segs[0] : 'home';
-      var d = new Date();
-      var k = '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
-
-      // 1. 访问次数 (PV)
-      fetch('https://abacus.jasoncameron.dev/hit/guijiyeren/' + page + '-' + k, { cache: 'no-store' }).catch(function () {});
-      fetch('https://abacus.jasoncameron.dev/hit/guijiyeren/' + page + '-all', { cache: 'no-store' }).catch(function () {});
-
-      // 2. 访问人数 (UV)：同浏览器当天该页只计 1 次，全站当天只计 1 次
-      var uvPageKey = 'guiji_uv_' + page + '_' + k;
-      if (!localStorage.getItem(uvPageKey)) {
-        localStorage.setItem(uvPageKey, '1');
-        fetch('https://abacus.jasoncameron.dev/hit/guijiyeren/uv-' + page + '-' + k, { cache: 'no-store' }).catch(function () {});
-        fetch('https://abacus.jasoncameron.dev/hit/guijiyeren/uv-' + page + '-all', { cache: 'no-store' }).catch(function () {});
-      }
-      var uvSiteKey = 'guiji_uv_site_' + k;
-      if (!localStorage.getItem(uvSiteKey)) {
-        localStorage.setItem(uvSiteKey, '1');
-        fetch('https://abacus.jasoncameron.dev/hit/guijiyeren/uv-site-' + k, { cache: 'no-store' }).catch(function () {});
-        fetch('https://abacus.jasoncameron.dev/hit/guijiyeren/uv-site-all', { cache: 'no-store' }).catch(function () {});
-      }
-    } catch (e) {}
+    // 已停用第三方公开无鉴权计数接口，改用 EdgeOne 控制台私密统计
   }
 
   function init() {

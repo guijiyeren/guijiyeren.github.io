@@ -6,9 +6,6 @@
     { "source": "/doubao", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/doubao/", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/doubao/*", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/huidong", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/huidong/", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/huidong/*", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/intel", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/intel/", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/intel/*", "destination": "/locked.html", "statusCode": 302 },
@@ -27,11 +24,6 @@
     { "source": "/resource", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/resource/", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/resource/*", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/shijue", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/shijue/", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/shijue/index.html", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/shijue/data.js", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/shijue/motion-packs/*", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/stats", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/stats/", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/stats/*", "destination": "/locked.html", "statusCode": 302 },
@@ -295,6 +287,32 @@
         },
         {
           "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/wiki/admin.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/wiki/studio-admin.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
           "value": "no-store"
         }
       ]

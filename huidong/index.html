@@ -1858,11 +1858,6 @@
     }
   });
   obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  try {
-    var d = new Date(), k = '' + d.getFullYear() + ('0' + (d.getMonth()+1)).slice(-2) + ('0' + d.getDate()).slice(-2);
-    fetch('https://abacus.jasoncameron.dev/hit/guijiyeren/huidong-' + k, {cache:'no-store'}).catch(function(){});
-    fetch('https://abacus.jasoncameron.dev/hit/guijiyeren/huidong-all', {cache:'no-store'}).catch(function(){});
-  } catch(e) {}
 })();</script>
 
 </body>

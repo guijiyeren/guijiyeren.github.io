@@ -38,7 +38,11 @@
         p === '/p' ||
         p.indexOf('/p/') === 0 ||
         p === '/me' ||
-        p.indexOf('/me/') === 0
+        p.indexOf('/me/') === 0 ||
+        p === '/huidong' ||
+        p.indexOf('/huidong/') === 0 ||
+        p === '/shijue' ||
+        p.indexOf('/shijue/') === 0
       );
       if (!isAllowedPath) {
         location.replace('/locked.html');

@@ -6,26 +6,26 @@
  * 每张卡片的海报图是本地真实截图（assets/posters/），点击卡片在新窗口打开原站。
  */
 globalThis.SITE_CONFIG = {
-  contacts: { email: "rockeymen@gmail.com", wechat: "rockeymen", x: "https://x.com/Rockeymen" },
+  contacts: {},
   /* ---------- 1. 站点身份 ---------- */
   galleryMusic: {src: 'assets/audio/dream-culture.mp3'},
   site: {
-    name: 'Three.js 案例库',
-    nameEn: 'Three.js Cases',
-    brandMark: 'Three',
-    brandDot: '.',
-    brandText: 'js',
-    url: 'https://threejs.cc',
-    clarityProjectId: 'z7n9ndtqhu',
-    gaMeasurementId: 'G-BTC977LYQG',
-    bingVerification: 'D6BC8C6FEB46F4B8F564EB57A45DC47A',
+    name: '会动网页',
+    nameEn: 'Interactive Web Cases',
+    brandMark: '会动',
+    brandDot: '·',
+    brandText: '网页',
+    url: 'https://guijiyeren.com/huidong/',
+    clarityProjectId: '',
+    gaMeasurementId: '',
+    bingVerification: '',
     /* SEO 专用标题（用于 <title>/og:title，与首页 hero 文案解耦，可堆关键词） */
-    seoTitleZh: 'Three.js 案例库 · 互动 3D 网页、WebGL 游戏与特效',
-    seoTitleEn: 'Three.js Examples · Interactive 3D Demos & WebGL Games',
-    titleZh: 'Three.js 案例库',
-    titleEn: 'Three.js Cases',
-    introZh: '提交作品请发送至 <a href="mailto:rockeymen@gmail.com">rockeymen@gmail.com</a>',
-    introEn: 'Submit your work to <a href="mailto:rockeymen@gmail.com">rockeymen@gmail.com</a>',
+    seoTitleZh: '会动网页 · 互动 3D 网页、WebGL 游戏与特效',
+    seoTitleEn: 'Interactive Web · 3D Demos & WebGL Games',
+    titleZh: '会动网页',
+    titleEn: 'Interactive Web Cases',
+    introZh: '精选 1,050 个可在线体验的 3D 交互、硬核科普与开源酷站案例',
+    introEn: 'Curated 1,050 interactive 3D web demos, visual art and open-source sites',
     descriptionZh: '探索 900 多个可在线体验的 Three.js 案例，80 多个开源作品可查看源码、参考实现。每日收录最新的热门 3D 作品，按主题发现 3D 游戏、创意网页和 WebGL 特效。',
     descriptionEn: 'Explore 900+ Three.js demos and learn from 80+ open-source projects. Discover trending 3D projects daily, from browser games to creative sites and WebGL effects.',
     keywords: [
@@ -141,9 +141,9 @@ globalThis.SITE_CONFIG = {
     submitTitleEn: 'Built something?<br /><em>Let others find it.</em>',
     submitButtonZh: '提交收录',
     submitButtonEn: 'Submit a case',
-    submitUrl: 'mailto:rockeymen@gmail.com?subject=threejs.cc%20提交收录',
-    contactEmail: 'rockeymen@gmail.com',
-    adSlotEmail: 'hello@threejs.cc',
+    submitUrl: 'https://guijiyeren.feishu.cn/share/base/form/shrcnfPx2W8wNmfkM3vxRbRyizg',
+    contactEmail: '',
+    adSlotEmail: '',
     adSlotTitleZh: '广告招商位',
     adSlotDescZh: '把你的产品展示给这里的目标用户，获取首页曝光。'
   },
@@ -162,8 +162,8 @@ globalThis.SITE_CONFIG = {
   /* ---------- 9. 文案 ---------- */
   ui: {
     zh: {
-      heroTitle: 'Three<b class="hero-title-js">.js</b> 案例库',
-      hero: '提交作品请发送至 <a href="mailto:rockeymen@gmail.com">rockeymen@gmail.com</a>',
+      heroTitle: '会动网页',
+      hero: '精选可在线体验的 3D 交互与开源酷站案例',
       heroAlt: '840 个 Astra 与经典 three.js 网页案例',
       search: '搜索名称或关键词…',
       searchLabel: '搜索',
@@ -187,8 +187,8 @@ globalThis.SITE_CONFIG = {
       statCategories: '个分类'
     },
     en: {
-      heroTitle: 'Three<b class="hero-title-js">.js</b> Cases',
-      hero: 'Submit your work to <a href="mailto:rockeymen@gmail.com">rockeymen@gmail.com</a>',
+      heroTitle: 'Interactive Web',
+      hero: 'Curated interactive 3D web demos and open-source cases',
       heroAlt: '840 Astra & classic three.js web cases',
       search: 'Search names or keywords…',
       searchLabel: 'Search',

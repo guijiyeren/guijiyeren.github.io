@@ -372,24 +372,12 @@ function toggleStageVideo(btn) {
 }
 
 function copyBusinessEmail(btn) {
-  const email = '154647@qq.com';
-  const done = () => {
+  const formUrl = 'https://guijiyeren.feishu.cn/share/base/form/shrcnfPx2W8wNmfkM3vxRbRyizg';
+  window.open(formUrl, '_blank', 'noopener');
+  if (btn) {
     const old = btn.textContent;
-    btn.textContent = '已复制 154647@qq.com ✓';
+    btn.textContent = '已打开在线留言表 ✓';
     setTimeout(() => { btn.textContent = old; }, 2200);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(email).then(done).catch(() => {
-      const ta = document.createElement('textarea');
-      ta.value = email;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      done();
-    });
-  } else {
-    done();
   }
 }
 

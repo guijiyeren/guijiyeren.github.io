@@ -8,7 +8,7 @@ window.SS_V15_DATA = {
   version: "v15",
   feishuShowroomUrl: "https://guijiyeren.feishu.cn/wiki/VkhMw5GgiihDeEkqvkxcPczZnog",
   feishuBriefUrl: "https://guijiyeren.feishu.cn/share/base/form/shrcnfPx2W8wNmfkM3vxRbRyizg",
-  email: "154647@qq.com",
+  email: "",
 
   tracks: [
     { id: "b2b",    name: "工业与空间", full: "工业制造与商业空间", color: "#0071e3" },

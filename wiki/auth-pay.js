@@ -420,22 +420,8 @@
       return rootPrefix + defFile;
     }
 
-    function sendOrderEmail(orderId, cur, contact, channel) {
-      try {
-        var FS_URL = 'https://formsubmit.co/ajax/' + String.fromCharCode(49,53,52,54,52,55,64,113,113,46,99,111,109);
-        fetch(FS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({
-            name: contact,
-            contact: contact,
-            message: '官网订单：' + cur.name + ' (' + (cur.priceText || ('¥' + cur.price)) + ')\n订单号：' + orderId + '\n渠道：' + (channel === 'wechat' ? '微信支付' : '支付宝') + '\n客户联系：' + contact,
-            _subject: '[官网下单] ' + cur.name + ' ' + (cur.priceText || '') + ' (' + orderId + ')',
-            _template: 'table',
-            _captcha: 'false'
-          })
-        }).catch(function () {});
-      } catch (e) {}
+    function sendOrderEmail() {
+      // 订单通知已统一走服务端与后台核验，前端不再向第三方公开表单外发私人邮箱
     }
 
     async function handlePaid(payload) {

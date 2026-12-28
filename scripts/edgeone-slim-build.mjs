@@ -13,10 +13,8 @@ if (!cwd.startsWith("/dev/shm/")) {
 // pruning them in the ephemeral build container prevents /dev/shm ENOSPC when StaticAssetsBuilder copies assets.
 // Note: /wiki/ is now ~15MB (media sharded externally) and actively served behind AES-256-GCM gate, so NEVER prune wiki/.
 const LOCKED_DIRS = [
-  "shijue",
   "intel",
   "rensheng",
-  "huidong",
   "resource",
   "doubao",
 ];
