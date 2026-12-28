@@ -3,6 +3,5 @@ biz/
 vip/
 edge-functions/api/biz/
 index.html.bak*
-*.bak
-*.bak-*
+*.bak*
 .secrets/
