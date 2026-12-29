@@ -1,8 +1,10 @@
 {
-  "version": "3.5.5",
-  "latestVersion": "3.5.5",
+  "version": "3.5.9",
+  "latestVersion": "3.5.9",
   "minVersion": "1.0.0",
-  "notes": "V3.5.5：爆款选题访客前3行12条免费试看、阿里云手机短信免费注册登录与防刷加固、本地工具与会员收银台稳定性全面优化。",
-  "downloadUrl": "",
-  "updatedAt": "2026-12-24"
+  "notes": "V3.5.9：支持软件内商业级增量自动更新（省99%流量、作品与密钥100%保留），安装包瘦身至200MB，登录框补充阿里云短信【恒创联众】温馨提示。",
+  "downloadUrl": "https://guijiyeren-releases.oss-cn-beijing.aliyuncs.com/media-studio/%E7%A1%85%E5%9F%BA%E9%87%8E%E4%BA%BA%E8%87%AA%E5%AA%92%E4%BD%93%E5%85%A8%E8%87%AA%E5%8A%A8%E7%B3%BB%E7%BB%9F-V3.5.9-Windows%E5%AE%89%E8%A3%85%E5%8C%85.exe",
+  "updaterFeedUrl": "https://guijiyeren-releases.oss-cn-beijing.aliyuncs.com/media-studio",
+  "sha256": "15533b2b58045481e0836402c6bf743c40d74ce7d03b0d0a3ca9244d4b9fd90c",
+  "updatedAt": "2026-12-29"
 }
