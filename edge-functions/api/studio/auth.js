@@ -228,13 +228,19 @@ function buildCanonicalQuery(params) {
     .join("&");
 }
 
-async function fetchWithTimeout(url, init = {}, timeoutMs = 10000) {
+async function fetchBodyWithTimeout(url, init = {}, timeoutMs = 10000, mode = "text") {
   const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
   const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
   try {
     const opts = { ...init };
     if (ctrl) opts.signal = ctrl.signal;
-    return await fetch(url, opts);
+    const resp = await fetch(url, opts);
+    if (mode === "json") {
+      const data = await resp.json().catch((err) => { if (ctrl?.signal?.aborted) throw err; return null; });
+      return { ok: resp.ok, status: resp.status, data };
+    }
+    const text = await resp.text().catch((err) => { if (ctrl?.signal?.aborted) throw err; return ""; });
+    return { ok: resp.ok, status: resp.status, text };
   } finally {
     if (tid !== null) clearTimeout(tid);
   }
@@ -266,7 +272,7 @@ async function callAliyunDypnsapi(env, action, params) {
   const authorization = `ACS3-HMAC-SHA256 Credential=${akId},SignedHeaders=${signedHeaders},Signature=${signature}`;
 
   const url = `https://${ALIYUN_HOST}/?${canonicalQuery}`;
-  const resp = await fetchWithTimeout(url, {
+  const resp = await fetchBodyWithTimeout(url, {
     method: "POST",
     headers: {
       "x-acs-action": action,
@@ -277,8 +283,8 @@ async function callAliyunDypnsapi(env, action, params) {
       Authorization: authorization,
       Accept: "application/json",
     },
-  }, 10000);
-  const rawText = await resp.text().catch(() => "");
+  }, 10000, "text");
+  const rawText = resp.text || "";
   let parsed = null;
   try { parsed = rawText ? JSON.parse(rawText) : null; } catch { parsed = null; }
   return {
@@ -296,12 +302,12 @@ function dispatchFeishuNonBlocking(context, env, text) {
       if (!/^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(hook)) {
         return false;
       }
-      const r = await fetchWithTimeout(hook, {
+      const r = await fetchBodyWithTimeout(hook, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ msg_type: "text", content: { text: String(text || "").slice(0, 1200) } }),
-      }, 2500);
-      const j = await r.json().catch(() => null);
+      }, 2500, "json");
+      const j = r.data;
       return Boolean(r.ok && j && (j.code === 0 || j.StatusCode === 0));
     } catch {
       return false;
@@ -412,12 +418,12 @@ async function redisEval(env, script, keys, args) {
   const url = String(env.STUDIO_ATOMIC_REDIS_URL).replace(/\/+$/, "");
   const token = String(env.STUDIO_ATOMIC_REDIS_TOKEN).trim();
   const cmd = ["EVAL", script, String(keys.length), ...keys, ...args.map(String)];
-  const r = await fetchWithTimeout(url, {
+  const r = await fetchBodyWithTimeout(url, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify(cmd),
-  }, 4000);
-  const j = await r.json().catch(() => null);
+  }, 4000, "json");
+  const j = r.data;
   if (!r.ok || !j || j.error) throw new Error(j?.error || `redis_${r.status}`);
   return j.result;
 }
@@ -596,13 +602,32 @@ async function reserveSmsQuota({ env, kv, nonce, phone, ipHash, ipTrusted, devHa
   }
 }
 
-async function rollbackSmsQuotaOnUpstreamFailure({ kv, phone, devHash, dayKey }) {
+const LUA_ATOMIC_ROLLBACK_SMS = `
+if redis.call('SET', KEYS[1], '1', 'NX', 'EX', 600) == false then return 0 end
+redis.call('DEL', KEYS[2])
+for i = 3, #KEYS do
+  local v = tonumber(redis.call('GET', KEYS[i]) or '0')
+  if v > 1 then redis.call('DECR', KEYS[i]) else redis.call('DEL', KEYS[i]) end
+end
+return 1
+`;
+
+async function rollbackSmsQuotaOnUpstreamFailure({ env, kv, atomic, nonce, phone, ipHash, devHash, dayKey, hourKey }) {
   try {
     const now = Date.now();
     const kCd = `studio_cd_${phone}`;
     const kPhone = `studio_cnt_p_${dayKey}_${phone}`;
+    const kIpH = ipHash && hourKey ? `studio_cnt_iph_${hourKey}_${ipHash}` : "";
+    const kIpD = ipHash ? `studio_cnt_ipd_${dayKey}_${ipHash}` : "";
     const kDev = `studio_cnt_dev_${dayKey}_${devHash}`;
     const kAll = `studio_cnt_all_${dayKey}`;
+    if (atomic && hasAtomicRedis(env)) {
+      const kRbGuard = `studio_rb_${nonce || (phone + "_" + Math.floor(now / 1000))}`;
+      const rKeys = [kRbGuard, kCd, kPhone, kDev, kAll];
+      if (kIpH) rKeys.push(kIpH);
+      if (kIpD) rKeys.push(kIpD);
+      await redisEval(env, LUA_ATOMIC_ROLLBACK_SMS, rKeys, []).catch(() => {});
+    }
     const [rPhone, rDev, rAll] = await Promise.all([
       kvGetObjStrict(kv, kPhone),
       kvGetObjStrict(kv, kDev),
@@ -1071,8 +1096,8 @@ export async function onRequestPost(context) {
       aliRes = await callAliyunDypnsapi(env, "SendSmsVerifyCode", smsParams);
     } catch (err) {
       const errDetail = sanitizeText(`${err?.name || "Error"}: ${err?.message || "unknown"}`, 160);
-      await Promise.all([
-        rollbackSmsQuotaOnUpstreamFailure({ kv, phone, devHash, dayKey }),
+      const isTimeoutUnknown = String(err?.name || "") === "AbortError" || /timeout|abort/i.test(errDetail);
+      const tasks = [
         kvPutStrict(kv, "studio_last_sms_diag", {
           at: new Date().toISOString(),
           source: "send_code",
@@ -1081,12 +1106,24 @@ export async function onRequestPost(context) {
           templateCode: smsParams.TemplateCode,
           ok: false,
           httpStatus: 0,
-          aliCode: "EXCEPTION",
+          aliCode: isTimeoutUnknown ? "TIMEOUT_UNKNOWN" : "EXCEPTION",
           aliMessage: errDetail,
           requestId: "",
         }).catch(() => {}),
-      ]);
-      return json({ ok: false, refreshCaptcha: true, error: `连接短信通道异常（${err?.name || "timeout"}），请稍后重试或联系作者` }, 502);
+      ];
+      // P1-11: 发送结果未知的超时不盲目回退冷却与额度，防止重发扣双倍短信费；确定未发出的异常才补偿回滚原存储
+      if (!isTimeoutUnknown) {
+        tasks.push(rollbackSmsQuotaOnUpstreamFailure({ env, kv, atomic: rsv.atomic, nonce: chalObj.n, phone, ipHash, devHash, dayKey, hourKey }));
+      }
+      await Promise.all(tasks);
+      return json({
+        ok: false,
+        deliveryUnknown: isTimeoutUnknown,
+        refreshCaptcha: true,
+        error: isTimeoutUnknown
+          ? "短信通道响应较慢（短信可能已发出）。若手机收到【恒创联众】验证码可直接填入登录，未收到请 60 秒后重试"
+          : `连接短信通道异常（${err?.name || "error"}），请稍后重试或联系作者`,
+      }, 502);
     }
 
     const codeResp = String(aliRes?.data?.Code || "");
@@ -1110,7 +1147,7 @@ export async function onRequestPost(context) {
         }).catch(() => {}),
       ];
       if (!isFreqLimit) {
-        cleanup.push(rollbackSmsQuotaOnUpstreamFailure({ kv, phone, devHash, dayKey }));
+        cleanup.push(rollbackSmsQuotaOnUpstreamFailure({ env, kv, atomic: rsv.atomic, nonce: chalObj.n, phone, ipHash, devHash, dayKey, hourKey }));
       }
       await Promise.all(cleanup);
       if (isFreqLimit) {
@@ -1119,36 +1156,46 @@ export async function onRequestPost(context) {
       return json({ ok: false, refreshCaptcha: true, error: `短信发送失败（${codeResp || aliRes.httpStatus}${aliMsg ? ": " + aliMsg.slice(0, 60) : ""}），请核对手机号或联系作者` }, 502);
     }
 
-    await kvPutStrict(kv, "studio_last_sms_diag", {
-      at: new Date().toISOString(),
-      source: "send_code",
-      phoneMasked: maskPhone(phone),
-      signName: smsParams.SignName,
-      templateCode: smsParams.TemplateCode,
-      ok: true,
-      httpStatus: aliRes.httpStatus,
-      aliCode: codeResp,
-      aliMessage: aliMsg,
-      requestId: reqId,
-      bizId,
-    }).catch(() => {});
+    // P1-10: 阿里云已确认 OK 后立刻返回成功给客户端，统计/诊断/飞书额度提醒放异步后台任务，绝不因二次存储延迟拖超时！
+    const postSendJob = (async () => {
+      try {
+        await kvPutStrict(kv, "studio_last_sms_diag", {
+          at: new Date().toISOString(),
+          source: "send_code",
+          phoneMasked: maskPhone(phone),
+          signName: smsParams.SignName,
+          templateCode: smsParams.TemplateCode,
+          ok: true,
+          httpStatus: aliRes.httpStatus,
+          aliCode: codeResp,
+          aliMessage: aliMsg,
+          requestId: reqId,
+          bizId,
+        }).catch(() => {});
 
-    const subKey = `studio_cnt_sub_${dayKey}`;
-    const subCur = await kvGetObjStrict(kv, subKey);
-    if (subCur.ok) {
-      await kvPutStrict(kv, subKey, { v: readExpiringInt(subCur.value) + 1, exp: Date.now() + 172800000 }).catch(() => {});
-    }
-
-    const pct = Math.floor((rsv.nextAll / dailyCap) * 100);
-    for (const mark of [50, 80]) {
-      if (pct >= mark) {
-        const mk = `studio_alert_${dayKey}_${mark}`;
-        const mr = await kvGetObjStrict(kv, mk);
-        if (mr.ok && (!mr.found || Date.now() >= Number(mr.value?.exp || 0))) {
-          await kvPutStrict(kv, mk, { v: 1, exp: Date.now() + 172800000 });
-          dispatchFeishuNonBlocking(context, env, `⚠️【软件短信额度提醒】今日已用 ${rsv.nextAll}/${dailyCap} 条（${mark}%，约 ¥${(rsv.nextAll * unitPrice).toFixed(2)}），最新触发：${maskPhone(phone)}，时间：${pretty}`);
+        const subKey = `studio_cnt_sub_${dayKey}`;
+        const subCur = await kvGetObjStrict(kv, subKey);
+        if (subCur.ok) {
+          await kvPutStrict(kv, subKey, { v: readExpiringInt(subCur.value) + 1, exp: Date.now() + 172800000 }).catch(() => {});
         }
-      }
+
+        const pct = Math.floor((rsv.nextAll / dailyCap) * 100);
+        for (const mark of [50, 80]) {
+          if (pct >= mark) {
+            const mk = `studio_alert_${dayKey}_${mark}`;
+            const mr = await kvGetObjStrict(kv, mk);
+            if (mr.ok && (!mr.found || Date.now() >= Number(mr.value?.exp || 0))) {
+              await kvPutStrict(kv, mk, { v: 1, exp: Date.now() + 172800000 }).catch(() => {});
+              dispatchFeishuNonBlocking(context, env, `⚠️【软件短信额度提醒】今日已用 ${rsv.nextAll}/${dailyCap} 条（${mark}%，约 ¥${(rsv.nextAll * unitPrice).toFixed(2)}），最新触发：${maskPhone(phone)}，时间：${pretty}`);
+            }
+          }
+        }
+      } catch {}
+    })();
+    if (context && typeof context.waitUntil === "function") {
+      try { context.waitUntil(postSendJob); } catch {}
+    } else {
+      await Promise.race([postSendJob, new Promise((r) => setTimeout(r, 1200))]);
     }
 
     return json({ ok: true, refreshCaptcha: true, maskedPhone: maskPhone(phone), cooldownSec: 60, validSec: 300 });

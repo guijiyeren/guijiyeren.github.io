@@ -20,13 +20,19 @@ const DEFAULT_SMS_SIGN = "恒创联众";
 const DEFAULT_SMS_TEMPLATE = "100001";
 const DEFAULT_SMS_PARAM = '{"code":"##code##","min":"5"}';
 
-async function fetchWithTimeout(url, init = {}, timeoutMs = 10000) {
+async function fetchBodyWithTimeout(url, init = {}, timeoutMs = 10000, mode = "text") {
   const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
   const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
   try {
     const opts = { ...init };
     if (ctrl) opts.signal = ctrl.signal;
-    return await fetch(url, opts);
+    const resp = await fetch(url, opts);
+    if (mode === "json") {
+      const data = await resp.json().catch((err) => { if (ctrl?.signal?.aborted) throw err; return null; });
+      return { ok: resp.ok, status: resp.status, data };
+    }
+    const text = await resp.text().catch((err) => { if (ctrl?.signal?.aborted) throw err; return ""; });
+    return { ok: resp.ok, status: resp.status, text };
   } finally {
     if (tid !== null) clearTimeout(tid);
   }
@@ -85,7 +91,7 @@ async function callAliyunDypnsapiAdmin(env, action, params) {
   const authorization = `ACS3-HMAC-SHA256 Credential=${akId},SignedHeaders=${signedHeaders},Signature=${signature}`;
 
   const url = `https://${ALIYUN_HOST}/?${canonicalQuery}`;
-  const resp = await fetchWithTimeout(url, {
+  const resp = await fetchBodyWithTimeout(url, {
     method: "POST",
     headers: {
       "x-acs-action": action,
@@ -96,8 +102,8 @@ async function callAliyunDypnsapiAdmin(env, action, params) {
       Authorization: authorization,
       Accept: "application/json",
     },
-  }, 10000);
-  const rawText = await resp.text().catch(() => "");
+  }, 10000, "text");
+  const rawText = resp.text || "";
   let parsed = null;
   try { parsed = rawText ? JSON.parse(rawText) : null; } catch { parsed = null; }
   return {
@@ -423,20 +429,21 @@ function normalizePlansConfig(rawList) {
   });
 }
 
-async function listKeysByPrefix(kv, prefix, maxPages = 50) {
+async function listKeysByPrefix(kv, prefix, maxPages = 80) {
   if (typeof kv.list !== "function") return { ok: true, keys: [], truncated: false };
   const keys = [];
   let cursor = undefined;
   let truncated = false;
   try {
     for (let page = 0; page < maxPages; page++) {
-      const res = await kv.list({ prefix, limit: 1000, ...(cursor ? { cursor } : {}) });
+      // P2-01: 严格遵守腾讯云 EdgeOne 原生 KV 单页上限 256，兼容 complete / list_complete 结束标志
+      const res = await kv.list({ prefix, limit: 256, ...(cursor ? { cursor } : {}) });
       const items = Array.isArray(res?.keys) ? res.keys : [];
       for (const it of items) {
         const name = String(it?.name || it?.key || it || "");
         if (name.startsWith(prefix)) keys.push(name);
       }
-      if (!res?.cursor || res?.list_complete === true) break;
+      if (!res?.cursor || res?.list_complete === true || res?.complete === true) break;
       if (res.cursor === cursor) { truncated = true; break; }
       cursor = res.cursor;
       if (page === maxPages - 1) truncated = true;
@@ -641,12 +648,12 @@ async function sendFeishu(env, text) {
     return { ok: false, error: "尚未配置有效的飞书群机器人 Webhook（环境变量 FEISHU_STUDIO_WEBHOOK / FEISHU_WEBHOOK_URL）" };
   }
   try {
-    const r = await fetchWithTimeout(hook, {
+    const r = await fetchBodyWithTimeout(hook, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ msg_type: "text", content: { text: String(text || "").slice(0, 1200) } }),
-    }, 4500);
-    const j = await r.json().catch(() => null);
+    }, 4500, "json");
+    const j = r.data;
     if (!r.ok || !j || (j.code !== 0 && j.StatusCode !== 0)) return { ok: false, error: `飞书返回异常：${j?.msg || r.status}` };
     return { ok: true };
   } catch (e) {
@@ -1131,12 +1138,12 @@ export async function onRequestPost(context) {
     const qParams = { mch_id: mchId, out_trade_no: orderId, timestamp: String(Math.floor(Date.now() / 1000)) };
     let qJson;
     try {
-      const r = await fetchWithTimeout(qEndpoint, {
+      const r = await fetchBodyWithTimeout(qEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({ ...qParams, sign: lantuSign(qParams, mchKey) }).toString(),
-      }, 8000);
-      qJson = await r.json().catch(() => null);
+      }, 8000, "json");
+      qJson = r.data;
     } catch {
       return json({ ok: false, error: "连接蓝兔查单接口超时，请稍后重试" }, 502);
     }
@@ -1264,8 +1271,15 @@ export async function onRequestPost(context) {
     else if (typeof body.sha256 === "string" && body.sha256.trim()) {
       sha256 = body.sha256.trim().toLowerCase();
       if (!/^[a-f0-9]{64}$/.test(sha256)) return json({ ok: false, error: "SHA-256 校验值应为 64 位十六进制字符（可留空）" }, 400);
-    } else if (body.sha256 === undefined && prev.version === version && prev.sha256) {
+    } else if (body.sha256 === undefined && prev.version === version && prev.downloadUrl === downloadUrl && prev.sha256) {
       sha256 = String(prev.sha256);
+    }
+    // P1-05: 开启自动更新直链目录时，强制要求配套有效 64 位 SHA-256 与兜底下载直链，防止下发残缺清单阻断自动更新
+    if (updaterFeedUrl && !/^[a-f0-9]{64}$/.test(sha256)) {
+      return json({ ok: false, error: "配置自动更新直链目录时，必须同时填写有效的 64 位 SHA-256 安装包校验值" }, 400);
+    }
+    if (updaterFeedUrl && !downloadUrl) {
+      return json({ ok: false, error: "配置自动更新直链目录时，请同时填写 https:// 兜底安装包直链" }, 400);
     }
     const notes = sanitizeText(body.notes || "", 600);
     const announcement = sanitizeText(body.announcement || "", 200);

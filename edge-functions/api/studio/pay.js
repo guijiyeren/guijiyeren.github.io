@@ -481,13 +481,19 @@ function getLantuChannels(env) {
   return { wxMchId, wxKey, aliMchId, aliKey, channels, configured: channels.length > 0 };
 }
 
-async function fetchWithTimeout(url, init = {}, timeoutMs = 10000) {
+async function fetchBodyWithTimeout(url, init = {}, timeoutMs = 10000, mode = "json") {
   const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
   const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
   try {
     const opts = { ...init };
     if (ctrl) opts.signal = ctrl.signal;
-    return await fetch(url, opts);
+    const resp = await fetch(url, opts);
+    if (mode === "text") {
+      const text = await resp.text().catch((err) => { if (ctrl?.signal?.aborted) throw err; return ""; });
+      return { ok: resp.ok, status: resp.status, text };
+    }
+    const data = await resp.json().catch((err) => { if (ctrl?.signal?.aborted) throw err; return null; });
+    return { ok: resp.ok, status: resp.status, data };
   } finally {
     if (tid !== null) clearTimeout(tid);
   }
@@ -496,11 +502,11 @@ async function fetchWithTimeout(url, init = {}, timeoutMs = 10000) {
 function dispatchFeishuNonBlocking(context, env, text) {
   const hook = String(env?.FEISHU_STUDIO_WEBHOOK || env?.FEISHU_WEBHOOK_URL || "").trim();
   if (!/^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(hook)) return;
-  const job = fetchWithTimeout(hook, {
+  const job = fetchBodyWithTimeout(hook, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ msg_type: "text", content: { text: String(text || "").slice(0, 1200) } }),
-  }, 4000).catch(() => {});
+  }, 4000, "text").catch(() => {});
   if (context && typeof context.waitUntil === "function") {
     try { context.waitUntil(job); } catch {}
   }
@@ -605,7 +611,11 @@ async function settlePaidOrderStrict({ context, env, kv, ord, paidFeeCents, trad
   const refOrderSet = refSetRes.refSet;
   if (existingRefRes.found || existingRefDoneRes.found) refOrderSet.add(orderId);
 
-  const userMissingOrMismatch = !userRes.found || !userRes.value || (ord.uid && String(userRes.value.uid || "") !== String(ord.uid));
+  // P0-01 根治：与 pay-notify.js 严格共用同一结算规则 —— 账号暂不可见时永久停留在可自愈的 paid_provisioning（永不写不可逆待退款），账号同步后立即可正常开通；仅真实 uid 冲突才进入待退款！
+  const userUidMismatch = Boolean(userRes.found && userRes.value && ord.uid && String(userRes.value.uid || "") !== String(ord.uid));
+  const userMissing = !userRes.found || !userRes.value;
+  const ACCOUNT_SYNC_ALERT_MS = 180 * 1000;
+  const missingSinceMs = Number(ord.accountMissingSinceMs || nowMs);
   const preState = computeUserLedgerState({
     banRec: banRes.value,
     admEvents: admRes.items,
@@ -648,11 +658,34 @@ async function settlePaidOrderStrict({ context, env, kv, ord, paidFeeCents, trad
     };
   }
   const isFirst = !entRec;
+  if (userMissing && !entRec && !existingRefRes.found && !existingRefDoneRes.found && !preState.banned && !preState.isPermanent) {
+    const needAlert = !ord.accountSyncAlerted && (nowMs - missingSinceMs >= ACCOUNT_SYNC_ALERT_MS);
+    await kvPutStrict(kv, ordKey, {
+      ...ord,
+      status: "paid_provisioning",
+      needsRefund: false,
+      refundReason: "",
+      provisioningReason: "awaiting_account_sync",
+      accountMissingSinceMs: missingSinceMs,
+      accountSyncAlerted: Boolean(ord.accountSyncAlerted || needAlert),
+      paidAt: ord.paidAt || new Date(paidAtMs).toISOString(),
+      paidAtMs: ord.paidAtMs || paidAtMs,
+      tradeNo: tradeNo || ord.tradeNo || "",
+    });
+    if (needAlert) {
+      dispatchFeishuNonBlocking(
+        context,
+        env,
+        `⏳【付款待账号同步提醒】¥${ord.amountYuan}\n订单号：${orderId}\n手机：${maskPhone(ord.phone)}\n说明：已收款超过 3 分钟但云端暂未读到账号档案，订单保持「权益补发中」，账号同步后将自动开通（未误入退款）。`
+      );
+    }
+    return { ok: false, status: 503, retry: true, provisioning: true };
+  }
   let refundReason = existingRefRes.found ? String(existingRefRes.value.reason || "") : "";
   if (!refundReason) {
     if (preState.banned) refundReason = "banned_user_late_pay";
     else if (!entRec && preState.isPermanent) refundReason = "permanent_vip_late_pay";
-    else if (!entRec && userMissingOrMismatch) refundReason = "account_missing_or_mismatch";
+    else if (!entRec && userUidMismatch) refundReason = "account_missing_or_mismatch";
   }
 
   let refRec = existingRefRes.found ? existingRefRes.value : null;
@@ -1223,12 +1256,12 @@ export async function onRequestPost(context) {
 
     let lantuResp;
     try {
-      const resp = await fetchWithTimeout(endpoint, {
+      const resp = await fetchBodyWithTimeout(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams(formObj).toString(),
-      }, 10000);
-      lantuResp = await resp.json().catch(() => null);
+      }, 10000, "json");
+      lantuResp = resp.data;
     } catch {
       return json({ ok: false, transientError: true, error: "连接收款网关超时，请稍后重试" }, 502);
     }
@@ -1674,12 +1707,12 @@ export async function onRequestPost(context) {
       let qJson = null;
       try {
         const qParams = { mch_id: qMchId, out_trade_no: ord.orderId, timestamp: String(Math.floor(Date.now() / 1000)) };
-        const qResp = await fetchWithTimeout(qEndpoint, {
+        const qResp = await fetchBodyWithTimeout(qEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({ ...qParams, sign: lantuSign(qParams, qMchKey) }).toString(),
-        }, 5000);
-        qJson = await qResp.json().catch(() => null);
+        }, 5000, "json");
+        qJson = qResp.data;
       } catch {}
       if (qJson && Number(qJson.code) === 0 && qJson.data && Number(qJson.data.pay_status) === 1) {
         const paidFeeCents = Math.round(Number(qJson.data.total_fee) * 100);

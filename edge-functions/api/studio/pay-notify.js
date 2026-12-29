@@ -319,13 +319,19 @@ function computeUserLedgerState({ banRec, admEvents, entEvents, refOrderSet, leg
   };
 }
 
-async function fetchWithTimeout(url, init = {}, timeoutMs = 4000) {
+async function fetchBodyWithTimeout(url, init = {}, timeoutMs = 4000, mode = "text") {
   const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
   const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
   try {
     const opts = { ...init };
     if (ctrl) opts.signal = ctrl.signal;
-    return await fetch(url, opts);
+    const resp = await fetch(url, opts);
+    if (mode === "json") {
+      const data = await resp.json().catch((err) => { if (ctrl?.signal?.aborted) throw err; return null; });
+      return { ok: resp.ok, status: resp.status, data };
+    }
+    const text = await resp.text().catch((err) => { if (ctrl?.signal?.aborted) throw err; return ""; });
+    return { ok: resp.ok, status: resp.status, text };
   } finally {
     if (tid !== null) clearTimeout(tid);
   }
@@ -334,11 +340,11 @@ async function fetchWithTimeout(url, init = {}, timeoutMs = 4000) {
 function dispatchFeishuNonBlocking(context, env, text) {
   const hook = String(env?.FEISHU_STUDIO_WEBHOOK || env?.FEISHU_WEBHOOK_URL || "").trim();
   if (!/^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(hook)) return;
-  const job = fetchWithTimeout(hook, {
+  const job = fetchBodyWithTimeout(hook, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ msg_type: "text", content: { text: String(text || "").slice(0, 1200) } }),
-  }, 4000).catch(() => {});
+  }, 4000, "text").catch(() => {});
   if (context && typeof context.waitUntil === "function") {
     try { context.waitUntil(job); } catch {}
   }
@@ -428,8 +434,13 @@ export async function onRequestPost(context) {
   const refOrderSet = refSetRes.refSet;
   if (existingRefRes.found || existingRefDoneRes.found) refOrderSet.add(orderId);
 
-  // P1-R2-01: 账号不存在或 uid 不匹配一律进入待退款队列，绝不发放有效权益！
-  const userMissingOrMismatch = !userRes.found || !userRes.value || (ord.uid && String(userRes.value.uid || "") !== String(ord.uid));
+  // P0-01 根治：区分「账号存在且 uid 冲突（立即拦发入退款队列）」与「账号记录暂不可见（KV 最终一致性延迟）」！
+  // 只有已登录真实账号才能通过 create_order 生成订单；若结算时暂未读到 studio_u_<phone>，永不写入不可逆 studio_ref_ 永久锁死退款，
+  // 而是保持 paid_provisioning，一旦账号记录同步可读（无论 5 秒还是 5 分钟后）下次重试/查单自动正常入账发放 VIP！
+  const userUidMismatch = Boolean(userRes.found && userRes.value && ord.uid && String(userRes.value.uid || "") !== String(ord.uid));
+  const userMissing = !userRes.found || !userRes.value;
+  const ACCOUNT_SYNC_ALERT_MS = 180 * 1000;
+  const missingSinceMs = Number(ord.accountMissingSinceMs || nowMs);
   const preState = computeUserLedgerState({
     banRec: banRes.value,
     admEvents: admRes.items,
@@ -467,11 +478,37 @@ export async function onRequestPost(context) {
     return new Response("SUCCESS", { status: 200 });
   }
   const isFirstReceipt = !entRec;
+  // 若账号暂不可读（且无封停/永久会员/既有退款裁决），始终停留在可自动自愈的 paid_provisioning，超过 180 秒仅通知飞书提醒人工关注，绝不写入不可逆待退款锁死自动入账！
+  if (userMissing && !entRec && !existingRefRes.found && !existingRefDoneRes.found && !preState.banned && !preState.isPermanent) {
+    const needAlert = !ord.accountSyncAlerted && (nowMs - missingSinceMs >= ACCOUNT_SYNC_ALERT_MS);
+    await kvPutStrict(kv, ordKey, {
+      ...ord,
+      channel: notifyChannel,
+      status: "paid_provisioning",
+      needsRefund: false,
+      refundReason: "",
+      provisioningReason: "awaiting_account_sync",
+      accountMissingSinceMs: missingSinceMs,
+      accountSyncAlerted: Boolean(ord.accountSyncAlerted || needAlert),
+      paidAt: ord.paidAt || paidAtIso,
+      paidAtMs: ord.paidAtMs || paidAtMs,
+      tradeNo: tradeNo || ord.tradeNo || "",
+    });
+    if (needAlert) {
+      const { pretty } = bjTimePretty(nowMs);
+      dispatchFeishuNonBlocking(
+        context,
+        env,
+        `⏳【付款待账号同步提醒】¥${ord.amountYuan}\n订单号：${orderId}\n手机：${maskPhone(ord.phone)}\n说明：已收款超过 3 分钟但云端暂未读到账号档案，订单保持「权益补发中」，账号同步后将自动开通（未误入退款）。\n时间：${pretty}`
+      );
+    }
+    return new Response("RETRY_ACCOUNT_SYNC", { status: 500 });
+  }
   let refundReason = existingRefRes.found ? String(existingRefRes.value.reason || "") : "";
   if (!refundReason) {
     if (preState.banned) refundReason = "banned_user_late_pay";
     else if (!entRec && preState.isPermanent) refundReason = "permanent_vip_late_pay";
-    else if (!entRec && userMissingOrMismatch) refundReason = "account_missing_or_mismatch";
+    else if (!entRec && userUidMismatch) refundReason = "account_missing_or_mismatch";
   }
 
   // 1. 单调状态格：区分「需退款分支」与「正常两阶段提交分支」

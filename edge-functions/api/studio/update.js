@@ -5,15 +5,15 @@
 import { getStore } from "@edgeone/pages-blob";
 
 const FALLBACK_MANIFEST = {
-  version: "3.5.5",
-  latestVersion: "3.5.5",
+  version: "3.5.10",
+  latestVersion: "3.5.10",
   minVersion: "1.0.0",
-  notes: "V3.5.5：爆款选题支持访客试看前 3 行（12 条），手机号 1 步免费注册即解锁全库、我的导入、1-2-3-4 步出片与 8 款本地工具无限次导出。",
-  downloadUrl: "",
-  updaterFeedUrl: "",
-  sha256: "",
+  notes: "V3.5.10：商业上线前全量加固，支持软件内增量自动更新（实际下载量视版本差异而定，作品与密钥自动保留），全面优化短信登录、收银台确认与出片稳定性。",
+  downloadUrl: "https://guijiyeren-releases.oss-cn-beijing.aliyuncs.com/media-studio/%E7%A1%85%E5%9F%BA%E9%87%8E%E4%BA%BA%E8%87%AA%E5%AA%92%E4%BD%93%E5%85%A8%E8%87%AA%E5%8A%A8%E7%B3%BB%E7%BB%9F-V3.5.10-Windows%E5%AE%89%E8%A3%85%E5%8C%85.exe",
+  updaterFeedUrl: "https://guijiyeren-releases.oss-cn-beijing.aliyuncs.com/media-studio",
+  sha256: "56cac493b7e1855c1cd8455823f1812cb9f9625bc8cfe13fca2093eb501811e6",
   announcement: "",
-  updatedAt: "2026-12-24",
+  updatedAt: "2026-12-29",
 };
 
 function json(data, status = 200) {

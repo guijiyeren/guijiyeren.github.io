@@ -526,6 +526,8 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       document.getElementById('upFeedUrl').value = d.updateConfig.updaterFeedUrl || '';
       document.getElementById('upUrl').value = d.updateConfig.downloadUrl || '';
       document.getElementById('upSha256').value = d.updateConfig.sha256 || '';
+      formRevs.loadedUpdateSha256 = d.updateConfig.sha256 || '';
+      formRevs.loadedUpdateUrl = d.updateConfig.downloadUrl || '';
       document.getElementById('upNotes').value = d.updateConfig.notes || '';
       document.getElementById('upAnn').value = d.updateConfig.announcement || '';
       var diagBox = document.getElementById('lastSmsDiagBox');
@@ -701,8 +703,15 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
     var ver = document.getElementById('upVer').value.trim();
     var feedUrl = (document.getElementById('upFeedUrl').value || '').trim();
     var dlUrl = document.getElementById('upUrl').value.trim();
-    if (!/^\d+\.\d+\.\d+$/.test(ver)) return alert('版本号格式请写成如 3.5.9');
+    var shaVal = (document.getElementById('upSha256').value || '').trim().toLowerCase();
+    if (!/^\d+\.\d+\.\d+$/.test(ver)) return alert('版本号格式请写成如 3.5.10');
     if (feedUrl && !/^https:\/\//i.test(feedUrl)) return alert('自动更新直链目录必须以 https:// 开头');
+    if (feedUrl) {
+      if (!/^[a-f0-9]{64}$/.test(shaVal)) return alert('开启软件内自动更新（填写了更新目录）时，必须填写正确的 64 位 SHA-256 校验值！');
+      if (!/^https:\/\//i.test(dlUrl)) return alert('开启软件内自动更新时，请同时填写 https:// 兜底安装包直链！');
+    } else if (shaVal && !/^[a-f0-9]{64}$/.test(shaVal)) {
+      return alert('SHA-256 校验值必须为 64 位十六进制字符（如不填请彻底清空）');
+    }
     if (!/^https:\/\//i.test(dlUrl) && !feedUrl) {
       var curVer = (lastData && lastData.updateConfig && lastData.updateConfig.version) || '3.5.5';
       if (ver !== curVer) {
@@ -710,8 +719,10 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       }
       if (!confirm('当前未填下载地址（仅修改公告或同版本说明可留空）。确认继续保存吗？')) return;
     }
+    if (dlUrl && formRevs.loadedUpdateUrl && dlUrl !== formRevs.loadedUpdateUrl && shaVal && shaVal === formRevs.loadedUpdateSha256) {
+      if (!confirm('安装包下载地址已更换，但 SHA-256 未变更。请确认新包校验值确实一致，是否继续保存？')) return;
+    }
     if (!confirm('确认立即向全网软件用户推送 V' + ver + ' 更新与公告？')) return;
-    var shaVal = (document.getElementById('upSha256').value || '').trim();
     var payload = {
       action: 'set_update',
       version: ver,
@@ -722,6 +733,8 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       announcement: document.getElementById('upAnn').value.trim()
     };
     if (shaVal) payload.sha256 = shaVal;
+    else if (formRevs.loadedUpdateSha256) payload.clearSha256 = true;
+    if (!feedUrl) payload.clearUpdaterFeedUrl = true;
     withBtnBusy(this, async function () {
       try {
         await api(payload);
