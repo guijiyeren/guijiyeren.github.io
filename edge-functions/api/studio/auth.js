@@ -228,6 +228,18 @@ function buildCanonicalQuery(params) {
     .join("&");
 }
 
+async function fetchWithTimeout(url, init = {}, timeoutMs = 10000) {
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
+  try {
+    const opts = { ...init };
+    if (ctrl) opts.signal = ctrl.signal;
+    return await fetch(url, opts);
+  } finally {
+    if (tid !== null) clearTimeout(tid);
+  }
+}
+
 async function callAliyunDypnsapi(env, action, params) {
   const akId = String(env?.ALIYUN_ACCESS_KEY_ID || "").trim();
   const akSecret = String(env?.ALIYUN_ACCESS_KEY_SECRET || "").trim();
@@ -254,7 +266,7 @@ async function callAliyunDypnsapi(env, action, params) {
   const authorization = `ACS3-HMAC-SHA256 Credential=${akId},SignedHeaders=${signedHeaders},Signature=${signature}`;
 
   const url = `https://${ALIYUN_HOST}/?${canonicalQuery}`;
-  const resp = await fetch(url, {
+  const resp = await fetchWithTimeout(url, {
     method: "POST",
     headers: {
       "x-acs-action": action,
@@ -265,10 +277,16 @@ async function callAliyunDypnsapi(env, action, params) {
       Authorization: authorization,
       Accept: "application/json",
     },
-    signal: AbortSignal.timeout(10000),
-  });
-  const parsed = await resp.json().catch(() => null);
-  return { httpStatus: resp.status, data: parsed, malformed: !parsed || typeof parsed !== "object" || Array.isArray(parsed) };
+  }, 10000);
+  const rawText = await resp.text().catch(() => "");
+  let parsed = null;
+  try { parsed = rawText ? JSON.parse(rawText) : null; } catch { parsed = null; }
+  return {
+    httpStatus: resp.status,
+    data: parsed,
+    rawPreview: sanitizeText(rawText, 240),
+    malformed: !parsed || typeof parsed !== "object" || Array.isArray(parsed),
+  };
 }
 
 function dispatchFeishuNonBlocking(context, env, text) {
@@ -278,12 +296,11 @@ function dispatchFeishuNonBlocking(context, env, text) {
       if (!/^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(hook)) {
         return false;
       }
-      const r = await fetch(hook, {
+      const r = await fetchWithTimeout(hook, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ msg_type: "text", content: { text: String(text || "").slice(0, 1200) } }),
-        signal: AbortSignal.timeout(2500),
-      });
+      }, 2500);
       const j = await r.json().catch(() => null);
       return Boolean(r.ok && j && (j.code === 0 || j.StatusCode === 0));
     } catch {
@@ -395,12 +412,11 @@ async function redisEval(env, script, keys, args) {
   const url = String(env.STUDIO_ATOMIC_REDIS_URL).replace(/\/+$/, "");
   const token = String(env.STUDIO_ATOMIC_REDIS_TOKEN).trim();
   const cmd = ["EVAL", script, String(keys.length), ...keys, ...args.map(String)];
-  const r = await fetch(url, {
+  const r = await fetchWithTimeout(url, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify(cmd),
-    signal: AbortSignal.timeout(4000),
-  });
+  }, 4000);
   const j = await r.json().catch(() => null);
   if (!r.ok || !j || j.error) throw new Error(j?.error || `redis_${r.status}`);
   return j.result;
@@ -578,6 +594,34 @@ async function reserveSmsQuota({ env, kv, nonce, phone, ipHash, ipTrusted, devHa
     _inFlightPhones.delete(phone);
     _inFlightIps.delete(ipHash);
   }
+}
+
+async function rollbackSmsQuotaOnUpstreamFailure({ kv, phone, devHash, dayKey }) {
+  try {
+    const now = Date.now();
+    const kCd = `studio_cd_${phone}`;
+    const kPhone = `studio_cnt_p_${dayKey}_${phone}`;
+    const kDev = `studio_cnt_dev_${dayKey}_${devHash}`;
+    const kAll = `studio_cnt_all_${dayKey}`;
+    const [rPhone, rDev, rAll] = await Promise.all([
+      kvGetObjStrict(kv, kPhone),
+      kvGetObjStrict(kv, kDev),
+      kvGetObjStrict(kv, kAll),
+    ]);
+    const tasks = [
+      kvPutStrict(kv, kCd, { v: 0, sentAt: 0, exp: 0 }),
+    ];
+    if (rPhone.ok && rPhone.found) {
+      tasks.push(kvPutStrict(kv, kPhone, { v: Math.max(0, readExpiringInt(rPhone.value, now) - 1), exp: now + 172800 * 1000 }));
+    }
+    if (rDev.ok && rDev.found) {
+      tasks.push(kvPutStrict(kv, kDev, { v: Math.max(0, readExpiringInt(rDev.value, now) - 1), exp: now + 172800 * 1000 }));
+    }
+    if (rAll.ok && rAll.found) {
+      tasks.push(kvPutStrict(kv, kAll, { v: Math.max(0, readExpiringInt(rAll.value, now) - 1), exp: now + 172800 * 1000 }));
+    }
+    await Promise.all(tasks);
+  } catch {}
 }
 
 async function signSessionToken(secret, payload) {
@@ -1025,18 +1069,69 @@ export async function onRequestPost(context) {
     let aliRes;
     try {
       aliRes = await callAliyunDypnsapi(env, "SendSmsVerifyCode", smsParams);
-    } catch {
-      return json({ ok: false, refreshCaptcha: true, error: "连接短信通道超时，请检查网络后稍重试" }, 502);
+    } catch (err) {
+      const errDetail = sanitizeText(`${err?.name || "Error"}: ${err?.message || "unknown"}`, 160);
+      await Promise.all([
+        rollbackSmsQuotaOnUpstreamFailure({ kv, phone, devHash, dayKey }),
+        kvPutStrict(kv, "studio_last_sms_diag", {
+          at: new Date().toISOString(),
+          source: "send_code",
+          phoneMasked: maskPhone(phone),
+          signName: smsParams.SignName,
+          templateCode: smsParams.TemplateCode,
+          ok: false,
+          httpStatus: 0,
+          aliCode: "EXCEPTION",
+          aliMessage: errDetail,
+          requestId: "",
+        }).catch(() => {}),
+      ]);
+      return json({ ok: false, refreshCaptcha: true, error: `连接短信通道异常（${err?.name || "timeout"}），请稍后重试或联系作者` }, 502);
     }
 
     const codeResp = String(aliRes?.data?.Code || "");
+    const aliMsg = sanitizeText(aliRes?.data?.Message || aliRes?.rawPreview || "", 160);
+    const reqId = sanitizeText(aliRes?.data?.RequestId || "", 80);
+    const bizId = sanitizeText(aliRes?.data?.Model?.BizId || "", 80);
     if (aliRes.malformed || aliRes.httpStatus !== 200 || codeResp !== "OK" || aliRes?.data?.Success === false) {
-      const aliMsg = sanitizeText(aliRes?.data?.Message || "", 120);
-      if (/BUSINESS_LIMIT_CONTROL|FREQUENCY/i.test(codeResp + " " + aliMsg)) {
+      const isFreqLimit = /BUSINESS_LIMIT_CONTROL|FREQUENCY/i.test(codeResp + " " + aliMsg);
+      const cleanup = [
+        kvPutStrict(kv, "studio_last_sms_diag", {
+          at: new Date().toISOString(),
+          source: "send_code",
+          phoneMasked: maskPhone(phone),
+          signName: smsParams.SignName,
+          templateCode: smsParams.TemplateCode,
+          ok: false,
+          httpStatus: aliRes.httpStatus,
+          aliCode: codeResp || String(aliRes.httpStatus),
+          aliMessage: aliMsg,
+          requestId: reqId,
+        }).catch(() => {}),
+      ];
+      if (!isFreqLimit) {
+        cleanup.push(rollbackSmsQuotaOnUpstreamFailure({ kv, phone, devHash, dayKey }));
+      }
+      await Promise.all(cleanup);
+      if (isFreqLimit) {
         return json({ ok: false, refreshCaptcha: true, error: "运营商提示该号码发送过于频繁，请稍后再试" }, 429);
       }
-      return json({ ok: false, refreshCaptcha: true, error: `短信发送失败（${codeResp || aliRes.httpStatus}），请核对手机号或联系作者` }, 502);
+      return json({ ok: false, refreshCaptcha: true, error: `短信发送失败（${codeResp || aliRes.httpStatus}${aliMsg ? ": " + aliMsg.slice(0, 60) : ""}），请核对手机号或联系作者` }, 502);
     }
+
+    await kvPutStrict(kv, "studio_last_sms_diag", {
+      at: new Date().toISOString(),
+      source: "send_code",
+      phoneMasked: maskPhone(phone),
+      signName: smsParams.SignName,
+      templateCode: smsParams.TemplateCode,
+      ok: true,
+      httpStatus: aliRes.httpStatus,
+      aliCode: codeResp,
+      aliMessage: aliMsg,
+      requestId: reqId,
+      bizId,
+    }).catch(() => {});
 
     const subKey = `studio_cnt_sub_${dayKey}`;
     const subCur = await kvGetObjStrict(kv, subKey);

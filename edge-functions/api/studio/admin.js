@@ -13,6 +13,101 @@
 const ALLOWED_VIP_DAYS = new Set([0, 7, 30, 90, 180, 365, 730]);
 import { getStore } from "@edgeone/pages-blob";
 
+const EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const ALIYUN_HOST = "dypnsapi.aliyuncs.com";
+const ALIYUN_VERSION = "2017-05-25";
+const DEFAULT_SMS_SIGN = "恒创联众";
+const DEFAULT_SMS_TEMPLATE = "100001";
+const DEFAULT_SMS_PARAM = '{"code":"##code##","min":"5"}';
+
+async function fetchWithTimeout(url, init = {}, timeoutMs = 10000) {
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
+  try {
+    const opts = { ...init };
+    if (ctrl) opts.signal = ctrl.signal;
+    return await fetch(url, opts);
+  } finally {
+    if (tid !== null) clearTimeout(tid);
+  }
+}
+
+async function sha256Hex(str) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str)));
+  return bytesToHex(new Uint8Array(digest));
+}
+
+async function hmacSha256Hex(secret, msg) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(secret)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(String(msg)));
+  return bytesToHex(new Uint8Array(sig));
+}
+
+function percentEncode(str) {
+  if (str === null || str === undefined) return "";
+  return encodeURIComponent(String(str))
+    .replace(/[!*'()]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase())
+    .replace(/\+/g, "%20")
+    .replace(/%7E/g, "~");
+}
+
+function buildCanonicalQuery(params) {
+  return Object.keys(params || {})
+    .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== "")
+    .sort()
+    .map((k) => `${percentEncode(k)}=${percentEncode(params[k])}`)
+    .join("&");
+}
+
+async function callAliyunDypnsapiAdmin(env, action, params) {
+  const akId = String(env?.ALIYUN_ACCESS_KEY_ID || "").trim();
+  const akSecret = String(env?.ALIYUN_ACCESS_KEY_SECRET || "").trim();
+  const canonicalQuery = buildCanonicalQuery(params);
+  const xAcsDate = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  const nonce = randomHex(16);
+
+  const signHeaders = {
+    host: ALIYUN_HOST,
+    "x-acs-action": action,
+    "x-acs-content-sha256": EMPTY_SHA256,
+    "x-acs-date": xAcsDate,
+    "x-acs-signature-nonce": nonce,
+    "x-acs-version": ALIYUN_VERSION,
+  };
+  const sortedKeys = Object.keys(signHeaders).sort();
+  const canonicalHeaders = sortedKeys.map((k) => `${k}:${signHeaders[k]}\n`).join("");
+  const signedHeaders = sortedKeys.join(";");
+  const canonicalRequest = ["POST", "/", canonicalQuery, canonicalHeaders, signedHeaders, EMPTY_SHA256].join("\n");
+
+  const hashedCanonical = await sha256Hex(canonicalRequest);
+  const stringToSign = `ACS3-HMAC-SHA256\n${hashedCanonical}`;
+  const signature = await hmacSha256Hex(akSecret, stringToSign);
+  const authorization = `ACS3-HMAC-SHA256 Credential=${akId},SignedHeaders=${signedHeaders},Signature=${signature}`;
+
+  const url = `https://${ALIYUN_HOST}/?${canonicalQuery}`;
+  const resp = await fetchWithTimeout(url, {
+    method: "POST",
+    headers: {
+      "x-acs-action": action,
+      "x-acs-version": ALIYUN_VERSION,
+      "x-acs-date": xAcsDate,
+      "x-acs-signature-nonce": nonce,
+      "x-acs-content-sha256": EMPTY_SHA256,
+      Authorization: authorization,
+      Accept: "application/json",
+    },
+  }, 10000);
+  const rawText = await resp.text().catch(() => "");
+  let parsed = null;
+  try { parsed = rawText ? JSON.parse(rawText) : null; } catch { parsed = null; }
+  return {
+    httpStatus: resp.status,
+    data: parsed,
+    rawPreview: sanitizeText(rawText, 300),
+    malformed: !parsed || typeof parsed !== "object" || Array.isArray(parsed),
+  };
+}
+
 const DEFAULT_STUDIO_PLANS = [
   { id: "studio_m1", name: "月卡专业会员", priceCny: 59, days: 30, badge: "灵活体验", enabled: true },
   { id: "studio_q1", name: "季卡专业会员", priceCny: 149, days: 90, badge: "立省优惠", enabled: true },
@@ -546,12 +641,11 @@ async function sendFeishu(env, text) {
     return { ok: false, error: "尚未配置有效的飞书群机器人 Webhook（环境变量 FEISHU_STUDIO_WEBHOOK / FEISHU_WEBHOOK_URL）" };
   }
   try {
-    const r = await fetch(hook, {
+    const r = await fetchWithTimeout(hook, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ msg_type: "text", content: { text: String(text || "").slice(0, 1200) } }),
-      signal: AbortSignal.timeout(4500),
-    });
+    }, 4500);
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || (j.code !== 0 && j.StatusCode !== 0)) return { ok: false, error: `飞书返回异常：${j?.msg || r.status}` };
     return { ok: true };
@@ -608,11 +702,12 @@ export async function onRequestPost(context) {
     let pendingRefunds = [];
     let orderStats = { todayPaidCny: 0, totalPaidCny: 0, paidCount: 0, pendingCount: 0, provisioningCount: 0, refundAlertCount: 0, statsComplete: true, ordersTruncated: false, orderReadErrors: 0 };
     let updateConfig = { version: "3.5.5", minVersion: "1.0.0", notes: "", downloadUrl: "", sha256: "", announcement: "", updatedAt: "" };
+    let lastSmsDiag = null;
     let allUsers = [];
     let listTruncated = false;
 
     if (hasKv) {
-      const [rResv, rSub, rEn, rCap, rUpd, rPlans, rPhones, rOrdKeys, rRefList, rRefDoneList, rPaidList] = await Promise.all([
+      const [rResv, rSub, rEn, rCap, rUpd, rPlans, rPhones, rOrdKeys, rRefList, rRefDoneList, rPaidList, rDiag] = await Promise.all([
         kvGetObjStrict(kv, `studio_cnt_all_${dayKey}`),
         kvGetObjStrict(kv, `studio_cnt_sub_${dayKey}`),
         kvGetObjStrict(kv, "studio_cfg_sms_enabled"),
@@ -624,10 +719,12 @@ export async function onRequestPost(context) {
         listPrefixValuesStrict(kv, "studio_ref_", 25),
         listPrefixValuesStrict(kv, "studio_refdone_", 25),
         listPrefixValuesStrict(kv, "studio_paid_", 25),
+        kvGetObjStrict(kv, "studio_last_sms_diag"),
       ]);
       if (!rResv.ok || !rSub.ok || !rEn.ok || !rCap.ok || !rUpd.ok || !rPlans.ok || !rPhones.ok || !rOrdKeys.ok || !rRefList.ok || !rRefDoneList.ok || !rPaidList.ok) {
         return json({ ok: false, error: "云端存储读取暂忙，请稍后点击刷新重试" }, 503);
       }
+      if (rDiag.ok && rDiag.found && rDiag.value) lastSmsDiag = rDiag.value;
       smsReservedToday = readExpiringInt(rResv.value);
       smsSubmittedToday = readExpiringInt(rSub.value);
       if (rEn.found && rEn.value) { smsEnabled = rEn.value.enabled !== false; smsEnabledRev = Number(rEn.value.rev || 0); }
@@ -851,8 +948,11 @@ export async function onRequestPost(context) {
       hasFeishuWebhook,
       quotaMode: hasAtomicRedis ? "atomic_redis" : "kv_best_effort",
       unitPriceCny: unitPrice,
-      signName: String(env?.ALIYUN_SMS_SIGN_NAME || "恒创联众"),
-      templateCode: String(env?.ALIYUN_SMS_TEMPLATE_CODE || "100001"),
+      signName: String(env?.ALIYUN_SMS_SIGN_NAME || DEFAULT_SMS_SIGN),
+      templateCode: String(env?.ALIYUN_SMS_TEMPLATE_CODE || DEFAULT_SMS_TEMPLATE),
+      hasSchemeName: Boolean(String(env?.ALIYUN_SMS_SCHEME_NAME || "").trim()),
+      abortSignalTimeoutSupported: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function",
+      lastSmsDiag,
       smsToday: smsReservedToday,
       smsReservedToday,
       smsSubmittedToday,
@@ -876,6 +976,88 @@ export async function onRequestPost(context) {
   if (action === "test_feishu") {
     const res = await sendFeishu(env, `✅【硅基野人官网后台 · 飞书提醒测试成功】\n以后有新用户手机注册、微信/支付宝收款到账或待退款核对，都会第一时间推到你这里。\n时间：${pretty}`);
     return json(res, res.ok ? 200 : 400);
+  }
+
+  if (action === "test_sms") {
+    const phone = normalizePhone(body.phone);
+    if (!phone) return json({ ok: false, error: "请输入正确的 11 位中国大陆手机号" }, 400);
+    if (!hasAliyunSms) return json({ ok: false, error: "阿里云短信环境变量（ALIYUN_ACCESS_KEY_ID / SECRET）尚未配置" }, 503);
+    const smsParams = {
+      PhoneNumber: phone,
+      CountryCode: "86",
+      SignName: String(env?.ALIYUN_SMS_SIGN_NAME || DEFAULT_SMS_SIGN).trim(),
+      TemplateCode: String(env?.ALIYUN_SMS_TEMPLATE_CODE || DEFAULT_SMS_TEMPLATE).trim(),
+      TemplateParam: String(env?.ALIYUN_SMS_TEMPLATE_PARAM || DEFAULT_SMS_PARAM).trim(),
+      CodeLength: "6",
+      CodeType: "1",
+      ValidTime: "300",
+      Interval: "60",
+      DuplicatePolicy: "1",
+      ReturnVerifyCode: "false",
+    };
+    const scheme = String(env?.ALIYUN_SMS_SCHEME_NAME || "").trim();
+    if (scheme) smsParams.SchemeName = scheme;
+    const abortSignalTimeoutSupported = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function";
+    const t0 = Date.now();
+    let aliRes;
+    try {
+      aliRes = await callAliyunDypnsapiAdmin(env, "SendSmsVerifyCode", smsParams);
+    } catch (err) {
+      const diag = {
+        at: new Date().toISOString(),
+        source: "admin_test_sms",
+        phoneMasked: maskPhone(phone),
+        signName: smsParams.SignName,
+        templateCode: smsParams.TemplateCode,
+        hasSchemeName: Boolean(scheme),
+        abortSignalTimeoutSupported,
+        elapsedMs: Date.now() - t0,
+        ok: false,
+        httpStatus: 0,
+        aliCode: "EXCEPTION",
+        aliMessage: sanitizeText(`${err?.name || "Error"}: ${err?.message || "unknown"}`, 200),
+        requestId: "",
+      };
+      if (hasKv) await kvPutStrict(kv, "studio_last_sms_diag", diag).catch(() => {});
+      return json(diag, 502);
+    }
+    const aliCode = String(aliRes?.data?.Code || "");
+    const aliMessage = sanitizeText(aliRes?.data?.Message || "", 240);
+    const aliSuccess = aliRes?.data?.Success;
+    const requestId = sanitizeText(aliRes?.data?.RequestId || "", 80);
+    const bizId = sanitizeText(aliRes?.data?.Model?.BizId || "", 80);
+    const passed = !aliRes.malformed && aliRes.httpStatus === 200 && aliCode === "OK" && aliSuccess !== false;
+    const diag = {
+      at: new Date().toISOString(),
+      source: "admin_test_sms",
+      phoneMasked: maskPhone(phone),
+      signName: smsParams.SignName,
+      templateCode: smsParams.TemplateCode,
+      hasSchemeName: Boolean(scheme),
+      abortSignalTimeoutSupported,
+      elapsedMs: Date.now() - t0,
+      ok: passed,
+      httpStatus: aliRes.httpStatus,
+      aliCode,
+      aliMessage,
+      aliSuccess: aliSuccess === undefined ? null : Boolean(aliSuccess),
+      requestId,
+      bizId,
+      rawPreview: passed ? "" : aliRes.rawPreview,
+    };
+    if (hasKv) {
+      await kvPutStrict(kv, "studio_last_sms_diag", diag).catch(() => {});
+      if (passed) {
+        const nowMs = Date.now();
+        await kvPutStrict(kv, `studio_cd_${phone}`, { v: 1, sentAt: nowMs, exp: nowMs + 60 * 1000 }).catch(() => {});
+        const subKey = `studio_cnt_sub_${dayKey}`;
+        const subCur = await kvGetObjStrict(kv, subKey);
+        if (subCur.ok) {
+          await kvPutStrict(kv, subKey, { v: readExpiringInt(subCur.value) + 1, exp: nowMs + 172800000 }).catch(() => {});
+        }
+      }
+    }
+    return json(diag, passed ? 200 : 502);
   }
 
   if (!hasKv) return json({ ok: false, error: "尚未绑定 WIKI_KV 存储空间，无法保存更改" }, 503);
@@ -949,12 +1131,11 @@ export async function onRequestPost(context) {
     const qParams = { mch_id: mchId, out_trade_no: orderId, timestamp: String(Math.floor(Date.now() / 1000)) };
     let qJson;
     try {
-      const r = await fetch(qEndpoint, {
+      const r = await fetchWithTimeout(qEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({ ...qParams, sign: lantuSign(qParams, mchKey) }).toString(),
-        signal: AbortSignal.timeout(8000),
-      });
+      }, 8000);
       qJson = await r.json().catch(() => null);
     } catch {
       return json({ ok: false, error: "连接蓝兔查单接口超时，请稍后重试" }, 502);
