@@ -319,15 +319,26 @@ function computeUserLedgerState({ banRec, admEvents, entEvents, refOrderSet, leg
   };
 }
 
+async function fetchWithTimeout(url, init = {}, timeoutMs = 4000) {
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
+  try {
+    const opts = { ...init };
+    if (ctrl) opts.signal = ctrl.signal;
+    return await fetch(url, opts);
+  } finally {
+    if (tid !== null) clearTimeout(tid);
+  }
+}
+
 function dispatchFeishuNonBlocking(context, env, text) {
   const hook = String(env?.FEISHU_STUDIO_WEBHOOK || env?.FEISHU_WEBHOOK_URL || "").trim();
   if (!/^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(hook)) return;
-  const job = fetch(hook, {
+  const job = fetchWithTimeout(hook, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ msg_type: "text", content: { text: String(text || "").slice(0, 1200) } }),
-    signal: AbortSignal.timeout(4000),
-  }).catch(() => {});
+  }, 4000).catch(() => {});
   if (context && typeof context.waitUntil === "function") {
     try { context.waitUntil(job); } catch {}
   }

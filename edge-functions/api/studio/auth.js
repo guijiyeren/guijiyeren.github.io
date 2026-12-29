@@ -1223,7 +1223,7 @@ export async function onRequestPost(context) {
     const isKnownWrongResult = verifyResult === "UNKNOWN" || verifyResult === "FAIL" || verifyResult === "EXPIRED";
     const isGenuineWrongOtp =
       (aliRes.httpStatus === 200 && aliCode === "OK" && isKnownWrongResult) ||
-      /^isv\.(VERIFY_CODE|CODE_EXPIRED|MOBILE_COUNT)/i.test(aliCode);
+      /^isv\.(VERIFY_CODE|CODE_EXPIRED|MOBILE_COUNT|ValidateFail)/i.test(aliCode);
     const passed = aliRes.httpStatus === 200 && aliCode === "OK" && verifyResult === "PASS";
 
     if (!passed) {

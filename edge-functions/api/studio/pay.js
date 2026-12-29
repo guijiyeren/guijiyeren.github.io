@@ -481,15 +481,26 @@ function getLantuChannels(env) {
   return { wxMchId, wxKey, aliMchId, aliKey, channels, configured: channels.length > 0 };
 }
 
+async function fetchWithTimeout(url, init = {}, timeoutMs = 10000) {
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
+  try {
+    const opts = { ...init };
+    if (ctrl) opts.signal = ctrl.signal;
+    return await fetch(url, opts);
+  } finally {
+    if (tid !== null) clearTimeout(tid);
+  }
+}
+
 function dispatchFeishuNonBlocking(context, env, text) {
   const hook = String(env?.FEISHU_STUDIO_WEBHOOK || env?.FEISHU_WEBHOOK_URL || "").trim();
   if (!/^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(hook)) return;
-  const job = fetch(hook, {
+  const job = fetchWithTimeout(hook, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ msg_type: "text", content: { text: String(text || "").slice(0, 1200) } }),
-    signal: AbortSignal.timeout(4000),
-  }).catch(() => {});
+  }, 4000).catch(() => {});
   if (context && typeof context.waitUntil === "function") {
     try { context.waitUntil(job); } catch {}
   }
@@ -1212,12 +1223,11 @@ export async function onRequestPost(context) {
 
     let lantuResp;
     try {
-      const resp = await fetch(endpoint, {
+      const resp = await fetchWithTimeout(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams(formObj).toString(),
-        signal: AbortSignal.timeout(10000),
-      });
+      }, 10000);
       lantuResp = await resp.json().catch(() => null);
     } catch {
       return json({ ok: false, transientError: true, error: "连接收款网关超时，请稍后重试" }, 502);
@@ -1664,12 +1674,11 @@ export async function onRequestPost(context) {
       let qJson = null;
       try {
         const qParams = { mch_id: qMchId, out_trade_no: ord.orderId, timestamp: String(Math.floor(Date.now() / 1000)) };
-        const qResp = await fetch(qEndpoint, {
+        const qResp = await fetchWithTimeout(qEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({ ...qParams, sign: lantuSign(qParams, qMchKey) }).toString(),
-          signal: AbortSignal.timeout(5000),
-        });
+        }, 5000);
         qJson = await qResp.json().catch(() => null);
       } catch {}
       if (qJson && Number(qJson.code) === 0 && qJson.data && Number(qJson.data.pay_status) === 1) {

@@ -701,7 +701,7 @@ export async function onRequestPost(context) {
     let recentOrders = [];
     let pendingRefunds = [];
     let orderStats = { todayPaidCny: 0, totalPaidCny: 0, paidCount: 0, pendingCount: 0, provisioningCount: 0, refundAlertCount: 0, statsComplete: true, ordersTruncated: false, orderReadErrors: 0 };
-    let updateConfig = { version: "3.5.5", minVersion: "1.0.0", notes: "", downloadUrl: "", sha256: "", announcement: "", updatedAt: "" };
+    let updateConfig = { version: "3.5.5", minVersion: "1.0.0", notes: "", downloadUrl: "", updaterFeedUrl: "", sha256: "", announcement: "", updatedAt: "" };
     let lastSmsDiag = null;
     let allUsers = [];
     let listTruncated = false;
@@ -1243,6 +1243,22 @@ export async function onRequestPost(context) {
         return json({ ok: false, error: "下载地址格式不正确" }, 400);
       }
     }
+    let updaterFeedUrl = "";
+    if (body.clearUpdaterFeedUrl === true) {
+      updaterFeedUrl = "";
+    } else if (typeof body.updaterFeedUrl === "string") {
+      updaterFeedUrl = body.updaterFeedUrl.trim().replace(/\/+$/, "");
+      if (updaterFeedUrl) {
+        try {
+          const u = new URL(updaterFeedUrl);
+          if (u.protocol !== "https:") return json({ ok: false, error: "自动更新直链目录必须为 https:// 开头" }, 400);
+        } catch {
+          return json({ ok: false, error: "自动更新直链目录格式不正确" }, 400);
+        }
+      }
+    } else if (prev.updaterFeedUrl) {
+      updaterFeedUrl = String(prev.updaterFeedUrl).trim().replace(/\/+$/, "");
+    }
     let sha256 = "";
     if (body.clearSha256 === true) sha256 = "";
     else if (typeof body.sha256 === "string" && body.sha256.trim()) {
@@ -1253,7 +1269,7 @@ export async function onRequestPost(context) {
     }
     const notes = sanitizeText(body.notes || "", 600);
     const announcement = sanitizeText(body.announcement || "", 200);
-    const cfg = { version, latestVersion: version, minVersion, notes, downloadUrl, sha256, announcement, updatedAt: isoDate };
+    const cfg = { version, latestVersion: version, minVersion, notes, downloadUrl, updaterFeedUrl, sha256, announcement, updatedAt: isoDate };
     const w = await kvPutStrict(kv, "studio_cfg_upd", cfg);
     if (!w.ok) return json({ ok: false, error: "保存版本配置失败，请重试" }, 503);
     return json({ ok: true, updateConfig: cfg });

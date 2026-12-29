@@ -200,18 +200,23 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
           <input type="number" class="inp" id="smsCapInp" min="10" max="1000" value="50" style="width:110px">
           <span style="font-size:12.5px;color:var(--muted)" id="smsCapCost">约 ¥3.00/天封顶</span>
         </div>
-        <div class="row">
+        <div class="row" style="margin-bottom:10px">
           <button type="button" class="btn primary" id="saveSmsBtn">保存每日上限</button>
           <button type="button" class="btn danger" id="toggleSmsBtn">⏸ 紧急暂停发送短信</button>
         </div>
+        <div class="row" style="margin-top:8px;padding-top:10px;border-top:1px dashed var(--line)">
+          <input type="tel" class="inp" id="testSmsPhoneInp" maxlength="11" placeholder="输入测试手机号（实发 1 条约 ¥0.06）" style="width:230px">
+          <button type="button" class="btn" id="testSmsBtn">🧪 实测发一条短信</button>
+        </div>
+        <div id="lastSmsDiagBox" style="margin-top:8px;font-size:12px;color:var(--muted)" hidden></div>
       </div>
 
       <div class="card">
         <h3>🚀 推送新版安装包与软件内公告（全网老用户即时收到）</h3>
         <div class="grid2" style="margin-bottom:8px">
           <div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:3px">最新版本号（如 3.5.5）</div>
-            <input type="text" class="inp" id="upVer" placeholder="3.5.5">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:3px">最新版本号（如 3.5.9）</div>
+            <input type="text" class="inp" id="upVer" placeholder="3.5.9">
           </div>
           <div>
             <div style="font-size:12px;color:var(--muted);margin-bottom:3px">最低兼容版本（通常 1.0.0）</div>
@@ -219,8 +224,12 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
           </div>
         </div>
         <div style="margin-bottom:8px">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:3px">新版安装包网盘 / 下载链接（https://）</div>
-          <input type="text" class="inp" id="upUrl" placeholder="把夸克 / 飞书云盘 / 123网盘分享链接贴这里">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:3px">软件内自动增量更新直链目录（阿里云 OSS / 腾讯云 COS 桶地址，含 latest.yml + .exe + .blockmap）</div>
+          <input type="text" class="inp" id="upFeedUrl" placeholder="https://你的OSS或COS域名/media-studio（填此项＋SHA-256 即开启软件内自动差分更新）">
+        </div>
+        <div style="margin-bottom:8px">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:3px">手动备用下载链接（安装包直链或网盘分享链接，https://）</div>
+          <input type="text" class="inp" id="upUrl" placeholder="https://你的直链或网盘分享链接">
         </div>
         <div style="margin-bottom:8px">
           <div style="font-size:12px;color:var(--muted);margin-bottom:3px">安装包 SHA-256 校验值（可选，同版本留空自动保留原值）</div>
@@ -514,10 +523,20 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       if (byId.studio_y1) { document.getElementById('plY1Price').value = byId.studio_y1.priceCny; document.getElementById('plY1Days').value = byId.studio_y1.days; document.getElementById('plY1Badge').value = byId.studio_y1.badge || ''; document.getElementById('plY1Enabled').checked = byId.studio_y1.enabled !== false; }
       document.getElementById('upVer').value = d.updateConfig.version || '3.5.5';
       document.getElementById('upMinVer').value = d.updateConfig.minVersion || '1.0.0';
+      document.getElementById('upFeedUrl').value = d.updateConfig.updaterFeedUrl || '';
       document.getElementById('upUrl').value = d.updateConfig.downloadUrl || '';
       document.getElementById('upSha256').value = d.updateConfig.sha256 || '';
       document.getElementById('upNotes').value = d.updateConfig.notes || '';
       document.getElementById('upAnn').value = d.updateConfig.announcement || '';
+      var diagBox = document.getElementById('lastSmsDiagBox');
+      if (diagBox) {
+        if (d.lastSmsDiag) {
+          diagBox.hidden = false;
+          diagBox.textContent = '最近一次短信回执：' + (d.lastSmsDiag.ok ? '✅ 成功' : '❌ 失败') + ' · ' + (d.lastSmsDiag.phoneMasked || '') + ' · ' + (d.lastSmsDiag.aliCode || d.lastSmsDiag.httpStatus || '') + (d.lastSmsDiag.bizId ? ' · 流水 ' + d.lastSmsDiag.bizId : '') + (d.lastSmsDiag.aliMessage && !d.lastSmsDiag.ok ? '（' + d.lastSmsDiag.aliMessage + '）' : '');
+        } else {
+          diagBox.hidden = true;
+        }
+      }
     }
     renderUsers(d);
   }
@@ -606,6 +625,21 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       } catch (e) { if (e.status !== 401) alert(e.message); }
     });
   });
+  document.getElementById('testSmsBtn').addEventListener('click', function () {
+    var p = (document.getElementById('testSmsPhoneInp').value || '').trim();
+    if (!/^1[3-9]\d{9}$/.test(p)) return alert('请输入正确的 11 位测试手机号');
+    if (!confirm('确认向 ' + p + ' 实发 1 条真实阿里云验证码短信（约 ¥0.06）？')) return;
+    withBtnBusy(this, async function () {
+      try {
+        var r = await api({ action: 'test_sms', phone: p });
+        showToast('✅ 测试短信已发出！流水号：' + (r.bizId || r.requestId || 'OK'));
+        await refresh();
+      } catch (e) {
+        alert('测试短信失败：' + e.message);
+        await refresh().catch(function () {});
+      }
+    });
+  });
   document.getElementById('toggleSmsBtn').addEventListener('click', function () {
     var next = !(lastData && lastData.smsEnabled);
     if (!confirm(next ? '确认恢复全站短信验证码发送？' : '确认立即暂停全站短信发送（防刷紧急止损）？')) return;
@@ -665,14 +699,16 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
   });
   document.getElementById('saveUpdBtn').addEventListener('click', function () {
     var ver = document.getElementById('upVer').value.trim();
+    var feedUrl = (document.getElementById('upFeedUrl').value || '').trim();
     var dlUrl = document.getElementById('upUrl').value.trim();
-    if (!/^\d+\.\d+\.\d+$/.test(ver)) return alert('版本号格式请写成如 3.5.5');
-    if (!/^https:\/\//i.test(dlUrl)) {
+    if (!/^\d+\.\d+\.\d+$/.test(ver)) return alert('版本号格式请写成如 3.5.9');
+    if (feedUrl && !/^https:\/\//i.test(feedUrl)) return alert('自动更新直链目录必须以 https:// 开头');
+    if (!/^https:\/\//i.test(dlUrl) && !feedUrl) {
       var curVer = (lastData && lastData.updateConfig && lastData.updateConfig.version) || '3.5.5';
       if (ver !== curVer) {
-        return alert('发布新版本（V' + ver + '）时必须填写 https:// 开头的安装包下载地址，否则老用户点下载只能跳回官网首页！');
+        return alert('发布新版本（V' + ver + '）时必须填写 https:// 开头的直链目录或安装包下载地址！');
       }
-      if (!confirm('当前未填安装包下载地址（仅修改公告或同版本说明可留空）。确认继续保存吗？')) return;
+      if (!confirm('当前未填下载地址（仅修改公告或同版本说明可留空）。确认继续保存吗？')) return;
     }
     if (!confirm('确认立即向全网软件用户推送 V' + ver + ' 更新与公告？')) return;
     var shaVal = (document.getElementById('upSha256').value || '').trim();
@@ -680,6 +716,7 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       action: 'set_update',
       version: ver,
       minVersion: document.getElementById('upMinVer').value.trim() || '1.0.0',
+      updaterFeedUrl: feedUrl,
       downloadUrl: dlUrl,
       notes: document.getElementById('upNotes').value.trim(),
       announcement: document.getElementById('upAnn').value.trim()
