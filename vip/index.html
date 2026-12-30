@@ -3,49 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#F8F7F4">
-  <meta name="robots" content="noindex,nofollow,noarchive">
-  <title>硅基野人 VIP 实战总仓｜311 页实战库 ＋ 自研桌面软件</title>
-  <meta name="description" content="少折腾工具，把手头这条片做完。311 页实战总仓（239 期一线复盘日更、300+ 支黑金实操视频）＋ 自研 Windows 桌面软件，一次开通三端同步。">
+  <meta name="theme-color" content="#F2EFE9">
+  <title>硅基野人 · 实战总仓亲笔信｜311 页全视频实战总仓</title>
+  <meta name="description" content="别再盲目折腾工具了：把 10 年电商人跑通的全视频实战总仓直接拿走。311 页实战总仓、239 期一线复盘日更、300+ 支黑金实操视频，附自研 Windows 桌面软件。">
   <link rel="icon" type="image/png" href="/assets/logo.png">
-  <script src="/assets/site-guard.js?v=5"></script>
   <style>
     :root {
-      --bg-warm: #F8F7F4;
-      --bg-white: #FFFFFF;
+      --bg-desk: #F2EFE9;
+      --bg-paper: #FFFFFF;
+      --bg-cream: #FAF8F3;
       --bg-dark: #151413;
-      --bg-dark-elev: #1F1D1B;
+      --bg-dark-2: #1E1C19;
       --ink-main: #181715;
-      --ink-sub: #4E4A44;
-      --ink-muted: #767067;
-      --ink-dark-main: #F7F5F0;
-      --ink-dark-sub: #C8C2B8;
-      --ink-dark-muted: #989186;
-      --gold: #E6C170;
-      --gold-soft: rgba(230, 193, 112, 0.16);
-      --crimson: #B81C22;
-      --crimson-hover: #9E161B;
-      --crimson-soft: rgba(184, 28, 34, 0.08);
+      --ink-body: #2C2926;
+      --ink-sub: #57524B;
+      --ink-muted: #7C766D;
+      --crimson: #B41E1E;
+      --crimson-hover: #961616;
+      --crimson-soft: #FDF3F3;
+      --crimson-border: rgba(180, 30, 30, 0.24);
+      --gold: #E4BE6A;
+      --gold-ink: #8C6212;
       --ok: #15803D;
       --ok-bg: #ECFDF3;
-      --line-light: rgba(24, 23, 21, 0.1);
-      --line-dark: rgba(247, 245, 240, 0.13);
-      --radius-img: 20px;
-      --radius-modal: 20px;
-      --radius-btn: 12px;
-      --max-w: 1120px;
-      --prose-w: 700px;
+      --line: rgba(24, 23, 21, 0.11);
+      --line-strong: #181715;
       --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "KaiTi", "STKaiti", Georgia, serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
     body {
       font-family: var(--font-sans);
-      background: var(--bg-warm);
+      background: var(--bg-desk);
       color: var(--ink-main);
-      font-size: 19px;
-      line-height: 1.75;
+      font-size: 18px;
+      line-height: 1.82;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
@@ -56,27 +50,21 @@
     a { color: inherit; text-decoration: none; }
     [hidden] { display: none !important; }
 
-    .container {
-      width: 100%;
-      max-width: var(--max-w);
-      margin: 0 auto;
-    }
-
-    /* ===== Topbar (68px desktop / 56px mobile) ===== */
+    /* ===== Topbar ===== */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 60;
-      height: 68px;
-      background: rgba(248, 247, 244, 0.88);
-      backdrop-filter: saturate(180%) blur(16px);
-      -webkit-backdrop-filter: saturate(180%) blur(16px);
-      border-bottom: 1px solid var(--line-light);
-      padding: 0 32px;
+      height: 64px;
+      background: rgba(242, 239, 233, 0.92);
+      backdrop-filter: saturate(180%) blur(14px);
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: 0 28px;
     }
     .topbar-inner {
       height: 100%;
-      max-width: var(--max-w);
+      max-width: 960px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -87,40 +75,48 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      color: var(--ink-main);
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .brand img {
+    .seal-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       width: 28px;
       height: 28px;
-      border-radius: 7px;
-      object-fit: cover;
+      border: 2px solid var(--crimson);
+      border-radius: 4px;
+      color: var(--crimson);
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
     }
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 22px;
       flex-shrink: 0;
     }
-    .text-link-top {
+    .top-link {
       font-size: 15px;
       font-weight: 500;
       color: var(--ink-sub);
       min-height: 44px;
       display: inline-flex;
       align-items: center;
-      transition: color 0.18s ease;
       white-space: nowrap;
+      transition: color 0.16s ease;
     }
-    .text-link-top:hover { color: var(--ink-main); }
-
-    .btn-sticky {
-      height: 42px;
+    .top-link:hover { color: var(--ink-main); }
+    .btn-top-cta {
+      height: 40px;
       padding: 0 20px;
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--crimson);
       color: #FFFFFF;
       font-size: 15px;
@@ -129,465 +125,727 @@
       align-items: center;
       justify-content: center;
       white-space: nowrap;
-      transition: background 0.18s ease, opacity 0.22s ease, transform 0.22s ease;
+      transition: background 0.16s ease;
     }
-    .btn-sticky:hover { background: var(--crimson-hover); }
+    .btn-top-cta:hover { background: var(--crimson-hover); }
 
-    /* Primary Red CTA */
+    /* ===== Main Editorial Paper Canvas ===== */
+    .page-shell {
+      max-width: 960px;
+      margin: 36px auto 64px;
+      padding: 0 20px;
+    }
+    .letter-paper {
+      background: var(--bg-paper);
+      border-top: 6px solid var(--crimson);
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(24, 23, 21, 0.08);
+      padding: 60px 76px 72px;
+    }
+
+    /* Letter Header Strip */
+    .letter-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 32px;
+      border-bottom: 2px solid var(--line-strong);
+    }
+    .kicker-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-main);
+    }
+    .kicker-meta {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--crimson);
+      letter-spacing: 0.04em;
+    }
+
+    /* Pre-Headline Pain Hook */
+    .pre-head {
+      background: var(--crimson-soft);
+      border-left: 4px solid var(--crimson);
+      padding: 18px 24px;
+      margin-bottom: 32px;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.7;
+      color: #841515;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Commanding Headline */
+    .letter-h1 {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+      color: var(--ink-main);
+      margin-bottom: 26px;
+    }
+    .letter-h1 .accent { color: var(--crimson); }
+
+    /* Lead Copy & Highlight */
+    .lead-copy {
+      font-size: 19px;
+      line-height: 1.85;
+      color: var(--ink-body);
+      margin-bottom: 34px;
+    }
+    .lead-copy mark {
+      background: linear-gradient(180deg, transparent 58%, #FDE68A 58%);
+      color: var(--ink-main);
+      font-weight: 700;
+      padding: 0 3px;
+    }
+    .lead-copy strong { color: var(--ink-main); font-weight: 700; }
+
+    /* 4 Trust Anchors Strip */
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      padding: 24px 0;
+      margin-bottom: 40px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .trust-item strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--crimson);
+      margin-bottom: 4px;
+    }
+    .trust-item span {
+      display: block;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink-sub);
+    }
+
+    /* Editorial Prose */
+    .prose p {
+      font-size: 18.5px;
+      line-height: 1.88;
+      color: var(--ink-body);
+      margin-bottom: 20px;
+    }
+    .prose p strong { color: var(--ink-main); font-weight: 700; }
+
+    /* 3 Core Value Promises */
+    .value-list {
+      list-style: none;
+      margin: 26px 0 34px;
+      display: grid;
+      gap: 22px;
+    }
+    .value-list li {
+      position: relative;
+      padding-left: 38px;
+      font-size: 18px;
+      line-height: 1.8;
+      color: var(--ink-body);
+    }
+    .value-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--crimson);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .value-list li strong {
+      display: block;
+      font-size: 19.5px;
+      font-weight: 700;
+      color: var(--ink-main);
+      margin-bottom: 4px;
+    }
+
+    /* Signature Pull Quote */
+    .pull-quote {
+      margin: 40px 0 48px;
+      padding: 26px 32px;
+      background: var(--bg-cream);
+      border-top: 2px solid var(--crimson);
+      border-bottom: 2px solid var(--crimson);
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.68;
+      color: var(--ink-main);
+    }
+
+    /* Section Headings Inside the Letter */
+    .sec-divider {
+      margin: 60px 0 28px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--line-strong);
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .sec-num {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--crimson);
+      padding: 3px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+    .sec-h2 {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.32;
+      color: var(--ink-main);
+      letter-spacing: -0.015em;
+    }
+
+    /* Dark Black-Gold Live Field Hero Block */
+    .live-vault-box {
+      background: linear-gradient(145deg, #161514 0%, #231D17 100%);
+      color: #F6F2EA;
+      border: 1.5px solid rgba(228, 190, 106, 0.45);
+      border-radius: 12px;
+      padding: 34px 36px;
+      margin-bottom: 32px;
+    }
+    .lv-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .lv-badge {
+      font-size: 14px;
+      font-weight: 700;
+      color: #161514;
+      background: var(--gold);
+      padding: 4px 12px;
+      border-radius: 4px;
+    }
+    .lv-stat {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .live-vault-box h3 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #FFF4D6;
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+    .live-vault-box p {
+      font-size: 17.5px;
+      line-height: 1.82;
+      color: #DDD6CA;
+      margin-bottom: 24px;
+    }
+    .live-vault-box p strong { color: #FFE8AE; }
+
+    /* 23 vs 30万 Contrast Inside Dark Box */
+    .lv-contrast {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 20px 0 24px;
+      margin-bottom: 24px;
+      border-top: 1px solid rgba(246, 242, 234, 0.14);
+      border-bottom: 1px solid rgba(246, 242, 234, 0.14);
+    }
+    .lv-c-item span.k {
+      display: block;
+      font-size: 14px;
+      color: #AFA79A;
+      margin-bottom: 4px;
+    }
+    .lv-c-item strong {
+      display: block;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #F6F2EA;
+    }
+    .lv-c-item.is-win strong { color: var(--gold); }
+    .lv-c-item span.sub {
+      display: block;
+      font-size: 14.5px;
+      color: #C7BFB2;
+      margin-top: 4px;
+    }
+
+    .vault-shot-btn {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(228, 190, 106, 0.28);
+      background: #0E0D0C;
+      cursor: zoom-in;
+    }
+    .vault-shot-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .vault-shot-cap {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #B4ACA0;
+    }
+
+    /* 4 Real Business Pillars Grid */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .pillar-card {
+      background: var(--bg-cream);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--ink-main);
+      border-radius: 8px;
+      padding: 24px 26px;
+    }
+    .pillar-card.is-red { border-top-color: var(--crimson); }
+    .pillar-card.is-gold { border-top-color: #9A6700; }
+    .pillar-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pillar-head h3 {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+    .pillar-count {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--crimson);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pillar-card ul {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .pillar-card li {
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--ink-body);
+    }
+    .pillar-card li strong { color: var(--ink-main); font-weight: 700; }
+
+    /* Restrained Text Link */
+    .editorial-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink-main);
+      border-bottom: 1.5px solid rgba(24, 23, 21, 0.3);
+      padding-bottom: 1px;
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+    .editorial-link:hover { color: var(--crimson); border-color: var(--crimson); }
+
+    /* ===== Concise Software Supporting Section (Below Sales Letter Core) ===== */
+    .sw-addon-box {
+      margin: 44px 0 12px;
+      padding: 28px 32px;
+      background: #FAF7F0;
+      border: 1.5px solid rgba(154, 103, 0, 0.28);
+      border-radius: 10px;
+    }
+    .sw-addon-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sw-addon-tag {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-ink);
+      letter-spacing: 0.03em;
+    }
+    .sw-addon-ver {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .sw-addon-box h3 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-main);
+      margin-bottom: 10px;
+    }
+    .sw-addon-box p {
+      font-size: 16.5px;
+      line-height: 1.78;
+      color: var(--ink-body);
+      margin-bottom: 18px;
+    }
+    .sw-addon-box p strong { color: var(--ink-main); }
+    .sw-addon-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+    }
+    .sw-mini-shot {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      cursor: zoom-in;
+      box-shadow: 0 8px 24px rgba(24, 23, 21, 0.08);
+    }
+    .sw-mini-shot img { width: 100%; height: auto; }
+    .sw-addon-side {
+      display: grid;
+      gap: 12px;
+    }
+    .sw-addon-side .note {
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--ink-sub);
+      margin: 0;
+    }
+    .sw-addon-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+    }
+
+    /* ===== 3 Boundaries (Who Should NOT Join) ===== */
+    .cross-list {
+      list-style: none;
+      margin: 24px 0 40px;
+      display: grid;
+      gap: 18px;
+    }
+    .cross-list li {
+      position: relative;
+      padding-left: 36px;
+      font-size: 17.5px;
+      line-height: 1.78;
+      color: var(--ink-body);
+    }
+    .cross-list li::before {
+      content: "✕";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--crimson);
+      color: var(--crimson);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cross-list li strong { color: var(--ink-main); font-weight: 700; }
+
+    /* Founders Experience Perk Box */
+    .perk-box {
+      background: var(--crimson-soft);
+      border: 1.5px solid var(--crimson-border);
+      border-left: 5px solid var(--crimson);
+      border-radius: 8px;
+      padding: 26px 28px;
+      margin-bottom: 30px;
+    }
+    .perk-eyebrow {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--crimson);
+      margin-bottom: 6px;
+    }
+    .perk-box h3 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #841515;
+      margin-bottom: 10px;
+    }
+    .perk-box p {
+      font-size: 17px;
+      line-height: 1.78;
+      color: var(--ink-body);
+      margin-bottom: 12px;
+    }
+    .perk-rule {
+      background: #FFFFFF;
+      border-left: 3.5px solid #841515;
+      padding: 12px 16px;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: var(--ink-sub);
+      margin-bottom: 0 !important;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Live 33 / 50 Progress Strip */
+    .seat-progress-box {
+      padding: 22px 26px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      color: #F6F2EA;
+      margin-bottom: 26px;
+    }
+    .sp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+    .sp-head strong {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .sp-track {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .sp-fill {
+      height: 100%;
+      width: 66%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #D5AA52 0%, #F2D791 100%);
+      transition: width 0.5s ease;
+    }
+    .sp-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14.5px;
+      color: #B4ACA0;
+    }
+    .sp-wall-btn {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gold);
+      border-bottom: 1px solid rgba(228, 190, 106, 0.45);
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .sp-wall-btn:hover { color: #FFF0C4; }
+
+    /* Price Ladder */
+    .ladder-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .ladder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg-cream);
+    }
+    .ladder-row.is-active {
+      border: 2px solid var(--crimson);
+      background: var(--crimson-soft);
+    }
+    .ladder-left strong {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+    .ladder-row.is-active .ladder-left strong { color: var(--crimson); }
+    .ladder-left span {
+      display: block;
+      font-size: 15px;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+    .ladder-price {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink-main);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ladder-row.is-active .ladder-price {
+      font-size: 28px;
+      color: var(--crimson);
+    }
+
+    /* Order / CTA Frame */
+    .order-frame {
+      border: 2px dashed var(--crimson);
+      background: #FFFDF9;
+      border-radius: 10px;
+      padding: 32px 34px;
+      margin-bottom: 36px;
+    }
+    .order-frame h3 {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--crimson);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .step-cell {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px 18px;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ink-body);
+    }
+    .step-cell strong {
+      display: block;
+      font-size: 16px;
+      color: var(--crimson);
+      margin-bottom: 4px;
+    }
+    .cta-center {
+      text-align: center;
+    }
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 264px;
-      height: 56px;
-      padding: 0 32px;
-      border-radius: var(--radius-btn);
+      min-width: 296px;
+      height: 58px;
+      padding: 0 36px;
+      border-radius: 10px;
       background: var(--crimson);
       color: #FFFFFF;
-      font-size: 18px;
-      font-weight: 600;
+      font-size: 18.5px;
+      font-weight: 700;
       letter-spacing: 0.01em;
-      box-shadow: 0 10px 28px rgba(184, 28, 34, 0.24);
-      transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 12px 30px rgba(180, 30, 30, 0.25);
+      transition: background 0.16s ease, transform 0.16s ease;
     }
     .btn-primary:hover {
       background: var(--crimson-hover);
       transform: translateY(-1px);
-      box-shadow: 0 14px 32px rgba(184, 28, 34, 0.3);
     }
-    .btn-primary:active { transform: translateY(0); }
-    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-
-    /* Subtle text link (never pill boxes) */
-    .action-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 44px;
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--ink-main);
-      border-bottom: 1.5px solid rgba(24, 23, 21, 0.28);
-      padding-bottom: 2px;
-      transition: color 0.18s ease, border-color 0.18s ease;
-    }
-    .action-link:hover { color: var(--crimson); border-color: var(--crimson); }
-    .action-link-dark {
-      color: var(--gold);
-      border-bottom-color: rgba(230, 193, 112, 0.4);
-    }
-    .action-link-dark:hover { color: #F5DC9B; border-bottom-color: #F5DC9B; }
-    .action-link-muted {
-      color: var(--ink-dark-sub);
-      border-bottom-color: rgba(200, 194, 184, 0.32);
-      font-weight: 500;
-    }
-    .action-link-muted:hover { color: #FFFFFF; border-bottom-color: #FFFFFF; }
-
-    /* Section Base */
-    .act {
-      padding: 108px 32px;
-    }
-    .act-warm { background: var(--bg-warm); color: var(--ink-main); }
-    .act-white { background: var(--bg-white); color: var(--ink-main); border-top: 1px solid var(--line-light); border-bottom: 1px solid var(--line-light); }
-    .act-dark { background: var(--bg-dark); color: var(--ink-dark-main); }
-
-    .eyebrow {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-      margin-bottom: 16px;
-    }
-    .act-dark .eyebrow { color: var(--gold); }
-
-    h2.sec-title {
-      font-size: 48px;
-      font-weight: 700;
-      line-height: 1.24;
-      letter-spacing: -0.025em;
-      margin-bottom: 20px;
-    }
-    .sec-sub {
-      font-size: 20px;
-      line-height: 1.7;
-      color: var(--ink-sub);
-      max-width: 680px;
-    }
-    .act-dark .sec-sub { color: var(--ink-dark-sub); }
-
-    /* ===== ACT 1: HERO ===== */
-    .act-hero {
-      padding: 84px 32px 104px;
-      text-align: center;
-    }
-    .hero-h1 {
-      font-size: 64px;
-      font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-      color: var(--ink-main);
-      max-width: 820px;
-      margin: 0 auto 22px;
-    }
-    .hero-sub {
-      font-size: 22px;
-      line-height: 1.6;
-      color: var(--ink-sub);
-      max-width: 660px;
-      margin: 0 auto 36px;
-    }
-    .hero-cta-wrap { margin-bottom: 52px; }
-    .hero-visual {
-      max-width: 1040px;
-      margin: 0 auto;
-    }
-    .shot-frame {
-      position: relative;
-      display: block;
-      width: 100%;
-      border-radius: var(--radius-img);
-      overflow: hidden;
-      background: #FFFFFF;
-      border: 1px solid rgba(24, 23, 21, 0.1);
-      box-shadow: 0 28px 68px rgba(24, 23, 21, 0.11);
-      cursor: zoom-in;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .shot-frame:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 34px 76px rgba(24, 23, 21, 0.15);
-    }
-    .shot-frame img { width: 100%; height: auto; }
-    .hero-caption {
-      margin-top: 18px;
-      font-size: 15px;
-      color: var(--ink-muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .hero-caption span.dot { opacity: 0.45; }
-
-    /* ===== ACT 2: BOSS LETTER ===== */
-    .act-letter {
-      border-top: 1px solid var(--line-light);
-    }
-    .letter-grid {
-      display: grid;
-      grid-template-columns: 268px minmax(0, 1fr);
-      gap: 64px;
-      align-items: start;
-    }
-    .ip-col {
-      position: sticky;
-      top: 104px;
-    }
-    .ip-portrait {
-      width: 260px;
-      aspect-ratio: 1 / 1;
-      border-radius: 24px;
-      overflow: hidden;
-      background: #EFECE5;
-      border: 1px solid var(--line-light);
-      box-shadow: 0 18px 42px rgba(24, 23, 21, 0.08);
-    }
-    .ip-portrait img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .ip-meta {
-      margin-top: 16px;
-    }
-    .ip-name {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--ink-main);
-    }
-    .ip-role {
-      font-size: 15px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
-    .letter-body {
-      max-width: var(--prose-w);
-    }
-    .letter-prose p {
-      font-size: 20px;
-      line-height: 1.8;
-      color: var(--ink-sub);
-      margin-bottom: 20px;
-    }
-    .letter-prose p.lead-strong {
-      color: var(--ink-main);
-      font-weight: 600;
-    }
-    .contrast-strip {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px;
-      margin: 40px 0 24px;
-      padding: 28px 0;
-      border-top: 1px solid var(--line-light);
-      border-bottom: 1px solid var(--line-light);
-    }
-    .contrast-item .c-kicker {
-      font-size: 15px;
-      color: var(--ink-muted);
-      margin-bottom: 6px;
-    }
-    .contrast-item .c-num {
-      font-size: 56px;
-      font-weight: 700;
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      color: var(--ink-main);
-    }
-    .contrast-item.is-win .c-num { color: var(--crimson); }
-    .contrast-item .c-tag {
-      font-size: 16px;
-      color: var(--ink-sub);
-      margin-top: 8px;
-    }
-    .contrast-note {
-      font-size: 18px;
-      line-height: 1.75;
-      color: var(--ink-sub);
-      margin-bottom: 24px;
-    }
-
-    /* ===== ACT 3: SOFTWARE (DEEP BLACK) ===== */
-    .sw-head {
-      margin-bottom: 40px;
-    }
-    .sw-tabs {
-      display: flex;
-      align-items: center;
-      gap: 36px;
-      border-bottom: 1px solid var(--line-dark);
-      margin-bottom: 36px;
-    }
-    .sw-tab {
-      position: relative;
-      min-height: 52px;
-      padding: 12px 2px 14px;
-      font-size: 18px;
-      font-weight: 500;
-      color: var(--ink-dark-muted);
-      white-space: nowrap;
-      transition: color 0.18s ease;
-    }
-    .sw-tab:hover { color: var(--ink-dark-main); }
-    .sw-tab.is-active {
-      color: var(--ink-dark-main);
-      font-weight: 600;
-    }
-    .sw-tab.is-active::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      height: 2.5px;
-      background: var(--gold);
-      border-radius: 2px;
-    }
-    .sw-stage {
-      transition: opacity 0.2s ease;
-    }
-    .sw-stage.is-fading { opacity: 0.25; }
-    .sw-shot-wrap {
-      display: block;
-      width: 100%;
-      max-width: 1040px;
-      border-radius: var(--radius-img);
-      overflow: hidden;
-      border: 1px solid rgba(247, 245, 240, 0.14);
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
-      background: #0F0E0D;
-      cursor: zoom-in;
-    }
-    .sw-shot-wrap img { width: 100%; height: auto; }
-    .sw-stage-copy {
-      margin-top: 28px;
-      max-width: 720px;
-    }
-    .sw-stage-copy h3 {
-      font-size: 26px;
-      font-weight: 600;
-      line-height: 1.38;
-      color: var(--ink-dark-main);
-      margin-bottom: 8px;
-    }
-    .sw-stage-copy p {
-      font-size: 18px;
-      line-height: 1.72;
-      color: var(--ink-dark-sub);
-    }
-
-    .sw-library-bar {
-      margin-top: 56px;
-      padding: 34px 0;
-      border-top: 1px solid var(--line-dark);
-      border-bottom: 1px solid var(--line-dark);
-    }
-    .sw-library-big {
-      font-size: 34px;
-      font-weight: 700;
-      line-height: 1.3;
-      letter-spacing: -0.02em;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-    .sw-library-sub {
-      font-size: 17px;
-      color: var(--ink-dark-sub);
-    }
-
-    .tier-split {
-      margin-top: 32px;
-      display: grid;
-      gap: 14px;
-      max-width: 860px;
-    }
-    .tier-line {
-      display: grid;
-      grid-template-columns: 128px minmax(0, 1fr);
-      gap: 20px;
-      font-size: 18px;
-      line-height: 1.68;
-      color: var(--ink-dark-sub);
-    }
-    .tier-line strong {
-      color: var(--ink-dark-main);
-      font-weight: 600;
-    }
-    .tier-line.is-vip strong { color: var(--gold); }
-
-    .dark-details {
-      margin-top: 20px;
-      max-width: 760px;
-    }
-    .dark-details summary {
-      list-style: none;
-      cursor: pointer;
-      font-size: 15px;
-      color: var(--ink-dark-muted);
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: color 0.18s ease;
-    }
-    .dark-details summary::-webkit-details-marker { display: none; }
-    .dark-details summary:hover { color: var(--ink-dark-sub); }
-    .dark-details p {
-      padding: 6px 0 12px;
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--ink-dark-muted);
-    }
-
-    .sw-links {
-      margin-top: 24px;
-      display: flex;
-      align-items: center;
-      gap: 32px;
-      flex-wrap: wrap;
-    }
-
-    /* ===== ACT 4: 311-PAGE VAULT ===== */
-    .metrics-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 36px;
-      margin: 48px 0 56px;
-      padding: 32px 0;
-      border-top: 1px solid var(--line-light);
-      border-bottom: 1px solid var(--line-light);
-    }
-    .metric-val {
-      font-size: 52px;
-      font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-      color: var(--ink-main);
-    }
-    .metric-lbl {
-      margin-top: 8px;
-      font-size: 18px;
-      color: var(--ink-sub);
-    }
-
-    .workflow-block {
-      margin-bottom: 56px;
-    }
-    .workflow-lead {
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--ink-main);
-      margin-bottom: 10px;
-    }
-    .workflow-steps {
-      font-size: 19px;
-      line-height: 1.75;
-      color: var(--ink-sub);
-      margin-bottom: 28px;
-    }
-    .workflow-steps span.arr {
-      color: var(--crimson);
-      margin: 0 6px;
-      font-weight: 700;
-    }
-    .vault-shot {
-      display: block;
-      width: 100%;
-      max-width: 1040px;
-      aspect-ratio: 16 / 9;
-      border-radius: var(--radius-img);
-      overflow: hidden;
-      border: 1px solid var(--line-light);
-      box-shadow: 0 24px 60px rgba(24, 23, 21, 0.12);
-      background: #151413;
-      cursor: zoom-in;
-    }
-    .vault-shot img { width: 100%; height: 100%; object-fit: cover; }
-    .vault-caption {
-      margin-top: 14px;
-      font-size: 15px;
+    .cta-sub-note {
+      margin-top: 12px;
+      font-size: 14.5px;
       color: var(--ink-muted);
     }
 
-    /* Clean Accordion (Catalog & FAQ) */
-    .acc-list {
-      max-width: 820px;
-      border-top: 1px solid var(--line-light);
+    /* 3 Pragmatic Guarantees with Authentic Seal Stamp */
+    .guarantee-box {
+      border: 2px solid var(--ink-main);
+      background: #FFFDF7;
+      border-radius: 8px;
+      padding: 28px 32px;
+      margin-bottom: 44px;
     }
-    .acc-item {
-      border-bottom: 1px solid var(--line-light);
-    }
-    .acc-trigger {
-      width: 100%;
-      min-height: 64px;
-      padding: 18px 0;
+    .g-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      text-align: left;
-      font-size: 20px;
-      font-weight: 600;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .g-head h3 {
+      font-size: 23px;
+      font-weight: 800;
       color: var(--ink-main);
-      transition: color 0.18s ease;
+    }
+    .stamp-svg {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      transform: rotate(-10deg);
+    }
+    .guarantee-box p {
+      font-size: 17px;
+      line-height: 1.78;
+      color: var(--ink-body);
+      margin-bottom: 10px;
+    }
+    .guarantee-box p:last-child { margin-bottom: 0; }
+    .guarantee-box p strong { color: var(--ink-main); }
+
+    /* Progressive 4 Q&A Accordion */
+    .acc-list {
+      border-top: 1px solid var(--line);
+      margin-top: 16px;
+      margin-bottom: 48px;
+    }
+    .acc-item { border-bottom: 1px solid var(--line); }
+    .acc-trigger {
+      width: 100%;
+      min-height: 62px;
+      padding: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      text-align: left;
+      font-size: 18.5px;
+      font-weight: 700;
+      color: var(--ink-main);
+      transition: color 0.16s ease;
     }
     .acc-trigger:hover { color: var(--crimson); }
+    .acc-trigger .q-tag { color: var(--crimson); margin-right: 4px; }
     .acc-icon {
       flex-shrink: 0;
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       position: relative;
       color: var(--ink-muted);
     }
@@ -596,230 +854,82 @@
       position: absolute;
       background: currentColor;
       border-radius: 2px;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.18s ease, opacity 0.18s ease;
     }
-    .acc-icon::before {
-      left: 3px; right: 3px; top: 10px; height: 2px;
-    }
-    .acc-icon::after {
-      top: 3px; bottom: 3px; left: 10px; width: 2px;
-    }
-    .acc-item.is-open .acc-icon::after {
-      transform: rotate(90deg);
-      opacity: 0;
-    }
+    .acc-icon::before { left: 2px; right: 2px; top: 9px; height: 2px; }
+    .acc-icon::after { top: 2px; bottom: 2px; left: 9px; width: 2px; }
+    .acc-item.is-open .acc-icon::after { transform: rotate(90deg); opacity: 0; }
     .acc-panel {
-      padding: 0 0 22px;
-      font-size: 18px;
-      line-height: 1.78;
-      color: var(--ink-sub);
-      max-width: 720px;
-    }
-    .vault-foot-link { margin-top: 28px; }
-
-    /* ===== ACT 5: GUARANTEES, BOUNDARIES & FAQ ===== */
-    .trust-columns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 64px;
-      margin: 44px 0 64px;
-    }
-    .trust-col h3 {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--ink-main);
-      padding-bottom: 14px;
-      margin-bottom: 22px;
-      border-bottom: 2px solid var(--ink-main);
-    }
-    .trust-col.is-boundary h3 { border-bottom-color: var(--crimson); }
-    .plain-list {
-      list-style: none;
-      display: grid;
-      gap: 22px;
-    }
-    .plain-list li {
-      font-size: 18px;
-      line-height: 1.72;
+      padding: 0 0 20px;
+      font-size: 17px;
+      line-height: 1.8;
       color: var(--ink-sub);
     }
-    .plain-list li strong {
-      display: block;
-      font-size: 19px;
-      font-weight: 600;
-      color: var(--ink-main);
-      margin-bottom: 4px;
-    }
-    .faq-heading {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--ink-main);
-      margin-bottom: 18px;
-    }
 
-    /* ===== ACT 6: FOUNDERS CLOSE (DEEP BLACK) ===== */
-    .act-close {
-      text-align: center;
-      padding: 112px 32px 104px;
+    /* Signature & P.S. / P.P.S. (Pure Typography, Zero Ugly Cartoon) */
+    .sign-off {
+      padding-top: 28px;
+      border-top: 2px solid var(--line-strong);
+      margin-bottom: 28px;
     }
-    .close-h2 {
-      font-size: 56px;
-      font-weight: 700;
-      line-height: 1.18;
-      letter-spacing: -0.025em;
-      max-width: 780px;
-      margin: 0 auto 32px;
-    }
-    .close-price {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .close-price .p-val {
-      font-size: 64px;
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: -0.03em;
-      color: var(--gold);
-    }
-    .close-price .p-unit {
-      font-size: 22px;
-      color: var(--ink-dark-sub);
-    }
-    .close-entitlements {
-      font-size: 20px;
-      line-height: 1.75;
-      color: var(--ink-dark-sub);
-      margin-bottom: 24px;
-    }
-    .close-entitlements strong {
-      display: block;
-      color: var(--ink-dark-main);
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .founder-lock {
-      font-size: 19px;
-      font-weight: 600;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-    .ladder-details {
-      max-width: 560px;
-      margin: 0 auto 36px;
-      text-align: center;
-    }
-    .ladder-details summary {
-      list-style: none;
-      cursor: pointer;
-      font-size: 15px;
-      color: var(--ink-dark-muted);
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ladder-details summary::-webkit-details-marker { display: none; }
-    .ladder-details summary:hover { color: var(--ink-dark-sub); }
-    .ladder-body {
-      margin-top: 8px;
-      padding: 18px 22px;
-      border-radius: 14px;
-      background: var(--bg-dark-elev);
-      border: 1px solid var(--line-dark);
-      text-align: left;
-      font-size: 15px;
-      line-height: 1.72;
-      color: var(--ink-dark-sub);
-    }
-
-    .seat-bar-wrap {
-      max-width: 520px;
-      margin: 0 auto 40px;
-      text-align: left;
-    }
-    .seat-bar-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      font-size: 16px;
-      color: var(--ink-dark-sub);
+    .sign-line {
+      font-size: 18.5px;
+      color: var(--ink-body);
       margin-bottom: 12px;
     }
-    .seat-bar-head strong {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--gold);
-      font-variant-numeric: tabular-nums;
+    .sign-name {
+      font-family: var(--font-serif);
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--ink-main);
+      line-height: 1.2;
+      margin-bottom: 4px;
     }
-    .seat-track {
-      height: 7px;
-      border-radius: 99px;
-      background: rgba(247, 245, 240, 0.14);
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-    .seat-fill {
-      height: 100%;
-      width: 66%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #D5AA52 0%, #F2D791 100%);
-      transition: width 0.5s ease;
-    }
-    .seat-bar-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 15px;
-      color: var(--ink-dark-muted);
-    }
-    .close-cta-wrap { margin-bottom: 24px; }
-    .close-notes {
-      font-size: 15px;
-      line-height: 1.75;
-      color: var(--ink-dark-muted);
+    .sign-role {
+      font-size: 15.5px;
+      color: var(--ink-muted);
     }
 
-    /* Footer */
-    .site-footer {
-      background: #100F0E;
-      border-top: 1px solid var(--line-dark);
-      padding: 36px 32px;
-      color: var(--ink-dark-muted);
+    .ps-box {
+      padding: 24px 0;
+      border-top: 1.5px dashed var(--crimson);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 34px;
+    }
+    .ps-box p {
+      font-size: 17.5px;
+      line-height: 1.82;
+      color: var(--ink-body);
+      margin-bottom: 14px;
+    }
+    .ps-box p:last-child { margin-bottom: 0; }
+    .ps-lbl { color: var(--crimson); font-weight: 800; }
+
+    .closing-cta {
+      text-align: center;
+      padding: 12px 0 32px;
+    }
+
+    .foot-note {
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
       font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink-muted);
     }
-    .footer-inner {
-      max-width: var(--max-w);
-      margin: 0 auto;
+    .footer-links-row {
+      margin-top: 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 20px;
       flex-wrap: wrap;
-    }
-    .footer-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-    .footer-links a, .footer-links button {
       font-size: 14px;
-      color: var(--ink-dark-sub);
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
+      color: var(--ink-sub);
     }
-    .footer-links a:hover, .footer-links button:hover { color: #FFFFFF; }
+    .footer-links-row a:hover, .footer-links-row button:hover { color: var(--crimson); }
 
-    /* Mobile Fixed Bottom Bar (< 768px only) */
-    .mobile-bar {
-      display: none;
-    }
+    /* Mobile Bottom Bar */
+    .mobile-bar { display: none; }
 
     /* ===== MODALS (4 Focused Popups) ===== */
     .modal-backdrop {
@@ -841,16 +951,15 @@
       max-width: 460px;
       max-height: 90dvh;
       overflow-y: auto;
-      background: var(--bg-white);
+      background: #FFFFFF;
       color: var(--ink-main);
-      border-radius: var(--radius-modal);
+      border-radius: 18px;
       box-shadow: 0 32px 90px rgba(0, 0, 0, 0.32);
       padding: 28px 28px 26px;
     }
     .modal-card.is-member { max-width: 420px; }
     .modal-card.is-download { max-width: 520px; }
-    .modal-card.is-reader { max-width: 760px; padding: 32px 36px 36px; }
-    .modal-card.is-seats { max-width: 840px; padding: 32px 36px 36px; }
+    .modal-card.is-seats { max-width: 840px; padding: 30px 34px 32px; }
 
     .modal-head {
       display: flex;
@@ -859,12 +968,7 @@
       gap: 16px;
       margin-bottom: 18px;
     }
-    .modal-title {
-      font-size: 21px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--ink-main);
-    }
+    .modal-title { font-size: 21px; font-weight: 700; color: var(--ink-main); }
     .modal-close {
       width: 44px;
       height: 44px;
@@ -875,16 +979,14 @@
       justify-content: center;
       font-size: 24px;
       color: var(--ink-muted);
-      transition: background 0.15s ease, color 0.15s ease;
     }
     .modal-close:hover { background: rgba(24, 23, 21, 0.06); color: var(--ink-main); }
 
-    /* Modal Form Controls */
     .co-summary {
       padding: 16px 18px;
-      border-radius: 14px;
-      background: var(--bg-warm);
-      border: 1px solid var(--line-light);
+      border-radius: 12px;
+      background: var(--bg-cream);
+      border: 1px solid var(--line);
       margin-bottom: 18px;
     }
     .co-summary-top {
@@ -894,50 +996,24 @@
       gap: 10px;
       margin-bottom: 4px;
     }
-    .co-price-big {
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--crimson);
-      line-height: 1.15;
-    }
-    .co-price-big small {
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--ink-muted);
-      margin-left: 3px;
-    }
-    .co-seat-tag {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink-sub);
-    }
-    .co-summary-sub {
-      font-size: 14px;
-      color: var(--ink-sub);
-      line-height: 1.5;
-    }
+    .co-price-big { font-size: 28px; font-weight: 800; color: var(--crimson); line-height: 1.15; }
+    .co-price-big small { font-size: 15px; font-weight: 500; color: var(--ink-muted); margin-left: 3px; }
+    .co-seat-tag { font-size: 14px; font-weight: 600; color: var(--ink-sub); }
+    .co-summary-sub { font-size: 14px; color: var(--ink-sub); line-height: 1.5; }
 
-    .plan-list {
-      display: grid;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+    .plan-list { display: grid; gap: 10px; margin-bottom: 16px; }
     .plan-item {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid var(--line-light);
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
       background: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: space-between;
       text-align: left;
-      transition: border-color 0.16s ease, background 0.16s ease;
     }
-    .plan-item.is-on {
-      border-color: var(--crimson);
-      background: var(--crimson-soft);
-    }
+    .plan-item.is-on { border-color: var(--crimson); background: var(--crimson-soft); }
     .plan-item .p-name { display: block; font-size: 15px; font-weight: 600; color: var(--ink-main); }
     .plan-item .p-badge { display: block; font-size: 13px; color: var(--ink-muted); }
     .plan-item .p-price { font-size: 18px; font-weight: 700; color: var(--crimson); }
@@ -948,60 +1024,33 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--bg-warm);
-      border: 1px solid var(--line-light);
+      border-radius: 10px;
+      background: var(--bg-cream);
+      border: 1px solid var(--line);
       margin-bottom: 16px;
       font-size: 15px;
     }
-    .authed-bar strong { font-weight: 600; color: var(--ink-main); }
-    .link-switch {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--crimson);
-      min-height: 36px;
-      padding: 0 4px;
-    }
+    .link-switch { font-size: 14px; font-weight: 600; color: var(--crimson); min-height: 36px; padding: 0 4px; }
 
     .field { margin-bottom: 14px; }
-    .field label {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink-sub);
-      margin-bottom: 6px;
-    }
+    .field label { display: block; font-size: 14px; font-weight: 600; color: var(--ink-sub); margin-bottom: 6px; }
     .ipt {
       width: 100%;
       height: 48px;
       padding: 0 14px;
-      border-radius: 11px;
-      border: 1.5px solid rgba(24, 23, 21, 0.18);
+      border-radius: 10px;
+      border: 1.5px solid rgba(24, 23, 21, 0.2);
       background: #FFFFFF;
       font-size: 17px;
       color: var(--ink-main);
       outline: none;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .ipt:focus {
-      border-color: var(--ink-main);
-      box-shadow: 0 0 0 3px rgba(24, 23, 21, 0.08);
-    }
-    .field-row {
-      display: grid;
-      grid-template-columns: 124px minmax(0, 1fr);
-      gap: 10px;
-      align-items: stretch;
-    }
-    .field-row-sms {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 128px;
-      gap: 10px;
-      align-items: stretch;
-    }
+    .ipt:focus { border-color: var(--ink-main); box-shadow: 0 0 0 3px rgba(24, 23, 21, 0.08); }
+    .field-row { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 10px; }
+    .field-row-sms { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 10px; }
     .captcha-btn {
       height: 48px;
-      border-radius: 11px;
+      border-radius: 10px;
       border: 1.5px solid rgba(24, 23, 21, 0.16);
       background: #FAF9F6;
       overflow: hidden;
@@ -1015,60 +1064,30 @@
     .captcha-btn img { width: 100%; height: 100%; object-fit: contain; }
     .btn-sms {
       height: 48px;
-      border-radius: 11px;
+      border-radius: 10px;
       border: 1.5px solid rgba(24, 23, 21, 0.22);
-      background: var(--bg-warm);
+      background: var(--bg-cream);
       font-size: 15px;
       font-weight: 600;
       color: var(--ink-main);
       white-space: nowrap;
-      transition: background 0.15s ease;
     }
-    .btn-sms:hover:not(:disabled) { background: #EFECE6; }
     .btn-sms:disabled { opacity: 0.52; cursor: not-allowed; }
 
-    .channel-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .channel-row-label {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink-sub);
-    }
-    .channel-single {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink-main);
-    }
-    .channel-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .channel-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .channel-row-label { font-size: 14px; font-weight: 600; color: var(--ink-sub); }
+    .channel-single { font-size: 15px; font-weight: 600; color: var(--ink-main); }
+    .channel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .ch-btn {
       height: 48px;
-      border-radius: 11px;
+      border-radius: 10px;
       border: 1.5px solid rgba(24, 23, 21, 0.18);
       background: #FFFFFF;
       font-size: 15px;
       font-weight: 600;
       color: var(--ink-sub);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
-    .ch-btn.is-on {
-      border-color: var(--crimson);
-      background: var(--crimson-soft);
-      color: var(--crimson);
-    }
+    .ch-btn.is-on { border-color: var(--crimson); background: var(--crimson-soft); color: var(--crimson); }
 
     .agree-row {
       display: flex;
@@ -1080,332 +1099,77 @@
       color: var(--ink-sub);
       cursor: pointer;
     }
-    .agree-row input {
-      width: 18px;
-      height: 18px;
-      margin-top: 2px;
-      accent-color: var(--crimson);
-      flex-shrink: 0;
-    }
+    .agree-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--crimson); flex-shrink: 0; }
 
-    .msg-box {
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      line-height: 1.55;
-      margin-bottom: 14px;
-    }
+    .msg-box { padding: 11px 14px; border-radius: 10px; font-size: 14px; line-height: 1.55; margin-bottom: 14px; }
     .msg-err { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
     .msg-ok { background: var(--ok-bg); color: #166534; border: 1px solid #BBF7D0; }
     .msg-warn { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
 
     .btn-full {
       width: 100%;
-      min-width: 0;
       height: 52px;
-      border-radius: 12px;
+      border-radius: 10px;
       font-size: 17px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.16s ease, opacity 0.16s ease;
     }
     .btn-full-red { background: var(--crimson); color: #FFFFFF; }
     .btn-full-red:hover:not(:disabled) { background: var(--crimson-hover); }
     .btn-full-dark { background: var(--bg-dark); color: #FFFFFF; }
-    .btn-full-dark:hover:not(:disabled) { background: #2A2724; }
-    .btn-full-outline {
-      background: #FFFFFF;
-      color: var(--ink-main);
-      border: 1.5px solid rgba(24, 23, 21, 0.22);
-    }
-    .btn-full-outline:hover { background: var(--bg-warm); }
+    .btn-full-outline { background: #FFFFFF; color: var(--ink-main); border: 1.5px solid rgba(24, 23, 21, 0.22); }
     .btn-full:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .modal-foot-link {
-      margin-top: 14px;
-      text-align: center;
-    }
-    .modal-foot-link button {
-      font-size: 14px;
-      color: var(--ink-muted);
-      min-height: 40px;
-      padding: 0 8px;
-    }
+    .modal-foot-link { margin-top: 14px; text-align: center; }
+    .modal-foot-link button { font-size: 14px; color: var(--ink-muted); min-height: 40px; padding: 0 8px; }
     .modal-foot-link button:hover { color: var(--ink-main); text-decoration: underline; }
 
-    /* Step 2 Waiting Pay */
-    .pay-wait-head {
-      padding: 16px 18px;
-      border-radius: 14px;
-      background: var(--bg-warm);
-      border: 1px solid var(--line-light);
-      margin-bottom: 16px;
-    }
-    .pay-wait-amount {
-      font-size: 30px;
-      font-weight: 700;
-      color: var(--crimson);
-      line-height: 1.15;
-      margin-bottom: 6px;
-    }
-    .pay-wait-meta {
-      font-size: 14px;
-      color: var(--ink-sub);
-      line-height: 1.6;
-    }
-    .poll-pill {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #FFFBEB;
-      border: 1px solid #FDE68A;
-      color: #92400E;
-      font-size: 14px;
-      font-weight: 500;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-    .qr-frame {
-      width: 220px;
-      height: 220px;
-      margin: 0 auto 14px;
-      border-radius: 14px;
-      border: 1px solid var(--line-light);
-      background: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
+    .pay-wait-head { padding: 16px 18px; border-radius: 12px; background: var(--bg-cream); border: 1px solid var(--line); margin-bottom: 16px; }
+    .pay-wait-amount { font-size: 30px; font-weight: 800; color: var(--crimson); line-height: 1.15; margin-bottom: 6px; }
+    .pay-wait-meta { font-size: 14px; color: var(--ink-sub); line-height: 1.6; }
+    .poll-pill { padding: 12px 14px; border-radius: 10px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 14px; font-weight: 500; margin-bottom: 16px; text-align: center; }
+    .qr-frame { width: 220px; height: 220px; margin: 0 auto 14px; border-radius: 12px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .qr-frame img { width: 100%; height: 100%; object-fit: contain; }
     .pay-actions-stack { display: grid; gap: 10px; }
 
-    /* Step 3 Success View */
-    .done-banner {
-      text-align: center;
-      padding-bottom: 18px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--line-light);
-    }
-    .done-check {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: var(--ok-bg);
-      color: var(--ok);
-      font-size: 26px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
+    .done-banner { text-align: center; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .done-check { width: 52px; height: 52px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font-size: 26px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
     .done-banner h3 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
     .done-banner p { font-size: 15px; color: var(--ink-sub); }
-
-    .status-rows {
-      display: grid;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .status-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--bg-warm);
-      font-size: 15px;
-    }
+    .status-rows { display: grid; gap: 10px; margin-bottom: 18px; }
+    .status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--bg-cream); font-size: 15px; }
     .status-row span.s-name { font-weight: 600; color: var(--ink-main); }
     .status-row span.s-val { font-weight: 600; color: var(--ok); }
     .status-row span.s-val.is-wait { color: #B45309; }
     .status-row span.s-val.is-warn { color: var(--crimson); }
+    .done-sub-links { margin-top: 14px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 15px; color: var(--ink-sub); }
+    .done-sub-links a, .done-sub-links button { min-height: 40px; display: inline-flex; align-items: center; }
+    .done-details { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-sub); }
+    .detail-kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; }
+    .detail-kv code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; color: var(--ink-main); word-break: break-all; }
+    .btn-mini-copy { font-size: 13px; font-weight: 600; color: var(--crimson); padding: 4px 10px; border-radius: 6px; background: var(--crimson-soft); flex-shrink: 0; }
 
-    .done-sub-links {
-      margin-top: 14px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 20px;
-      flex-wrap: wrap;
-      font-size: 15px;
-      color: var(--ink-sub);
-    }
-    .done-sub-links a, .done-sub-links button {
-      color: var(--ink-sub);
-      min-height: 40px;
-      display: inline-flex;
-      align-items: center;
-    }
-    .done-sub-links a:hover, .done-sub-links button:hover { color: var(--crimson); }
+    .vip-ready-box { padding: 16px; border-radius: 12px; background: var(--ok-bg); border: 1px solid #BBF7D0; margin-bottom: 16px; }
+    .vip-ready-box strong { display: block; font-size: 16px; color: #166534; margin-bottom: 4px; }
+    .vip-ready-box p { font-size: 14px; color: #166534; line-height: 1.55; margin-bottom: 12px; }
 
-    .done-details {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line-light);
-      font-size: 14px;
-      color: var(--ink-sub);
-      line-height: 1.7;
-    }
-    .detail-kv {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 0;
-    }
-    .detail-kv code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13.5px;
-      color: var(--ink-main);
-      word-break: break-all;
-    }
-    .btn-mini-copy {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--crimson);
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: var(--crimson-soft);
-      flex-shrink: 0;
-    }
-
-    /* Existing VIP card inside modals */
-    .vip-ready-box {
-      padding: 16px;
-      border-radius: 14px;
-      background: var(--ok-bg);
-      border: 1px solid #BBF7D0;
-      margin-bottom: 16px;
-    }
-    .vip-ready-box strong {
-      display: block;
-      font-size: 16px;
-      color: #166534;
-      margin-bottom: 4px;
-    }
-    .vip-ready-box p {
-      font-size: 14px;
-      color: #166534;
-      line-height: 1.55;
-      margin-bottom: 12px;
-    }
-
-    /* Download Modal */
-    .dl-preview {
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--line-light);
-      margin-bottom: 18px;
-    }
-    .dl-meta {
-      font-size: 15px;
-      color: var(--ink-sub);
-      line-height: 1.7;
-      margin-bottom: 18px;
-    }
+    .dl-preview { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 16px; }
+    .dl-meta { font-size: 15px; color: var(--ink-sub); line-height: 1.72; margin-bottom: 16px; }
     .dl-meta strong { color: var(--ink-main); }
 
-    /* Reader Modal (Full Letter & Seat Wall) */
-    .letter-full-article h3 {
-      font-size: 21px;
-      font-weight: 700;
-      color: var(--ink-main);
-      margin: 28px 0 12px;
-      padding-bottom: 8px;
-      border-bottom: 1.5px solid var(--line-light);
-    }
-    .letter-full-article h3:first-child { margin-top: 4px; }
-    .letter-full-article p {
-      font-size: 17px;
-      line-height: 1.82;
-      color: var(--ink-sub);
-      margin-bottom: 14px;
-    }
-    .letter-full-article ul {
-      padding-left: 20px;
-      margin-bottom: 16px;
-    }
-    .letter-full-article li {
-      font-size: 17px;
-      line-height: 1.75;
-      color: var(--ink-sub);
-      margin-bottom: 8px;
-    }
-    .letter-full-article li strong, .letter-full-article p strong { color: var(--ink-main); }
-    .letter-quote-box {
-      padding: 16px 20px;
-      margin: 18px 0;
-      border-left: 3.5px solid var(--crimson);
-      background: var(--bg-warm);
-      font-size: 18px;
-      font-weight: 600;
-      line-height: 1.7;
-      color: var(--ink-main);
-    }
-    .reader-cta-bar {
-      margin-top: 28px;
-      padding-top: 22px;
-      border-top: 1px solid var(--line-light);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    /* Seats Wall Modal */
-    .seat-wall-grid {
-      display: grid;
-      grid-template-columns: repeat(10, minmax(0, 1fr));
-      gap: 8px;
-      margin: 18px 0 24px;
-    }
-    .seat-cell {
-      height: 36px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-    .seat-cell.taken {
-      background: var(--bg-dark);
-      color: var(--gold);
-    }
-    .seat-cell.open {
-      background: var(--bg-warm);
-      color: var(--ink-muted);
-      border: 1px dashed rgba(24, 23, 21, 0.2);
-    }
-    .member-rows {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px 24px;
-      max-height: 360px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .m-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--line-light);
-      font-size: 14px;
-    }
-    .m-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .m-no { font-weight: 700; color: var(--crimson); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .seat-wall-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; margin: 18px 0 22px; }
+    .seat-cell { height: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .seat-cell.taken { background: var(--bg-dark); color: var(--gold); }
+    .seat-cell.open { background: var(--bg-cream); color: var(--ink-muted); border: 1px dashed rgba(24, 23, 21, 0.22); }
+    .member-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+    .m-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .m-left { display: flex; align-items: center; gap: 10px; }
+    .m-no { font-weight: 700; color: var(--crimson); font-variant-numeric: tabular-nums; }
     .m-name { font-weight: 600; color: var(--ink-main); }
-    .m-date { color: var(--ink-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .m-date { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
-    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -1418,127 +1182,77 @@
       padding: 24px;
       cursor: zoom-out;
     }
-    .lightbox img {
-      max-width: min(1400px, 96vw);
-      max-height: 82vh;
-      border-radius: 14px;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
-    }
-    .lightbox-cap {
-      margin-top: 16px;
-      font-size: 15px;
-      color: #D8D2C8;
-      text-align: center;
+    .lightbox img { max-width: min(1400px, 96vw); max-height: 82vh; border-radius: 12px; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65); }
+    .lightbox-cap { margin-top: 14px; font-size: 15px; color: #D8D2C8; text-align: center; }
+
+    /* ===== Responsive Tablet & Mobile ===== */
+    @media (max-width: 900px) {
+      .letter-paper { padding: 44px 36px 56px; }
+      .letter-h1 { font-size: 36px; }
+      .trust-strip { grid-template-columns: 1fr 1fr; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .sw-addon-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr; }
     }
 
-    /* ===== Responsive Tablet (768 - 1199px) ===== */
-    @media (max-width: 1199px) {
-      .hero-h1 { font-size: 52px; }
-      h2.sec-title { font-size: 40px; }
-      .close-h2 { font-size: 44px; }
-      .letter-grid { grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
-      .ip-portrait { width: 220px; }
-      .trust-columns { gap: 40px; }
-    }
-
-    /* ===== Responsive Mobile (< 768px) ===== */
     @media (max-width: 767px) {
       body {
+        background: var(--bg-paper);
         font-size: 17px;
         padding-bottom: calc(82px + env(safe-area-inset-bottom));
       }
-      .topbar {
-        height: 56px;
-        padding: 0 20px;
+      .topbar { height: 56px; padding: 0 18px; background: rgba(255, 255, 255, 0.94); }
+      .btn-top-cta { display: none !important; }
+      .page-shell { margin: 0 auto; padding: 0; }
+      .letter-paper {
+        border-radius: 0;
+        box-shadow: none;
+        padding: 28px 20px 48px;
       }
-      .brand { font-size: 16px; gap: 8px; }
-      .brand img { width: 24px; height: 24px; }
-      .btn-sticky { display: none !important; }
-
-      .act { padding: 64px 20px; }
-      .act-hero { padding: 48px 20px 64px; text-align: left; }
-      .eyebrow { font-size: 14px; margin-bottom: 12px; }
-      .hero-h1 { font-size: 36px; line-height: 1.18; margin: 0 0 16px; }
-      .hero-sub { font-size: 18px; line-height: 1.62; margin: 0 0 28px; }
-      .hero-cta-wrap { margin-bottom: 36px; }
+      .letter-kicker { padding-bottom: 14px; margin-bottom: 22px; }
+      .kicker-title { font-size: 15px; }
+      .pre-head { padding: 14px 16px; font-size: 16.5px; margin-bottom: 22px; }
+      .letter-h1 { font-size: 30px; line-height: 1.28; margin-bottom: 18px; }
+      .lead-copy { font-size: 17px; margin-bottom: 24px; }
+      .trust-strip { gap: 14px 16px; padding: 18px 0; margin-bottom: 28px; }
+      .trust-item strong { font-size: 15px; }
+      .trust-item span { font-size: 14px; }
+      .prose p { font-size: 17px; margin-bottom: 16px; }
+      .value-list li { font-size: 16.5px; padding-left: 34px; }
+      .value-list li strong { font-size: 17.5px; }
+      .pull-quote { padding: 20px 18px; font-size: 19px; margin: 28px 0 36px; }
+      .sec-divider { margin: 42px 0 20px; gap: 10px; }
+      .sec-h2 { font-size: 22px; }
+      .live-vault-box { padding: 24px 20px; }
+      .live-vault-box h3 { font-size: 21px; }
+      .live-vault-box p { font-size: 16px; }
+      .lv-contrast { gap: 14px; padding: 16px 0 18px; }
+      .lv-c-item strong { font-size: 28px; }
+      .pillar-card { padding: 20px 18px; }
+      .pillar-head { flex-wrap: wrap; }
+      .pillar-head h3 { font-size: 17.5px; }
+      .sw-addon-box { padding: 22px 18px; margin: 32px 0 10px; }
+      .sw-addon-box h3 { font-size: 19px; }
+      .cross-list li { font-size: 16.5px; padding-left: 32px; }
+      .perk-box { padding: 20px 18px; }
+      .perk-box h3 { font-size: 19px; }
+      .perk-box p { font-size: 16px; }
+      .seat-progress-box { padding: 18px 18px; }
+      .ladder-row { flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 18px; }
+      .ladder-price { font-size: 22px; }
+      .ladder-row.is-active .ladder-price { font-size: 24px; }
+      .order-frame { padding: 24px 18px; }
+      .order-frame h3 { font-size: 20px; }
       .btn-primary { width: 100%; min-width: 0; height: 54px; font-size: 17px; }
-      .shot-frame, .sw-shot-wrap, .vault-shot { border-radius: 14px; }
-      .hero-caption { justify-content: flex-start; font-size: 14px; gap: 4px 12px; }
-      .hero-caption span.dot { display: none; }
-
-      h2.sec-title { font-size: 30px; line-height: 1.28; margin-bottom: 14px; }
-      .sec-sub { font-size: 17px; }
-
-      /* Act 2 Mobile: prose first, compact author signature below */
-      .letter-grid {
-        grid-template-columns: 1fr;
-        gap: 28px;
-      }
-      .ip-col {
-        position: static;
-        order: 2;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        padding-top: 8px;
-      }
-      .ip-portrait { width: 84px; border-radius: 18px; flex-shrink: 0; }
-      .ip-meta { margin-top: 0; }
-      .letter-body { order: 1; }
-      .letter-prose p { font-size: 18px; line-height: 1.78; margin-bottom: 16px; }
-      .contrast-strip { gap: 18px; margin: 28px 0 18px; padding: 20px 0; }
-      .contrast-item .c-num { font-size: 36px; }
-      .contrast-item .c-tag { font-size: 15px; }
-      .contrast-note { font-size: 17px; }
-
-      /* Act 3 Mobile: 4 crisp short tabs fit 390px cleanly */
-      .sw-tabs {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 4px;
-        margin-bottom: 24px;
-      }
-      .sw-tab {
-        font-size: 15px;
-        text-align: center;
-        padding: 10px 0 12px;
-        min-height: 46px;
-      }
-      .sw-stage-copy { margin-top: 20px; }
-      .sw-stage-copy h3 { font-size: 21px; }
-      .sw-stage-copy p { font-size: 16px; }
-      .sw-library-bar { margin-top: 38px; padding: 24px 0; }
-      .sw-library-big { font-size: 24px; }
-      .sw-library-sub { font-size: 15px; }
-      .tier-line { grid-template-columns: 1fr; gap: 4px; font-size: 16px; }
-      .sw-links { gap: 16px 24px; }
-
-      /* Act 4 Mobile */
-      .metrics-row { gap: 12px; margin: 32px 0 38px; padding: 22px 0; }
-      .metric-val { font-size: 30px; }
-      .metric-lbl { font-size: 14px; }
-      .workflow-lead { font-size: 19px; }
-      .workflow-steps { font-size: 16px; margin-bottom: 20px; }
-      .acc-trigger { font-size: 18px; padding: 16px 0; min-height: 56px; }
+      .guarantee-box { padding: 22px 18px; }
+      .g-head h3 { font-size: 19px; }
+      .stamp-svg { width: 58px; height: 58px; }
+      .guarantee-box p { font-size: 16px; }
+      .acc-trigger { font-size: 17px; }
       .acc-panel { font-size: 16px; }
+      .sign-name { font-size: 32px; }
+      .ps-box p { font-size: 16.5px; }
 
-      /* Act 5 Mobile */
-      .trust-columns { grid-template-columns: 1fr; gap: 36px; margin: 28px 0 44px; }
-      .plain-list li { font-size: 17px; }
-      .plain-list li strong { font-size: 18px; }
-
-      /* Act 6 Mobile */
-      .act-close { padding: 72px 20px 64px; text-align: left; }
-      .close-h2 { font-size: 34px; margin: 0 0 22px; }
-      .close-price .p-val { font-size: 50px; }
-      .close-price .p-unit { font-size: 18px; }
-      .close-entitlements { font-size: 17px; }
-      .founder-lock { font-size: 17px; }
-      .ladder-details { margin: 0 0 28px; text-align: left; }
-      .seat-bar-wrap { margin: 0 0 28px; }
-      .close-notes { font-size: 14px; }
-
-      /* Mobile Sticky Bottom CTA */
       .mobile-bar {
         display: flex;
         position: fixed;
@@ -1549,69 +1263,39 @@
         background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        border-top: 1px solid var(--line-light);
-        padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
         align-items: center;
         justify-content: space-between;
         gap: 14px;
-        box-shadow: 0 -8px 28px rgba(24, 23, 21, 0.08);
+        box-shadow: 0 -8px 24px rgba(24, 23, 21, 0.08);
       }
-      .mobile-bar-price {
-        display: flex;
-        flex-direction: column;
-        line-height: 1.25;
-        flex-shrink: 0;
-      }
-      .mobile-bar-price strong {
-        font-size: 21px;
-        font-weight: 700;
-        color: var(--crimson);
-      }
-      .mobile-bar-price span {
-        font-size: 13px;
-        color: var(--ink-muted);
-      }
+      .mobile-bar-price { display: flex; flex-direction: column; line-height: 1.2; flex-shrink: 0; }
+      .mobile-bar-price strong { font-size: 21px; font-weight: 800; color: var(--crimson); }
+      .mobile-bar-price span { font-size: 13px; color: var(--ink-muted); }
       .mobile-bar-btn {
         flex: 1;
         height: 48px;
-        border-radius: 11px;
+        border-radius: 10px;
         background: var(--crimson);
         color: #FFFFFF;
         font-size: 16px;
-        font-weight: 600;
+        font-weight: 700;
         display: inline-flex;
         align-items: center;
         justify-content: center;
       }
 
-      /* Modals -> Bottom Sheet on Mobile */
-      .modal-backdrop {
-        padding: 0;
-        align-items: flex-end;
-      }
-      .modal-card,
-      .modal-card.is-member,
-      .modal-card.is-download {
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal-card, .modal-card.is-member, .modal-card.is-download, .modal-card.is-seats {
         max-width: 100%;
         max-height: 92dvh;
-        border-radius: 22px 22px 0 0;
-        padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
-      }
-      .modal-card.is-reader,
-      .modal-card.is-seats {
-        max-width: 100%;
-        max-height: 94dvh;
         border-radius: 20px 20px 0 0;
         padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
       }
       .ipt { font-size: 16px; }
       .seat-wall-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .member-rows { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 359px) {
-      .act, .act-hero, .act-close { padding-left: 16px; padding-right: 16px; }
-      .hero-h1 { font-size: 32px; }
     }
   </style>
 </head>
@@ -1620,378 +1304,383 @@
   <!-- ===== TOPBAR ===== -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#top" aria-label="硅基野人 VIP">
-        <img src="/assets/logo.png" alt="硅基野人">
-        <span>硅基野人 VIP</span>
+      <a class="brand" href="#top">
+        <span class="seal-mark" aria-hidden="true">硅</span>
+        <span>硅基野人 · 实战总仓</span>
       </a>
       <div class="topbar-right">
-        <button type="button" class="text-link-top" id="topMemberBtn">老会员登录</button>
-        <button type="button" class="btn-sticky" id="stickyBuyBtn" hidden>立即开通 · ¥299</button>
+        <button type="button" class="top-link" id="topMemberBtn">老会员登录</button>
+        <button type="button" class="btn-top-cta" id="stickyBuyBtn">立即开通 · ¥299</button>
       </div>
     </div>
   </header>
 
-  <main id="top">
+  <!-- ===== MAIN EDITORIAL SALES LETTER ===== -->
+  <main class="page-shell" id="top">
+    <article class="letter-paper">
 
-    <!-- ===== ACT 1: HERO (WARM WHITE) ===== -->
-    <section class="act act-warm act-hero">
-      <div class="container">
-        <p class="eyebrow">硅基野人 VIP 实战总仓</p>
-        <h1 class="hero-h1">少折腾工具，<br>把手头这条片做完。</h1>
-        <p class="hero-sub"><span id="heroPagesCount">311</span> 页实战总仓，讲清每一步怎么做。<br>自研 Windows 软件，从选题、拆稿到一句成片。</p>
-        <div class="hero-cta-wrap">
-          <button type="button" class="btn-primary" id="heroBuyBtn">立即开通 VIP · ¥299/年</button>
+      <!-- Letter Top Strip -->
+      <div class="letter-kicker">
+        <div class="kicker-title">
+          <span class="seal-mark" aria-hidden="true">硅</span>
+          <span>硅基野人 · 实战总仓亲笔信</span>
         </div>
-        <div class="hero-visual">
-          <button type="button" class="shot-frame" id="heroShotZoom" aria-label="放大查看软件一句成片实机界面">
-            <img src="/vip/assets/sw-oneclick.webp" alt="《硅基野人自媒体全自动系统》一句成片真实软件界面" width="1400" height="728">
-          </button>
-          <p class="hero-caption">
-            <span>《硅基野人自媒体全自动系统》<strong id="heroSwVer">V3.5.13</strong></span>
-            <span class="dot">·</span>
-            <span>点击画面可放大查看细节</span>
-          </p>
+        <span class="kicker-meta" id="kickerSeatTag">创始体验期 · 已登记 33 / 50</span>
+      </div>
+
+      <!-- Opening Pain Hook -->
+      <div class="pre-head">
+        电商拍图上新越干越累，自媒体熬夜剪片换来几十播放，个人创业者一个人活成一个公司。明明装了那么多 AI 工具，到头来最累的，还是你自己。
+      </div>
+
+      <!-- Core Headline -->
+      <h1 class="letter-h1">
+        别再盲目折腾工具了：<br>
+        <span class="accent">把 10 年电商人跑通的全视频实战总仓直接拿走</span>
+      </h1>
+
+      <!-- Lead Copy -->
+      <p class="lead-copy">
+        先交个底，<mark>问题不是 AI 不行，也不是你少听了一节课，而是没把落地思路捋顺、没分清眼下什么最重要。</mark>这是一座<strong>不建闲聊群、不做保姆陪聊、纯在线自主查阅</strong>的私密总仓——进库就能看 <strong><span id="leadPagesCount">311</span> 页</strong>、<strong>300+ 支黑金实操与复盘视频</strong>（含 <strong>239 期</strong>真现场随业务日更），再附自研桌面软件直接配套使用。
+      </p>
+
+      <!-- 4 Core Trust Anchors -->
+      <div class="trust-strip">
+        <div class="trust-item">
+          <strong>凭啥信我</strong>
+          <span>10 年实体电商，跑通 4 条线</span>
+        </div>
+        <div class="trust-item">
+          <strong>帮你做啥</strong>
+          <span>做减法，先把大框架捋顺</span>
+        </div>
+        <div class="trust-item">
+          <strong>全库视频</strong>
+          <span>300+ 支黑金实操＋复盘</span>
+        </div>
+        <div class="trust-item">
+          <strong>为何选我</strong>
+          <span>翻车解法全摊开，三端同步</span>
         </div>
       </div>
-    </section>
 
-    <!-- ===== ACT 2: BOSS LETTER (WARM WHITE) ===== -->
-    <section class="act act-warm act-letter" id="letter">
-      <div class="container">
-        <div class="letter-grid">
-          <aside class="ip-col">
-            <div class="ip-portrait">
-              <img src="/assets/about-ip.png" alt="硅基野人" width="260" height="260" loading="lazy">
-            </div>
-            <div class="ip-meta">
-              <div class="ip-name">硅基野人</div>
-              <div class="ip-role">10 年实体电商 · 实战总仓主理人</div>
-            </div>
-          </aside>
+      <!-- Author Story & 3 Core Promises -->
+      <section class="prose">
+        <p><strong>朋友你好，我是硅基野人。</strong>我不是大厂专家，也不是念理论课的老师。早年敲过代码，后来扎根实体干了 <strong>10 年电商</strong>。刚开始用 AI 时我也走过疯狂做加法的弯路——工具装满电脑，正经事反而推进变慢。</p>
+        <p>后来静下心把杂音减掉、把整体知识框架捋顺，才真正跑成替自己干活的流水线。进库后，直接帮你解决这三件事：</p>
+      </section>
 
-          <div class="letter-body">
-            <p class="eyebrow">作者亲笔信</p>
-            <h2 class="sec-title">明明装了那么多 AI 工具，<br>怎么最累的还是你？</h2>
+      <ul class="value-list">
+        <li>
+          <strong>帮你做减法，把思绪和框架一次捋顺</strong>
+          像奥卡姆剃刀一样砍掉多余杂音，把弯路筛干净，只留最管用的主线，让你一眼看清第一步从哪下手。
+        </li>
+        <li>
+          <strong>压低试错开销，把常用流程全面提速</strong>
+          过去请人拍图、做视频动辄几天和高额开销，用库里跑通的最小化流程，低成本当天就能出图出片。
+        </li>
+        <li>
+          <strong>帮你省下摸索时间，提前一两个月落地</strong>
+          聪明如你，自己琢磨一两个月也能学透；但时间最宝贵，这里把已验证的视频和现场直接摊开，大幅压缩试错期。
+        </li>
+      </ul>
 
-            <div class="letter-prose">
-              <p>朋友你好，我是硅基野人。做了 10 年实体电商，刚开始用 AI 时，我也把电脑装满了各种工具，正经事反而越做越慢。</p>
-              <p>后来我学会了做减法。砍掉没用的步骤，先把整体框架捋顺，让一条真正能干活的流程先跑通。</p>
-              <p class="lead-strong">自己摸索，也许一两个月就能弄明白。我把走过的弯路和原汁原味的实战现场摊开，就是想帮你省下这段时间。</p>
-            </div>
+      <blockquote class="pull-quote">
+        “没产出的努力，全是自我感动。我能帮你的不是做加法，而是去繁就简，把框架搭清，照着原汁原味的实战现场跑出结果。”
+      </blockquote>
 
-            <div class="contrast-strip" aria-label="两条个人作品真实对照">
-              <div class="contrast-item">
-                <div class="c-kicker">一条片</div>
-                <div class="c-num">23 播放</div>
-                <div class="c-tag">翻车现场</div>
-              </div>
-              <div class="contrast-item is-win">
-                <div class="c-kicker">另一条片</div>
-                <div class="c-num">30 万播放</div>
-                <div class="c-tag">跑通现场</div>
-              </div>
-            </div>
-
-            <p class="contrast-note">这两条不同作品的个人实操案例我都完整留着。哪里出了问题、怎么改、改完发生了什么，你可以直接对着看差在哪。</p>
-
-            <button type="button" class="action-link" id="openFullLetterBtn">阅读我的完整亲笔信（四章全文） →</button>
-          </div>
-        </div>
+      <!-- ===== SECTION 01: VAULT & 300+ BLACK-GOLD VIDEOS ===== -->
+      <div class="sec-divider" id="vault">
+        <span class="sec-num">01</span>
+        <h2 class="sec-h2">镇库核心：海量实操与 239 期真现场复盘视频</h2>
       </div>
-    </section>
 
-    <!-- ===== ACT 3: SOFTWARE SHOWCASE (DEEP BLACK) ===== -->
-    <section class="act act-dark" id="software">
-      <div class="container">
-        <div class="sw-head">
-          <p class="eyebrow">自研 Windows 桌面软件 · <span id="swVerBadge">V3.5.13</span></p>
-          <h2 class="sec-title">从找选题，<br>到做出一条片。</h2>
-          <p class="sec-sub">我把每天自己用的流程，做进了一个 Windows 软件。</p>
+      <div class="live-vault-box">
+        <div class="lv-meta-row">
+          <span class="lv-badge">239 期一线复盘 · 全视频化</span>
+          <span class="lv-stat"><span id="boxPagesCount">311</span> 页 · 200 万+字 · 随业务日更</span>
         </div>
-
-        <div class="sw-tabs" role="tablist" aria-label="软件核心功能切换">
-          <button type="button" class="sw-tab" role="tab" aria-selected="false" data-sw-tab="topics">爆款选题</button>
-          <button type="button" class="sw-tab" role="tab" aria-selected="false" data-sw-tab="import">导入拆解</button>
-          <button type="button" class="sw-tab is-active" role="tab" aria-selected="true" data-sw-tab="oneclick">一句成片</button>
-          <button type="button" class="sw-tab" role="tab" aria-selected="false" data-sw-tab="tools">本地工具</button>
-        </div>
-
-        <div class="sw-stage" id="swStage">
-          <button type="button" class="sw-shot-wrap" id="swStageZoom" aria-label="放大查看当前模块界面">
-            <img id="swStageImg" src="/vip/assets/sw-oneclick.webp" alt="一句成片真实软件界面" width="1400" height="728">
-          </button>
-          <div class="sw-stage-copy">
-            <h3 id="swStageTitle">说一句想法，做成新闻或真人短剧。</h3>
-            <p id="swStageDesc">VIP 专属一句成片工作流，支持新闻资讯与真人短剧（可上传自己的人脸形象），内置 5 类实拍样片与每日出片日历，让成片节奏清晰可控。</p>
-          </div>
-        </div>
-
-        <div class="sw-library-bar">
-          <div class="sw-library-big">20 种画风 ＋ 20 套动效 ＋ 20 首配乐</div>
-          <p class="sw-library-sub">合计 60 套内置素材库，支持客户端自动增量升级，无需反复重新安装。</p>
-        </div>
-
-        <div class="tier-split">
-          <div class="tier-line">
-            <strong>免费注册可用</strong>
-            <span>爆款选题、导入拆解、基础四步出片（含 60 套素材库）、8 款纯本地实用工具。</span>
-          </div>
-          <div class="tier-line is-vip">
-            <strong>VIP 专属权益</strong>
-            <span>一句成片（新闻资讯与真人短剧）、每日出片日历，以及完整 311 页实战总仓。</span>
-          </div>
-        </div>
-
-        <details class="dark-details">
-          <summary>关于 AI 模型与第三方云端费用说明 ▾</summary>
-          <p>全自动写稿需配置自己的 AI 模型密钥；选用第三方云端生图或生视频算力时按官方渠道另计费用，软件本身不抽成、不捆绑。客户端仅支持 Windows 10 / 11 电脑运行。</p>
-        </details>
-
-        <div class="sw-links">
-          <button type="button" class="action-link action-link-dark" id="openDownloadBtn">先免费下载 Windows 版体验 →</button>
-          <button type="button" class="action-link action-link-muted" id="openWallZoomBtn">查看 6 大模块全景图 →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== ACT 4: 311-PAGE VAULT (WARM WHITE) ===== -->
-    <section class="act act-warm" id="vault">
-      <div class="container">
-        <p class="eyebrow">官网加密总仓 ＋ 飞书原版双端同步</p>
-        <h2 class="sec-title">你不用从第 1 页，<br>看到第 311 页。</h2>
-        <p class="sec-sub">手上有什么活，就找对应的真实案例，跟着做一遍。</p>
-
-        <div class="metrics-row">
-          <div>
-            <div class="metric-val"><span id="metricPages">311</span> 页</div>
-            <div class="metric-lbl">实战总仓</div>
-          </div>
-          <div>
-            <div class="metric-val">239 期</div>
-            <div class="metric-lbl">一线复盘日更</div>
-          </div>
-          <div>
-            <div class="metric-val">300+ 支</div>
-            <div class="metric-lbl">黑金实操与复盘视频</div>
-          </div>
-        </div>
-
-        <div class="workflow-block">
-          <p class="workflow-lead">比如，你今晚就想发一条视频。</p>
-          <p class="workflow-steps">
-            找低粉爆款选题<span class="arr">→</span>磨好前 3 秒<span class="arr">→</span>做 10 秒试片<span class="arr">→</span>审片发布<span class="arr">→</span>复盘 48 小时数据
-          </p>
-          <button type="button" class="vault-shot" id="vaultShotZoom" aria-label="放大查看黑金实战战报视频实景">
-            <img src="/vip/assets/vault-video.webp" alt="第 239 期黑金实战战报视频实景截图" width="1280" height="720">
-          </button>
-          <p class="vault-caption">最新第 239 期（12 月 30 日）90 秒黑金战报实景 · 每篇复盘均配有真机截图与语音速听</p>
-        </div>
-
-        <div class="acc-list" data-accordion="catalog">
-          <div class="acc-item is-open">
-            <button type="button" class="acc-trigger" aria-expanded="true">
-              <span>新人七天通关（8 集实操视频）</span>
-              <span class="acc-icon" aria-hidden="true"></span>
-            </button>
-            <div class="acc-panel">
-              零基础进仓后不用盲目翻目录，先花 20 分钟顺着 8 集入门路线把整体框架搭清，15 分钟跑通第一条顺手主线与自动日报。
-            </div>
-          </div>
-
-          <div class="acc-item">
-            <button type="button" class="acc-trigger" aria-expanded="false">
-              <span>四大实业专栏（共 32 集视频）</span>
-              <span class="acc-icon" aria-hidden="true"></span>
-            </button>
-            <div class="acc-panel" hidden>
-              覆盖个人 AI 工作台（8 集）、电商全自动化（8 集，含生意参谋抓词到实拍一键上架包）、自媒体全自动（8 集，保号防限流与多平台分发）与 AI 穿搭（8 集，手机原图锁脸换景批量出片）。
-            </div>
-          </div>
-
-          <div class="acc-item">
-            <button type="button" class="acc-trigger" aria-expanded="false">
-              <span>239 期一线复盘（随业务持续日更）</span>
-              <span class="acc-icon" aria-hidden="true"></span>
-            </button>
-            <div class="acc-panel" hidden>
-              累计 200 万+字真实现场，记录当天干完一件事的完整过程——怎么想、卡在哪步、翻车怎么救、改了哪句才跑通，均配 90 秒黑金战报与真机实拍，最新已更新至 12 月 30 日。
-            </div>
-          </div>
-
-          <div class="acc-item">
-            <button type="button" class="acc-trigger" aria-expanded="false">
-              <span>工具弹药与专题资产（22 集）</span>
-              <span class="acc-icon" aria-hidden="true"></span>
-            </button>
-            <div class="acc-panel" hidden>
-              含 9 集提示词与自检清单弹药、4 集轻资产项目拆解、9 支专题资产（会动网页、实用小工具与视觉词典），以及《高效自学排障》视频与手册。
-            </div>
-          </div>
-        </div>
-
-        <div class="vault-foot-link">
-          <a class="action-link" href="/wiki/">查看完整目录与公开试读 →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== ACT 5: GUARANTEES, BOUNDARIES & FAQ (PURE WHITE) ===== -->
-    <section class="act act-white" id="truth">
-      <div class="container">
-        <p class="eyebrow">提前把话说透</p>
-        <h2 class="sec-title">开通之前，有几句实话先说清楚。</h2>
-
-        <div class="trust-columns">
-          <div class="trust-col">
-            <h3>给你的三条保障</h3>
-            <ul class="plain-list">
-              <li>
-                <strong>会期更新不另收费</strong>
-                未来 12 个月新增的一线复盘与配套视频全部免费同步，不搞二次收费。
-              </li>
-              <li>
-                <strong>权限异常有人处理</strong>
-                官网加密总仓与飞书原版双端兜底，遇权限异常凭开通记录随时协助恢复。
-              </li>
-              <li>
-                <strong>软件持续迭代</strong>
-                自研桌面软件基础功能免费用并持续更新，新工具做好后陆续放进总仓。
-              </li>
-            </ul>
-          </div>
-
-          <div class="trust-col is-boundary">
-            <h3>这三类朋友，不建议开</h3>
-            <ul class="plain-list">
-              <li>
-                <strong>想进闲聊群或找人 1 对 1 远程修电脑</strong>
-                本库不建闲聊群、不做保姆陪聊，砍掉人工溢价，把精力全部用在内容与工具迭代。
-              </li>
-              <li>
-                <strong>指望不用动手就能获得保底收益</strong>
-                这里帮你理顺框架、省下摸索时间，结果靠自己亲手落地，绝不承诺任何保底收益。
-              </li>
-              <li>
-                <strong>打算多人共用账号或搬运外传内容</strong>
-                阅读与软件权限仅限本人使用，严禁共享账号或未经授权外传搬运。
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <h3 class="faq-heading">加入前常问的 4 个问题</h3>
-        <div class="acc-list" data-accordion="faq">
-          <div class="acc-item">
-            <button type="button" class="acc-trigger" aria-expanded="false">
-              <span>完全不懂代码，能不能用？</span>
-              <span class="acc-icon" aria-hidden="true"></span>
-            </button>
-            <div class="acc-panel" hidden>
-              可以。我本身是实体电商出身，全库都是大白话配黑金实操视频。进库先看《新人七天通关》把框架理顺，再照着软件和提示词一步步上手就行。
-            </div>
-          </div>
-
-          <div class="acc-item">
-            <button type="button" class="acc-trigger" aria-expanded="false">
-              <span>没有交流群，操作遇到卡点怎么办？</span>
-              <span class="acc-icon" aria-hidden="true"></span>
-            </button>
-            <div class="acc-panel" hidden>
-              每篇复盘都配 90 秒视频和关键步骤截图，库内还有《高效自学排障》视频与清单。把报错信息按清单丢给自己的 AI 对照排查，绝大多数卡点几分钟就能解开。
-            </div>
-          </div>
-
-          <div class="acc-item">
-            <button type="button" class="acc-trigger" aria-expanded="false">
-              <span>软件还需要额外花多少钱？</span>
-              <span class="acc-icon" aria-hidden="true"></span>
-            </button>
-            <div class="acc-panel" hidden>
-              软件基础功能、60 套素材库与 8 款本地工具均不另收费；如果开启全自动 AI 写稿或云端生图生视频，直接对接你自己的官方模型密钥按量计费，我们绝不加价抽成。
-            </div>
-          </div>
-
-          <div class="acc-item">
-            <button type="button" class="acc-trigger" aria-expanded="false">
-              <span>付完款，电脑和手机分别怎么看？</span>
-              <span class="acc-icon" aria-hidden="true"></span>
-            </button>
-            <div class="acc-panel" hidden>
-              支付成功后，官网 311 页加密总仓权限就绪即可免密直进，手机与电脑浏览器随时都能刷；飞书后台每 5 分钟自动按同手机号拉入原版总仓；Windows 桌面软件登录同一手机号自动生效 VIP。
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== ACT 6: FOUNDERS CLOSE (DEEP BLACK) ===== -->
-    <section class="act act-dark act-close" id="join">
-      <div class="container">
-        <p class="eyebrow" id="closeEyebrow">创始体验期 · 前 50 名</p>
-        <h2 class="close-h2">把摸索的时间，<br>留给真正要做的事。</h2>
-
-        <div class="close-price">
-          <span class="p-val" id="closePriceVal">¥299</span>
-          <span class="p-unit" id="closePriceUnit">/ 年</span>
-        </div>
-
-        <p class="close-entitlements">
-          <strong>一次开通，获得三项年度权益</strong>
-          自研 Windows 软件 VIP · 311 页官网加密总仓 · 飞书原版实战总仓
+        <h3>不是二手理论，是每天干出来的真现场</h3>
+        <p>
+          这里每一篇实战复盘，都是我<strong>当天在电脑上真干完一件事的原汁原味现场</strong>——当时怎么想的、卡在哪一步、翻车怎么救、改了哪句才跑通，连同 <strong>90 秒黑金战报视频、实拍截图和语音速听</strong>全留着。下面这两条不同作品的真实案例都在库里，你可以直接对着看差在哪。
         </p>
 
-        <div id="founderPromoBlock">
-          <p class="founder-lock">前 50 名创始会员，次年续订仍按 ¥299。</p>
-          <details class="ladder-details">
-            <summary>查看创始期规则与后续价格阶梯 ▾</summary>
-            <div class="ladder-body">
-              <p><strong>创始体验期（第 1～50 位）：</strong>¥299/年，次年续订沿用当前档位；可加本人微信 <strong>guijiyeren</strong> 交流业务方向与进展（仅限方向探讨，不做逐条报错答疑）。</p>
-              <p style="margin-top:8px;"><strong>后续开放阶梯：</strong>第 51～100 位 ¥599/年 · 第 101～150 位 ¥999/年 · 第 151～200 位 ¥1,999/年 · 第 201 位起恢复标准年费 ¥2,999/年。</p>
-            </div>
-          </details>
-
-          <div class="seat-bar-wrap">
-            <div class="seat-bar-head">
-              <span>创始会员登记进度</span>
-              <strong id="seatCountText">33 / 50</strong>
-            </div>
-            <div class="seat-track" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="33" id="seatProgressBar">
-              <div class="seat-fill" id="seatProgressFill"></div>
-            </div>
-            <div class="seat-bar-foot">
-              <span id="seatUpdatedDate">同步飞书脱敏台账 · 截至 2026.12.28</span>
-              <button type="button" class="action-link action-link-dark" style="font-size:15px;min-height:36px;" id="openSeatsWallBtn">查看创始会员脱敏登记墙 →</button>
-            </div>
+        <div class="lv-contrast">
+          <div class="lv-c-item">
+            <span class="k">一条片</span>
+            <strong>23 播放</strong>
+            <span class="sub">翻车现场完整留档</span>
+          </div>
+          <div class="lv-c-item is-win">
+            <span class="k">另一条片</span>
+            <strong>30 万播放</strong>
+            <span class="sub">跑通现场逐帧复盘</span>
           </div>
         </div>
 
-        <div class="close-cta-wrap">
-          <button type="button" class="btn-primary" id="closeBuyBtn">立即开通 VIP · ¥299/年</button>
+        <button type="button" class="vault-shot-btn" id="vaultShotZoom" aria-label="放大查看第 239 期黑金实战战报实景">
+          <img src="/vip/assets/vault-video.webp" alt="第 239 期 12月30日 黑金实战战报实景截图" width="1280" height="720">
+        </button>
+        <p class="vault-shot-cap">最新第 239 期（12 月 30 日）90 秒黑金战报实景 · 点击画面可放大查看细节</p>
+      </div>
+
+      <!-- 4 Core Business Pillars (Full Authentic Details from Sales Letter) -->
+      <div class="pillars-grid">
+        <div class="pillar-card">
+          <div class="pillar-head">
+            <h3>一、新手起步 ＋ 个人 AI 工作台</h3>
+            <span class="pillar-count">16 集视频</span>
+          </div>
+          <ul>
+            <li><strong>新人七天通关（8 集）：</strong>零基础理顺框架，15 分钟跑通第一条顺手主线与自动日报。</li>
+            <li><strong>个人 AI 工作台（8 集）：</strong>四层目录、多助理派活、流程封装技能与总台减负实操。</li>
+          </ul>
         </div>
 
-        <div class="close-notes">
-          <p>官网权限就绪后免密直进，飞书后台每 5 分钟自动处理开通。</p>
-          <p>年度订阅，到期不自动扣费。</p>
+        <div class="pillar-card">
+          <div class="pillar-head">
+            <h3>二、电商全自动化</h3>
+            <span class="pillar-count">8 集课＋战报</span>
+          </div>
+          <ul>
+            <li><strong>拿来即用：</strong>生意参谋抓词、1688 测款、实拍一键做上架包，配 4 套提示词与 10 项自检。</li>
+            <li><strong>提效复盘：</strong>批量商品图、直通车止损红线与多店复盘，压短外拍上新周期。</li>
+          </ul>
+        </div>
+
+        <div class="pillar-card is-red">
+          <div class="pillar-head">
+            <h3>三、自媒体全自动</h3>
+            <span class="pillar-count">8 集课＋复盘</span>
+          </div>
+          <ul>
+            <li><strong>保号防限流：</strong>低粉对标选题、15 秒验钩子、双 AI 跨家审片，23 播与 30 万正反对照。</li>
+            <li><strong>控本多发：</strong>单条成本拆解、一鱼多吃多平台分发，全套流程视频逐帧演示。</li>
+          </ul>
+        </div>
+
+        <div class="pillar-card is-gold">
+          <div class="pillar-head">
+            <h3>四、AI 穿搭与弹药资产</h3>
+            <span class="pillar-count">30+ 集视频</span>
+          </div>
+          <ul>
+            <li><strong>AI 穿搭（8 集）：</strong>手机原图锁脸换景、色差面料核验到日常批量出图出片。</li>
+            <li><strong>弹药与资产（22 集）：</strong>9 集弹药工具、4 集轻资产项目拆解、9 支专题资产（会动网页、21 款小工具、视觉词典）。</li>
+          </ul>
         </div>
       </div>
-    </section>
 
+      <p style="margin-bottom:8px;">
+        <a class="editorial-link" href="/wiki/">免登录预览 311 页总仓目录与 13 篇公开试读 →</a>
+      </p>
+
+      <!-- Concise Software Supporting Box (Subordinate to Sales Letter!) -->
+      <aside class="sw-addon-box" id="software">
+        <div class="sw-addon-top">
+          <span class="sw-addon-tag">入库配套 · 自研 Windows 桌面软件</span>
+          <span class="sw-addon-ver" id="swVerBadge">V3.5.13 最新版</span>
+        </div>
+        <h3>《硅基野人自媒体全自动系统》</h3>
+        <div class="sw-addon-grid">
+          <button type="button" class="sw-mini-shot" id="swShotZoom" aria-label="放大查看软件实机界面">
+            <img src="/vip/assets/sw-oneclick.webp" alt="《硅基野人自媒体全自动系统》真实界面" width="1400" height="728">
+          </button>
+          <div class="sw-addon-side">
+            <p style="margin:0;">
+              把每天自用的流程做成了一款桌面软件：<strong>爆款选题、链接/本地视频离线拆解、20 画风×20 动效×20 配乐（60 套库）基础出片与 8 款本地工具免费注册即可用</strong>；开通 VIP 后自动解锁<strong>一句成片（新闻/真人短剧）与每日出片日历</strong>，持续自动增量升级。
+            </p>
+            <p class="note">仅支持 Windows 电脑；全自动写稿及第三方云端生图/生视频按官方渠道自选计费，不捆绑、不远程修电脑。</p>
+            <div class="sw-addon-links">
+              <button type="button" class="editorial-link" style="font-size:15.5px;" id="openDownloadBtn">免费下载 Windows 版 →</button>
+              <button type="button" class="editorial-link" style="font-size:15.5px;" id="openWallZoomBtn">查看 6 大模块全景图 →</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ===== SECTION 02: BOUNDARIES, FOUNDERS PERK, PRICE LADDER & GUARANTEES ===== -->
+      <div class="sec-divider" id="join">
+        <span class="sec-num">02</span>
+        <h2 class="sec-h2">提前说透：3 类朋友不建议加入</h2>
+      </div>
+
+      <ul class="cross-list">
+        <li><strong>想进群闲聊或找人 1 对 1 远程修电脑：</strong>本库<strong>不建闲聊群、不做保姆陪聊</strong>，把人工溢价砍掉，专注更新高密度实操视频与软件。</li>
+        <li><strong>指望不干活就能获得固定收益承诺：</strong>这里帮你理顺框架、省时间少走弯路，成果靠自己亲手落地，<strong>绝不承诺任何保底收益</strong>。</li>
+        <li><strong>打算多人共用账号或搬运外传：</strong>阅读与软件权限仅限本人使用，严禁共享账号或未经授权外传搬运。</li>
+      </ul>
+
+      <div id="founderPromoBlock">
+        <div class="perk-box">
+          <div class="perk-eyebrow">创始体验期说明 · 前 50 位</div>
+          <h3>创始期同频交流与次年锁价权益</h3>
+          <p>创始期前 50 位支持者，除同步获得 311 页官网加密总仓、飞书原版私密总仓与自研软件 VIP 年度权限外，<strong>次年续订沿用当前 ¥299 档位</strong>，并可加本人微信（<strong>guijiyeren</strong>）参与创始期同频交流。</p>
+          <p class="perk-rule"><strong>提前说明边界：</strong>日常交流仅限方向探讨与业务经验碰撞，<strong>不做逐条报错答疑</strong>（排障均配《高效自学排障》视频与手册），以便留出充足时间持续日更。</p>
+        </div>
+
+        <div class="seat-progress-box">
+          <div class="sp-head">
+            <span>创始体验期登记进度</span>
+            <strong id="seatCountText">33 / 50</strong>
+          </div>
+          <div class="sp-track" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="33" id="seatProgressBar">
+            <div class="sp-fill" id="seatProgressFill"></div>
+          </div>
+          <div class="sp-foot">
+            <span id="seatUpdatedDate">同步飞书脱敏台账 · 截至 2026.12.28</span>
+            <button type="button" class="sp-wall-btn" id="openSeatsWallBtn">查看创始会员脱敏登记墙 →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ladder-list">
+        <div class="ladder-row is-active" id="ladderFounderRow">
+          <div class="ladder-left">
+            <strong>创始体验期（第 1～50 位）</strong>
+            <span>三端年度全解锁 · 享创始期同频交流 · 次年续订沿用当前档位</span>
+          </div>
+          <div class="ladder-price" id="ladderPriceNow">¥299 / 年</div>
+        </div>
+        <div class="ladder-row">
+          <div class="ladder-left">
+            <strong>成长开放期（第 51～200 位）</strong>
+            <span>51～100 位 ¥599 · 101～150 位 ¥999 · 151～200 位 ¥1,999</span>
+          </div>
+          <div class="ladder-price">分档调整</div>
+        </div>
+        <div class="ladder-row">
+          <div class="ladder-left">
+            <strong>标准年度订阅（第 201 位起）</strong>
+            <span>四大实业全视频总仓与全年持续更新标准年费</span>
+          </div>
+          <div class="ladder-price">¥2,999 / 年</div>
+        </div>
+      </div>
+
+      <!-- 3-Step Painless Checkout Box -->
+      <div class="order-frame">
+        <h3>三步无痛开通 · 一次付款三端同步</h3>
+        <div class="steps-grid">
+          <div class="step-cell">
+            <strong>第 1 步 · 验证手机号</strong>
+            点击下方按钮填入手机号与验证码，同一号码自动绑定三端。
+          </div>
+          <div class="step-cell">
+            <strong>第 2 步 · 官方支付</strong>
+            通过支付宝官方收银台完成年卡支付，年度订阅到期不自动扣费。
+          </div>
+          <div class="step-cell">
+            <strong>第 3 步 · 三端同步开</strong>
+            官网 311 页总仓权限就绪免密直进，软件自动升 VIP，飞书后台每 5 分钟自动拉入。
+          </div>
+        </div>
+        <div class="cta-center">
+          <button type="button" class="btn-primary" id="mainBuyBtn">立即开通 VIP · ¥299/年</button>
+          <p class="cta-sub-note">已是会员？<button type="button" id="inlineMemberBtn" style="color:var(--crimson);font-weight:600;text-decoration:underline;">点此验证手机号直接进总仓</button></p>
+        </div>
+      </div>
+
+      <!-- 3 Pragmatic Guarantees -->
+      <div class="guarantee-box">
+        <div class="g-head">
+          <h3>给创始期会员的 3 条务实保障</h3>
+          <svg class="stamp-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="45" fill="none" stroke="#B41E1E" stroke-width="3.5"/>
+            <circle cx="50" cy="50" r="37" fill="none" stroke="#B41E1E" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="50" y="39" text-anchor="middle" font-size="13.5" font-weight="900" fill="#B41E1E">硅基野人</text>
+            <text x="50" y="58" text-anchor="middle" font-size="13" font-weight="900" fill="#B41E1E">实战总仓</text>
+            <text x="50" y="75" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B41E1E">创始体验期</text>
+          </svg>
+        </div>
+        <p><strong>1. 会期日更不另收：</strong>未来 12 个月新增的实战复盘与配套视频全部免费同步开放。</p>
+        <p><strong>2. 权限稳定兜底：</strong>官网加密总仓与飞书原版双端同步，遇权限异常凭开通记录随时协助恢复。</p>
+        <p><strong>3. 软件持续上新：</strong>自研桌面软件持续迭代，基础功能免费用，新软件准备好后陆续放进。</p>
+      </div>
+
+      <!-- ===== SECTION 03: 4 HONEST Q&As + SIGNATURE + P.S. / P.P.S. ===== -->
+      <div class="sec-divider" id="faq">
+        <span class="sec-num">03</span>
+        <h2 class="sec-h2">加入前最常问的 4 个大实话</h2>
+      </div>
+
+      <div class="acc-list" data-accordion="faq">
+        <div class="acc-item is-open">
+          <button type="button" class="acc-trigger" aria-expanded="true">
+            <span><span class="q-tag">问 1：</span>不建闲聊群，实操遇到卡点怎么办？</span>
+            <span class="acc-icon" aria-hidden="true"></span>
+          </button>
+          <div class="acc-panel">
+            每篇复盘都配 90 秒视频和步骤截图，库内还有《高效自学排障》视频与清单，把报错整理发给自己的 AI 按清单排查就能解决大多数问题。
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <button type="button" class="acc-trigger" aria-expanded="false">
+            <span><span class="q-tag">问 2：</span>完全不懂代码，能看懂用起来吗？</span>
+            <span class="acc-icon" aria-hidden="true"></span>
+          </button>
+          <div class="acc-panel" hidden>
+            我本身是实体电商出身，全库大白话配黑金实操视频。进门先看《新人七天通关》8 集视频把框架捋顺，再对照提示词逐步上手。
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <button type="button" class="acc-trigger" aria-expanded="false">
+            <span><span class="q-tag">问 3：</span>加入后还要花大钱配别的软件吗？</span>
+            <span class="acc-icon" aria-hidden="true"></span>
+          </button>
+          <div class="acc-panel" hidden>
+            不用。工作台用免费常用工具就能起步，配套自研软件基础功能也直接免费用；业务放大需要第三方云算力时按官方渠道自选，绝不捆绑抽成。
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <button type="button" class="acc-trigger" aria-expanded="false">
+            <span><span class="q-tag">问 4：</span>付完款，手机和电脑怎么看总仓？</span>
+            <span class="acc-icon" aria-hidden="true"></span>
+          </button>
+          <div class="acc-panel" hidden>
+            付款后官网 311 页同步加密总仓权限就绪即可免密直进，手机、平板、电脑浏览器随时能刷；同时飞书后台每 5 分钟自动按同手机号拉入飞书原版总仓，双端内容完全同步。
+          </div>
+        </div>
+      </div>
+
+      <!-- Author Signature (Pure Editorial Typography, Zero Cartoon) -->
+      <div class="sign-off">
+        <p class="sign-line">少点加法内耗，多点减法实战。把思绪捋顺，把时间留给真正重要的事。</p>
+        <div class="sign-name">硅基野人</div>
+        <div class="sign-role">10 年实体老电商 · AI 实战总仓主理人</div>
+      </div>
+
+      <!-- P.S. & P.P.S. -->
+      <div class="ps-box">
+        <p><span class="ps-lbl">P.S.：</span>忙得没空看全文就记一句——<strong>311 页实战总仓＋300+ 支黑金实操与复盘视频（239 期真现场持续日更）＋自研桌面软件</strong>，全打包在同一座私密总仓里。</p>
+        <p><span class="ps-lbl">P.P.S.：</span>今晚进库别死啃——先花 20 分钟看《新人七天通关》视频捋顺框架，再拿手头一件真活对照跑一遍，有没有用试完立刻明白。<strong>拿不准先加微信（guijiyeren）问我一句，不合适我直接劝你先不用开。</strong></p>
+      </div>
+
+      <!-- Final Closing CTA -->
+      <div class="closing-cta">
+        <button type="button" class="btn-primary" id="closeBuyBtn">立即开通 VIP · ¥299/年</button>
+        <p class="cta-sub-note">一次开通三端同步 · 年度订阅到期不自动扣费</p>
+      </div>
+
+      <!-- Compliance Footnote -->
+      <footer class="foot-note">
+        合规说明：本服务为在线数字知识库与配套软件年度阅读订阅（不含闲聊群与一对一远程运维），全部内容均为个人真实实操与效率优化记录，不承诺任何保底收益；权限仅限本人使用，请勿共享账号或未经授权外传搬运。
+        <div class="footer-links-row">
+          <a href="https://guijiyeren.com/">硅基野人官网</a>
+          <a href="/wiki/">公开目录试读</a>
+          <button type="button" id="footerDownloadBtn">免费下载软件</button>
+          <button type="button" id="footerMemberBtn">老会员登录</button>
+        </div>
+      </footer>
+
+    </article>
   </main>
 
-  <!-- ===== FOOTER ===== -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <span>© 硅基野人 · 纯在线数字知识库与配套软件年度订阅，所有案例均为个人实操记录，不承诺保底收益</span>
-      <div class="footer-links">
-        <a href="https://guijiyeren.com/">硅基野人官网</a>
-        <button type="button" id="footerDownloadBtn">免费下载软件</button>
-        <button type="button" id="footerMemberBtn">老会员登录</button>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ===== MOBILE STICKY BOTTOM BAR (< 768px ONLY) ===== -->
-  <div class="mobile-bar" id="mobileBar" hidden>
+  <!-- ===== MOBILE STICKY BOTTOM BAR (< 768px) ===== -->
+  <div class="mobile-bar" id="mobileBar">
     <div class="mobile-bar-price">
       <strong id="floatPriceNow">¥299</strong>
       <span>年卡 · 三端通用</span>
@@ -2009,14 +1698,13 @@
         <button type="button" class="modal-close" data-close-modal="checkoutModal" aria-label="关闭弹窗">×</button>
       </div>
 
-      <!-- STEP 1: Form -->
       <div id="stepForm">
         <div class="co-summary">
           <div class="co-summary-top">
             <div class="co-price-big"><span id="coPriceNow">¥299</span><small id="coPriceUnit">/ 年</small></div>
             <span class="co-seat-tag" id="coSeatBadge">已登记 33 / 50</span>
           </div>
-          <p class="co-summary-sub">软件 VIP ＋ 311 页官网总仓 ＋ 飞书原版总仓</p>
+          <p class="co-summary-sub">311 页官网总仓 ＋ 飞书原版总仓 ＋ 桌面软件 VIP</p>
         </div>
 
         <div class="plan-list" id="planList" hidden></div>
@@ -2039,7 +1727,7 @@
         <form id="unifiedCheckoutForm" novalidate>
           <div id="smsFieldsWrap">
             <div class="field">
-              <label for="loginPhone">手机号码（同步开通软件、官网与飞书）</label>
+              <label for="loginPhone">手机号码（同步开通官网、飞书与软件）</label>
               <input class="ipt" id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="请输入 11 位手机号">
             </div>
 
@@ -2089,7 +1777,6 @@
         </div>
       </div>
 
-      <!-- STEP 2: Waiting Payment & Auto Polling -->
       <div id="stepPay" hidden>
         <div class="pay-wait-head">
           <div class="pay-wait-amount" id="payAmountText">¥299.00</div>
@@ -2122,7 +1809,6 @@
         </div>
       </div>
 
-      <!-- STEP 3: Instant 3-Way Success -->
       <div id="stepDone" hidden>
         <div class="done-banner">
           <div class="done-check">✓</div>
@@ -2132,25 +1818,24 @@
 
         <div class="status-rows">
           <div class="status-row">
+            <span class="s-name">官网 311 页加密总仓</span>
+            <span class="s-val" id="wikiUnlockBadge">已解锁</span>
+          </div>
+          <div class="status-row">
             <span class="s-name">Windows 软件 VIP</span>
             <span class="s-val">已开通</span>
           </div>
           <div class="status-row">
-            <span class="s-name">官网 311 页加密总仓</span>
-            <span class="s-val" id="wikiUnlockBadge">已解锁</span>
-          </div>
-          <div class="status-row" id="feishuStatusRow">
             <span class="s-name">飞书原版实战总仓</span>
             <span class="s-val is-wait" id="feishuStatusBadge">正在同步（每 5 分钟）</span>
           </div>
         </div>
 
-        <p id="feishuStatusDesc" style="font-size:14px;color:var(--ink-sub);line-height:1.65;margin-bottom:18px;">
+        <p id="feishuStatusDesc" style="font-size:14px;color:var(--ink-sub);line-height:1.65;margin-bottom:16px;">
           后台每 5 分钟自动按同手机号拉入飞书总仓；等待期间可直接点下方进入官网同步总仓。
         </p>
 
         <div class="msg-box msg-err" id="doneErr" hidden></div>
-
         <button type="button" class="btn-full btn-full-red" id="enterWikiBtn">进入 311 页实战总仓 →</button>
 
         <div class="done-sub-links">
@@ -2180,7 +1865,7 @@
   </div>
 
   <!-- =========================================================
-       MODAL 2: 老会员登录进总仓 (Member Login Modal - Zero Price Clutter)
+       MODAL 2: 老会员登录进总仓
        ========================================================= -->
   <div class="modal-backdrop" id="memberModal" hidden role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
     <div class="modal-card is-member">
@@ -2242,7 +1927,7 @@
   </div>
 
   <!-- =========================================================
-       MODAL 3: 免费下载 Windows 软件 (Smart Desktop/Mobile Modal)
+       MODAL 3: 免费下载 Windows 软件
        ========================================================= -->
   <div class="modal-backdrop" id="downloadModal" hidden role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
     <div class="modal-card is-download">
@@ -2252,7 +1937,7 @@
       </div>
 
       <div class="dl-preview">
-        <img src="/vip/assets/sw-oneclick.webp" alt="软件实机预览" width="1400" height="728" loading="lazy">
+        <img src="/vip/assets/sw-oneclick.webp" alt="软件实机预览" width="1400" height="728">
       </div>
 
       <div class="dl-meta">
@@ -2270,67 +1955,19 @@
   </div>
 
   <!-- =========================================================
-       MODAL 4: 深度阅读弹窗 (完整四章亲笔信 / 创始会员脱敏墙)
+       MODAL 4: 创始会员脱敏登记墙
        ========================================================= -->
-  <div class="modal-backdrop" id="readerModal" hidden role="dialog" aria-modal="true" aria-labelledby="readerModalTitle">
-    <div class="modal-card is-reader" id="readerModalCard">
+  <div class="modal-backdrop" id="seatsModal" hidden role="dialog" aria-modal="true" aria-labelledby="seatsModalTitle">
+    <div class="modal-card is-seats">
       <div class="modal-head">
-        <h2 class="modal-title" id="readerModalTitle">硅基野人亲笔信（完整四章）</h2>
-        <button type="button" class="modal-close" data-close-modal="readerModal" aria-label="关闭弹窗">×</button>
+        <h2 class="modal-title" id="seatsModalTitle">创始会员脱敏登记墙</h2>
+        <button type="button" class="modal-close" data-close-modal="seatsModal" aria-label="关闭弹窗">×</button>
       </div>
-
-      <!-- Full 4-Chapter Letter Content -->
-      <article class="letter-full-article" id="letterFullView">
-        <h3>一、别再盲目折腾工具：先把框架捋顺</h3>
-        <p>电商拍图上新越干越累，自媒体熬夜剪片换来几十播放，个人创业者一个人活成一个公司。明明装了那么多 AI 工具，到头来最累的，还是你自己。</p>
-        <p>先交个底：<strong>问题不是 AI 不行，也不是你少听了一节课，而是没把落地思路捋顺、没分清眼下什么最重要。</strong></p>
-        <p>朋友你好，我是硅基野人。我不是大厂专家，也不是念理论课的老师。早年敲过代码，后来扎根实体干了 <strong>10 年电商</strong>。刚开始用 AI 时我也走过疯狂做加法的弯路——工具装满电脑，正经事反而推进变慢。后来静下心把杂音减掉、把整体知识框架捋顺，才真正跑成替自己干活的流水线。</p>
-        <ul>
-          <li><strong>帮你做减法，把思绪和框架一次捋顺：</strong>砍掉多余杂音，只留最管用的主线，让你一眼看清第一步从哪下手。</li>
-          <li><strong>压低试错开销，把常用流程全面提速：</strong>用跑通的最小化流程，低成本当天就能出图出片。</li>
-          <li><strong>帮你省下摸索时间，提前一两个月落地：</strong>自己琢磨一两个月也能学透；但时间最宝贵，这里把已验证的视频和现场直接摊开，大幅压缩试错期。</li>
-        </ul>
-        <div class="letter-quote-box">“没产出的努力，全是自我感动。我能帮你的不是做加法，而是去繁就简，把框架搭清，照着原汁原味的实战现场跑出结果。”</div>
-
-        <h3>二、311 页总仓、239 期真现场与自研桌面软件</h3>
-        <p>这座实战总仓现已沉淀 <strong>311 页、300+ 支黑金实操与复盘视频（含 239 期真现场随业务日更，累计 200 万+字）</strong>。每一篇复盘，都是我当天在电脑上真干完一件事的原汁原味现场——当时怎么想的、卡在哪一步、翻车怎么救、改了哪句才跑通，连同 90 秒黑金战报视频、实拍截图和语音速听全留着。</p>
-        <p><strong>一条片只有 23 播放，另一条跑到 30 万，这两条不同作品的翻车与跑通现场都在里面</strong>，你可以直接对着看差在哪。</p>
-        <ul>
-          <li><strong>新人七天通关（8 集）＋ 个人 AI 工作台（8 集）：</strong>理顺整体框架、四层目录、多助理派活与流程封装实操。</li>
-          <li><strong>电商全自动化（8 集）：</strong>生意参谋抓词、1688 测款、实拍一键做上架包、批量商品图与直通车止损红线。</li>
-          <li><strong>自媒体全自动（8 集）：</strong>低粉对标选题、15 秒验钩子、双 AI 跨家审片与一鱼多吃多平台分发。</li>
-          <li><strong>AI 穿搭（8 集）＋ 弹药与专题资产（22 集）：</strong>手机原图锁脸换景批量出片，附 9 集弹药、4 集轻资产项目拆解与 9 支专题资产。</li>
-          <li><strong>自研桌面软件《硅基野人自媒体全自动系统》<span id="letterSwVer">V3.5.13</span>：</strong>爆款选题、导入拆解、基础四步出片（含 60 套素材库）与 8 款本地工具免费注册即可用；VIP 专属解锁一句成片与每日出片日历（仅支持 Windows）。</li>
-        </ul>
-
-        <h3>三、适用边界、创始体验期说明与三条保障</h3>
-        <p>提前说透，<strong>这三类朋友不建议加入：</strong>① 想进群闲聊或找人 1 对 1 远程修电脑（本库不建闲聊群、不做保姆陪聊）；② 指望不干活就能获得固定保底收益（成果靠自己落地，绝不承诺保底收益）；③ 打算多人共用账号或搬运外传。</p>
-        <p><strong>创始体验期（第 1～50 位）为 ¥299/年</strong>，次年续订沿用当前档位，并可加本人微信 <strong>guijiyeren</strong> 交流方向与业务动态（仅做方向探讨，不做逐条报错答疑）。后续第 51～100 位 ¥599、101～150 位 ¥999、151～200 位 ¥1,999、第 201 位起 ¥2,999/年。</p>
-        <ul>
-          <li><strong>保障 1 · 会期日更不另收：</strong>未来 12 个月新增的实战复盘与配套视频全部免费同步开放。</li>
-          <li><strong>保障 2 · 权限稳定兜底：</strong>官网加密总仓与飞书原版双端同步，遇权限异常凭开通记录随时协助恢复。</li>
-          <li><strong>保障 3 · 软件持续上新：</strong>入库软件持续迭代，新软件准备好后陆续放进。</li>
-        </ul>
-
-        <h3>四、署名与亲笔附言</h3>
-        <p>少点加法内耗，多点减法实战。把思绪捋顺，把时间留给真正重要的事。</p>
-        <p><strong>—— 硅基野人（10 年实体老电商 · AI 实战总仓主理人）</strong></p>
-        <p><strong>P.S.：</strong>今晚进库别死啃——先花 20 分钟看《新人七天通关》视频捋顺框架，再拿手头一件真活对照跑一遍，有没有用试完立刻明白。拿不准先问我一句，不合适我直接劝你先不用开。</p>
-
-        <div class="reader-cta-bar">
-          <span style="font-size:15px;color:var(--ink-muted);">一次开通，三端年度权益同步生效</span>
-          <button type="button" class="btn-primary" style="min-width:220px;height:48px;font-size:16px;" id="letterGoBuyBtn">立即开通 VIP · ¥299/年</button>
-        </div>
-      </article>
-
-      <!-- Full 33-Member Masked Seat Wall View -->
-      <div id="seatsFullView" hidden>
-        <p style="font-size:15px;color:var(--ink-sub);line-height:1.65;" id="seatsWallDesc">
-          同步飞书脱敏登记台账，仅保留前二后二脱敏标识与登记日期，保护每一位会员隐私。
-        </p>
-        <div class="seat-wall-grid" id="seatGrid"></div>
-        <div class="member-rows" id="memberList"></div>
-      </div>
+      <p style="font-size:15px;color:var(--ink-sub);line-height:1.65;" id="seatsWallDesc">
+        同步飞书脱敏登记台账，仅展示脱敏标识与登记日期，保护每一位会员隐私。
+      </p>
+      <div class="seat-wall-grid" id="seatGrid"></div>
+      <div class="member-rows" id="memberList"></div>
     </div>
   </div>
 
@@ -2342,6 +1979,6 @@
     <p class="lightbox-cap" id="lightboxCap">点击任意空白处关闭</p>
   </div>
 
-  <script src="/vip/vip-pay.js?v=20261230enc"></script>
+  <script src="/vip/vip-pay.js"></script>
 </body>
 </html>
