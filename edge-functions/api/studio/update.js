@@ -5,13 +5,13 @@
 import { getStore } from "@edgeone/pages-blob";
 
 const FALLBACK_MANIFEST = {
-  version: "3.5.12",
-  latestVersion: "3.5.12",
+  version: "3.5.13",
+  latestVersion: "3.5.13",
   minVersion: "1.0.0",
-  notes: "V3.5.12：接入支付宝官方收银台（付完自动开通软件 VIP ＋ 310+ 页官网加密同步库）、修复登录页按钮换行、优化新闻资讯画面档位大白话提示。",
-  downloadUrl: "https://guijiyeren-releases.oss-cn-beijing.aliyuncs.com/media-studio/%E7%A1%85%E5%9F%BA%E9%87%8E%E4%BA%BA%E8%87%AA%E5%AA%92%E4%BD%93%E5%85%A8%E8%87%AA%E5%8A%A8%E7%B3%BB%E7%BB%9F-V3.5.12-Windows%E5%AE%89%E8%A3%85%E5%8C%85.exe",
+  notes: "V3.5.13：视觉库大幅扩充至 20 套强差异化画风（新增新野兽派/工程蓝图/水墨书法/终端代码/赛博HUD/复古VHS/粉笔黑板/包豪斯）＋20 套逐帧动效组件＋20 首免署名商用配乐（共 60 套，仅增约 6MB），不开 AI 可直出真实区分效果，填 AI 自动按画风节奏写分镜。",
+  downloadUrl: "https://guijiyeren-releases.oss-cn-beijing.aliyuncs.com/media-studio/%E7%A1%85%E5%9F%BA%E9%87%8E%E4%BA%BA%E8%87%AA%E5%AA%92%E4%BD%93%E5%85%A8%E8%87%AA%E5%8A%A8%E7%B3%BB%E7%BB%9F-V3.5.13-Windows%E5%AE%89%E8%A3%85%E5%8C%85.exe",
   updaterFeedUrl: "https://guijiyeren-releases.oss-cn-beijing.aliyuncs.com/media-studio",
-  sha256: "5430fb45cb3a03c275dce31f69056c804e5df0fc00d7d1966992210aa33d2314",
+  sha256: "50ad09cb541a05d18bac39778e0bc2eaa0a4c8e5822e55d41edc71797f19623d",
   announcement: "",
   updatedAt: "2026-12-30",
 };
