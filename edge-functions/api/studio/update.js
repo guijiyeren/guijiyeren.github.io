@@ -113,6 +113,15 @@ function resolveStudioKv(env) {
   return resolveBlobKvFallback();
 }
 
+function cmpSemver(a, b) {
+  const pa = String(a || "0.0.0").split(".").map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || "0.0.0").split(".").map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0) ? 1 : -1;
+  }
+  return 0;
+}
+
 export async function onRequestGet(context) {
   const { env } = context;
   const kv = resolveStudioKv(env);
@@ -125,7 +134,11 @@ export async function onRequestGet(context) {
       return json({ ok: false, error: "更新清单读取暂忙，请稍后重试" }, 503);
     }
   }
-  const m = stored && typeof stored === "object" && stored.version ? stored : FALLBACK_MANIFEST;
+  const hasStored = Boolean(stored && typeof stored === "object" && stored.version);
+  const useFallback = !hasStored || cmpSemver(FALLBACK_MANIFEST.version, stored.version) > 0;
+  const m = useFallback
+    ? { ...FALLBACK_MANIFEST, announcement: String(stored?.announcement || FALLBACK_MANIFEST.announcement || "") }
+    : stored;
   return json({
     version: String(m.version || FALLBACK_MANIFEST.version),
     latestVersion: String(m.version || FALLBACK_MANIFEST.version),
