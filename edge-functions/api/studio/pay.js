@@ -880,7 +880,7 @@ async function readPlansStrict(kv) {
 
 async function getPayChannels(env) {
   const alipayAppId = String(env?.ALIPAY_APP_ID || "").trim();
-  const alipayPrivateKey = stripPemKey(env?.ALIPAY_PRIVATE_KEY || "");
+  const alipayPrivateKey = stripPemKey(env?.ALIPAY_PRIVATE_KEY || `${env?.ALIPAY_PRIVATE_KEY_P1 || ""}${env?.ALIPAY_PRIVATE_KEY_P2 || ""}`);
   const alipayPublicKey = stripPemKey(env?.ALIPAY_PUBLIC_KEY || "");
   const alipaySellerId = String(env?.ALIPAY_SELLER_ID || "").trim();
   const candAlipay = (/^\d{14,24}$/.test(alipayAppId) && alipayPrivateKey.length >= 200 && alipayPublicKey.length >= 200)
