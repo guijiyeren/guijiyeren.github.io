@@ -1,6 +1,5 @@
 # Local-only staging & unapproved commercial drafts (never push to public repo)
 biz/
-vip/
 edge-functions/api/biz/
 index.html.bak*
 *.bak*

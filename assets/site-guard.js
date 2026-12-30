@@ -9,6 +9,7 @@
     var allowed =
       h === 'guijiyeren.com' ||
       h === 'www.guijiyeren.com' ||
+      h === 'vip.guijiyeren.com' ||
       h === 'guijiyeren.github.io' ||
       h.endsWith('.edgeone.app') ||
       h.endsWith('.edgeone.cool') ||
@@ -35,6 +36,9 @@
         p === '/locked' ||
         p === '/wiki' ||
         p.indexOf('/wiki/') === 0 ||
+        p === '/vip' ||
+        p.indexOf('/vip/') === 0 ||
+        p === '/studio-pay-return.html' ||
         p === '/p' ||
         p.indexOf('/p/') === 0 ||
         p === '/me' ||

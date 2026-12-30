@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>收银回跳核验中 · 硅基野人自媒体全自动系统</title>
-<link rel="icon" href="./assets/logo.png">
+<title>收银回跳核验中 · 硅基野人 VIP</title>
+<link rel="icon" href="/assets/logo.png">
 <style>
   :root { --bg:#090d16; --card:#111827; --line:#243247; --ink:#f8fafc; --muted:#94a3b8; --blue:#2563eb; --amber:#f59e0b; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -25,15 +25,16 @@
 <body>
   <main class="card">
     <div class="badge" id="statusBadge">⏳</div>
-    <h1 id="statusTitle">正在等待桌面软件核验到账</h1>
-    <p id="statusDesc">浏览器回跳不代表最终入账结果。请直接切回<b>《硅基野人自媒体全自动系统》桌面软件</b>，软件会自动向支付宝官方网关实时核验到账并为您解锁会员权益与 310+ 页官网同步总仓授权码。</p>
+    <h1 id="statusTitle">正在等待核验到账</h1>
+    <p id="statusDesc">浏览器回跳不代表最终入账结果。请直接切回<b>《硅基野人自媒体全自动系统》桌面软件</b>或返回 <b>VIP 开通页</b>，系统会自动向支付宝官方网关实时核验到账并为您解锁会员权益与 310+ 页官网同步总仓授权码。</p>
     <div class="meta" id="ordMeta" hidden>
       <div>回传订单号：<b id="ordIdText">-</b></div>
-      <div>说明：以桌面软件内自动核验到账状态为准；如超过 1 分钟未自动同步，请在软件内点击「我已付款，立即核验」。</div>
+      <div>说明：以系统实时向支付宝网关核验的到账状态为准；如超过 1 分钟未自动同步，请点击「我已付款，立即核验」。</div>
     </div>
     <div class="btns">
-      <a class="btn primary" href="./wiki/">前往 310+ 页官网同步实战总仓 →</a>
-      <a class="btn" href="./">返回硅基野人官网首页</a>
+      <a class="btn primary" id="returnVipBtn" href="/vip/#checkout">返回 VIP 开通页查看核验结果 →</a>
+      <a class="btn" href="/wiki/">前往 310+ 页官网同步实战总仓</a>
+      <a class="btn" href="https://guijiyeren.com/">返回硅基野人官网首页</a>
     </div>
     <div class="tip">核验完成后可安全关闭本页面。</div>
   </main>
@@ -43,15 +44,41 @@
         var p = new URLSearchParams(window.location.search || "");
         var raw = p.get("out_trade_no");
         var oid = String(raw || "").trim();
-        if (/^[A-Za-z0-9_]{8,40}$/.test(oid)) {
+        var validOid = /^[A-Za-z0-9_]{8,40}$/.test(oid);
+        var host = (window.location.hostname || "").toLowerCase();
+        var isWebOrder = false;
+
+        if (validOid) {
           document.getElementById("ordIdText").textContent = oid;
           document.getElementById("ordMeta").hidden = false;
+          var retBtn = document.getElementById("returnVipBtn");
+          if (retBtn) retBtn.href = "/vip/?return_order=" + encodeURIComponent(oid) + "#checkout";
+
+          try {
+            var pendingRaw = sessionStorage.getItem("gyr_vip_pending_order") || localStorage.getItem("gyr_vip_pending_order") || "";
+            if (pendingRaw) {
+              var pending = JSON.parse(pendingRaw);
+              if (pending && pending.orderId === oid && (!pending.ts || Date.now() - Number(pending.ts) < 30 * 60 * 1000)) {
+                isWebOrder = true;
+              }
+            }
+          } catch (_) {}
+
+          if (host === "vip.guijiyeren.com" || isWebOrder) {
+            document.getElementById("statusBadge").textContent = "🔄";
+            document.getElementById("statusTitle").textContent = "正在返回 VIP 收银台实时核验到账…";
+            document.getElementById("statusDesc").textContent = "即将自动跳回 VIP 开通页并向支付宝官方网关核验本笔订单，付完 1 秒自动开通桌面软件 VIP、310+ 页同步总仓与飞书总仓。";
+            setTimeout(function () {
+              window.location.replace("/vip/?return_order=" + encodeURIComponent(oid) + "#checkout");
+            }, 350);
+            return;
+          }
         } else {
           document.getElementById("statusBadge").textContent = "ℹ️";
-          document.getElementById("statusTitle").textContent = "硅基野人桌面软件 · 支付回跳页";
+          document.getElementById("statusTitle").textContent = "硅基野人 VIP · 支付回跳页";
           document.getElementById("statusDesc").textContent = raw
-            ? "未识别到有效的回跳订单号。如您刚完成支付宝付款，请直接切回桌面软件查看实时到账核验结果。"
-            : "本页仅用于桌面软件支付宝收银台回跳展示。如需开通或查看 VIP 权益，请打开《硅基野人自媒体全自动系统》桌面软件操作。";
+            ? "未识别到有效的回跳订单号。如您刚完成支付宝付款，请返回 VIP 开通页或切回桌面软件查看实时到账核验结果。"
+            : "本页用于支付宝官方收银台回跳展示。如需自助开通或查看 VIP 权益，请点击下方进入 VIP 开通页。";
         }
       } catch (e) {}
     })();

@@ -38,10 +38,7 @@
     { "source": "/workflow/*", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/biz", "destination": "/locked.html", "statusCode": 302 },
     { "source": "/biz/", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/biz/*", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/vip", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/vip/", "destination": "/locked.html", "statusCode": 302 },
-    { "source": "/vip/*", "destination": "/locked.html", "statusCode": 302 }
+    { "source": "/biz/*", "destination": "/locked.html", "statusCode": 302 }
   ],
   "headers": [
     {
@@ -319,6 +316,71 @@
     },
     {
       "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/vip/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/vip/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/vip/vip-pay.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/vip/assets/*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, immutable"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "s-maxage=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/studio-pay-return.html",
       "headers": [
         {
           "key": "Cache-Control",

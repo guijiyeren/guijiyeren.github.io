@@ -17,6 +17,12 @@ const DEFAULT_STUDIO_PLANS = [
 const DEFAULT_NOTIFY_URL = "https://guijiyeren.com/api/studio/pay-notify";
 const DEFAULT_RETURN_URL = "https://guijiyeren.com/studio-pay-return.html";
 const ALIPAY_GATEWAY_URL = "https://openapi.alipay.com/gateway.do";
+const FEISHU_VIP_SPACE_URL = "https://guijiyeren.feishu.cn/wiki/XO5rwmM83iJ28VktYo9ctM12nYd";
+const TRUSTED_WEB_ORIGINS = new Set([
+  "https://vip.guijiyeren.com",
+  "https://guijiyeren.com",
+  "https://www.guijiyeren.com",
+]);
 
 function buildVaultHint(plans) {
   const y1 = Array.isArray(plans) ? plans.find((p) => p && p.id === "studio_y1" && p.enabled === true) : null;
@@ -24,7 +30,11 @@ function buildVaultHint(plans) {
   return `一次开通三端通用（${priceTxt}）：桌面软件 VIP ＋ 310+ 页官网加密实战库 ＋ 飞书总仓同手机号同步`;
 }
 
-function resolveSafeReturnUrl(env) {
+function resolveSafeReturnUrl(env, webOrigin = "") {
+  const cleanOrigin = String(webOrigin || "").trim().replace(/\/+$/, "").toLowerCase();
+  if (TRUSTED_WEB_ORIGINS.has(cleanOrigin)) {
+    return `${cleanOrigin}/studio-pay-return.html`;
+  }
   const raw = String(env?.STUDIO_PAY_RETURN_URL || "").trim();
   if (!raw) return DEFAULT_RETURN_URL;
   try {
@@ -676,6 +686,20 @@ async function ensureFeishuQueueIdempotent(kv, ord, paidAtIso) {
     createdAt: new Date().toISOString(),
   });
   return Boolean(w.ok);
+}
+
+async function readFeishuQueueStatus(kv, orderId) {
+  if (!kv || !orderId) return { feishuStatus: "pending", feishuNote: "", feishuSpaceUrl: FEISHU_VIP_SPACE_URL };
+  const r = await kvGetObjStrict(kv, `studio_feishu_q_${orderId}`);
+  if (!r.ok || !r.found || !r.value) {
+    return { feishuStatus: "pending", feishuNote: "", feishuSpaceUrl: FEISHU_VIP_SPACE_URL };
+  }
+  const st = String(r.value.status || "pending").trim();
+  return {
+    feishuStatus: (st === "granted" || st === "needs_contact") ? st : "pending",
+    feishuNote: sanitizeText(r.value.note || "", 120),
+    feishuSpaceUrl: FEISHU_VIP_SPACE_URL,
+  };
 }
 
 function bjTimeParts(nowMs = Date.now()) {
@@ -1700,7 +1724,8 @@ export async function onRequestPost(context) {
     const amountYuan = Number((amountCents / 100).toFixed(2));
     const feeStr = amountYuan.toFixed(2);
     const notifyUrl = resolveSafeNotifyUrl(env);
-    const returnUrl = resolveSafeReturnUrl(env);
+    const returnUrl = resolveSafeReturnUrl(env, body.webOrigin);
+    const wechatId = sanitizeText(body.wechatId || "", 48);
     const nowMs = Date.now();
     const nowIso = new Date(nowMs).toISOString();
 
@@ -1734,6 +1759,7 @@ export async function onRequestPost(context) {
         channel: "alipay",
         provider: "alipay_official",
         mchId: payCfg.alipayOfficial.appId,
+        ...(wechatId ? { wechatId } : {}),
         status: "pending",
         needsRefund: false,
         refundReason: "",
@@ -1826,6 +1852,7 @@ export async function onRequestPost(context) {
       channel: actualChannel,
       provider: useAli ? "lantu_alipay" : "lantu_wechat",
       mchId,
+      ...(wechatId ? { wechatId } : {}),
       status: "pending",
       needsRefund: false,
       refundReason: "",
@@ -2167,13 +2194,16 @@ export async function onRequestPost(context) {
       }
       await ensureFeishuQueueIdempotent(kv, ord, en.paidAt || ord.paidAt || "");
       const effExpIso = ledger.state.vipExpiresAt || ord.newVipExpiresAt || null;
-      const wikiLicenseCode = await issueVerifiedWikiLicenseStrict({
-        env,
-        kv,
-        phone: auth.tok.phone,
-        uid: auth.tok.uid,
-        orderId,
-      });
+      const [wikiLicenseCode, feishuQ] = await Promise.all([
+        issueVerifiedWikiLicenseStrict({
+          env,
+          kv,
+          phone: auth.tok.phone,
+          uid: auth.tok.uid,
+          orderId,
+        }),
+        readFeishuQueueStatus(kv, orderId),
+      ]);
       return json({
         ok: true,
         orderId,
@@ -2188,6 +2218,7 @@ export async function onRequestPost(context) {
         paidAt: en.paidAt || ord.paidAt || "",
         wikiLicenseCode,
         wikiUrl: "https://guijiyeren.com/wiki/",
+        ...feishuQ,
       });
     }
 
@@ -2216,13 +2247,16 @@ export async function onRequestPost(context) {
             error: healed.status === "refunded" ? "该笔订单已原路退款处理完成。" : "该笔付款已列入后台待退款核对，请联系作者安排原路退回。",
           });
         }
-        const wikiLicenseCode = await issueVerifiedWikiLicenseStrict({
-          env,
-          kv,
-          phone: auth.tok.phone,
-          uid: auth.tok.uid,
-          orderId,
-        });
+        const [wikiLicenseCode, feishuQ] = await Promise.all([
+          issueVerifiedWikiLicenseStrict({
+            env,
+            kv,
+            phone: auth.tok.phone,
+            uid: auth.tok.uid,
+            orderId,
+          }),
+          readFeishuQueueStatus(kv, orderId),
+        ]);
         return json({
           ok: true,
           orderId,
@@ -2237,6 +2271,7 @@ export async function onRequestPost(context) {
           paidAt: healed.paidAt || ord.paidAt || "",
           wikiLicenseCode,
           wikiUrl: "https://guijiyeren.com/wiki/",
+          ...feishuQ,
         });
       }
       return json({
@@ -2323,13 +2358,16 @@ export async function onRequestPost(context) {
           if (g.finalRef) {
             return json({ ok: true, orderId, status: g.status, needsRefund: g.status !== "refunded", error: g.status === "refunded" ? "该笔订单已原路退款处理完成。" : "该笔付款已列入后台待退款核对，请联系作者安排原路退回。" });
           }
-          const wikiLicenseCode = await issueVerifiedWikiLicenseStrict({
-            env,
-            kv,
-            phone: auth.tok.phone,
-            uid: auth.tok.uid,
-            orderId,
-          });
+          const [wikiLicenseCode, feishuQ] = await Promise.all([
+            issueVerifiedWikiLicenseStrict({
+              env,
+              kv,
+              phone: auth.tok.phone,
+              uid: auth.tok.uid,
+              orderId,
+            }),
+            readFeishuQueueStatus(kv, orderId),
+          ]);
           return json({
             ok: true,
             orderId,
@@ -2344,6 +2382,7 @@ export async function onRequestPost(context) {
             paidAt: g.paidAt || "",
             wikiLicenseCode,
             wikiUrl: "https://guijiyeren.com/wiki/",
+            ...feishuQ,
           });
         }
       } else if (String(aliQ.node.sub_code || "") !== "ACQ.TRADE_NOT_EXIST") {
@@ -2399,14 +2438,17 @@ export async function onRequestPost(context) {
           if (g.finalRef) {
             return json({ ok: true, orderId, status: g.status, needsRefund: g.status !== "refunded", error: g.status === "refunded" ? "该笔订单已原路退款处理完成。" : "该笔付款已列入后台待退款核对，请联系作者安排原路退回。" });
           }
-          const wikiLicenseCode = await issueVerifiedWikiLicenseStrict({
-            env,
-            kv,
-            phone: auth.tok.phone,
-            uid: auth.tok.uid,
-            orderId,
-          });
-          return json({ ok: true, orderId, creditedOrderId: orderId, status: "paid", planName: ord.planName, amountYuan: ord.amountYuan, days: ord.days, channel: ord.channel || "wechat", vipExpiresAt: g.newVipExpiresAt || null, paidAt: g.paidAt || "", wikiLicenseCode, wikiUrl: "https://guijiyeren.com/wiki/" });
+          const [wikiLicenseCode, feishuQ] = await Promise.all([
+            issueVerifiedWikiLicenseStrict({
+              env,
+              kv,
+              phone: auth.tok.phone,
+              uid: auth.tok.uid,
+              orderId,
+            }),
+            readFeishuQueueStatus(kv, orderId),
+          ]);
+          return json({ ok: true, orderId, creditedOrderId: orderId, status: "paid", planName: ord.planName, amountYuan: ord.amountYuan, days: ord.days, channel: ord.channel || "wechat", vipExpiresAt: g.newVipExpiresAt || null, paidAt: g.paidAt || "", wikiLicenseCode, wikiUrl: "https://guijiyeren.com/wiki/", ...feishuQ });
         }
       }
     }
