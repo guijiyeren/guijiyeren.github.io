@@ -1710,5 +1710,96 @@ export async function onRequestPost(context) {
     return json({ ok: true, phone, governance: updatedGov });
   }
 
+  if (action === "list_pending_feishu") {
+    if (!hasKv) return json({ ok: false, error: "尚未绑定云端存储空间" }, 503);
+    const includeAll = Boolean(body.includeAll);
+    const qRes = await listPrefixValuesStrict(kv, "studio_feishu_q_", 25);
+    if (!qRes.ok) return json({ ok: false, error: "读取飞书待开通队列失败，请重试" }, 503);
+    const rawItems = (qRes.items || [])
+      .filter((o) => o && typeof o === "object" && o.orderId && normalizePhone(o.phone));
+    const orders = [];
+    for (const o of rawItems) {
+      const st = String(o.feishuStatus || o.status || "pending").trim();
+      if (!includeAll && (st === "granted" || st === "needs_contact" || st === "skipped")) continue;
+      const phone = normalizePhone(o.phone);
+      if (!includeAll) {
+        // 防线：已封号或已退款的订单自动跳过，绝不拉进私密飞书 VIP 空间
+        const [banR, refDoneR] = await Promise.all([
+          kvGetObjStrict(kv, `studio_ban_${phone}`),
+          kvGetObjStrict(kv, `studio_refdone_${o.orderId}`),
+        ]);
+        if ((banR.ok && banR.found && banR.value?.banned === true) || (refDoneR.ok && refDoneR.found)) {
+          const skipObj = {
+            ...o,
+            status: "skipped",
+            feishuStatus: "skipped",
+            feishuNote: "该订单已退款或账号已封停，自动跳过飞书拉人",
+            feishuUpdatedAt: new Date().toISOString(),
+          };
+          await kvPutStrict(kv, `studio_feishu_q_${o.orderId}`, skipObj).catch(() => {});
+          continue;
+        }
+      }
+      orders.push({
+        source: "studio",
+        orderId: String(o.orderId),
+        phone,
+        feishuPhone: phone,
+        uid: String(o.uid || ""),
+        planId: String(o.planId || "studio_y1"),
+        planName: sanitizeText(o.planName || "硅基野人 VIP 实战会员", 40),
+        days: Number(o.days || 365),
+        amount: Number(o.amountYuan || o.amount || 0),
+        amountYuan: Number(o.amountYuan || o.amount || 0),
+        channel: String(o.channel || "alipay"),
+        provider: String(o.provider || ""),
+        paidAt: String(o.paidAt || o.createdAt || ""),
+        feishuStatus: st,
+        feishuNote: sanitizeText(o.feishuNote || "", 200),
+        feishuUpdatedAt: String(o.feishuUpdatedAt || ""),
+        feishuGrantedAt: o.feishuGrantedAt || null,
+      });
+    }
+    orders.sort((a, b) => String(a.paidAt || "").localeCompare(String(b.paidAt || "")));
+    return json({ ok: true, count: orders.length, orders, truncated: Boolean(qRes.truncated) });
+  }
+
+  if (action === "mark_feishu_status") {
+    if (!hasKv) return json({ ok: false, error: "尚未绑定云端存储空间" }, 503);
+    const orderId = String(body.orderId || "").trim();
+    if (!/^[A-Za-z0-9_]{6,64}$/.test(orderId)) return json({ ok: false, error: "无效的订单号格式" }, 400);
+    const feishuStatus = String(body.feishuStatus || "").trim();
+    const allowed = ["pending", "granted", "needs_contact", "failed", "skipped"];
+    if (!allowed.includes(feishuStatus)) return json({ ok: false, error: "无效的飞书开通状态" }, 400);
+    const feishuNote = sanitizeText(body.feishuNote || "", 200);
+    const qKey = `studio_feishu_q_${orderId}`;
+    const qRes = await kvGetObjStrict(kv, qKey);
+    if (!qRes.ok) return json({ ok: false, error: "读取飞书队列记录失败，请重试" }, 503);
+    if (!qRes.found || !qRes.value) return json({ ok: false, error: "未找到该订单的飞书队列记录" }, 404);
+    const cur = qRes.value;
+    const prevStatus = String(cur.feishuStatus || cur.status || "pending");
+    const nowIso = new Date().toISOString();
+    const updated = {
+      ...cur,
+      status: feishuStatus,
+      feishuStatus,
+      feishuNote,
+      feishuUpdatedAt: nowIso,
+      feishuGrantedAt: feishuStatus === "granted" ? (cur.feishuGrantedAt || nowIso) : (cur.feishuGrantedAt || null),
+    };
+    const w = await kvPutStrict(kv, qKey, updated);
+    if (!w.ok) return json({ ok: false, error: "写入飞书开通状态失败，请重试" }, 503);
+    if (body.notify !== false && prevStatus !== feishuStatus) {
+      const masked = maskPhone(normalizePhone(cur.phone));
+      const amt = Number(cur.amountYuan || cur.amount || 0);
+      if (feishuStatus === "granted") {
+        await sendFeishu(env, `✅【飞书 VIP 自动拉人成功】${masked}（¥${amt} · 订单 ${orderId}）已自动加入私密 VIP 知识库，时间：${pretty}`).catch(() => {});
+      } else if (feishuStatus === "needs_contact") {
+        await sendFeishu(env, `⚠️【飞书搜不到请手动补拉】买家 ${cur.phone}（¥${amt} · 订单 ${orderId}）官网 310+ 页库与软件 VIP 已秒开，但飞书自动搜不到该手机号，请顺手加飞书好友补拉。说明：${feishuNote || "对方可能关闭手机号搜人"}`).catch(() => {});
+      }
+    }
+    return json({ ok: true, orderId, feishuStatus, feishuGrantedAt: updated.feishuGrantedAt, prevStatus });
+  }
+
   return json({ ok: false, error: "不支持的操作类型" }, 400);
 }
