@@ -457,18 +457,34 @@ async function fetchBiliPopular() {
   }
 }
 
+async function getBiliCookieHeader() {
+  try {
+    const r = await fetchWithTimeout("https://api.bilibili.com/x/frontend/finger/spi", {
+      headers: { "User-Agent": UA_DESKTOP, Referer: "https://www.bilibili.com/" },
+    }, 4000);
+    if (r.ok) {
+      const j = await r.json().catch(() => null);
+      if (j?.data?.b_3) {
+        return `buvid3=${j.data.b_3}; buvid4=${j.data.b_4 || ""};`;
+      }
+    }
+  } catch {}
+  return "buvid3=GYRWEB20261230ABCDEF1234567890infoc;";
+}
+
 async function fetchBiliSearch(keyword, order = "totalrank") {
   const q = cleanText(keyword, 40);
   if (!q) return { ok: false, items: [], error: "请输入搜索关键词" };
   const safeOrder = ["totalrank", "click", "pubdate", "stow"].includes(order) ? order : "totalrank";
   try {
+    const cookie = await getBiliCookieHeader();
     const url = `https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=${encodeURIComponent(q)}&order=${safeOrder}&page=1&page_size=24`;
     const resp = await fetchWithTimeout(url, {
       headers: {
         "User-Agent": UA_DESKTOP,
         Referer: "https://search.bilibili.com/",
         Accept: "application/json",
-        Cookie: "buvid3=GYRWEB20261230ABCDEF1234567890infoc;",
+        Cookie: cookie,
       },
     }, 8000);
     if (!resp.ok) return { ok: false, items: [], error: `B站搜索暂忙 (${resp.status})` };
@@ -501,35 +517,73 @@ async function fetchBiliDetailAndComments(rawInput) {
   if (!bvMatch) return { ok: false, error: "未识别到有效的 B 站视频 BV 号（请粘贴含 BVxxx 的链接）" };
   const bvid = bvMatch[0];
   try {
+    const cookie = await getBiliCookieHeader();
+    const biliHeaders = {
+      "User-Agent": UA_DESKTOP,
+      Referer: `https://www.bilibili.com/video/${bvid}`,
+      Origin: "https://www.bilibili.com",
+      Accept: "application/json, text/plain, */*",
+      "Accept-Language": "zh-CN,zh;q=0.9",
+      Cookie: cookie,
+    };
+    let d = null;
     const viewResp = await fetchWithTimeout(`https://api.bilibili.com/x/web-interface/view?bvid=${bvid}`, {
-      headers: { "User-Agent": UA_DESKTOP, Referer: "https://www.bilibili.com/" },
+      headers: biliHeaders,
     }, 7000);
-    if (!viewResp.ok) return { ok: false, error: `读取 B 站视频信息失败 (${viewResp.status})` };
-    const vj = await viewResp.json();
-    const d = vj?.data;
-    if (!d || !d.aid) return { ok: false, error: "未找到该 B 站视频，可能已删除或设为私密" };
+    if (viewResp.ok) {
+      const vj = await viewResp.json().catch(() => null);
+      if (vj?.data?.aid) d = vj.data;
+    }
+    // 兜底：若 API 遇 412，直接从公开视频页 HTML 提取元数据与 aid
+    if (!d) {
+      const htmlResp = await fetchWithTimeout(`https://www.bilibili.com/video/${bvid}`, {
+        headers: { "User-Agent": UA_DESKTOP, "Accept-Language": "zh-CN,zh;q=0.9", Cookie: cookie },
+      }, 8000);
+      if (htmlResp.ok) {
+        const html = await htmlResp.text();
+        const tm = html.match(/<meta[^>]+itemprop=["']name["'][^>]+content=["']([^"']+)["']/i) || html.match(/<title>([\s\S]*?)<\/title>/i);
+        const dm = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
+        const am = html.match(/"aid"\s*:\s*(\d{5,15})/);
+        const om = html.match(/"owner"\s*:\s*\{[^}]*"name"\s*:\s*"([^"]+)"/);
+        const im = html.match(/<meta[^>]+itemprop=["']image["'][^>]+content=["']([^"']+)["']/i);
+        if (tm?.[1]) {
+          d = {
+            aid: am ? Number(am[1]) : 0,
+            title: cleanText(tm[1].replace(/_哔哩哔哩_bilibili$/i, ""), 120),
+            desc: cleanText(dm?.[1] || "", 1000),
+            owner: { name: cleanText(om?.[1] || "UP主", 40) },
+            pic: im?.[1] || "",
+            duration: 0,
+            stat: {},
+          };
+        }
+      }
+    }
+    if (!d) return { ok: false, error: "B 站当前对该视频开启临时限流，请稍后再试或直接粘贴视频文案导入" };
 
     // 拉取前 30 条高赞评论，提炼观众真实痛点
     let comments = [];
-    try {
-      const repResp = await fetchWithTimeout(`https://api.bilibili.com/x/v2/reply?type=1&oid=${d.aid}&sort=2&ps=30&pn=1`, {
-        headers: { "User-Agent": UA_DESKTOP, Referer: `https://www.bilibili.com/video/${bvid}` },
-      }, 6000);
-      if (repResp.ok) {
-        const rj = await repResp.json();
-        const replies = Array.isArray(rj?.data?.replies) ? rj.data.replies : [];
-        comments = replies.slice(0, 30).map((r) => ({
-          author: cleanText(r.member?.uname || "观众", 24),
-          likes: Number(r.like || 0),
-          text: cleanText(r.content?.message || "", 260),
-        })).filter((c) => c.text.length >= 2);
-      }
-    } catch {}
+    if (d.aid) {
+      try {
+        const repResp = await fetchWithTimeout(`https://api.bilibili.com/x/v2/reply?type=1&oid=${d.aid}&sort=2&ps=30&pn=1`, {
+          headers: biliHeaders,
+        }, 6000);
+        if (repResp.ok) {
+          const rj = await repResp.json();
+          const replies = Array.isArray(rj?.data?.replies) ? rj.data.replies : [];
+          comments = replies.slice(0, 30).map((r) => ({
+            author: cleanText(r.member?.uname || "观众", 24),
+            likes: Number(r.like || 0),
+            text: cleanText(r.content?.message || "", 260),
+          })).filter((c) => c.text.length >= 2);
+        }
+      } catch {}
+    }
 
     return {
       ok: true,
       bvid,
-      aid: d.aid,
+      aid: d.aid || 0,
       title: cleanText(d.title, 120),
       author: cleanText(d.owner?.name || "", 40),
       cover: safeCoverUrl(d.pic),
