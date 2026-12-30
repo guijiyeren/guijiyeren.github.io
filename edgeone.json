@@ -367,6 +367,19 @@
       ]
     },
     {
+      "source": "/vip/seats.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Pages-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/vip/assets/*",
       "headers": [
         {

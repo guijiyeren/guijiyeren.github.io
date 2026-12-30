@@ -2,293 +2,1007 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>自助开通 VIP 实战总仓 · 硅基野人</title>
+<title>硅基野人 · VIP 实战总仓 ＋ 自研全自动软件</title>
 <link rel="icon" href="/assets/logo.png">
 <style>
   :root {
-    --bg: #f3ede2;
+    --bg: #f4efe6;
+    --bg-soft: #faf7f1;
     --paper: #ffffff;
-    --paper-soft: #faf7f2;
-    --ink: #1a1816;
-    --ink2: #4c463f;
-    --muted: #7a7267;
-    --line: #e4dbcd;
-    --dark: #161412;
-    --dark2: #24201b;
-    --gold: #e6c278;
-    --gold-deep: #9b6b19;
-    --red: #b81d24;
-    --red-dark: #93151b;
+    --ink: #171513;
+    --ink2: #464038;
+    --muted: #766e63;
+    --line: #e5dccf;
+    --line-strong: #d3c6b4;
+    --dark: #151311;
+    --dark2: #221d18;
+    --dark3: #2d261e;
+    --gold: #e7c272;
+    --gold-soft: #f7e3b1;
+    --gold-deep: #966512;
+    --red: #b61c22;
+    --red-dark: #8f1419;
+    --red-bg: #fdf2f2;
+    --red-line: #f3c2c4;
     --green: #0f7b4b;
     --green-bg: #ecf9f2;
     --green-line: #a7e3c5;
-    --amber: #a86408;
-    --amber-bg: #fff8eb;
-    --amber-line: #f6d598;
     --blue: #1677ff;
     --blue-bg: #eff6ff;
     --blue-line: #bfdbfe;
+    --amber: #9e5d06;
+    --amber-bg: #fff8eb;
+    --amber-line: #f5d393;
+    --radius: 18px;
+    --shadow: 0 14px 38px rgba(26, 20, 12, .07);
+    --shadow-lg: 0 22px 54px rgba(18, 14, 9, .14);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     background: var(--bg);
     color: var(--ink);
-    line-height: 1.6;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
-    padding: 0 12px 92px;
+    padding-bottom: 64px;
   }
   button, input { font: inherit; }
-  .shell { max-width: 472px; margin: 0 auto; }
+  img { max-width: 100%; }
 
-  .top-bar {
+  /* ===== Top Navigation ===== */
+  .topbar {
     position: sticky;
     top: 0;
-    z-index: 40;
-    margin: 0 -12px 14px;
-    padding: 10px 14px;
-    background: rgba(22, 20, 18, .94);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(230, 194, 120, .22);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    z-index: 60;
+    background: rgba(21, 19, 17, .93);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(231, 194, 114, .22);
   }
-  .top-bar-in {
-    width: 100%;
-    max-width: 472px;
+  .topbar-in {
+    max-width: 1220px;
     margin: 0 auto;
+    padding: 11px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 14px;
   }
-  .top-back {
-    color: #d6cbb8;
-    font-size: 13px;
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #faf5ec;
+    font-weight: 800;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2b241b, #141210);
+    border: 1px solid rgba(231, 194, 114, .5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-weight: 900;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .brand small {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #bfb4a2;
+    margin-left: 2px;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .nav-links a {
+    color: #d6cbb9;
+    font-size: 13.5px;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
+    transition: color .15s;
   }
-  .top-back:hover { color: #fff; }
-  .top-title {
-    color: #f8f3ea;
-    font-size: 14px;
-    font-weight: 800;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .top-wiki {
-    color: var(--gold);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(230, 194, 120, .38);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .top-cta {
-    background: var(--red);
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 800;
-    padding: 6px 12px;
-    border-radius: 999px;
-    text-decoration: none;
-    white-space: nowrap;
+  .nav-links a:hover { color: var(--gold); }
+  .nav-acts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     flex-shrink: 0;
   }
+  .nav-home {
+    color: #bfb4a2;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 999px;
+  }
+  .nav-home:hover { color: #fff; }
+  .nav-wiki {
+    color: var(--gold);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(231, 194, 114, .42);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-wiki:hover { background: rgba(231, 194, 114, .12); }
+  .nav-cta {
+    background: linear-gradient(180deg, #ca232a 0%, var(--red-dark) 100%);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 7px 15px;
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
 
-  .letter-wrap {
+  /* ===== Main Page Container ===== */
+  .wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 24px 20px 0;
+  }
+
+  /* ===== Full-Width Obsidian-Gold Hero ===== */
+  .hero-banner {
+    background:
+      radial-gradient(circle at 82% 18%, rgba(231, 194, 114, .18) 0%, transparent 45%),
+      radial-gradient(circle at 12% 88%, rgba(182, 28, 34, .16) 0%, transparent 42%),
+      linear-gradient(140deg, #141210 0%, #221c15 58%, #181410 100%);
+    color: #faf5ec;
+    border: 1px solid rgba(231, 194, 114, .28);
+    border-radius: 24px;
+    padding: 34px 36px 32px;
+    box-shadow: var(--shadow-lg);
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, .82fr);
+    gap: 28px;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  .hero-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .pill-gold {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #1a140b;
+    background: linear-gradient(180deg, #f3d48c, #ddb25a);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .pill-outline {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-soft);
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(231, 194, 114, .32);
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+  .hero-banner h1 {
+    font-size: clamp(25px, 2.8vw, 37px);
+    font-weight: 900;
+    line-height: 1.24;
+    letter-spacing: -.015em;
+    margin-bottom: 12px;
+  }
+  .hero-banner h1 em {
+    font-style: normal;
+    color: var(--gold);
+  }
+  .hero-lead {
+    font-size: 15px;
+    color: #d9cfc0;
+    max-width: 660px;
+    margin-bottom: 20px;
+    line-height: 1.7;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .hstat {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(231, 194, 114, .2);
+    border-radius: 14px;
+    padding: 12px 12px 11px;
+  }
+  .hstat b {
+    display: block;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1.15;
+  }
+  .hstat span {
+    display: block;
+    font-size: 12px;
+    color: #cabfa9;
+    margin-top: 3px;
+  }
+
+  .hero-side {
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(231, 194, 114, .26);
+    border-radius: 20px;
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hero-ip-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-ip-row img {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    object-fit: cover;
+    border: 2px solid rgba(231, 194, 114, .55);
+    background: #1b1713;
+    flex-shrink: 0;
+  }
+  .hero-ip-row h2 {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .hero-ip-row p {
+    font-size: 12.5px;
+    color: #cfc4b2;
+    margin-top: 2px;
+  }
+  .hero-side-acts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hbtn {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    transition: transform .08s, opacity .15s;
+  }
+  .hbtn:active { transform: scale(.99); }
+  .hbtn-red {
+    background: linear-gradient(180deg, #ca232a 0%, var(--red-dark) 100%);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(182, 28, 34, .32);
+  }
+  .hbtn-gold {
+    background: linear-gradient(180deg, #f1cf84 0%, #d7ab50 100%);
+    color: #19130a;
+  }
+  .hbtn-ghost {
+    background: rgba(255,255,255,.07);
+    color: #f3eadb;
+    border: 1px solid rgba(255,255,255,.18);
+  }
+  .hero-mini-note {
+    font-size: 11.5px;
+    color: #bfb39f;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ===== Desktop 2-Column Main Split (Content Left + Sticky Checkout Right) ===== */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 416px;
+    gap: 28px;
+    align-items: start;
+  }
+  .col-main {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+  .col-checkout {
+    position: sticky;
+    top: 72px;
+    min-width: 0;
+  }
+
+  /* ===== Shared Section Card ===== */
+  .sec-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 26px 28px 28px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 78px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
     margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sec-kicker {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--gold-deep);
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-line);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .sec-kicker.red {
+    color: var(--red);
+    background: var(--red-bg);
+    border-color: var(--red-line);
+  }
+  .sec-head h2 {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .sec-sub {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .sec-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--red);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .sec-link:hover { text-decoration: underline; }
+
+  /* ===== Section 1: Software Showcase (Star Feature!) ===== */
+  .sw-wall-box {
+    position: relative;
     border-radius: 16px;
     overflow: hidden;
-    border: 1px solid var(--line);
-    background: #eae5dc;
-    box-shadow: 0 10px 28px rgba(32, 24, 12, .07);
+    border: 1px solid var(--line-strong);
+    background: #171513;
+    margin-bottom: 18px;
+    cursor: zoom-in;
   }
-  .letter-wrap img {
+  .sw-wall-box img {
     display: block;
     width: 100%;
     height: auto;
   }
-
-  .direct-toggle {
-    margin-top: 14px;
-    text-align: center;
-  }
-  .direct-toggle button {
-    background: #fff;
-    border: 1px solid var(--line);
-    color: var(--ink2);
-    border-radius: 999px;
-    padding: 8px 16px;
-    font-size: 13px;
+  .sw-zoom-hint {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    background: rgba(21, 19, 17, .82);
+    color: #f7e3b1;
+    font-size: 12px;
     font-weight: 700;
-    cursor: pointer;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(231, 194, 114, .4);
   }
 
-  .float-bar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 45;
-    background: rgba(22, 20, 18, .96);
-    border-top: 1px solid rgba(230, 194, 120, .3);
-    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-    box-shadow: 0 -8px 26px rgba(0, 0, 0, .2);
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
   }
-  .float-bar-in {
-    max-width: 472px;
-    margin: 0 auto;
+  .feat-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 16px;
+  }
+  .feat-card.vip-hl {
+    background: linear-gradient(150deg, #fffaf0 0%, #fff4de 100%);
+    border-color: #e6c481;
+  }
+  .feat-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
+    margin-bottom: 6px;
   }
-  .float-price { color: #f8f3ea; }
-  .float-price b { color: var(--gold); font-size: 20px; font-weight: 900; }
-  .float-price span { display: block; font-size: 11.5px; color: #cfc5b4; }
-  .float-go {
-    background: linear-gradient(180deg, #c9232b 0%, var(--red-dark) 100%);
-    color: #fff;
-    font-size: 14.5px;
+  .feat-top b { font-size: 14.5px; color: var(--ink); }
+  .ftag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .ftag-free { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+  .ftag-vip { background: var(--dark); color: var(--gold); }
+  .feat-card p { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+
+  .tier-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .tc-box {
+    border-radius: 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    background: #fcfaf6;
+  }
+  .tc-box.is-vip {
+    background: linear-gradient(155deg, #171513 0%, #261f17 100%);
+    color: #f8f2e7;
+    border-color: rgba(231, 194, 114, .45);
+  }
+  .tc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .tc-head h3 { font-size: 15.5px; font-weight: 800; }
+  .tc-box.is-vip h3 { color: var(--gold); }
+  .tc-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .tc-list li { display: flex; align-items: flex-start; gap: 7px; line-height: 1.5; }
+  .tc-box.is-vip .tc-list li { color: #e2d8c7; }
+  .tc-note {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .tc-box.is-vip .tc-note { border-top-color: rgba(255,255,255,.14); color: #cbbca4; }
+
+  .sw-dl-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: #faf6ee;
+    border: 1.5px solid #e1d2ba;
+    border-radius: 16px;
+    padding: 15px 18px;
+  }
+  .sw-dl-info b { display: block; font-size: 14.5px; color: var(--ink); }
+  .sw-dl-info span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .sw-dl-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dl-btn {
+    background: var(--dark);
+    color: var(--gold);
+    font-size: 13.5px;
     font-weight: 800;
     padding: 11px 18px;
     border-radius: 12px;
     text-decoration: none;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     white-space: nowrap;
   }
-  #checkout { scroll-margin-top: 66px; }
-
-  .hero {
-    background: linear-gradient(155deg, var(--dark) 0%, var(--dark2) 100%);
-    color: #f8f3ea;
-    border-radius: 18px 18px 0 0;
-    padding: 20px 20px 18px;
-    border: 1px solid #2e2922;
-    border-bottom: none;
-  }
-  .hero-kicker {
-    display: inline-block;
-    font-size: 12px;
+  .dl-btn:hover { opacity: .92; }
+  .dl-btn-sub {
+    background: #fff;
+    color: var(--ink2);
+    border: 1px solid var(--line-strong);
+    font-size: 12.5px;
     font-weight: 700;
-    letter-spacing: .04em;
+    padding: 10px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* ===== Section 2: 311-Page Feishu Vault Synced Modules ===== */
+  .vault-live-strip {
+    background: linear-gradient(135deg, #171513 0%, #261e16 100%);
+    border: 1px solid rgba(231, 194, 114, .4);
+    border-radius: 16px;
+    padding: 16px 18px;
+    color: #f7f1e5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .vault-live-strip b { display: block; font-size: 15px; color: var(--gold); }
+  .vault-live-strip span { display: block; font-size: 13px; color: #d6cbb9; margin-top: 2px; }
+  .vault-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .v-mod {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .v-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--dark);
     color: var(--gold);
-    background: rgba(230, 194, 120, .14);
-    border: 1px solid rgba(230, 194, 120, .35);
-    border-radius: 999px;
-    padding: 3px 11px;
+    font-size: 12px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .v-mod b { display: block; font-size: 14px; color: var(--ink); line-height: 1.3; }
+  .v-mod span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.48; }
+
+  /* ===== Section 3: Live 33/50 Founders Seat Wall ===== */
+  .seat-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
     margin-bottom: 10px;
   }
-  .hero h1 { font-size: 21px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em; }
-  .hero-sub { font-size: 13.5px; color: #cfc5b4; margin-top: 6px; }
-  .price-bar {
+  .seat-count {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--red);
+  }
+  .seat-count small { font-size: 13.5px; font-weight: 700; color: var(--ink2); margin-left: 6px; }
+  .seat-progress {
+    height: 10px;
+    border-radius: 999px;
+    background: #ece3d5;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .seat-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #9a181e, #d42b32);
+    width: 66%;
+    transition: width .5s ease;
+  }
+  .seat-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  .seat-cell {
+    border-radius: 10px;
+    padding: 7px 2px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .seat-cell.taken {
+    background: linear-gradient(180deg, #ad1d23 0%, #861419 100%);
+    color: #fff;
+    border: 1px solid #751115;
+  }
+  .seat-cell.taken small { display: block; font-size: 10px; font-weight: 600; color: #f9d4d6; margin-top: 2px; }
+  .seat-cell.open {
+    background: #faf6ef;
+    color: #968b7c;
+    border: 1px dashed #d3c6b3;
+  }
+  .seat-cell.open small { display: block; font-size: 10px; font-weight: 600; color: #b5a998; margin-top: 2px; }
+
+  .member-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .m-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--red);
+    border-radius: 11px;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+  .m-left { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .m-no {
+    background: var(--red);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .m-name { font-weight: 800; color: var(--ink); }
+  .m-date { color: var(--muted); font-size: 12px; }
+  .m-ok {
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid var(--green-line);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .ladder-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
     margin-top: 14px;
+  }
+  .lad {
+    border: 1px solid var(--line);
+    background: var(--bg-soft);
+    border-radius: 13px;
+    padding: 12px 13px;
+  }
+  .lad.hot {
+    border: 2px solid var(--red);
+    background: var(--red-bg);
+  }
+  .lad b { display: block; font-size: 13px; color: var(--ink); }
+  .lad.hot b { color: var(--red); }
+  .lad .lp { font-size: 20px; font-weight: 900; color: var(--ink); margin: 4px 0 3px; }
+  .lad.hot .lp { color: var(--red); }
+  .lad span { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  /* ===== Section 4: Native Synced 4-Chapter Sales Letter (Crisp on 4K & Mobile!) ===== */
+  .letter-sheet {
+    border-top: 5px solid var(--red);
+    background: #fffdf9;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px 26px;
+  }
+  .letter-pre {
+    background: var(--red-bg);
+    border-left: 4px solid var(--red);
+    padding: 12px 15px;
+    border-radius: 0 10px 10px 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #8b151a;
+    margin-bottom: 16px;
+    line-height: 1.65;
+  }
+  .letter-h3 {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ink);
+    margin: 20px 0 10px;
+    padding-bottom: 7px;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .letter-h3 .lnum {
+    background: var(--red);
+    color: #fff;
+    font-size: 12.5px;
+    padding: 2px 8px;
+    border-radius: 5px;
+  }
+  .letter-sheet p {
+    font-size: 14.8px;
+    color: var(--ink2);
+    margin-bottom: 11px;
+    line-height: 1.75;
+  }
+  .letter-sheet mark {
+    background: #fef08a;
+    color: var(--ink);
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .letter-quote {
+    background: #fffdf0;
+    border-top: 2px solid var(--red);
+    border-bottom: 2px solid var(--red);
+    padding: 13px 16px;
+    margin: 14px 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.65;
+  }
+  .letter-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .lbox {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 14px 16px;
+  }
+  .lbox h4 { font-size: 14.5px; font-weight: 800; margin-bottom: 8px; color: var(--ink); }
+  .lbox ul { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; color: var(--ink2); }
+  .lbox li { position: relative; padding-left: 22px; line-height: 1.55; }
+  .lbox.ok li::before {
+    content: "✓"; position: absolute; left: 0; top: 1px; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--red); color: #fff; font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lbox.no li::before {
+    content: "✕"; position: absolute; left: 0; top: 1px; width: 16px; height: 16px;
+    border-radius: 50%; border: 1.5px solid var(--red); color: var(--red); font-size: 10px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qa-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .qa-item {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .qa-item b { display: block; font-size: 14px; color: var(--ink); margin-bottom: 5px; }
+  .qa-item b span { color: var(--red); }
+  .qa-item p { font-size: 13px; color: var(--ink2); margin: 0; line-height: 1.62; }
+  .letter-sign {
+    margin-top: 16px;
     padding-top: 14px;
-    border-top: 1px solid rgba(255,255,255,.1);
+    border-top: 1.5px dashed var(--line-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .sign-big { font-size: 24px; font-weight: 900; color: var(--ink); letter-spacing: .04em; }
+
+  /* ===== RIGHT STICKY COLUMN: Painless Checkout Card ===== */
+  .co-shell {
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid #d9cbb6;
+    background: var(--paper);
+    scroll-margin-top: 76px;
+  }
+  .co-head {
+    background: linear-gradient(150deg, var(--dark) 0%, var(--dark2) 100%);
+    color: #faf5ec;
+    padding: 18px 20px 16px;
+    border-bottom: 1px solid rgba(231, 194, 114, .22);
+  }
+  .co-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 11px;
+    padding: 4px;
+    margin-bottom: 14px;
+  }
+  .co-tab {
+    border: none;
+    background: transparent;
+    color: #cfc3af;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 7px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .co-tab.is-on {
+    background: var(--gold);
+    color: #19130a;
+  }
+  .co-price-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
-  .price-main { display: flex; align-items: baseline; gap: 6px; }
-  .price-now { font-size: 32px; font-weight: 900; color: var(--gold); line-height: 1; }
-  .price-unit { font-size: 14px; color: #dfd4c2; font-weight: 600; }
-  .price-orig { font-size: 13px; color: #9c9180; text-decoration: line-through; margin-left: 4px; }
-  .price-tag { font-size: 12.5px; color: #f4d99e; font-weight: 700; }
-
-  .card {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-top: none;
-    border-radius: 0 0 18px 18px;
-    padding: 18px 20px 22px;
-    box-shadow: 0 14px 36px rgba(32, 24, 12, .08);
+  .co-price-main { display: flex; align-items: baseline; gap: 5px; }
+  .co-now { font-size: 34px; font-weight: 900; color: var(--gold); line-height: 1; }
+  .co-unit { font-size: 13.5px; color: #e2d6c3; font-weight: 700; }
+  .co-orig { font-size: 12.5px; color: #9c8f7d; text-decoration: line-through; margin-left: 3px; }
+  .co-seat-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #ffd7d9;
+    background: rgba(182, 28, 34, .62);
+    border: 1px solid rgba(244, 127, 132, .45);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .co-sub {
+    font-size: 12.5px;
+    color: #cfc3b0;
+    margin-top: 7px;
+    line-height: 1.5;
   }
 
-  .steps {
+  .co-body {
+    padding: 16px 18px 20px;
+  }
+  .steps-mini {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 18px;
-    background: var(--paper-soft);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 8px;
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-    font-weight: 600;
-  }
-  .steps .st { padding: 4px 2px; border-radius: 8px; }
-  .steps .st.is-on { background: var(--dark); color: var(--gold); }
-
-  .perks {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-  .perk {
-    background: var(--paper-soft);
+    gap: 5px;
+    background: var(--bg-soft);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 9px 6px;
+    padding: 5px;
     text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 14px;
   }
-  .perk b { display: block; font-size: 13px; color: var(--ink); }
-  .perk span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .steps-mini .st { padding: 4px 2px; border-radius: 7px; }
+  .steps-mini .st.is-on { background: var(--dark); color: var(--gold); }
 
-  .field { margin-bottom: 13px; }
+  .plan-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+  .plan-item {
+    text-align: left;
+    width: 100%;
+    border: 1.5px solid #d7cbb8;
+    border-radius: 11px;
+    background: #fff;
+    padding: 9px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .plan-item.is-on {
+    border-color: var(--dark);
+    background: #faf6ee;
+    box-shadow: inset 0 0 0 1px var(--dark);
+  }
+  .plan-item .p-name { font-size: 13px; font-weight: 800; color: var(--ink); display: block; }
+  .plan-item .p-badge { font-size: 11px; color: var(--gold-deep); display: block; margin-top: 1px; }
+  .plan-item .p-price { font-size: 17px; font-weight: 900; color: var(--red); white-space: nowrap; }
+  .plan-item .p-price small { font-size: 11px; font-weight: 600; color: var(--muted); }
+
+  .ch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .ch-btn {
+    min-height: 48px;
+    padding: 6px 8px;
+    border-radius: 11px;
+    border: 1.5px solid #d7cbb8;
+    background: #fff;
+    color: var(--ink2);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+  }
+  .ch-btn-top { display: flex; align-items: center; gap: 6px; }
+  .ch-sub { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .ch-btn.is-on {
+    border-color: var(--dark);
+    background: #faf6ee;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--dark);
+  }
+  .ch-btn.is-pending { border-style: dashed; background: #faf8f5; color: var(--muted); }
+  .dot-wx, .dot-ali { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot-wx { background: #07c160; }
+  .dot-ali { background: #1677ff; }
+
+  .field { margin-bottom: 10px; }
   .field label {
     display: block;
-    font-size: 13.5px;
-    font-weight: 700;
+    font-size: 12.5px;
+    font-weight: 800;
     color: var(--ink);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
-  .field label .req { color: var(--red); margin-left: 2px; }
-  .field label .opt { font-weight: 500; font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .field label .opt { font-weight: 500; color: var(--muted); margin-left: 4px; }
   .inp {
     width: 100%;
-    height: 46px;
-    padding: 0 13px;
+    height: 42px;
+    padding: 0 12px;
     border: 1.5px solid #d5cab9;
-    border-radius: 12px;
+    border-radius: 10px;
     background: #fff;
     color: var(--ink);
-    font-size: 15.5px;
+    font-size: 14.5px;
     transition: border-color .15s, box-shadow .15s;
   }
   .inp:focus {
     outline: none;
     border-color: var(--dark);
-    box-shadow: 0 0 0 3px rgba(22, 20, 18, .08);
+    box-shadow: 0 0 0 3px rgba(21, 19, 17, .08);
   }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
 
   .captcha-row {
     display: grid;
-    grid-template-columns: 112px 1fr;
-    gap: 8px;
+    grid-template-columns: 104px 1fr;
+    gap: 7px;
     align-items: center;
   }
   .captcha-img-btn {
-    height: 46px;
+    height: 42px;
     padding: 2px;
     border: 1.5px solid #d5cab9;
-    border-radius: 12px;
+    border-radius: 10px;
     background: #f8f6f1;
     cursor: pointer;
     overflow: hidden;
@@ -299,22 +1013,22 @@
   .captcha-img-btn img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .sms-row {
     display: grid;
-    grid-template-columns: 1fr 122px;
-    gap: 8px;
+    grid-template-columns: 1fr 112px;
+    gap: 7px;
     align-items: center;
   }
   .sms-btn {
-    height: 46px;
-    border-radius: 12px;
+    height: 42px;
+    border-radius: 10px;
     border: 1.5px solid var(--dark);
     background: var(--dark);
     color: var(--gold);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
   }
-  .sms-btn:disabled { opacity: .52; cursor: not-allowed; }
+  .sms-btn:disabled { opacity: .5; cursor: not-allowed; }
 
   .user-pill {
     display: flex;
@@ -323,20 +1037,20 @@
     gap: 8px;
     background: var(--green-bg);
     border: 1px solid var(--green-line);
-    border-radius: 12px;
-    padding: 10px 13px;
-    margin-bottom: 14px;
-    font-size: 13px;
+    border-radius: 11px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
     color: #0b5d38;
   }
-  .user-pill b { font-size: 14px; }
+  .user-pill b { font-size: 13.5px; }
   .link-mini {
     border: 1px solid var(--green-line);
     background: #fff;
     color: #0b5d38;
-    border-radius: 8px;
-    padding: 4px 10px;
-    font-size: 12px;
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
@@ -345,156 +1059,90 @@
   .vip-active-card {
     background: linear-gradient(155deg, #1b1814 0%, #2b2419 100%);
     color: #f8f3ea;
-    border: 1px solid rgba(230, 194, 120, .42);
+    border: 1px solid rgba(231, 194, 114, .45);
     border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
   }
-  .vip-active-card h3 { font-size: 16px; color: var(--gold); margin-bottom: 4px; }
-  .vip-active-card p { font-size: 13px; color: #dfd4c2; margin-bottom: 12px; }
-  .vip-active-actions { display: flex; flex-direction: column; gap: 8px; }
+  .vip-active-card h3 { font-size: 15px; color: var(--gold); margin-bottom: 4px; }
+  .vip-active-card p { font-size: 12.5px; color: #dfd4c2; margin-bottom: 10px; line-height: 1.5; }
   .vip-code-inline {
     background: rgba(255,255,255,.07);
-    border: 1px dashed rgba(230, 194, 120, .45);
-    border-radius: 10px;
-    padding: 8px 10px;
-    margin: 10px 0 12px;
+    border: 1px dashed rgba(231, 194, 114, .45);
+    border-radius: 9px;
+    padding: 7px 9px;
+    margin-bottom: 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
   .vip-code-inline code {
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 13px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12.5px;
     color: #fff;
     word-break: break-all;
   }
 
-  .plan-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-  .plan-item {
-    text-align: left;
-    width: 100%;
-    border: 1.5px solid #d5cab9;
-    border-radius: 12px;
-    background: #fff;
-    padding: 11px 13px;
-    cursor: pointer;
+  .agree-line {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .plan-item.is-on {
-    border-color: var(--dark);
-    background: #faf6ee;
-    box-shadow: inset 0 0 0 1px var(--dark);
-  }
-  .plan-item .p-name { font-size: 14px; font-weight: 800; color: var(--ink); display: block; }
-  .plan-item .p-badge { font-size: 11.5px; color: var(--gold-deep); display: block; margin-top: 2px; }
-  .plan-item .p-price { font-size: 19px; font-weight: 900; color: var(--red); white-space: nowrap; }
-  .plan-item .p-price small { font-size: 11.5px; font-weight: 600; color: var(--muted); }
-
-  .ch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
-  .ch-btn {
-    min-height: 52px;
-    padding: 8px 10px;
-    border-radius: 12px;
-    border: 1.5px solid #d5cab9;
-    background: #fff;
-    color: var(--ink2);
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-  }
-  .ch-btn-top { display: flex; align-items: center; gap: 6px; }
-  .ch-sub { font-size: 11px; font-weight: 600; color: var(--muted); }
-  .ch-btn.is-on {
-    border-color: var(--dark);
-    background: #faf6ee;
-    color: var(--ink);
-    box-shadow: inset 0 0 0 1px var(--dark);
-  }
-  .ch-btn.is-pending {
-    border-style: dashed;
-    background: #faf8f5;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 11.5px;
     color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 11px;
+    cursor: pointer;
   }
-  .dot-wx, .dot-ali { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-  .dot-wx { background: #07c160; }
-  .dot-ali { background: #1677ff; }
+  .agree-line input { width: 15px; height: 15px; margin-top: 2px; flex-shrink: 0; accent-color: var(--red); }
 
   .notice-amber {
     background: var(--amber-bg);
     border: 1px solid var(--amber-line);
     color: #7c4a03;
     border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 12.5px;
-    line-height: 1.55;
-    margin-bottom: 12px;
+    padding: 8px 11px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 10px;
   }
   .notice-blue {
     background: var(--blue-bg);
     border: 1px solid var(--blue-line);
     color: #1e40af;
     border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 12.5px;
-    line-height: 1.55;
-    margin-bottom: 12px;
+    padding: 8px 11px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 10px;
   }
-
-  .agree-box {
-    background: var(--paper-soft);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 11px 12px;
-    margin-bottom: 14px;
-  }
-  .agree-label {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    cursor: pointer;
-    font-size: 12.5px;
-    color: var(--ink2);
-    line-height: 1.55;
-  }
-  .agree-label input { width: 17px; height: 17px; margin-top: 2px; flex-shrink: 0; accent-color: var(--red); }
-
   .err-msg {
     color: var(--red);
     background: #fef2f2;
     border: 1px solid #fecaca;
     border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 13px;
+    padding: 8px 11px;
+    font-size: 12.5px;
     font-weight: 600;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .ok-msg {
     color: #0b5d38;
     background: var(--green-bg);
     border: 1px solid var(--green-line);
     border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 13px;
+    padding: 8px 11px;
+    font-size: 12.5px;
     font-weight: 600;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .btn {
     width: 100%;
-    height: 50px;
+    height: 48px;
     border: none;
-    border-radius: 13px;
-    font-size: 15.5px;
+    border-radius: 12px;
+    font-size: 15px;
     font-weight: 800;
     cursor: pointer;
     display: inline-flex;
@@ -506,474 +1154,811 @@
   }
   .btn:active { transform: scale(.99); }
   .btn:disabled { opacity: .55; cursor: not-allowed; }
-  .btn-pay { background: linear-gradient(180deg, #c9232b 0%, var(--red-dark) 100%); color: #fff; box-shadow: 0 8px 20px rgba(184, 29, 36, .24); }
+  .btn-pay { background: linear-gradient(180deg, #ca232a 0%, var(--red-dark) 100%); color: #fff; box-shadow: 0 8px 20px rgba(182, 28, 34, .24); }
   .btn-ali { background: linear-gradient(180deg, #1d7fff 0%, #115ed4 100%); color: #fff; box-shadow: 0 8px 20px rgba(22, 119, 255, .24); }
   .btn-dark { background: var(--dark); color: var(--gold); }
   .btn-gold { background: linear-gradient(180deg, #f0cf87 0%, #d8ae58 100%); color: #1a150d; }
   .btn-green { background: var(--green); color: #fff; }
   .btn-ghost {
-    height: 44px;
+    height: 41px;
     background: #fff;
     color: var(--ink2);
     border: 1px solid var(--line);
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
-    margin-top: 10px;
+    margin-top: 8px;
   }
   .btn-ghost-dark {
-    height: 42px;
+    height: 40px;
     background: rgba(255,255,255,.08);
     color: #f8f3ea;
     border: 1px solid rgba(255,255,255,.18);
-    font-size: 13.5px;
-    font-weight: 700;
-  }
-
-  .pay-box { text-align: center; }
-  .pay-meta {
-    background: var(--paper-soft);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 12px 14px;
-    text-align: left;
     font-size: 13px;
-    color: var(--ink2);
-    margin-bottom: 16px;
-  }
-  .pay-meta-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
-  .pay-meta-row b { color: var(--ink); word-break: break-all; }
-  .qr-frame {
-    width: 236px;
-    height: 236px;
-    margin: 0 auto 12px;
-    padding: 12px;
-    background: #fff;
-    border: 1.5px solid var(--line);
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .qr-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .poll-bar {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--amber-bg);
-    color: var(--amber);
-    border: 1px solid var(--amber-line);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 12.5px;
     font-weight: 700;
-    margin-bottom: 12px;
-  }
-  .pulse {
-    width: 8px; height: 8px; border-radius: 50%; background: var(--amber);
-    animation: pulse 1.4s infinite ease-in-out;
-  }
-  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
-
-  .preview-box {
-    background: var(--blue-bg);
-    border: 1px solid var(--blue-line);
-    border-radius: 14px;
-    padding: 15px;
-    text-align: left;
-    font-size: 13px;
-    color: #1e3a8a;
-    margin-bottom: 12px;
-    line-height: 1.65;
-  }
-  .preview-box b { display: block; font-size: 14.5px; margin-bottom: 5px; color: #172554; }
-
-  .done-banner {
-    background: var(--green-bg);
-    border: 1px solid var(--green-line);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 14px;
-  }
-  .done-banner h2 { font-size: 18px; color: #0b5d38; margin-bottom: 4px; }
-  .done-banner p { font-size: 13px; color: #1a5438; }
-
-  .code-card {
-    background: var(--paper-soft);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 13px 14px;
-    margin-bottom: 14px;
-  }
-  .code-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
-  .code-val {
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 15.5px;
-    font-weight: 800;
-    color: var(--ink);
-    word-break: break-all;
-    background: #fff;
-    border: 1px dashed #cfc2ae;
-    border-radius: 8px;
-    padding: 9px 10px;
-    text-align: center;
+    margin-top: 7px;
   }
   .copy-mini {
     border: 1px solid var(--line);
     background: #fff;
     color: var(--ink);
-    border-radius: 8px;
-    padding: 4px 10px;
-    font-size: 12px;
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
   }
 
-  .soft-card {
-    background: var(--paper-soft);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 14px;
+  .co-trust {
     margin-top: 12px;
-    font-size: 13px;
-  }
-  .soft-card h3 { font-size: 14.5px; color: var(--ink); margin-bottom: 4px; }
-  .soft-card p { color: var(--ink2); font-size: 12.5px; margin-bottom: 10px; }
-  .soft-card .btn { height: 44px; font-size: 14px; }
-
-  .feishu-card {
-    border-radius: 14px;
-    padding: 14px;
-    margin-top: 12px;
-    border: 1px solid var(--amber-line);
-    background: var(--amber-bg);
-    font-size: 13.5px;
-  }
-  .feishu-card.is-ok {
-    border-color: var(--green-line);
-    background: var(--green-bg);
-  }
-  .feishu-card h3 { font-size: 14.5px; margin-bottom: 5px; color: var(--ink); }
-  .feishu-card p { color: var(--ink2); font-size: 13px; }
-  .feishu-card .btn { margin-top: 10px; height: 44px; font-size: 14px; }
-
-  .foot-note {
+    padding-top: 11px;
+    border-top: 1px dashed var(--line);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
     text-align: center;
-    font-size: 12px;
+    font-size: 11px;
     color: var(--muted);
-    margin-top: 16px;
-    line-height: 1.7;
   }
-  .foot-note a { color: var(--ink2); text-decoration: underline; }
+  .co-trust b { display: block; color: var(--ink); font-size: 11.5px; }
 
-  .prod-showcase {
-    background: var(--paper);
+  /* Step 2 & Step 3 inside Checkout Card */
+  .pay-meta {
+    background: var(--bg-soft);
     border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 20px;
-    margin-bottom: 16px;
-    box-shadow: 0 10px 28px rgba(32, 24, 12, .06);
+    border-radius: 11px;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 12.5px;
+    color: var(--ink2);
+    margin-bottom: 12px;
   }
-  .prod-kicker {
-    display: inline-block;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--gold-deep);
+  .pay-meta-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+  .pay-meta-row b { color: var(--ink); word-break: break-all; }
+  .poll-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     background: var(--amber-bg);
+    color: var(--amber);
     border: 1px solid var(--amber-line);
-    padding: 3px 10px;
     border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
     margin-bottom: 10px;
   }
-  .prod-showcase h2 { font-size: 18px; line-height: 1.35; margin-bottom: 6px; color: var(--ink); }
-  .prod-showcase .prod-lead { font-size: 13px; color: var(--ink2); margin-bottom: 14px; }
-  .prod-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
-  .prod-item {
-    background: var(--paper-soft);
+  .pulse {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--amber);
+    animation: pulse 1.4s infinite ease-in-out;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+  .preview-box {
+    background: var(--blue-bg);
+    border: 1px solid var(--blue-line);
+    border-radius: 12px;
+    padding: 12px 13px;
+    text-align: left;
+    font-size: 12.5px;
+    color: #1e3a8a;
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+  .preview-box b { display: block; font-size: 13.5px; margin-bottom: 4px; color: #172554; }
+  .qr-frame {
+    width: 210px;
+    height: 210px;
+    margin: 0 auto 10px;
+    padding: 10px;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+  .done-banner {
+    background: var(--green-bg);
+    border: 1px solid var(--green-line);
+    border-radius: 12px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+  .done-banner h3 { font-size: 16px; color: #0b5d38; margin-bottom: 3px; }
+  .done-banner p { font-size: 12.5px; color: #1a5438; }
+  .code-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 11px 12px;
+    margin: 10px 0;
+  }
+  .code-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .code-val {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ink);
+    word-break: break-all;
+    background: #fff;
+    border: 1px dashed #cfc2ae;
+    border-radius: 7px;
+    padding: 8px;
+    text-align: center;
+  }
+  .sub-done-card {
+    background: var(--bg-soft);
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 12px 14px;
+    padding: 11px 12px;
+    margin-top: 10px;
+    font-size: 12.5px;
   }
-  .prod-item b { display: block; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
-  .prod-item span { display: block; font-size: 12.5px; color: var(--ink2); line-height: 1.55; }
-  .prod-price-row {
+  .sub-done-card h4 { font-size: 13.5px; color: var(--ink); margin-bottom: 4px; }
+  .sub-done-card p { color: var(--ink2); line-height: 1.55; margin-bottom: 8px; }
+  .feishu-card {
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-top: 10px;
+    border: 1px solid var(--amber-line);
+    background: var(--amber-bg);
+    font-size: 12.5px;
+  }
+  .feishu-card.is-ok { border-color: var(--green-line); background: var(--green-bg); }
+  .feishu-card h4 { font-size: 13.5px; margin-bottom: 4px; color: var(--ink); }
+  .feishu-card p { color: var(--ink2); line-height: 1.55; }
+  .wx-founder-card {
+    margin-top: 10px;
+    border-radius: 12px;
+    padding: 11px 12px;
+    border: 1px solid var(--red-line);
+    background: var(--red-bg);
+    font-size: 12.5px;
+  }
+  .wx-founder-card h4 { font-size: 13.5px; color: #8b151a; margin-bottom: 4px; }
+  .wx-founder-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fff;
+    border: 1px dashed var(--red-line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-top: 6px;
+  }
+
+  /* ===== Footer ===== */
+  .site-foot {
+    max-width: 1220px;
+    margin: 30px auto 0;
+    padding: 18px 20px 0;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .site-foot a { color: var(--ink2); text-decoration: underline; }
+
+  /* ===== Image Lightbox ===== */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(10, 9, 8, .88);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    cursor: zoom-out;
+  }
+  .lightbox img {
+    max-width: min(1400px, 96vw);
+    max-height: 92vh;
+    border-radius: 12px;
+    box-shadow: 0 24px 80px rgba(0,0,0,.6);
+  }
+
+  /* ===== Mobile Sticky Bottom Bar ===== */
+  .mobile-bar {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 55;
+    background: rgba(21, 19, 17, .96);
+    border-top: 1px solid rgba(231, 194, 114, .32);
+    padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+  }
+  .mobile-bar-in {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-top: 12px;
-    border-top: 1px dashed var(--line);
   }
-  .prod-price-row .p-val { font-size: 22px; font-weight: 900; color: var(--red); }
-  .prod-price-row .p-val small { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .prod-price-row .p-btn {
-    background: var(--dark);
+  .mb-price { color: #faf5ec; font-size: 12px; }
+  .mb-price b { color: var(--gold); font-size: 20px; font-weight: 900; }
+  .mb-price span { display: block; font-size: 11px; color: #cbc0ad; }
+  .mb-go {
+    background: linear-gradient(180deg, #ca232a 0%, var(--red-dark) 100%);
     color: #fff;
-    font-size: 13px;
-    font-weight: 700;
-    padding: 8px 16px;
-    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 10px 16px;
+    border-radius: 11px;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  /* ===== Responsive Breakpoints (Tablet & Mobile) ===== */
+  @media (max-width: 1040px) {
+    .nav-links { display: none; }
+    .hero-banner { grid-template-columns: 1fr; padding: 24px 20px; gap: 18px; }
+    .main-grid { grid-template-columns: 1fr; gap: 20px; }
+    .col-checkout { position: static; order: -1; }
+    .mobile-bar { display: block; }
+    body { padding-bottom: 84px; }
+  }
+  @media (max-width: 680px) {
+    .topbar-in { padding: 9px 12px; }
+    .brand small, .nav-home { display: none; }
+    .wrap { padding: 14px 12px 0; }
+    .hero-banner { border-radius: 18px; padding: 20px 16px; }
+    .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sec-card { padding: 18px 16px 20px; border-radius: 18px; }
+    .sec-head h2 { font-size: 18.5px; }
+    .feat-grid, .tier-compare, .vault-grid, .ladder-grid, .letter-cols, .qa-grid {
+      grid-template-columns: 1fr;
+    }
+    .seat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .letter-sheet { padding: 16px 15px; }
+    .m-row { flex-direction: column; align-items: flex-start; gap: 6px; }
   }
 </style>
 </head>
 <body>
-<div class="top-bar">
-  <div class="top-bar-in">
-    <a class="top-back" href="https://guijiyeren.com/">← 硅基野人官网</a>
-    <div class="top-title">VIP 实战总仓</div>
-    <div class="top-actions">
-      <a class="top-wiki" href="/wiki/">进同步总仓</a>
-      <a class="top-cta" id="topJumpBtn" href="#checkout">立即开通 ↓</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top">
+      <span class="brand-mark">硅</span>
+      <span>硅基野人 · VIP 实战总仓 <small>vip.guijiyeren.com</small></span>
+    </a>
+    <nav class="nav-links" aria-label="页内导航">
+      <a href="#software">自研软件 V3.5.13</a>
+      <a href="#vault">311 页总仓</a>
+      <a href="#seats">33/50 创始席位</a>
+      <a href="#letter">亲笔信与答疑</a>
+    </nav>
+    <div class="nav-acts">
+      <a class="nav-home" href="https://guijiyeren.com/">企业官网</a>
+      <a class="nav-wiki" href="/wiki/">进同步总仓</a>
+      <a class="nav-cta" href="#checkout">立即开通</a>
     </div>
   </div>
-</div>
+</header>
 
-<div class="shell">
-  <!-- 默认先看完整 C 版 5 联销售信；?direct=1 / ?from=feishu / ?return_order= / #checkout 直达收银台时默认折叠 -->
-  <section class="letter-wrap" id="salesLetter" aria-label="实战 VIP 总仓完整介绍">
-    <img src="/vip/assets/slice-01.webp" alt="硅基野人实战VIP总仓销售信第1页：开篇与真相" decoding="async" fetchpriority="high">
-    <img src="/vip/assets/slice-02.webp" alt="硅基野人实战VIP总仓销售信第2页：原味现场与四大实业线" loading="lazy" decoding="async">
-    <img src="/vip/assets/slice-03.webp" alt="硅基野人实战VIP总仓销售信第3页：创始前50名权益与早鸟阶梯价" loading="lazy" decoding="async">
-    <img src="/vip/assets/slice-04.webp" alt="硅基野人实战VIP总仓销售信第4页：3步开通与3条实在承诺" loading="lazy" decoding="async">
-    <img src="/vip/assets/slice-05.webp" alt="硅基野人实战VIP总仓销售信第5页：买前4问与3条黄金附言" loading="lazy" decoding="async">
-  </section>
-
-  <section class="prod-showcase" id="productOverview" aria-label="产品与服务说明">
-    <div class="prod-kicker">自研桌面软件授权 ＋ 实战文档总仓</div>
-    <h2>硅基野人 VIP 会员年卡（软件与云端三端通用）</h2>
-    <p class="prod-lead">一次开通，同一手机号自动打通桌面软件、官网 310+ 页加密总仓与飞书私密 VIP 总仓，无需任何人工审核。</p>
-    <div class="prod-grid">
-      <div class="prod-item">
-        <b>01 · 《硅基野人自媒体全自动系统》Windows 桌面软件 VIP</b>
-        <span>涵盖爆款选题、脚本创作、20 套差异化画风＋20 套动效＋20 首商用配乐、一句成片、8 款本地效率工具与自动在线升级；支持同手机号最多 3 台电脑切换登录。</span>
+<div class="wrap" id="top">
+  <!-- Full-Width Responsive Hero -->
+  <section class="hero-banner">
+    <div>
+      <div class="hero-pill-row">
+        <span class="pill-gold" id="heroSeatPill">🔥 创始体验期 · 已登记 33 / 50 位（剩余 17 席）</span>
+        <span class="pill-outline">同步飞书最新 · 1 笔开通三端通用</span>
       </div>
-      <div class="prod-item">
-        <b>02 · 310+ 页官网加密实战总仓 ＋ 飞书 VIP 总仓自动同步</b>
-        <span>付款后 1 秒自动开通网页加密同步总仓访问权限，同时后台 5 分钟内自动将您的手机号拉入飞书私密 VIP 总仓，每日持续同步更新。</span>
-      </div>
-      <div class="prod-item">
-        <b>03 · 透明收费与边界说明</b>
-        <span>软件本机剪辑与本地功能在有效期内不限次使用；如需调用第三方云端 AI 生图/生视频，按第三方官方原价直充，本软件不加价、不代收算力费、到期不自动续费。</span>
+      <h1>把 10 年电商人跑通的<br><em>全视频实战总仓 ＋ 自研软件</em> 直接拿走</h1>
+      <p class="hero-lead">不建闲聊群、不做保姆陪聊、纯自助直接抄作业。一次开通，同一手机号自动打通 <b>Windows 自研软件 VIP</b>、<b>311 页官网加密同步总仓（秒开免等）</b> 与 <b>飞书原版私密 VIP 总仓（5 分钟内自动拉入）</b>。</p>
+      <div class="hero-stats">
+        <div class="hstat"><b>311 页</b><span>239 期一线真现场日更</span></div>
+        <div class="hstat"><b>300+ 支</b><span>黑金实操与战报视频</span></div>
+        <div class="hstat"><b id="heroSwVer">V3.5.13</b><span>自研软件 · 60 套视觉库</span></div>
+        <div class="hstat"><b id="heroSeatStat">33 / 50</b><span>创始席位 · 次年锁价</span></div>
       </div>
     </div>
-    <div class="prod-price-row">
-      <div class="p-val" id="overviewPriceVal">¥299 <small>/ 365天年卡（一次开通三端通用）</small></div>
-      <a class="p-btn" href="#checkout">立即开通 ↓</a>
+
+    <div class="hero-side">
+      <div class="hero-ip-row">
+        <img src="/assets/about-ip.png" alt="硅基野人" width="58" height="58">
+        <div>
+          <h2>硅基野人 · 10 年实体老电商</h2>
+          <p>电商 / 自媒体 / 个人工作台 / AI 穿搭，4 条实业线真现场全公开</p>
+        </div>
+      </div>
+      <div class="hero-side-acts">
+        <a class="hbtn hbtn-red" href="#checkout">立即无痛开通三端 VIP · ¥299/年 →</a>
+        <a class="hbtn hbtn-gold" id="heroDownloadBtn" href="#software">⬇ 免费下载自研桌面软件（基础版免费用）</a>
+        <button type="button" class="hbtn hbtn-ghost" id="heroMemberFastBtn">👑 已有 VIP？手机号 1 秒进 311 页总仓</button>
+      </div>
+      <div class="hero-mini-note">付完 1 秒自动开通软件与官网总仓 · 飞书原版 5 分钟内自动同步</div>
     </div>
   </section>
 
-  <div id="checkout">
-    <header class="hero">
-      <div class="hero-kicker" id="tierBadge">创始早鸟 · 三端通用 · 365 天年卡</div>
-      <h1 id="tierTitle">硅基野人 VIP 会员 · 软件＋总仓</h1>
-      <div class="hero-sub" id="heroSub">一笔开通三端通用：桌面软件 VIP ＋ 310+ 页官网同步总仓 ＋ 飞书 5 分钟自动开通</div>
-      <div class="price-bar">
-        <div class="price-main">
-          <span class="price-now" id="priceNow">¥299</span>
-          <span class="price-unit" id="priceUnit">/ 年</span>
-          <span class="price-orig" id="priceOrig">原价 ¥2,999</span>
-        </div>
-        <div class="price-tag" id="priceTag">付完 1 秒自动解锁</div>
-      </div>
-    </header>
+  <!-- Main 2-Column Split: Left Showcase + Right Sticky Painless Checkout -->
+  <div class="main-grid">
+    <div class="col-main">
 
-    <main class="card">
-      <div class="steps" aria-label="开通步骤">
-        <div class="st is-on" id="st1">1. 手机验证</div>
-        <div class="st" id="st2">2. 扫码付款</div>
-        <div class="st" id="st3">3. 秒开三端</div>
-      </div>
-
-      <!-- Step 1: 手机号短信验证 + 选套餐与付款方式 -->
-      <section id="stepForm">
-        <div class="perks">
-          <div class="perk"><b>桌面软件 VIP</b><span>同手机号 1 秒解锁</span></div>
-          <div class="perk"><b>310+ 页总仓</b><span>付完立看每日同步</span></div>
-          <div class="perk"><b>飞书自动拉群</b><span>5 分钟内自动开通</span></div>
+      <!-- 01. Software Showcase (Hero Product Highlight!) -->
+      <section class="sec-card" id="software">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker red">镇馆主打 · 自研 Windows 桌面软件</span>
+            <h2>《硅基野人自媒体全自动系统》<span id="swVerTitle">V3.5.13</span></h2>
+            <p class="sec-sub">找爆款选题 → 拖视频/贴链接拆痛点 → 4 步出 1080P 高清片 → 一键转图文，基础功能免费用，VIP 解锁一句成片与三端同步。</p>
+          </div>
+          <a class="sec-link" href="#checkout">开通 VIP 解锁一句成片 →</a>
         </div>
 
-        <!-- 1A: 未验证手机号时的短信验证表单（杜绝填错手机号导致 ¥299 充给别人） -->
-        <form id="smsLoginForm" novalidate>
-          <div class="field">
-            <label for="loginPhone">第 1 步：验证您的手机号（软件 / 官网 / 飞书通用）<span class="req">*</span></label>
-            <input id="loginPhone" class="inp" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel" placeholder="请输入 11 位常用手机号" required>
-            <div class="hint">先验证短信确认手机号无误，再付款更安全；如果您已是 VIP，验证后可直接 1 秒进总仓。</div>
+        <div class="sw-wall-box" id="swWallZoom" title="点击放大查看高清实机界面">
+          <img src="/vip/assets/software-wall.webp" alt="硅基野人自媒体全自动系统 6 大核心实机界面预览" decoding="async" fetchpriority="high">
+          <span class="sw-zoom-hint">🔍 点击看高清大图</span>
+        </div>
+
+        <div class="feat-grid">
+          <div class="feat-card">
+            <div class="feat-top">
+              <b>① 爆款选题库 ＋ 热点情报星系图</b>
+              <span class="ftag ftag-free">基础免费</span>
+            </div>
+            <p>综合精选、短剧带货、热门资讯每日自动更新；贴 B 站 / 公众号链接或拖本地 MP4 视频，本机离线一键拆出痛点与口播骨架。</p>
           </div>
 
-          <div class="field">
-            <label for="captchaAnswer">图形防刷验证码<span class="req">*</span><span class="opt">（看不清可点图换一张）</span></label>
-            <div class="captcha-row">
-              <button type="button" class="captcha-img-btn" id="captchaRefreshBtn" title="点击刷新图形验证码">
-                <img id="captchaImg" alt="图形验证码">
-              </button>
-              <input id="captchaAnswer" class="inp" type="text" maxlength="4" autocomplete="off" placeholder="输入左侧 4 位字符">
+          <div class="feat-card">
+            <div class="feat-top">
+              <b>② 极简 4 步出片 · 60 套商用视觉库</b>
+              <span class="ftag ftag-free">基础免费</span>
+            </div>
+            <p>内置 <b>20 套强差异化画风</b>（新野兽派/工程蓝图/水墨宣纸/终端代码/赛博 HUD/复古 VHS/黑板/包豪斯等）× <b>20 套逐帧动效</b> × <b>20 首免署名配乐</b>，不开 AI 本机 0 元直出 1080P。</p>
+          </div>
+
+          <div class="feat-card vip-hl">
+            <div class="feat-top">
+              <b>③ 一句成片（新闻大片 ＋ 真人短剧）</b>
+              <span class="ftag ftag-vip">VIP 专享</span>
+            </div>
+            <p>输入一句话自动出分段分镜与高清成片：新闻资讯自动配真实垫底素材＋高级动效，真人短剧支持上传你自己的 IP 人脸形象；配每日出片日历自动归档。</p>
+          </div>
+
+          <div class="feat-card">
+            <div class="feat-top">
+              <b>④ 8 款纯本地工具 ＋ 一鱼多吃转图文</b>
+              <span class="ftag ftag-free">基础免费</span>
+            </div>
+            <p>封面工坊、划字切短片、剪气口＋人声降噪、高清防搬运、违禁词扫雷等 8 款工具纯本机不联网，成片一键转小红书图文＋公众号长文，新版增量升级省 96% 流量。</p>
+          </div>
+        </div>
+
+        <div class="tier-compare">
+          <div class="tc-box">
+            <div class="tc-head">
+              <h3>免费基础版（同一个安装包）</h3>
+              <span class="ftag ftag-free">手机注册即用</span>
+            </div>
+            <ul class="tc-list">
+              <li>✅ 全库爆款选题 ＋ 热点情报星系图每日更新</li>
+              <li>✅ 我的导入（贴链接 / 本地 MP4 离线拆稿）</li>
+              <li>✅ 1-2-3-4 步完整 1080P 出片 ＋ 60 套视觉配乐库</li>
+              <li>✅ 8 款纯本地效率工具与一鱼多吃不限次使用</li>
+            </ul>
+            <div class="tc-note">零门槛先下先用，满意再开 VIP，绝不强制捆绑。</div>
+          </div>
+
+          <div class="tc-box is-vip">
+            <div class="tc-head">
+              <h3>VIP 实战会员（一次开通三端通用）</h3>
+              <span class="ftag ftag-vip">¥299 / 年</span>
+            </div>
+            <ul class="tc-list">
+              <li>👑 解锁软件「一句成片（新闻＋真人短剧）」与每日出片日历</li>
+              <li>👑 1 秒解锁 311 页官网加密同步总仓（含 239 期复盘＋300+ 视频）</li>
+              <li>👑 同手机号 5 分钟内自动拉入飞书原版私密 VIP 总仓</li>
+              <li>👑 支持同手机号最多 3 台电脑切换 ＋ 全年增量升级免费</li>
+            </ul>
+            <div class="tc-note">透明边界：本机出片永久 0 元；如需调用第三方云端 AI 算力，按第三方官方原价直充，软件不加价、到期不自动续费。</div>
+          </div>
+        </div>
+
+        <div class="sw-dl-bar">
+          <div class="sw-dl-info">
+            <b id="swDlTitle">立即免费下载《硅基野人自媒体全自动系统》最新版（V3.5.13）</b>
+            <span id="swDlSub">Windows 10 / 11（64 位）· 阿里云高速直链约 205 MB · 已有 VIP 用原手机号登录自动点亮</span>
+          </div>
+          <div class="sw-dl-acts">
+            <a class="dl-btn" id="mainDownloadBtn" href="#" target="_blank" rel="noopener noreferrer">⬇ 立即免费下载安装包</a>
+            <button type="button" class="dl-btn-sub" id="copyDlLinkBtn">复制电脑版下载网址</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. 311-Page Feishu VIP Vault (Synced 1:1 with live Feishu 00 & 12!) -->
+      <section class="sec-card" id="vault">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker">同步飞书私密总仓 · 十大核心板块</span>
+            <h2>311 页全视频实战总仓 · 239 期一线复盘日更</h2>
+            <p class="sec-sub">不是二手理论，是 10 年老电商每天在电脑上干出来的真实现场，每期配 90 秒黑金战报视频、实拍截图与语音速听。</p>
+          </div>
+          <a class="sec-link" href="https://guijiyeren.feishu.cn/wiki/XO5rwmM83iJ28VktYo9ctM12nYd" target="_blank" rel="noopener noreferrer">免登录试看飞书 311 页完整目录 →</a>
+        </div>
+
+        <div class="vault-live-strip">
+          <div>
+            <b>🔥 最新已更至第 239 期（12月30日｜支付宝收款全打通）</b>
+            <span>全库累计 311 页 / 300+ 支黑金实操与复盘视频 / 200 万+ 字，官网加密总仓与飞书原版双端同步，买完不用等拉群立刻开看。</span>
+          </div>
+          <a class="hbtn hbtn-gold" style="width:auto;padding:0 16px;min-height:40px" href="https://guijiyeren.feishu.cn/wiki/XO5rwmM83iJ28VktYo9ctM12nYd" target="_blank" rel="noopener noreferrer">试看飞书总仓目录 →</a>
+        </div>
+
+        <div class="vault-grid">
+          <div class="v-mod"><span class="v-num">01</span><div><b>新人七天通关（8 集视频）</b><span>零基础 7 天理顺整体框架，15 分钟跑通工作台与第一条顺手主线。</span></div></div>
+          <div class="v-mod"><span class="v-num">02</span><div><b>四大实业专栏（32 集视频）</b><span>电商全自动化、自媒体全自动、个人 AI 工作台、AI 穿搭工作流，4 条线直接照抄。</span></div></div>
+          <div class="v-mod"><span class="v-num">03</span><div><b>实战弹药工具（9 集视频）</b><span>电商提示词包、上架防坑清单、501 条行业黑话秒懂与 37 款主力工具档案。</span></div></div>
+          <div class="v-mod"><span class="v-num">04</span><div><b>变现案例拆解（4 集视频）</b><span>微信贴图号、小红书虚拟资料、AI 漫剧短剧、个人 AI 助理全流程拆解。</span></div></div>
+          <div class="v-mod"><span class="v-num">05</span><div><b>实战现场复盘（239 期持续日更）</b><span>当天踩坑、救场、23 播与 30 万正反对照全摊开，配 90 秒黑金战报视频。</span></div></div>
+          <div class="v-mod"><span class="v-num">06</span><div><b>专题资产合集（9 支实景视频）</b><span>会动网页、IP 原画、全屋智能、原创小工具、428 项中文视觉动效图鉴。</span></div></div>
+          <div class="v-mod"><span class="v-num">07</span><div><b>高效自学排障 ＋ 高频速查</b><span>把报错按三步模板发给自己的 AI，几分钟定位修好，零基础上手红线一页说清。</span></div></div>
+          <div class="v-mod"><span class="v-num">09</span><div><b>高阶软件陪跑 ＋ 会员权益公约</b><span>《硅基野人自媒体全自动系统》持续升级迭代，后续新软件做好继续放进总仓。</span></div></div>
+        </div>
+      </section>
+
+      <!-- 03. Live 33/50 Founders Seat Wall (Synced with Feishu 创始50席_脱敏入库台账.json!) -->
+      <section class="sec-card" id="seats">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker red">同步飞书实时登记台账 · 脱敏公示</span>
+            <h2>创始体验期 50 位 · 实时席位进度</h2>
+            <p class="sec-sub">前 50 名享 ¥299/年创始早鸟价、次年续订沿用同档位及创始期同频交流；第 51 位起分档调整。</p>
+          </div>
+          <span class="sec-link" id="seatUpdatedDate">同步截至 2026.12.28</span>
+        </div>
+
+        <div class="seat-top-bar">
+          <div class="seat-count" id="seatHeadline">已登记 33 / 50 位 <small>仅剩 17 席</small></div>
+          <a class="sec-link" href="#checkout">抢占剩余创始席位 →</a>
+        </div>
+        <div class="seat-progress"><div class="seat-progress-fill" id="seatProgressFill"></div></div>
+
+        <div class="seat-grid" id="seatGrid" aria-label="50席位进度方格"></div>
+
+        <div class="member-list" id="memberList"></div>
+        <div style="text-align:center">
+          <button type="button" class="dl-btn-sub" id="toggleAllMembersBtn">展开查看全部 33 位已登记创始会员 ↓</button>
+        </div>
+
+        <div class="ladder-grid">
+          <div class="lad hot">
+            <b>创始体验期（第 1～50 位）</b>
+            <div class="lp">¥299 / 年</div>
+            <span>享创始期同频交流 · 次年续订锁价 ¥299</span>
+          </div>
+          <div class="lad">
+            <b>成长开放期（第 51～200 位）</b>
+            <div class="lp">¥599～1,999</div>
+            <span>51～100 位 ¥599 · 101～150 位 ¥999 · 151～200 位 ¥1,999</span>
+          </div>
+          <div class="lad">
+            <b>标准年度订阅（第 201 位起）</b>
+            <div class="lp">¥2,999 / 年</div>
+            <span>全视频实战总仓＋软件全年持续更新标准年费</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. Synced Latest 4-Chapter Sales Letter (Word-for-Word Aligned with Feishu 12!) -->
+      <section class="sec-card" id="letter">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker">同步飞书 12｜实战进阶专享 · 最新亲笔信</span>
+            <h2>写给正在死磕 AI 落地的你（全文 4 章）</h2>
+            <p class="sec-sub">提前把能帮你做什么、哪 3 类人不建议加入、常问 4 个大实话一次讲透，不合适你看完直接关掉就行。</p>
+          </div>
+        </div>
+
+        <article class="letter-sheet">
+          <div class="letter-pre">
+            电商拍图上新越干越累，自媒体熬夜剪片换来几十播放，个人创业者一个人活成一个公司。明明装了那么多 AI 工具，到头来最累的，还是你自己。
+          </div>
+
+          <p><strong>朋友你好，我是硅基野人。</strong>先交个底：<mark>问题不是 AI 不行，也不是你少听了一节课，而是没把落地思路捋顺、没分清眼下什么最重要。</mark>我不是大厂专家，也不是念理论课的老师。早年敲过代码，后来扎根实体干了 <strong>10 年电商</strong>。刚开始用 AI 时我也走过疯狂做加法的弯路——工具装满电脑，正经事反而推进变慢。</p>
+
+          <p>后来静下心把杂音减掉、把整体知识框架捋顺，才真正跑成替自己干活的流水线。现在这座总仓已沉淀 <b>311 页全视频实战体系、300+ 支黑金实操与战报视频（含 239 期真现场随业务日更）</b>，外加我自研的 <b>《硅基野人自媒体全自动系统 V3.5.13》</b>，全打包在一起。</p>
+
+          <div class="letter-quote">“没产出的努力，全是自我感动。我能帮你的不是做加法，而是去繁就简，把框架搭清，照着原汁原味的实战现场跑出结果。”</div>
+
+          <h3 class="letter-h3"><span class="lnum">01</span>进库帮你做什么 vs 哪 3 类人不建议加入</h3>
+          <div class="letter-cols">
+            <div class="lbox ok">
+              <h4>直接帮你解决这 3 件事</h4>
+              <ul>
+                <li><b>做减法，一次把思绪和框架捋顺：</b>砍掉多余杂音，把弯路筛干净，一眼看清第一步从哪下手。</li>
+                <li><b>压低试错开销，把流程全面提速：</b>拍图、剪片、上新不用再花几天和高额人工，用跑通的最小化流程和自研软件当天出成品。</li>
+                <li><b>省下 1～2 个月摸索时间：</b>23 播翻车现场和 30 万跑通现场全摊开，直接对着抄作业。</li>
+              </ul>
+            </div>
+            <div class="lbox no">
+              <h4>提前说透：3 类朋友不建议加入</h4>
+              <ul>
+                <li><b>想进闲聊群或找人 1 对 1 远程修电脑：</b>本库不建闲聊群、不做保姆陪聊，把人工溢价砍掉专注日更。</li>
+                <li><b>指望不干活就能保底赚钱：</b>这里帮你理顺框架省时间，成果靠自己亲手落地，绝不承诺任何保底收益。</li>
+                <li><b>打算多人共用账号或倒卖外传：</b>仅限本人使用，严禁外传搬运（软件支持同手机号 3 台自用电脑）。</li>
+              </ul>
             </div>
           </div>
 
-          <div class="field">
-            <label for="smsCode">6 位手机短信验证码<span class="req">*</span></label>
-            <div class="sms-row">
-              <input id="smsCode" class="inp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="输入收到的 6 位验证码">
-              <button type="button" class="sms-btn" id="sendSmsBtn">获取验证码</button>
+          <h3 class="letter-h3"><span class="lnum">02</span>给创始期会员的 3 条务实保障</h3>
+          <p><b>1. 会期日更不另收：</b>未来 365 天新增的所有一线实战复盘、配套视频与提示词全部免费同步开放。</p>
+          <p><b>2. 三端权限稳定兜底：</b>付款 1 秒解锁桌面软件 VIP ＋ 311 页官网同步总仓，5 分钟内自动拉入飞书私密总仓；遇权限异常凭订单号随时免费协助恢复。</p>
+          <p><b>3. 软件持续迭代上新：</b>《自媒体全自动系统》自动增量升级，后续做好的新实用软件也会陆续放进总仓。</p>
+
+          <h3 class="letter-h3"><span class="lnum">03</span>加入前最常问的 4 个大实话</h3>
+          <div class="qa-grid">
+            <div class="qa-item">
+              <b><span>问 1：</span>不建闲聊群，实操遇到卡点怎么办？</b>
+              <p>每篇复盘配 90 秒视频和步骤截图，库内有《07｜高效自学排障》视频与清单，把报错按模板发给自己的 AI 几分钟就能修好；创始前 50 名还可加本人微信做方向交流。</p>
             </div>
-            <div class="hint" id="smsHint">短信由阿里云官方通道【恒创联众】发送，5 分钟内有效。</div>
-          </div>
-
-          <div class="agree-box">
-            <label class="agree-label">
-              <input type="checkbox" id="agreeTermsChk" checked>
-              <span>我已阅读并同意服务说明与隐私保护：本年卡含自研桌面软件 VIP、310+ 页官网同步总仓与飞书 VIP 总仓同步（不含灌水群、不承诺保底收益；本机功能不限次，第三方云端 AI 算力由您按官方原价直充）；仅限本人使用严禁外传，数字服务开通后不支持无理由退款，遇使用或权限问题随时免费处理。</span>
-            </label>
-          </div>
-
-          <div id="loginErr" class="err-msg" hidden></div>
-          <div id="loginOk" class="ok-msg" hidden></div>
-          <button type="submit" class="btn btn-dark" id="verifyLoginBtn">验证手机号，进入下一步 →</button>
-        </form>
-
-        <!-- 1B: 手机号验证通过后：若已是 VIP 显示直通车；随后显示统一支付宝/微信收银下单区 -->
-        <div id="authedPanel" hidden>
-          <div class="user-pill">
-            <span>✅ 已验证账号：<b id="authedPhoneMask">-</b></span>
-            <button type="button" class="link-mini" id="switchPhoneBtn">换号登录</button>
-          </div>
-
-          <!-- 老会员 / 已开通会员专属直通卡 -->
-          <div class="vip-active-card" id="existingVipCard" hidden>
-            <h3>👑 您已是硅基野人 VIP 会员</h3>
-            <p id="existingVipDesc">当前会员有效，可直接一键解锁 310+ 页同步总仓或下载最新版桌面软件。</p>
-            <div class="vip-code-inline" id="existingCodeBox" hidden>
-              <code id="existingLicenseCode">-</code>
-              <button type="button" class="copy-mini" id="copyExistingCodeBtn">复制</button>
+            <div class="qa-item">
+              <b><span>问 2：</span>完全不懂代码，能用好软件和总仓吗？</b>
+              <p>我本身就是实体电商出身，全库大白话配黑金视频，自研桌面软件也是傻瓜式点点点就能出片。进门先看《01｜新人七天通关》8 集把框架捋顺即可上手。</p>
             </div>
-            <div class="vip-active-actions">
-              <button type="button" class="btn btn-gold" id="fastEnterWikiBtn">1 秒直进 310+ 页同步总仓 →</button>
-              <a class="btn btn-ghost-dark" id="existingDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>下载最新版 Windows 桌面软件 →</a>
+            <div class="qa-item">
+              <b><span>问 3：</span>开通后还要花大钱买别的软件吗？</b>
+              <p>不用。本机 60 套画风动效配乐出片和 8 款工具 0 元不限次用；只有需要调用第三方云端 AI 生图/生视频时，才按第三方官方原价直充，绝不捆绑加价。</p>
+            </div>
+            <div class="qa-item">
+              <b><span>问 4：</span>买完怎么看？手机电脑都能用吗？</b>
+              <p>付完 1 秒自动开通「官网 311 页加密同步总仓」立刻免密直看，同时 5 分钟内自动开通你的飞书原版 VIP 空间，手机、平板、电脑全端随时看；桌面软件支持 Windows 最多 3 台电脑。</p>
             </div>
           </div>
 
-          <form id="vipOrderForm" novalidate>
-            <div class="field">
-              <label id="planLabel">选择开通方案</label>
-              <div class="plan-list" id="planList"></div>
+          <div class="letter-sign">
+            <div>
+              <div style="font-size:13.5px;color:var(--ink2)">少点加法内耗，多点减法实战。把时间留给真正能产出的事。</div>
+              <div class="sign-big">硅基野人</div>
+              <div style="font-size:12.5px;color:var(--muted)">10 年实体老电商 · AI 实战总仓主理人</div>
+            </div>
+            <div style="font-size:12.5px;color:var(--muted);max-width:360px;line-height:1.6">
+              <b style="color:var(--red)">P.S.：</b>拿不准适不适合？可以先免费下载上面的软件基础版试跑一遍，或在 <a href="https://guijiyeren.feishu.cn/share/base/form/shrcnfPx2W8wNmfkM3vxRbRyizg" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">飞书留言问我一句</a>，不合适我直接劝你先不用开。
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- RIGHT STICKY COLUMN: Painless 1-Click VIP Checkout -->
+    <aside class="col-checkout">
+      <div class="co-shell" id="checkout">
+        <div class="co-head">
+          <div class="co-tabs" role="tablist" aria-label="收银模式">
+            <button type="button" class="co-tab is-on" id="tabBuyBtn" role="tab" aria-selected="true">立即开通 / 续费 VIP</button>
+            <button type="button" class="co-tab" id="tabMemberBtn" role="tab" aria-selected="false">老会员 1 秒进总仓</button>
+          </div>
+          <div class="co-price-row">
+            <div class="co-price-main">
+              <span class="co-now" id="priceNow">¥299</span>
+              <span class="co-unit" id="priceUnit">/ 年</span>
+              <span class="co-orig" id="priceOrig">原价 ¥2,999</span>
+            </div>
+            <span class="co-seat-badge" id="coSeatBadge">创始仅剩 17 席</span>
+          </div>
+          <div class="co-sub" id="heroSub">一次开通三端通用：桌面软件 VIP ＋ 311 页官网同步总仓 ＋ 飞书 5 分钟自动开通</div>
+        </div>
+
+        <div class="co-body">
+          <div class="steps-mini" aria-label="开通进度">
+            <div class="st is-on" id="st1">1. 填号验证</div>
+            <div class="st" id="st2">2. 付 ¥299</div>
+            <div class="st" id="st3">3. 秒开三端</div>
+          </div>
+
+          <!-- STEP 1: Painless All-In-One Form (Plan + Payment + Phone SMS in ONE clean view!) -->
+          <section id="stepForm">
+            <!-- Verified user header (shown once logged in) -->
+            <div class="user-pill" id="authedBar" hidden>
+              <span>✅ 已验证账号：<b id="authedPhoneMask">-</b></span>
+              <button type="button" class="link-mini" id="switchPhoneBtn">换号</button>
             </div>
 
-            <div class="field">
-              <label for="wechatId">您的微信号<span class="opt">（选填，前 50 名核对私微用）</span></label>
-              <input id="wechatId" class="inp" type="text" maxlength="48" placeholder="方便核对创始会员身份">
+            <!-- Returning VIP Fast-Track Card -->
+            <div class="vip-active-card" id="existingVipCard" hidden>
+              <h3>👑 您已是硅基野人 VIP 会员</h3>
+              <p id="existingVipDesc">三端权限有效，直接点下方按钮 1 秒进入 311 页同步总仓。</p>
+              <div class="vip-code-inline" id="existingCodeBox" hidden>
+                <code id="existingLicenseCode">-</code>
+                <button type="button" class="copy-mini" id="copyExistingCodeBtn">复制</button>
+              </div>
+              <button type="button" class="btn btn-gold" id="fastEnterWikiBtn">1 秒直进 311 页同步总仓 →</button>
+              <a class="btn btn-ghost-dark" id="existingDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>⬇ 下载最新版 Windows 桌面软件</a>
             </div>
 
-            <div class="field">
-              <label>选择支付方式</label>
-              <div class="ch-row" id="channelRow">
-                <button type="button" class="ch-btn is-on" data-ch="alipay" id="chAlipayBtn">
-                  <span class="ch-btn-top"><span class="dot-ali"></span>支付宝支付</span>
-                  <span class="ch-sub" id="chAlipaySub">官方直连 · 秒开</span>
-                </button>
-                <button type="button" class="ch-btn" data-ch="wechat" id="chWechatBtn">
-                  <span class="ch-btn-top"><span class="dot-wx"></span>微信支付</span>
-                  <span class="ch-sub" id="chWechatSub">扫码直付 · 秒开</span>
-                </button>
+            <!-- Member Lookup Hint (only when Tab 2 selected & not logged in) -->
+            <div class="notice-blue" id="memberModeTip" hidden>
+              已在软件或飞书开通 VIP？输入同一手机号收 1 条免费短信验证，立刻免输密码 1 秒进入 311 页同步总仓并查看专属授权码。
+            </div>
+
+            <form id="unifiedCheckoutForm" novalidate>
+              <!-- Plan & Payment section (hidden in Member Lookup tab or for permanent VIP) -->
+              <div id="purchaseFieldsWrap">
+                <div class="field">
+                  <label id="planLabel">开通方案</label>
+                  <div class="plan-list" id="planList"></div>
+                </div>
+
+                <div class="field">
+                  <label>支付方式</label>
+                  <div class="ch-row" id="channelRow">
+                    <button type="button" class="ch-btn is-on" data-ch="alipay" id="chAlipayBtn">
+                      <span class="ch-btn-top"><span class="dot-ali"></span>支付宝支付</span>
+                      <span class="ch-sub" id="chAlipaySub">官方直连 · 秒开</span>
+                    </button>
+                    <button type="button" class="ch-btn" data-ch="wechat" id="chWechatBtn">
+                      <span class="ch-btn-top"><span class="dot-wx"></span>微信支付</span>
+                      <span class="ch-sub" id="chWechatSub">商户接入中</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="wxBrowserTip" class="notice-amber" hidden>
+                  检测到您在微信内打开：请点右上角「⋯」→「在浏览器打开」即可顺畅调起支付宝收银台。
+                </div>
+                <div id="chNoticeBox" class="notice-blue" hidden></div>
+              </div>
+
+              <!-- Compact Phone SMS verification (auto-hidden once verified!) -->
+              <div id="smsFieldsWrap">
+                <div class="field">
+                  <label for="loginPhone">开通手机号<span class="opt">（软件 / 官网 / 飞书三端通用）</span></label>
+                  <input id="loginPhone" class="inp" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel" placeholder="输入 11 位常用手机号（绝不充错号）">
+                </div>
+
+                <div class="field">
+                  <label for="captchaAnswer">图形防刷码<span class="opt">（点图可换）</span></label>
+                  <div class="captcha-row">
+                    <button type="button" class="captcha-img-btn" id="captchaRefreshBtn" title="点击换一张图形验证码">
+                      <img id="captchaImg" alt="图形验证码">
+                    </button>
+                    <input id="captchaAnswer" class="inp" type="text" maxlength="4" autocomplete="off" placeholder="填左侧 4 位字符">
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="smsCode">短信验证码<span class="opt">（阿里云【恒创联众】发送）</span></label>
+                  <div class="sms-row">
+                    <input id="smsCode" class="inp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="输入 6 位短信码">
+                    <button type="button" class="sms-btn" id="sendSmsBtn">获取验证码</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional WeChat ID for founders -->
+              <div class="field" id="wechatIdWrap">
+                <label for="wechatId">您的微信号<span class="opt">（选填，前 50 名核对私微用）</span></label>
+                <input id="wechatId" class="inp" type="text" maxlength="48" placeholder="方便核对创始前 50 名同频交流身份">
+              </div>
+
+              <label class="agree-line" id="agreeWrap">
+                <input type="checkbox" id="agreeTermsChk" checked>
+                <span>已确认：本服务为纯自助实战总仓＋桌面软件年卡（不含闲聊群与保底收益承诺，第三方云端 AI 算力按官方原价自选），仅限本人使用严禁外传，开通后不支持无理由退款。</span>
+              </label>
+
+              <div id="formErr" class="err-msg" hidden></div>
+              <div id="formOk" class="ok-msg" hidden></div>
+
+              <button type="submit" class="btn btn-pay" id="primaryActionBtn">立即验证并前往支付宝付款 · ¥299 →</button>
+            </form>
+
+            <div class="co-trust">
+              <div><b>1 秒解锁</b>官网＋软件 VIP</div>
+              <div><b>5 分钟自动</b>拉入飞书总仓</div>
+              <div><b>0 自动续费</b>到期绝不扣款</div>
+            </div>
+          </section>
+
+          <!-- STEP 2: Alipay Official / WeChat QR Live Polling -->
+          <section id="stepPay" style="text-align:center" hidden>
+            <div class="pay-meta">
+              <div class="pay-meta-row"><span>订单编号</span><b id="payOrderId">-</b></div>
+              <div class="pay-meta-row"><span>开通手机号</span><b id="payPhoneMask">-</b></div>
+              <div class="pay-meta-row"><span>支付通道</span><b id="payChannelLabel">支付宝官方</b></div>
+              <div class="pay-meta-row"><span>应付金额</span><b id="payAmountText" style="color:var(--red)">¥299.00</b></div>
+            </div>
+
+            <div class="poll-bar"><span class="pulse"></span><span id="pollText">请完成付款，付完 1 秒自动放行</span></div>
+
+            <div id="alipayStage" hidden>
+              <div class="preview-box">
+                <b>已创建支付宝官方安全收银单</b>
+                <div>电脑端建议点蓝钮在新窗口扫码支付，本页会自动核验并 1 秒开通；手机端也可点下方「本页直接跳转支付宝」，付完自动跳回核验。</div>
+              </div>
+              <a id="alipayOpenBtn" class="btn btn-ali" href="#" target="_blank" rel="noopener noreferrer">打开支付宝官方收银台付款 →</a>
+              <a id="alipaySameTabBtn" class="btn btn-ghost" href="#">手机端：本页直接跳转支付宝付款</a>
+            </div>
+
+            <div id="qrStage" hidden>
+              <div class="qr-frame" id="qrFrame"></div>
+              <div class="hint" id="qrTip">请用微信「扫一扫」完成付款，手机可截屏后相册识别。</div>
+            </div>
+
+            <div id="payErr" class="err-msg" style="margin-top:10px" hidden></div>
+            <button type="button" class="btn btn-dark" id="manualVerifyBtn" style="margin-top:10px">我已付款，立即核验到账</button>
+            <button type="button" class="btn btn-ghost" id="backFormBtn">← 返回更换支付方式或套餐</button>
+          </section>
+
+          <!-- STEP 3: Paid — 3-Way Instant Unlock + Founder WeChat Sync -->
+          <section id="stepDone" hidden>
+            <div class="done-banner">
+              <h3>🎉 付款成功 · 三端 VIP 已自动开通</h3>
+              <p>已同步升级您的桌面软件 VIP，并写入本浏览器 311 页官网同步总仓解锁钥匙。</p>
+            </div>
+
+            <button type="button" class="btn btn-dark" id="enterWikiBtn">1 秒直进 311 页同步总仓 →</button>
+
+            <div class="code-card">
+              <div class="code-top">
+                <span>专属总仓授权码（建议截屏）</span>
+                <button type="button" class="copy-mini" id="copyCodeBtn">复制</button>
+              </div>
+              <div class="code-val" id="doneLicenseCode">-</div>
+              <div class="hint" id="doneExpireHint" style="text-align:center">三端同步有效</div>
+            </div>
+
+            <div class="sub-done-card">
+              <h4>💻 桌面软件 VIP 已同步生效</h4>
+              <p id="softSyncDesc">打开《硅基野人自媒体全自动系统》桌面软件，用同一手机号登录即可解锁一句成片与全部功能。</p>
+              <a class="btn btn-ghost" id="doneDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:0" hidden>⬇ 下载最新版 Windows 桌面软件</a>
+            </div>
+
+            <div class="feishu-card" id="feishuCard">
+              <h4 id="feishuStatusTitle">⏳ 正在自动开通飞书私密 VIP 总仓…</h4>
+              <p id="feishuStatusDesc">后台小管家每 5 分钟自动拉您入库，本页会实时刷新进度。</p>
+              <a class="btn btn-green" id="openFeishuBtn" href="https://guijiyeren.feishu.cn/wiki/XO5rwmM83iJ28VktYo9ctM12nYd" target="_blank" rel="noopener noreferrer" style="margin-top:8px;height:40px;font-size:13.5px" hidden>立即打开飞书 VIP 总仓 →</a>
+            </div>
+
+            <div class="wx-founder-card">
+              <h4>🤝 创始前 50 名专属 · 加硅基野人本人微信</h4>
+              <div>请备注订单号 <b id="doneOrderInline">-</b>（仅限创始前 50 名方向探讨与朋友圈动态，不做逐条报错答疑）。</div>
+              <div class="wx-founder-row">
+                <span>微信号：<b id="bossWxId">guijiyeren</b></span>
+                <button type="button" class="copy-mini" id="copyBossWxBtn">复制微信号</button>
               </div>
             </div>
-
-            <div id="wxBrowserTip" class="notice-amber" hidden>
-              检测到您在微信内打开本页：微信内置浏览器会拦截支付宝页面，请点右上角「⋯」选「在浏览器打开」即可一键支付宝付款。
-            </div>
-            <div id="chNoticeBox" class="notice-blue" hidden></div>
-            <div id="formErr" class="err-msg" hidden></div>
-            <button type="submit" class="btn btn-pay" id="submitOrderBtn">立即前往支付宝安全付款 · ¥299 →</button>
-          </form>
+          </section>
         </div>
-      </section>
-
-      <!-- Step 2: 支付宝官方收银台 / 微信扫码付款 + 实时自动核验 -->
-      <section id="stepPay" class="pay-box" hidden>
-        <div class="pay-meta">
-          <div class="pay-meta-row"><span>订单编号</span><b id="payOrderId">-</b></div>
-          <div class="pay-meta-row"><span>开通手机号</span><b id="payPhoneMask">-</b></div>
-          <div class="pay-meta-row"><span>支付通道</span><b id="payChannelLabel">支付宝官方</b></div>
-          <div class="pay-meta-row"><span>应付金额</span><b id="payAmountText" style="color:var(--red)">¥299.00</b></div>
-        </div>
-
-        <div class="poll-bar"><span class="pulse"></span><span id="pollText">正在等待付款，付完 1 秒自动放行</span></div>
-
-        <!-- 支付宝官方跳转区 -->
-        <div id="alipayStage" hidden>
-          <div class="preview-box">
-            <b>已为您创建支付宝官方安全收银单</b>
-            <div>电脑端建议点下方蓝钮在新窗口扫码支付，本页会自动核验到账并 1 秒跳转开通画面；手机端也可点「本页直接拉起支付宝」，付完自动跳回本页核验。</div>
-          </div>
-          <a id="alipayOpenBtn" class="btn btn-ali" href="#" target="_blank" rel="noopener noreferrer">打开支付宝官方收银台完成付款 →</a>
-          <a id="alipaySameTabBtn" class="btn btn-ghost" href="#">手机端：本页直接跳转支付宝付款</a>
-        </div>
-
-        <!-- 微信支付二维码区（接好蓝兔微信商户号后自动启用） -->
-        <div id="qrStage" hidden>
-          <div class="qr-frame" id="qrFrame"></div>
-          <div class="hint" id="qrTip">请打开微信「扫一扫」扫描上方二维码完成付款，手机可截屏后从相册识别。</div>
-        </div>
-
-        <div id="payErr" class="err-msg" style="margin-top:12px" hidden></div>
-        <button type="button" class="btn btn-dark" id="manualVerifyBtn" style="margin-top:12px">我已付款，立即核验到账</button>
-        <button type="button" class="btn btn-ghost" id="backFormBtn">← 返回更换支付方式或套餐</button>
-      </section>
-
-      <!-- Step 3: 付款成功 · 三端全自动解锁 -->
-      <section id="stepDone" hidden>
-        <div class="done-banner">
-          <h2>🎉 付款成功 · 三端 VIP 已自动开通</h2>
-          <p>您的手机号已自动升级桌面软件 VIP，并写入本浏览器 310+ 页官网同步总仓解锁钥匙，点击下方按钮立刻进入。</p>
-        </div>
-
-        <button type="button" class="btn btn-dark" id="enterWikiBtn">1 秒直进 310+ 页同步总仓 →</button>
-
-        <div class="code-card" style="margin-top:14px">
-          <div class="code-top">
-            <span>您的专属总仓授权码（建议截屏保存）</span>
-            <button type="button" class="copy-mini" id="copyCodeBtn">复制授权码</button>
-          </div>
-          <div class="code-val" id="doneLicenseCode">-</div>
-          <div class="hint" id="doneExpireHint" style="text-align:center">有效期：365 天</div>
-        </div>
-
-        <div class="soft-card">
-          <h3>💻 桌面软件 VIP 已同步生效</h3>
-          <p id="softSyncDesc">打开《硅基野人自媒体全自动系统》Windows 桌面软件，使用同一手机号验证码登录即可立即解锁全部 VIP 功能。</p>
-          <a class="btn btn-ghost" id="doneDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:0" hidden>下载最新版 Windows 桌面软件 →</a>
-        </div>
-
-        <div class="feishu-card" id="feishuCard">
-          <h3 id="feishuStatusTitle">⏳ 正在为您自动开通飞书私密 VIP 总仓…</h3>
-          <p id="feishuStatusDesc">系统已将您的手机号加入自动开通队列，通常 1～5 分钟内自动拉入飞书私密 VIP 总仓，本页会自动刷新进度。</p>
-          <a class="btn btn-green" id="openFeishuBtn" href="https://guijiyeren.feishu.cn/wiki/XO5rwmM83iJ28VktYo9ctM12nYd" target="_blank" rel="noopener noreferrer" hidden>立即打开飞书 VIP 总仓 →</a>
-        </div>
-      </section>
-    </main>
+      </div>
+    </aside>
   </div>
-
-  <div class="direct-toggle" id="directToggleWrap" hidden>
-    <button type="button" id="toggleLetterBtn">想再看一遍完整介绍？点此展开 5 联实战说明 ↓</button>
-  </div>
-
-  <footer class="foot-note">
-    已有授权码？<a href="/wiki/">直接进入 310+ 页同步总仓</a> · 遇开通问题请记住订单号在 <a href="https://guijiyeren.feishu.cn/wiki/WFb4wGJdtiHGTlkXhcdcJIl5n6g" target="_blank" rel="noopener noreferrer">飞书页底留言</a>，凭记录随时免费处理。
-  </footer>
 </div>
 
-<div class="float-bar" id="floatBar">
-  <div class="float-bar-in">
-    <div class="float-price">
+<footer class="site-foot">
+  <div>© 2026 硅基野人 · 纯自助高密度实战总仓与自研桌面软件 · <a href="https://guijiyeren.com/">返回企业官网</a></div>
+  <div>
+    <a href="/wiki/">311 页同步总仓</a> ·
+    <a href="https://guijiyeren.feishu.cn/wiki/XO5rwmM83iJ28VktYo9ctM12nYd" target="_blank" rel="noopener noreferrer">飞书原版目录</a> ·
+    <a href="https://guijiyeren.feishu.cn/share/base/form/shrcnfPx2W8wNmfkM3vxRbRyizg" target="_blank" rel="noopener noreferrer">在线留言与售后</a>
+  </div>
+</footer>
+
+<div class="mobile-bar" id="mobileBar">
+  <div class="mobile-bar-in">
+    <div class="mb-price">
       <b id="floatPriceNow">¥299</b> / 年
-      <span id="floatPriceSub">一笔开通三端通用 · 付完 1 秒自动放行</span>
+      <span id="floatPriceSub">三端通用 · 创始仅剩 17 席</span>
     </div>
-    <a class="float-go" href="#checkout">立即自助开通 ↓</a>
+    <a class="mb-go" href="#checkout">立即无痛开通 ↓</a>
   </div>
 </div>
 
-<script src="/vip/vip-pay.js?v=20261230a"></script>
+<div class="lightbox" id="imgLightbox" hidden>
+  <img id="lightboxImg" alt="高清预览">
+</div>
+
+<script src="/vip/vip-pay.js?v=20261230v2"></script>
 </body>
 </html>

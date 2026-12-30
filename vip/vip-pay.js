@@ -1,4 +1,4 @@
-/* 硅基野人 · vip.guijiyeren.com 统一三端 VIP 自助收银引擎（v2 · 实接 /api/studio/auth + /api/studio/pay + /api/wiki/auth） */
+/* 硅基野人 · vip.guijiyeren.com 自适应旗舰主页 ＋ 无痛一步开通三端收银引擎（v3） */
 (function (win, doc) {
   'use strict';
 
@@ -9,8 +9,22 @@
   var DEFAULT_WIKI_TTL_MS = 7 * 24 * 3600 * 1000;
   var FEISHU_FALLBACK_URL = 'https://guijiyeren.feishu.cn/wiki/XO5rwmM83iJ28VktYo9ctM12nYd';
   var IS_WX_WEBVIEW = /MicroMessenger/i.test(navigator.userAgent || '');
+  var IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
+  var FALLBACK_SEATS = {
+    total: 50,
+    members: [
+      { no: 33, masked: 'z**z', date: '2026.12.28', status: '飞书总仓已开通' },
+      { no: 32, masked: '程**', date: '2026.12.28', status: '飞书总仓已开通' },
+      { no: 31, masked: '沈**', date: '2026.12.28', status: '飞书总仓已开通' },
+      { no: 30, masked: '许**', date: '2026.12.28', status: '飞书总仓已开通' },
+      { no: 29, masked: '宫**', date: '2026.12.26', status: '飞书总仓已开通' },
+      { no: 28, masked: '星**强', date: '2026.12.24', status: '飞书总仓已开通' }
+    ]
+  };
 
   var state = {
+    mode: 'buy', // 'buy' | 'member'
     deviceId: '',
     sessionToken: '',
     user: null,
@@ -25,14 +39,17 @@
     providers: { alipay: 'alipay_official' },
     selectedChannel: 'alipay',
     payConfigured: true,
+    supportWechat: 'guijiyeren',
     orderId: '',
     orderChannel: 'alipay',
     orderExpiresMs: 0,
     feishuSpaceUrl: FEISHU_FALLBACK_URL,
     latestDownloadUrl: '',
-    latestVersion: '',
+    latestVersion: '3.5.13',
     wikiLicenseCode: '',
     wikiUnlockedReady: false,
+    seatsData: FALLBACK_SEATS,
+    showAllMembers: false,
     pollTimer: null,
     feishuPollTimer: null,
     countdownTimer: null,
@@ -181,20 +198,98 @@
     return state.plans[0] || { id: 'studio_y1', name: '硅基野人 VIP 实战会员（年卡）', priceCny: 299, days: 365, badge: '创始早鸟 · 三端通用' };
   }
 
+  /* ===== 33/50 Founders Seat Wall Renderer (Synced with /vip/seats.json) ===== */
+  function renderSeatsWall() {
+    var d = state.seatsData || FALLBACK_SEATS;
+    var total = Number(d.total || 50);
+    var members = Array.isArray(d.members) ? d.members.slice() : [];
+    members.sort(function (a, b) { return Number(b.no || 0) - Number(a.no || 0); });
+    var taken = members.length ? Math.max(members.length, Number(members[0].no || 0)) : 33;
+    var remain = Math.max(0, total - taken);
+    var latestDate = (members[0] && members[0].date) ? members[0].date : '2026.12.28';
+
+    if ($('heroSeatPill')) $('heroSeatPill').textContent = '🔥 创始体验期 · 已登记 ' + taken + ' / ' + total + ' 位（剩余 ' + remain + ' 席）';
+    if ($('heroSeatStat')) $('heroSeatStat').textContent = taken + ' / ' + total;
+    if ($('coSeatBadge')) $('coSeatBadge').textContent = '创始仅剩 ' + remain + ' 席';
+    if ($('floatPriceSub')) $('floatPriceSub').textContent = '三端通用 · 创始仅剩 ' + remain + ' 席';
+    if ($('seatUpdatedDate')) $('seatUpdatedDate').textContent = '同步截至 ' + latestDate;
+    if ($('seatHeadline')) {
+      $('seatHeadline').innerHTML = '已登记 ' + taken + ' / ' + total + ' 位 <small>仅剩 ' + remain + ' 席</small>';
+    }
+    if ($('seatProgressFill')) {
+      $('seatProgressFill').style.width = Math.min(100, Math.round((taken / total) * 100)) + '%';
+    }
+
+    var grid = $('seatGrid');
+    if (grid) {
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+      for (var i = 1; i <= total; i++) {
+        var cell = doc.createElement('div');
+        var isTaken = i <= taken;
+        cell.className = 'seat-cell ' + (isTaken ? 'taken' : 'open');
+        var numStr = String(i).padStart(2, '0');
+        cell.innerHTML = numStr + '<small>' + (isTaken ? '登记' : '待席') + '</small>';
+        grid.appendChild(cell);
+      }
+    }
+
+    var listEl = $('memberList');
+    var toggleBtn = $('toggleAllMembersBtn');
+    if (listEl) {
+      while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+      var showList = state.showAllMembers ? members : members.slice(0, 6);
+      showList.forEach(function (m) {
+        var row = doc.createElement('div');
+        row.className = 'm-row';
+        var noStr = 'NO.' + String(m.no || '').padStart(3, '0');
+        row.innerHTML =
+          '<div class="m-left">' +
+            '<span class="m-no"></span>' +
+            '<span class="m-name"></span>' +
+            '<span class="m-date"></span>' +
+          '</div>' +
+          '<span class="m-ok"></span>';
+        row.querySelector('.m-no').textContent = noStr;
+        row.querySelector('.m-name').textContent = '会员 ' + (m.masked || '***');
+        row.querySelector('.m-date').textContent = (m.date || '') + ' 开通';
+        row.querySelector('.m-ok').textContent = '✓ ' + (m.status || '飞书总仓已开通');
+        listEl.appendChild(row);
+      });
+    }
+    if (toggleBtn) {
+      if (members.length <= 6) {
+        toggleBtn.hidden = true;
+      } else {
+        toggleBtn.hidden = false;
+        toggleBtn.textContent = state.showAllMembers
+          ? '收起完整创始会员记录 ↑'
+          : ('展开查看全部 ' + members.length + ' 位已登记创始会员 ↓');
+      }
+    }
+  }
+
+  async function loadSeatsData() {
+    try {
+      var res = await fetch('/vip/seats.json?t=' + Date.now(), { cache: 'no-store' });
+      var data = await res.json();
+      if (res.ok && data && Array.isArray(data.members) && data.members.length) {
+        state.seatsData = data;
+        renderSeatsWall();
+      }
+    } catch (e) {}
+  }
+
+  /* ===== Plan, Channel & Mode Rendering ===== */
   function renderHeroAndPlans() {
     var plan = getActivePlan();
     var priceStr = '¥' + plan.priceCny;
     var unitStr = plan.days >= 360 ? '/ 年' : ('/ ' + plan.days + ' 天');
 
-    $('tierBadge').textContent = (plan.badge || '三端通用') + ' · ' + plan.days + ' 天';
     $('priceNow').textContent = priceStr;
     $('priceUnit').textContent = unitStr;
     $('priceOrig').hidden = plan.days < 360;
     if ($('floatPriceNow')) $('floatPriceNow').textContent = priceStr;
-    if ($('overviewPriceVal')) {
-      $('overviewPriceVal').innerHTML = priceStr + ' <small>/ ' + plan.days + '天（一次开通三端通用）</small>';
-    }
-    $('st2').textContent = '2. 付款 ' + priceStr;
+    $('st2').textContent = '2. 付 ' + priceStr;
 
     var listEl = $('planList');
     if (listEl) {
@@ -212,53 +307,79 @@
         btn.addEventListener('click', function () {
           state.selectedPlanId = p.id;
           renderHeroAndPlans();
-          renderChannelUI();
+          renderCheckoutState();
         });
         listEl.appendChild(btn);
       });
     }
   }
 
-  function renderChannelUI() {
+  function renderCheckoutState() {
+    var loggedIn = Boolean(state.sessionToken && state.user);
+    var isVip = Boolean(loggedIn && state.user.vipActive);
+    var isPerm = Boolean(loggedIn && state.user.isPermanent);
+    var isMemberMode = state.mode === 'member';
+
+    $('tabBuyBtn').classList.toggle('is-on', !isMemberMode);
+    $('tabBuyBtn').setAttribute('aria-selected', !isMemberMode ? 'true' : 'false');
+    $('tabMemberBtn').classList.toggle('is-on', isMemberMode);
+    $('tabMemberBtn').setAttribute('aria-selected', isMemberMode ? 'true' : 'false');
+
+    $('authedBar').hidden = !loggedIn;
+    if (loggedIn) {
+      $('authedPhoneMask').textContent = state.user.maskedPhone || maskPhone(state.user.phone);
+    }
+
+    $('existingVipCard').hidden = !isVip;
+    if (isVip) {
+      $('existingVipDesc').textContent = isPerm
+        ? '您为永久 VIP 会员，桌面软件与 311 页官网同步总仓均可直接使用。'
+        : ('有效期至 ' + String(state.user.vipExpiresAt || '').slice(0, 10) + '，点下面直接 1 秒进 311 页总仓，也可续费再加 365 天。');
+    }
+
+    $('memberModeTip').hidden = !(isMemberMode && !loggedIn);
+    $('smsFieldsWrap').hidden = loggedIn;
+
+    var hidePurchase = isMemberMode || isPerm;
+    $('purchaseFieldsWrap').hidden = hidePurchase;
+    $('wechatIdWrap').hidden = hidePurchase;
+    $('agreeWrap').hidden = loggedIn && isMemberMode;
+    $('unifiedCheckoutForm').hidden = (loggedIn && isPerm) || (loggedIn && isVip && isMemberMode);
+
+    $('planLabel').textContent = isVip ? '续费延长 VIP 有效期' : '开通方案';
+
     var hasAli = state.channels.indexOf('alipay') >= 0;
     var hasWx = state.channels.indexOf('wechat') >= 0;
-
     if (state.selectedChannel === 'wechat' && !hasWx && hasAli) state.selectedChannel = 'alipay';
     if (state.selectedChannel === 'alipay' && !hasAli && hasWx) state.selectedChannel = 'wechat';
 
-    var aliBtn = $('chAlipayBtn');
-    var wxBtn = $('chWechatBtn');
-    var aliSub = $('chAlipaySub');
-    var wxSub = $('chWechatSub');
+    $('chAlipayBtn').classList.toggle('is-on', state.selectedChannel === 'alipay' && hasAli);
+    $('chAlipayBtn').classList.toggle('is-pending', !hasAli);
+    $('chAlipaySub').textContent = hasAli ? '官方直连 · 秒开' : '通道维护中';
 
-    if (aliBtn) {
-      aliBtn.classList.toggle('is-on', state.selectedChannel === 'alipay' && hasAli);
-      aliBtn.classList.toggle('is-pending', !hasAli);
-      if (aliSub) aliSub.textContent = hasAli ? '官方直连 · 秒开' : '通道维护中';
-    }
-    if (wxBtn) {
-      wxBtn.classList.toggle('is-on', state.selectedChannel === 'wechat' && hasWx);
-      wxBtn.classList.toggle('is-pending', !hasWx);
-      if (wxSub) wxSub.textContent = hasWx ? '微信扫码 · 秒开' : '商户接入中';
-    }
+    $('chWechatBtn').classList.toggle('is-on', state.selectedChannel === 'wechat' && hasWx);
+    $('chWechatBtn').classList.toggle('is-pending', !hasWx);
+    $('chWechatSub').textContent = hasWx ? '微信扫码 · 秒开' : '商户接入中';
 
-    if ($('wxBrowserTip')) {
-      $('wxBrowserTip').hidden = !(IS_WX_WEBVIEW && state.selectedChannel === 'alipay');
-    }
+    $('wxBrowserTip').hidden = !(IS_WX_WEBVIEW && state.selectedChannel === 'alipay' && !hidePurchase);
 
     var plan = getActivePlan();
-    var submitBtn = $('submitOrderBtn');
-    if (submitBtn) {
-      if (!state.payConfigured) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = '收银台维护中，请稍后再试';
-      } else {
-        submitBtn.disabled = false;
-        var verb = state.user && state.user.vipActive ? '续费' : '开通';
-        submitBtn.textContent = state.selectedChannel === 'wechat'
-          ? ('立即生成微信付款码（' + verb + '）· ¥' + plan.priceCny + ' →')
-          : ('立即前往支付宝安全付款（' + verb + '）· ¥' + plan.priceCny + ' →');
-      }
+    var btn = $('primaryActionBtn');
+    if (isMemberMode) {
+      btn.className = 'btn btn-dark';
+      btn.disabled = false;
+      btn.textContent = loggedIn ? '检查 VIP 状态并进入总仓 →' : '验证手机号，1 秒直进 311 页总仓 →';
+    } else if (!state.payConfigured) {
+      btn.className = 'btn btn-pay';
+      btn.disabled = true;
+      btn.textContent = '收银台维护中，请稍后再试';
+    } else {
+      btn.className = 'btn btn-pay';
+      btn.disabled = false;
+      var verb = isVip ? '续费' : (loggedIn ? '立即' : '验证并');
+      btn.textContent = state.selectedChannel === 'wechat'
+        ? (verb + '生成微信付款码 · ¥' + plan.priceCny + ' →')
+        : (verb + '前往支付宝安全付款 · ¥' + plan.priceCny + ' →');
     }
   }
 
@@ -270,6 +391,10 @@
       state.payConfigured = Boolean(data.payConfigured);
       if (Array.isArray(data.channels) && data.channels.length) state.channels = data.channels;
       if (data.providers && typeof data.providers === 'object') state.providers = data.providers;
+      if (data.supportWechat) {
+        state.supportWechat = String(data.supportWechat).trim();
+        if ($('bossWxId')) $('bossWxId').textContent = state.supportWechat;
+      }
       if (Array.isArray(data.plans) && data.plans.length) {
         state.plans = data.plans;
         var found = state.plans.some(function (p) { return p.id === state.selectedPlanId; });
@@ -277,7 +402,7 @@
       }
       if (data.vipVaultHint && $('heroSub')) $('heroSub').textContent = data.vipVaultHint;
       renderHeroAndPlans();
-      renderChannelUI();
+      renderCheckoutState();
     } catch (e) {}
   }
 
@@ -288,20 +413,63 @@
       if (!res.ok || !data) return;
       var ver = String(data.latestVersion || data.version || '').trim();
       var url = String(data.downloadUrl || '').trim();
+      if (ver) {
+        state.latestVersion = ver;
+        if ($('heroSwVer')) $('heroSwVer').textContent = 'V' + ver;
+        if ($('swVerTitle')) $('swVerTitle').textContent = 'V' + ver;
+        if ($('swDlTitle')) $('swDlTitle').textContent = '立即免费下载《硅基野人自媒体全自动系统》最新版（V' + ver + '）';
+      }
       if (isTrustedUrl(url)) {
         state.latestDownloadUrl = url;
-        state.latestVersion = ver;
-        var label = '下载最新版 Windows 桌面软件' + (ver ? '（V' + ver + '）' : '') + ' →';
+        var label = '⬇ 下载最新版 Windows 桌面软件（V' + state.latestVersion + '）';
         [$('existingDownloadBtn'), $('doneDownloadBtn')].forEach(function (a) {
           if (!a) return;
           a.href = url;
           a.textContent = label;
           a.hidden = false;
         });
+        var mainDl = $('mainDownloadBtn');
+        var heroDl = $('heroDownloadBtn');
+        if (IS_MOBILE) {
+          if (mainDl) {
+            mainDl.removeAttribute('href');
+            mainDl.textContent = '📋 手机端：一键复制电脑版下载网址';
+            mainDl.onclick = function (e) { e.preventDefault(); copyDownloadUrl(mainDl); };
+          }
+          if (heroDl) {
+            heroDl.textContent = '📋 手机端：复制软件电脑版下载网址';
+            heroDl.onclick = function (e) { e.preventDefault(); copyDownloadUrl(heroDl); };
+          }
+          if ($('swDlSub')) {
+            $('swDlSub').textContent = '本软件为 Windows 电脑版，复制链接发到微信「文件传输助手」在电脑直接高速下载。';
+          }
+        } else {
+          if (mainDl) {
+            mainDl.href = url;
+            mainDl.textContent = '⬇ 立即免费下载安装包（V' + state.latestVersion + '）';
+          }
+          if (heroDl) {
+            heroDl.href = url;
+            heroDl.setAttribute('target', '_blank');
+            heroDl.setAttribute('rel', 'noopener noreferrer');
+            heroDl.textContent = '⬇ 免费下载 Windows 桌面软件（V' + state.latestVersion + '）';
+          }
+        }
       }
     } catch (e) {}
   }
 
+  function copyDownloadUrl(btnEl) {
+    var target = state.latestDownloadUrl || (win.location.origin + '/vip/#software');
+    if (navigator.clipboard) navigator.clipboard.writeText(target).catch(function () {});
+    if (btnEl) {
+      var orig = btnEl.textContent;
+      btnEl.textContent = '✅ 已复制，发到电脑浏览器打开即可下载';
+      setTimeout(function () { btnEl.textContent = orig; }, 2200);
+    }
+  }
+
+  /* ===== SMS Captcha & Verification ===== */
   async function loadCaptcha() {
     state.challengeToken = '';
     try {
@@ -310,13 +478,13 @@
         state.challengeToken = r.data.challengeToken || '';
         $('captchaImg').src = r.data.svgDataUrl;
         if (r.data.smsEnabled === false) {
-          showBox('loginErr', '短信通道当前由管理员临时暂停，请稍后再试或联系作者。');
+          showBox('formErr', '短信通道当前由管理员临时暂停，请稍后再试或联系作者。');
         }
       } else {
-        showBox('loginErr', (r.data && r.data.error) || '加载图形验证码失败，请点击图片刷新');
+        showBox('formErr', (r.data && r.data.error) || '加载图形验证码失败，请点图刷新');
       }
     } catch (e) {
-      showBox('loginErr', '网络波动，请点击图形验证码重试');
+      showBox('formErr', '网络波动，请点图形验证码刷新重试');
     }
   }
 
@@ -341,22 +509,22 @@
   }
 
   async function onSendSms() {
-    showBox('loginErr', '');
-    showBox('loginOk', '');
+    showBox('formErr', '');
+    showBox('formOk', '');
     var phone = normalizePhone($('loginPhone').value);
     var ans = String($('captchaAnswer').value || '').trim().toUpperCase();
     if (!/^1[3-9]\d{9}$/.test(phone)) {
-      showBox('loginErr', '请输入正确的 11 位中国大陆手机号');
+      showBox('formErr', '请输入正确的 11 位中国大陆手机号');
       $('loginPhone').focus();
       return;
     }
     if (!/^[A-Z0-9]{4}$/.test(ans)) {
-      showBox('loginErr', '请先输入左侧 4 位图形验证码');
+      showBox('formErr', '请先输入左侧 4 位图形防刷码');
       $('captchaAnswer').focus();
       return;
     }
     if (!$('agreeTermsChk').checked) {
-      showBox('loginErr', '请先勾选同意下方的服务说明与隐私保护');
+      showBox('formErr', '请先勾选同意下方服务说明');
       return;
     }
     var btn = $('sendSmsBtn');
@@ -378,71 +546,20 @@
       if (!r.ok || !r.data || !r.data.ok) {
         if (r.data && r.data.cooldownSec) startSmsCooldown(r.data.cooldownSec);
         else { btn.disabled = false; btn.textContent = '获取验证码'; }
-        showBox('loginErr', (r.data && r.data.error) || '短信发送失败，请稍后重试');
+        showBox('formErr', (r.data && r.data.error) || '短信发送失败，请稍后重试');
         return;
       }
-      showBox('loginOk', '验证码已发至 ' + (r.data.maskedPhone || maskPhone(phone)) + '，请查收【恒创联众】短信并填入下方。');
+      showBox('formOk', '验证码已发至 ' + (r.data.maskedPhone || maskPhone(phone)) + '，请查收【恒创联众】短信并填入下方。');
       startSmsCooldown(r.data.cooldownSec || 60);
       $('smsCode').focus();
     } catch (e) {
       btn.disabled = false;
       btn.textContent = '获取验证码';
-      showBox('loginErr', '网络异常，请稍后重试');
+      showBox('formErr', '网络异常，请稍后重试');
     }
   }
 
-  async function onVerifyLogin(ev) {
-    ev.preventDefault();
-    showBox('loginErr', '');
-    showBox('loginOk', '');
-    var phone = normalizePhone($('loginPhone').value);
-    var code = String($('smsCode').value || '').trim();
-    if (!/^1[3-9]\d{9}$/.test(phone)) {
-      showBox('loginErr', '请输入正确的 11 位手机号');
-      $('loginPhone').focus();
-      return;
-    }
-    if (!/^\d{6}$/.test(code)) {
-      showBox('loginErr', '请输入短信收到的 6 位数字验证码');
-      $('smsCode').focus();
-      return;
-    }
-    if (!$('agreeTermsChk').checked) {
-      showBox('loginErr', '请先勾选同意服务说明与隐私保护');
-      return;
-    }
-    var btn = $('verifyLoginBtn');
-    btn.disabled = true;
-    btn.textContent = '正在验证手机号…';
-    try {
-      var r = await postJson('/api/studio/auth', {
-        action: 'verify_login',
-        phone: phone,
-        code: code,
-        deviceId: state.deviceId,
-        deviceName: 'VIP官网收银台',
-        appVersion: 'web-vip',
-        agreeTerms: true,
-        remember: false
-      });
-      if (!r.ok || !r.data || !r.data.ok || !r.data.sessionToken) {
-        showBox('loginErr', (r.data && r.data.error) || '短信验证码核验失败，请核对后重试');
-        return;
-      }
-      saveWebSession(r.data.sessionToken, r.data.user);
-      $('smsCode').value = '';
-      renderAuthedState();
-      if (r.data.user && r.data.user.vipActive) {
-        fetchAndUnlockExistingWikiPass();
-      }
-    } catch (e) {
-      showBox('loginErr', '网络异常，请稍后重试');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = '验证手机号，进入下一步 →';
-    }
-  }
-
+  /* ===== Wiki Auto-Unlock Bridge (Writes guiji_wiki_session_v2 on Same Origin!) ===== */
   async function exchangeWikiLicenseToSession(licenseCode) {
     if (!licenseCode) return false;
     state.wikiLicenseCode = licenseCode;
@@ -466,95 +583,23 @@
   }
 
   async function fetchAndUnlockExistingWikiPass() {
-    if (!state.sessionToken) return;
+    if (!state.sessionToken) return false;
     try {
       var r = await postJson('/api/studio/pay', { action: 'my_wiki_pass' }, state.sessionToken);
       if (r.ok && r.data && r.data.ok && r.data.wikiLicenseCode) {
         $('existingLicenseCode').textContent = r.data.wikiLicenseCode;
         $('existingCodeBox').hidden = false;
-        await exchangeWikiLicenseToSession(r.data.wikiLicenseCode);
+        return await exchangeWikiLicenseToSession(r.data.wikiLicenseCode);
       }
     } catch (e) {}
-  }
-
-  function renderAuthedState() {
-    var loggedIn = Boolean(state.sessionToken && state.user);
-    $('smsLoginForm').hidden = loggedIn;
-    $('authedPanel').hidden = !loggedIn;
-    if (!loggedIn) {
-      loadCaptcha();
-      return;
-    }
-
-    var u = state.user;
-    $('authedPhoneMask').textContent = u.maskedPhone || maskPhone(u.phone);
-
-    var isVip = Boolean(u.vipActive);
-    var isPerm = Boolean(u.isPermanent);
-    $('existingVipCard').hidden = !isVip;
-    if (isVip) {
-      var expText = isPerm
-        ? '您的账号为永久 VIP 会员，软件与 310+ 页官网同步总仓均可直接使用。'
-        : ('有效期至 ' + String(u.vipExpiresAt || '').slice(0, 10) + '，可直接 1 秒进总仓或继续续费延长有效期。');
-      $('existingVipDesc').textContent = expText;
-    }
-
-    $('vipOrderForm').hidden = isPerm;
-    $('planLabel').textContent = isVip ? '续费延长 VIP 有效期' : '选择开通方案';
-    renderHeroAndPlans();
-    renderChannelUI();
-  }
-
-  async function onSwitchPhone() {
-    var tok = state.sessionToken;
-    clearPollTimers();
-    savePendingOrder(null);
-    saveWebSession('', null);
-    state.wikiLicenseCode = '';
-    state.wikiUnlockedReady = false;
-    setStep(1);
-    renderAuthedState();
-    if (tok) {
-      postJson('/api/studio/auth', { action: 'logout' }, tok).catch(function () {});
-    }
-  }
-
-  function renderFeishuStatus(feishuStatus, note, spaceUrl) {
-    var card = $('feishuCard');
-    var title = $('feishuStatusTitle');
-    var desc = $('feishuStatusDesc');
-    var btn = $('openFeishuBtn');
-    var url = (spaceUrl && isTrustedUrl(spaceUrl)) ? spaceUrl : state.feishuSpaceUrl;
-    btn.href = url;
-
-    if (feishuStatus === 'granted') {
-      card.classList.add('is-ok');
-      title.textContent = '✅ 飞书私密 VIP 总仓已自动开通！';
-      desc.textContent = '账号 ' + (state.user ? (state.user.maskedPhone || maskPhone(state.user.phone)) : '') + ' 已自动加入 310+ 页飞书 VIP 总仓，点下方按钮用同手机号登录飞书即可浏览。';
-      btn.hidden = false;
-      if (state.feishuPollTimer) { clearInterval(state.feishuPollTimer); state.feishuPollTimer = null; }
-      return;
-    }
-
-    card.classList.remove('is-ok');
-    if (feishuStatus === 'needs_contact') {
-      title.textContent = '飞书查不到该手机号，请顺手核对';
-      desc.textContent = '您的桌面软件 VIP 与 310+ 页官网同步总仓已秒开！如飞书关闭了「通过手机号找到我」，请在飞书设置开启后报订单号 ' + state.orderId + '，立即为您免费补拉。';
-      btn.hidden = true;
-      if (state.feishuPollTimer) { clearInterval(state.feishuPollTimer); state.feishuPollTimer = null; }
-      return;
-    }
-
-    title.textContent = '⏳ 正在为您自动开通飞书私密 VIP 总仓…';
-    desc.textContent = '已加入自动开通队列，后台小管家每 5 分钟内自动拉入并通知；等待期间您可以先点上方按钮逛 310+ 页官网同步总仓。';
-    btn.hidden = true;
+    return false;
   }
 
   async function enterUnlockedWiki(btnEl) {
     var oldTxt = btnEl ? btnEl.textContent : '';
     if (btnEl) {
       btnEl.disabled = true;
-      btnEl.textContent = '正在写入同步总仓钥匙…';
+      btnEl.textContent = '正在写入同步总仓解锁钥匙…';
     }
     try {
       if (!state.wikiUnlockedReady) {
@@ -577,6 +622,178 @@
     }
   }
 
+  /* ===== Painless 1-Click Unified Submit (Verify SMS + Smart VIP Check + Instant Order!) ===== */
+  async function onUnifiedSubmit(ev) {
+    ev.preventDefault();
+    showBox('formErr', '');
+    showBox('formOk', '');
+    showBox('chNoticeBox', '');
+
+    var btn = $('primaryActionBtn');
+    var justLoggedIn = false;
+
+    // 1. If not verified yet, verify SMS right inside this single button click!
+    if (!state.sessionToken) {
+      var phone = normalizePhone($('loginPhone').value);
+      var code = String($('smsCode').value || '').trim();
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        showBox('formErr', '请先输入正确的 11 位手机号');
+        $('loginPhone').focus();
+        return;
+      }
+      if (!/^\d{6}$/.test(code)) {
+        showBox('formErr', '请先点「获取验证码」并输入收到的 6 位短信验证码');
+        $('smsCode').focus();
+        return;
+      }
+      if (!$('agreeTermsChk').checked) {
+        showBox('formErr', '请先勾选同意服务说明');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '正在验证手机号…';
+      try {
+        var lr = await postJson('/api/studio/auth', {
+          action: 'verify_login',
+          phone: phone,
+          code: code,
+          deviceId: state.deviceId,
+          deviceName: 'VIP官网收银台',
+          appVersion: 'web-vip',
+          agreeTerms: true,
+          remember: false
+        });
+        if (!lr.ok || !lr.data || !lr.data.ok || !lr.data.sessionToken) {
+          showBox('formErr', (lr.data && lr.data.error) || '短信验证码核验失败，请核对后重试');
+          renderCheckoutState();
+          return;
+        }
+        saveWebSession(lr.data.sessionToken, lr.data.user);
+        $('smsCode').value = '';
+        justLoggedIn = true;
+        renderCheckoutState();
+      } catch (e) {
+        showBox('formErr', '验证网络异常，请稍后重试');
+        renderCheckoutState();
+        return;
+      }
+    }
+
+    // 2. Member Lookup Mode -> if VIP, auto-unlock & enter /wiki/ in 1 second!
+    if (state.mode === 'member') {
+      if (state.user && state.user.vipActive) {
+        btn.disabled = true;
+        btn.textContent = '✅ 已识别 VIP，正在直进 311 页总仓…';
+        await fetchAndUnlockExistingWikiPass();
+        win.location.href = '/wiki/';
+        return;
+      }
+      showBox('formOk', '手机号已验证，该账号当前尚未开通 VIP；可直接切换到左侧「立即开通 VIP」一步开通。');
+      state.mode = 'buy';
+      renderCheckoutState();
+      return;
+    }
+
+    // 3. Buy Mode safety guard: if newly verified user is ALREADY VIP, show Fast-Track instead of charging blindly!
+    if (justLoggedIn && state.user && state.user.vipActive) {
+      await fetchAndUnlockExistingWikiPass();
+      showBox('formOk', '🎉 识别到您已是 VIP 会员！可直接点上方金色按钮 1 秒进 311 页总仓，如需续费再点下方付款按钮即可。');
+      renderCheckoutState();
+      return;
+    }
+
+    // 4. Create Order directly on /api/studio/pay!
+    if (state.channels.indexOf(state.selectedChannel) < 0) {
+      showBox('formErr', state.selectedChannel === 'wechat'
+        ? '微信支付商户号正在接入中，请先切换到「支付宝支付」（同样 1 秒自动开通三端会员）。'
+        : '当前支付通道暂不可用，请切换另一种支付方式。');
+      renderCheckoutState();
+      return;
+    }
+
+    var plan = getActivePlan();
+    btn.disabled = true;
+    btn.textContent = '正在拉起官方安全收银台…';
+
+    try {
+      var r = await postJson('/api/studio/pay', {
+        action: 'create_order',
+        planId: plan.id,
+        channel: state.selectedChannel,
+        expectedPriceCny: plan.priceCny,
+        expectedDays: plan.days,
+        webOrigin: win.location.origin,
+        wechatId: String($('wechatId').value || '').trim()
+      }, state.sessionToken);
+
+      if (r.status === 401 || (r.data && r.data.kicked)) {
+        saveWebSession('', null);
+        renderCheckoutState();
+        loadCaptcha();
+        showBox('formErr', (r.data && r.data.error) || '登录态已过期，请重新验证手机号');
+        return;
+      }
+      if (r.data && r.data.priceChanged) {
+        await loadPayConfig();
+        showBox('formErr', r.data.error || '套餐价格刚刚更新，已为您刷新最新方案，请核对后再点支付。');
+        return;
+      }
+      if (!r.ok || !r.data || !r.data.ok) {
+        showBox('formErr', (r.data && r.data.error) || '创建收款单失败，请稍后重试');
+        return;
+      }
+
+      savePendingOrder({
+        orderId: r.data.orderId,
+        channel: r.data.channel,
+        amountYuan: r.data.amountYuan,
+        expiresAt: r.data.expiresAt,
+        payUrl: r.data.payUrl || ''
+      });
+      enterPayStage(r.data);
+
+      if (r.data.payUrl && isTrustedUrl(r.data.payUrl) && !IS_WX_WEBVIEW) {
+        try { win.open(r.data.payUrl, '_blank', 'noopener,noreferrer'); } catch (e) {}
+      }
+    } catch (e) {
+      showBox('formErr', '下单网络异常，请稍后重试');
+    } finally {
+      renderCheckoutState();
+    }
+  }
+
+  /* ===== Step 2 & Step 3 Order Polling & Success ===== */
+  function renderFeishuStatus(feishuStatus, note, spaceUrl) {
+    var card = $('feishuCard');
+    var title = $('feishuStatusTitle');
+    var desc = $('feishuStatusDesc');
+    var btn = $('openFeishuBtn');
+    var url = (spaceUrl && isTrustedUrl(spaceUrl)) ? spaceUrl : state.feishuSpaceUrl;
+    btn.href = url;
+
+    if (feishuStatus === 'granted') {
+      card.classList.add('is-ok');
+      title.textContent = '✅ 飞书私密 VIP 总仓已自动开通！';
+      desc.textContent = '账号 ' + (state.user ? (state.user.maskedPhone || maskPhone(state.user.phone)) : '') + ' 已获得 311 页飞书原版总仓权限，点下方用同手机号登录飞书即可浏览。';
+      btn.hidden = false;
+      if (state.feishuPollTimer) { clearInterval(state.feishuPollTimer); state.feishuPollTimer = null; }
+      return;
+    }
+
+    card.classList.remove('is-ok');
+    if (feishuStatus === 'needs_contact') {
+      title.textContent = '飞书暂未搜到该手机号，请顺手核对';
+      desc.textContent = '您的软件 VIP 与 311 页官网同步总仓已秒开！如飞书关闭了「通过手机号找到我」，开启后报订单号 ' + state.orderId + ' 立即为您免费补拉。';
+      btn.hidden = true;
+      if (state.feishuPollTimer) { clearInterval(state.feishuPollTimer); state.feishuPollTimer = null; }
+      return;
+    }
+
+    title.textContent = '⏳ 正在为您自动开通飞书私密 VIP 总仓…';
+    desc.textContent = '已加入自动开通队列，后台小管家每 5 分钟内自动拉入并通知；等待期间可先点上方直接逛 311 页官网同步总仓。';
+    btn.hidden = true;
+  }
+
   async function showSuccessStage(data) {
     clearPollTimers();
     savePendingOrder(null);
@@ -584,33 +801,27 @@
 
     var code = data.wikiLicenseCode || state.wikiLicenseCode || '';
     $('doneLicenseCode').textContent = code || '正在同步授权码…';
+    $('doneOrderInline').textContent = state.orderId || '-';
+    if ($('bossWxId')) $('bossWxId').textContent = state.supportWechat || 'guijiyeren';
     if (data.vipExpiresAt) {
       $('doneExpireHint').textContent = '会员有效期至：' + String(data.vipExpiresAt).slice(0, 10) + '（三端同步有效）';
     } else {
       $('doneExpireHint').textContent = '三端同步有效';
     }
     if (state.user) {
-      $('softSyncDesc').textContent = '手机号 ' + (state.user.maskedPhone || maskPhone(state.user.phone)) + ' 已自动升级软件 VIP，打开《硅基野人自媒体全自动系统》桌面软件直接用该手机号登录即可使用。';
+      $('softSyncDesc').textContent = '手机号 ' + (state.user.maskedPhone || maskPhone(state.user.phone)) + ' 已自动升级软件 VIP，打开《硅基野人自媒体全自动系统》用同手机号登录即可使用。';
     }
 
-    if (code) {
-      await exchangeWikiLicenseToSession(code);
-    }
-
+    if (code) await exchangeWikiLicenseToSession(code);
     renderFeishuStatus(data.feishuStatus || 'pending', data.feishuNote, data.feishuSpaceUrl);
 
     if ((data.feishuStatus || 'pending') === 'pending' && state.orderId && state.sessionToken) {
-      state.feishuPollTimer = setInterval(function () {
-        pollOrderStatus(true);
-      }, 6000);
+      state.feishuPollTimer = setInterval(function () { pollOrderStatus(true, false); }, 6000);
     }
 
-    // 同步刷新本地用户信息缓存
     if (state.sessionToken) {
       postJson('/api/studio/auth', { action: 'me' }, state.sessionToken).then(function (me) {
-        if (me.ok && me.data && me.data.ok && me.data.user) {
-          saveWebSession(state.sessionToken, me.data.user);
-        }
+        if (me.ok && me.data && me.data.ok && me.data.user) saveWebSession(state.sessionToken, me.data.user);
       }).catch(function () {});
     }
   }
@@ -634,22 +845,19 @@
       var st = r.data.status;
       if (st === 'paid') {
         showBox('payErr', '');
-        if (feishuOnly) {
-          renderFeishuStatus(r.data.feishuStatus || 'pending', r.data.feishuNote, r.data.feishuSpaceUrl);
-        } else {
-          await showSuccessStage(r.data);
-        }
+        if (feishuOnly) renderFeishuStatus(r.data.feishuStatus || 'pending', r.data.feishuNote, r.data.feishuSpaceUrl);
+        else await showSuccessStage(r.data);
         return;
       }
       if (st === 'paid_provisioning') {
         showBox('payErr', '');
-        $('pollText').textContent = r.data.message || '已收到付款，正在自动为您同步三端会员权益…';
+        $('pollText').textContent = r.data.message || '已收到付款，正在自动同步三端会员权益…';
         return;
       }
       if (st === 'expired') {
         clearPollTimers();
         savePendingOrder(null);
-        $('pollText').textContent = '本笔订单已超时未付款，请返回重新发起下单';
+        $('pollText').textContent = '本笔订单已超时未付款，请返回重新下单';
         return;
       }
       if (st === 'refunded' || st === 'paid_needs_refund' || st === 'paid_but_banned') {
@@ -658,9 +866,7 @@
         showBox('payErr', r.data.error || '该笔订单已进入退款/核对流程，请联系作者处理。');
         return;
       }
-      if (manualClick) {
-        showBox('payErr', '暂未收到到账回执（如刚完成付款请等 3～5 秒自动刷新）。');
-      }
+      if (manualClick) showBox('payErr', '暂未收到到账回执（刚付完请稍等 3～5 秒自动刷新）。');
     } catch (e) {
       if (manualClick) showBox('payErr', '网络波动，请稍后重试');
     } finally {
@@ -676,7 +882,7 @@
       var m = String(Math.floor(remain / 60)).padStart(2, '0');
       var s = String(remain % 60).padStart(2, '0');
       if (remain <= 0) {
-        $('pollText').textContent = '本笔订单已到超时时间，正在做最终核验…';
+        $('pollText').textContent = '正在做最终到账核验…';
         pollOrderStatus(false, false);
         return;
       }
@@ -714,7 +920,7 @@
         frame.appendChild(img);
       } else if (ordData.codeUrl) {
         var tip = doc.createElement('div');
-        tip.style.fontSize = '13px';
+        tip.style.fontSize = '12.5px';
         tip.style.color = '#4c463f';
         tip.style.padding = '10px';
         tip.textContent = '付款链接已生成，请使用微信扫码完成支付';
@@ -726,141 +932,35 @@
     startPayPolling(ordData.expiresAt);
   }
 
-  async function onCreateOrder(ev) {
-    ev.preventDefault();
+  async function onSwitchPhone() {
+    var tok = state.sessionToken;
+    clearPollTimers();
+    savePendingOrder(null);
+    saveWebSession('', null);
+    state.wikiLicenseCode = '';
+    state.wikiUnlockedReady = false;
     showBox('formErr', '');
-    showBox('chNoticeBox', '');
-
-    if (!state.sessionToken) {
-      renderAuthedState();
-      return;
-    }
-    if (state.channels.indexOf(state.selectedChannel) < 0) {
-      showBox('formErr', state.selectedChannel === 'wechat'
-        ? '微信支付商户号正在接入中，请先切换到「支付宝支付」（同样 1 秒开通三端会员）。'
-        : '当前支付通道暂不可用，请切换另一种支付方式。');
-      return;
-    }
-
-    var plan = getActivePlan();
-    var btn = $('submitOrderBtn');
-    btn.disabled = true;
-    btn.textContent = '正在创建官方安全收银单…';
-
-    try {
-      var r = await postJson('/api/studio/pay', {
-        action: 'create_order',
-        planId: plan.id,
-        channel: state.selectedChannel,
-        expectedPriceCny: plan.priceCny,
-        expectedDays: plan.days,
-        webOrigin: win.location.origin,
-        wechatId: String($('wechatId').value || '').trim()
-      }, state.sessionToken);
-
-      if (r.status === 401 || (r.data && r.data.kicked)) {
-        saveWebSession('', null);
-        renderAuthedState();
-        showBox('loginErr', (r.data && r.data.error) || '登录态已过期，请重新验证手机号');
-        return;
-      }
-      if (r.data && r.data.priceChanged) {
-        await loadPayConfig();
-        showBox('formErr', r.data.error || '套餐价格刚刚更新，已为您刷新最新方案，请核对后再点支付。');
-        return;
-      }
-      if (!r.ok || !r.data || !r.data.ok) {
-        showBox('formErr', (r.data && r.data.error) || '创建收款单失败，请稍后重试');
-        return;
-      }
-
-      savePendingOrder({
-        orderId: r.data.orderId,
-        channel: r.data.channel,
-        amountYuan: r.data.amountYuan,
-        expiresAt: r.data.expiresAt,
-        payUrl: r.data.payUrl || ''
-      });
-      enterPayStage(r.data);
-
-      // 电脑端自动拉起支付宝官方收银台新窗口；若被拦截用户可直接点蓝钮
-      if (r.data.payUrl && isTrustedUrl(r.data.payUrl) && !IS_WX_WEBVIEW) {
-        try { win.open(r.data.payUrl, '_blank', 'noopener,noreferrer'); } catch (e) {}
-      }
-    } catch (e) {
-      showBox('formErr', '网络异常，请稍后重试');
-    } finally {
-      renderChannelUI();
-    }
-  }
-
-  function setupSalesLetterMode() {
-    var params = new URLSearchParams(win.location.search || '');
-    var isDirect = params.get('direct') === '1'
-      || params.get('from') === 'feishu'
-      || Boolean(params.get('return_order'))
-      || win.location.hash === '#checkout';
-    var letter = $('salesLetter');
-    var floatBar = $('floatBar');
-    var toggleWrap = $('directToggleWrap');
-    var toggleBtn = $('toggleLetterBtn');
-    var topJump = $('topJumpBtn');
-
-    if (isDirect && letter) {
-      letter.hidden = true;
-      if (floatBar) floatBar.hidden = true;
-      if (toggleWrap) toggleWrap.hidden = false;
-      if (topJump) topJump.hidden = true;
-    }
-
-    if (toggleBtn && letter) {
-      toggleBtn.addEventListener('click', function () {
-        var nowHidden = !letter.hidden;
-        letter.hidden = nowHidden;
-        toggleBtn.textContent = nowHidden
-          ? '想再看一遍完整介绍？点此展开 5 联实战说明 ↓'
-          : '收起 5 联实战说明 ↑';
-        if (!nowHidden) letter.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    }
-
-    if (!isDirect && floatBar && $('checkout') && 'IntersectionObserver' in win) {
-      var io = new IntersectionObserver(function (entries) {
-        var visible = entries.some(function (e) { return e.isIntersecting; });
-        floatBar.hidden = visible;
-      }, { threshold: 0.15 });
-      io.observe($('checkout'));
-    }
-  }
-
-  function bindCopy(btnId, textFn) {
-    var btn = $(btnId);
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      var val = textFn();
-      if (!val) return;
-      if (navigator.clipboard) navigator.clipboard.writeText(val).catch(function () {});
-      var orig = btn.textContent;
-      btn.textContent = '已复制';
-      setTimeout(function () { btn.textContent = orig; }, 1800);
-    });
+    showBox('formOk', '');
+    setStep(1);
+    renderCheckoutState();
+    loadCaptcha();
+    if (tok) postJson('/api/studio/auth', { action: 'logout' }, tok).catch(function () {});
   }
 
   async function restoreSessionAndReturnOrder() {
     var saved = readSavedWebSession();
     if (!saved || !saved.token) {
-      renderAuthedState();
+      renderCheckoutState();
+      loadCaptcha();
       return;
     }
     try {
       var r = await postJson('/api/studio/auth', { action: 'me' }, saved.token);
       if (r.ok && r.data && r.data.ok && r.data.user) {
         saveWebSession(saved.token, r.data.user);
-        renderAuthedState();
-        if (r.data.user.vipActive) {
-          fetchAndUnlockExistingWikiPass();
-        }
-        // 若刚从支付宝官方收银台跳回，立即进入实时查单核验！
+        renderCheckoutState();
+        if (r.data.user.vipActive) fetchAndUnlockExistingWikiPass();
+
         var params = new URLSearchParams(win.location.search || '');
         var retOid = String(params.get('return_order') || '').trim();
         var pending = readPendingOrder();
@@ -879,18 +979,79 @@
       }
     } catch (e) {}
     saveWebSession('', null);
-    renderAuthedState();
+    renderCheckoutState();
+    loadCaptcha();
+  }
+
+  function bindCopy(btnId, textFn) {
+    var btn = $(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var val = textFn();
+      if (!val) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(val).catch(function () {});
+      var orig = btn.textContent;
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = orig; }, 1800);
+    });
   }
 
   function init() {
     state.deviceId = getOrCreateDeviceId();
-    setupSalesLetterMode();
 
+    // Mode tabs
+    $('tabBuyBtn').addEventListener('click', function () {
+      state.mode = 'buy';
+      showBox('formErr', '');
+      showBox('formOk', '');
+      renderCheckoutState();
+    });
+    $('tabMemberBtn').addEventListener('click', function () {
+      state.mode = 'member';
+      showBox('formErr', '');
+      showBox('formOk', '');
+      renderCheckoutState();
+    });
+    $('heroMemberFastBtn').addEventListener('click', function () {
+      state.mode = 'member';
+      showBox('formErr', '');
+      showBox('formOk', '');
+      renderCheckoutState();
+      $('checkout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!state.sessionToken && $('loginPhone')) $('loginPhone').focus();
+    });
+
+    // Software wall lightbox
+    var lb = $('imgLightbox');
+    var lbImg = $('lightboxImg');
+    if ($('swWallZoom') && lb && lbImg) {
+      $('swWallZoom').addEventListener('click', function () {
+        lbImg.src = '/vip/assets/software-wall.webp';
+        lb.hidden = false;
+      });
+      lb.addEventListener('click', function () { lb.hidden = true; });
+    }
+
+    $('copyDlLinkBtn').addEventListener('click', function () { copyDownloadUrl($('copyDlLinkBtn')); });
+
+    $('toggleAllMembersBtn').addEventListener('click', function () {
+      state.showAllMembers = !state.showAllMembers;
+      renderSeatsWall();
+    });
+
+    // Auth & checkout actions
     $('captchaRefreshBtn').addEventListener('click', loadCaptcha);
     $('sendSmsBtn').addEventListener('click', onSendSms);
-    $('smsLoginForm').addEventListener('submit', onVerifyLogin);
+    $('unifiedCheckoutForm').addEventListener('submit', onUnifiedSubmit);
     $('switchPhoneBtn').addEventListener('click', onSwitchPhone);
-    $('vipOrderForm').addEventListener('submit', onCreateOrder);
+
+    // Smooth UX: pressing Enter in captcha sends SMS immediately
+    $('captchaAnswer').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        onSendSms();
+      }
+    });
 
     $('chAlipayBtn').addEventListener('click', function () {
       showBox('formErr', '');
@@ -900,43 +1061,47 @@
         return;
       }
       state.selectedChannel = 'alipay';
-      renderChannelUI();
+      renderCheckoutState();
     });
 
     $('chWechatBtn').addEventListener('click', function () {
       showBox('formErr', '');
       if (state.channels.indexOf('wechat') < 0) {
-        showBox('chNoticeBox', '微信支付商户号正在接入中，当前请先用「支付宝支付」官方收银台付款（同样 1 秒自动开通软件 VIP、310+ 页总仓和飞书总仓）。');
+        showBox('chNoticeBox', '微信支付商户号正在接入中，当前请用「支付宝支付」官方收银台（同样 1 秒自动开通软件 VIP、311 页总仓和飞书总仓）。');
         return;
       }
       showBox('chNoticeBox', '');
       state.selectedChannel = 'wechat';
-      renderChannelUI();
+      renderCheckoutState();
     });
 
-    $('manualVerifyBtn').addEventListener('click', function () {
-      pollOrderStatus(false, true);
-    });
-
+    $('manualVerifyBtn').addEventListener('click', function () { pollOrderStatus(false, true); });
     $('backFormBtn').addEventListener('click', function () {
       clearPollTimers();
       savePendingOrder(null);
       setStep(1);
     });
 
-    $('fastEnterWikiBtn').addEventListener('click', function () {
-      enterUnlockedWiki($('fastEnterWikiBtn'));
-    });
-
-    $('enterWikiBtn').addEventListener('click', function () {
-      enterUnlockedWiki($('enterWikiBtn'));
-    });
+    $('fastEnterWikiBtn').addEventListener('click', function () { enterUnlockedWiki($('fastEnterWikiBtn')); });
+    $('enterWikiBtn').addEventListener('click', function () { enterUnlockedWiki($('enterWikiBtn')); });
 
     bindCopy('copyCodeBtn', function () { return $('doneLicenseCode').textContent || ''; });
     bindCopy('copyExistingCodeBtn', function () { return $('existingLicenseCode').textContent || ''; });
+    bindCopy('copyBossWxBtn', function () { return $('bossWxId').textContent || 'guijiyeren'; });
 
+    // Mobile bar auto-hide when checkout is visible
+    if ($('mobileBar') && $('checkout') && 'IntersectionObserver' in win) {
+      var io = new IntersectionObserver(function (entries) {
+        var vis = entries.some(function (e) { return e.isIntersecting; });
+        $('mobileBar').hidden = vis;
+      }, { threshold: 0.15 });
+      io.observe($('checkout'));
+    }
+
+    renderSeatsWall();
     renderHeroAndPlans();
-    renderChannelUI();
+    renderCheckoutState();
+    loadSeatsData();
     loadPayConfig();
     loadLatestSoftwareInfo();
     restoreSessionAndReturnOrder();
