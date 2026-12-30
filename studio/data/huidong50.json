@@ -1,0 +1,764 @@
+[
+  {
+    "id": "times-square-after-hours",
+    "name": "Times Square · 时代广场夜游",
+    "cat": "创意实验",
+    "summary": "漫游夜间的纽约时代广场，观看楼宇广告屏、人群和车流，以及湿润街面上的霓虹倒影。建议在桌面浏览器中体验。",
+    "url": "https://times-square-amber.vercel.app/",
+    "poster": "./tools-data/huidong-posters/times-square-after-hours.jpg",
+    "tags": [
+      "three.js",
+      "New York",
+      "city"
+    ]
+  },
+  {
+    "id": "patrick-heintzmann-dino",
+    "name": "Dino · 恐龙的程序世界",
+    "cat": "创意实验",
+    "summary": "进入恐龙所在的无尽程序化世界。按任意键开始探索，点击可生成一片不同的场景。",
+    "url": "https://lab.patrickheintzmann.com/demo/demoDino",
+    "poster": "./tools-data/huidong-posters/patrick-heintzmann-dino.jpg",
+    "tags": [
+      "three.js",
+      "procedural world",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "diegomarcos-power-up",
+    "name": "Power Up · 蓄力变身",
+    "cat": "创意实验",
+    "summary": "按空格积累能量，观察角色在不同蓄力等级的变化，也可以点击 Relax 释放张力。",
+    "url": "https://diegomarcos.com/vibecodevember/tension/",
+    "poster": "./tools-data/huidong-posters/diegomarcos-power-up.jpg",
+    "tags": [
+      "three.js",
+      "Codevember",
+      "character"
+    ]
+  },
+  {
+    "id": "loverocks-fjord-stone",
+    "name": "Fjord Stone · 程序化岩石工具",
+    "cat": "创意实验",
+    "summary": "选择岩石种类、修改随机种子，查看苔藓、积雪和湿度等材质层，也可切换线框或法线视图。",
+    "url": "https://love-rocks.vercel.app/",
+    "poster": "./tools-data/huidong-posters/loverocks-fjord-stone.jpg",
+    "tags": [
+      "three.js",
+      "procedural generation",
+      "Rust"
+    ]
+  },
+  {
+    "id": "infinitex-knit-demo",
+    "name": "Infinitex · 程序化针织材质",
+    "cat": "创意实验",
+    "summary": "从衣物表面放大到针脚与纤维。可调节针脚密度、绒毛、湿度和光泽，观察这些参数怎样改变织物外观。",
+    "url": "https://lejrimostfa.github.io/infinitex/",
+    "poster": "./tools-data/huidong-posters/infinitex-knit-demo.jpg",
+    "tags": [
+      "three.js",
+      "materials",
+      "knit"
+    ]
+  },
+  {
+    "id": "crosstown-nyc",
+    "name": "CROSSTOWN · 曼哈顿开放世界",
+    "cat": "3D 世界",
+    "summary": "从熨斗大厦附近出发，步行穿过曼哈顿街区，开车沿街探索，或驾驶直升机从空中辨认纽约地标。作者仍在更新这个可试玩版本。",
+    "url": "https://nyc.somethingbig.ai/",
+    "poster": "./tools-data/huidong-posters/crosstown-nyc.jpg",
+    "tags": [
+      "three.js",
+      "Blender",
+      "Claude Fable 5.2"
+    ]
+  },
+  {
+    "id": "portals-endless-worlds-fable-52",
+    "name": "Portals: Endless Worlds · 传送门：无尽世界",
+    "cat": "3D 世界",
+    "summary": "穿过传送门，在相连的世界之间漫游。",
+    "url": "https://portals-endless-worlds.netlify.app/",
+    "poster": "./tools-data/huidong-posters/portals-endless-worlds-fable-52.jpg",
+    "tags": [
+      "Claude Fable 5.2",
+      "3D"
+    ]
+  },
+  {
+    "id": "dustfall-fable-52",
+    "name": "Dustfall · 西部尘镇",
+    "cat": "3D 世界",
+    "summary": "骑马穿越西部小镇和牧场，探索故事与枪战场景。",
+    "url": "https://dustfalls.netlify.app/",
+    "poster": "./tools-data/huidong-posters/dustfall-fable-52.jpg",
+    "tags": [
+      "Claude Fable 5.2"
+    ]
+  },
+  {
+    "id": "tria-prima-fable-52",
+    "name": "Tria Prima · 三原质",
+    "cat": "3D 世界",
+    "summary": "探索暗黑奇幻游戏中的场景与挑战。",
+    "url": "https://winchxyz.github.io/tria-prima/",
+    "poster": "./tools-data/huidong-posters/tria-prima-fable-52.jpg",
+    "tags": [
+      "Claude Fable 5.2"
+    ]
+  },
+  {
+    "id": "paris-atlas",
+    "name": "Paris Atlas · 巴黎街景",
+    "cat": "城市漫游",
+    "summary": "选一个巴黎地标出发，步行或驾车探索由真实地理数据生成的街道和建筑。",
+    "url": "https://paris-atlas-street-explorer.openai.chatgpt.site/",
+    "poster": "./tools-data/huidong-posters/paris-atlas.jpg",
+    "tags": [
+      "three.js",
+      "GPT-6.2 Astra",
+      "场景漫游"
+    ]
+  },
+  {
+    "id": "san-may-online",
+    "name": "Săn Mây · 越南山间追云",
+    "cat": "城市漫游",
+    "summary": "与朋友在越南西北部的山间徒步，沿实际登山路线经过村庄和山屋，在山顶等云海日出。",
+    "url": "https://global.sanmay.online/",
+    "poster": "./tools-data/huidong-posters/san-may-online.jpg",
+    "tags": [
+      "three.js",
+      "trekking",
+      "multiplayer"
+    ]
+  },
+  {
+    "id": "isometric-sf",
+    "name": "Isometric SF · 像素旧金山湾区",
+    "cat": "城市漫游",
+    "summary": "把旧金山湾区变成《模拟城市 3000》风格的等距像素地图。从海湾全景放大到单栋建筑，搜索地址飞到目的地，也能分享当前视角。",
+    "url": "https://isometricsf.com/",
+    "poster": "./tools-data/huidong-posters/isometric-sf.jpg",
+    "tags": [
+      "Three.js",
+      "Leaflet",
+      "pixel art"
+    ]
+  },
+  {
+    "id": "yonkers-rises-fable-52",
+    "name": "Yonkers Rises · 扬克斯机甲崛起",
+    "cat": "城市漫游",
+    "summary": "观看基于 OpenStreetMap 的城市地形化成一台巨型机甲。",
+    "url": "https://tools.simonwillison.net/yonkers-rises",
+    "poster": "./tools-data/huidong-posters/yonkers-rises-fable-52.jpg",
+    "tags": [
+      "Claude Fable 5.2"
+    ]
+  },
+  {
+    "id": "forest-walks",
+    "name": "Forest Walks · 黄昏森林漫游",
+    "cat": "视觉艺术",
+    "summary": "走出林间小路，循着声音寻找篝火。同一路线可切换写实、绘本与玻璃风格。",
+    "url": "https://forest-walks-at-dusk.openai.chatgpt.site/",
+    "poster": "./tools-data/huidong-posters/forest-walks.jpg",
+    "tags": [
+      "three.js",
+      "GPT-6.2 Astra",
+      "场景漫游"
+    ]
+  },
+  {
+    "id": "dragonfly-mechanica",
+    "name": "Anax Mechanica · 机械蜻蜓",
+    "cat": "视觉艺术",
+    "summary": "观察机械蜻蜓的翅膀、关节与仿生运动。",
+    "url": "https://artificialanalysiscdn.com/media-arena/d1547848-61ac-472e-bfd4-43dcdc7ed049/index.html",
+    "poster": "./tools-data/huidong-posters/dragonfly-mechanica.jpg",
+    "tags": [
+      "three.js",
+      "GPT-6.2 Astra",
+      "物理与机械"
+    ]
+  },
+  {
+    "id": "scuba-coral-reef",
+    "name": "Pelagic · 珊瑚礁潜游",
+    "cat": "视觉艺术",
+    "summary": "下潜到水面以下，在珊瑚礁间观察海底地形和鱼群。",
+    "url": "https://artificialanalysiscdn.com/media-arena/cc4e8872-0c4d-4edd-85ad-6712b351b967/index.html",
+    "poster": "./tools-data/huidong-posters/scuba-coral-reef.jpg",
+    "tags": [
+      "three.js",
+      "GPT-6.2 Astra",
+      "场景漫游"
+    ]
+  },
+  {
+    "id": "sagrada-familia",
+    "name": "Sagrada Família · 圣家堂",
+    "cat": "视觉艺术",
+    "summary": "旋转观察圣家堂的塔尖、立面与建筑整体。",
+    "url": "https://artificialanalysiscdn.com/media-arena/34bd4021-f33a-4538-ab4d-0c97fb101aa2/index.html",
+    "poster": "./tools-data/huidong-posters/sagrada-familia.jpg",
+    "tags": [
+      "three.js",
+      "GPT-6.2 Astra",
+      "场景漫游"
+    ]
+  },
+  {
+    "id": "papertrails-xikhar",
+    "name": "Papertrails · 纸上漫游",
+    "cat": "视觉艺术",
+    "summary": "在一本无尽的立体纸雕书里穿过村庄、森林和蜿蜒小径。用 WASD 或点击移动，按 N 切换昼夜，按 Tab 查看地图。",
+    "url": "https://xikhar.github.io/papertrails/",
+    "poster": "./tools-data/huidong-posters/papertrails-xikhar.jpg",
+    "tags": [
+      "three.js",
+      "papercraft",
+      "exploration"
+    ]
+  },
+  {
+    "id": "bicycle-cards-vinicius",
+    "name": "Monterrey · 52 张互动扑克牌",
+    "cat": "视觉艺术",
+    "summary": "点击发牌、拖动牌面，按 G 收回整副牌。牌面、牌背和发牌时的弹响都由代码生成。",
+    "url": "https://bicycle-cards.vercel.app/",
+    "poster": "./tools-data/huidong-posters/bicycle-cards-vinicius.jpg",
+    "tags": [
+      "three.js",
+      "playing cards",
+      "procedural art"
+    ]
+  },
+  {
+    "id": "spite-codevember-spore",
+    "name": "Spore · 孢子群落",
+    "cat": "视觉艺术",
+    "summary": "移动指针搅动孢子，点击激起一团孢子云，或拖拽改变群落形状。也可调节孢子颜色、数量和运动。",
+    "url": "https://spite.github.io/codevember-2026/16/",
+    "poster": "./tools-data/huidong-posters/spite-codevember-spore.jpg",
+    "tags": [
+      "three.js",
+      "Codevember",
+      "particles"
+    ]
+  },
+  {
+    "id": "heart-conduction-hemodynamics",
+    "name": "Beating Heart · 心脏搏动",
+    "cat": "科学探索",
+    "summary": "观察三维心脏的搏动及血液流向，查看心动周期里的变化。",
+    "url": "https://artificialanalysiscdn.com/media-arena/d6d571e0-6eff-40d9-864f-43c9ba0f4ed0/index.html",
+    "poster": "./tools-data/huidong-posters/heart-conduction-hemodynamics.jpg",
+    "tags": [
+      "three.js",
+      "GPT-6.2 Astra",
+      "科学与工程"
+    ]
+  },
+  {
+    "id": "jwst-deployment",
+    "name": "JWST Deployment · 韦伯望远镜展开",
+    "cat": "科学探索",
+    "summary": "观察韦伯望远镜在太空中分步展开的过程。",
+    "url": "https://artificialanalysiscdn.com/media-arena/06b1ea5b-5755-4f7a-82cc-ed5a49e4be59/index.html",
+    "poster": "./tools-data/huidong-posters/jwst-deployment.jpg",
+    "tags": [
+      "three.js",
+      "GPT-6.2 Astra",
+      "科学与工程"
+    ]
+  },
+  {
+    "id": "open-anatomy-3d",
+    "name": "Open Anatomy 3D · 男女全身解剖",
+    "cat": "科学探索",
+    "summary": "切换男女全身模型，开关皮肤、骨骼、肌肉、器官、血管和神经图层。点选结构后可以固定标注，再旋转观察它和周围组织的位置关系。",
+    "url": "https://mervinr07.github.io/open-anatomy-3d/",
+    "poster": "./tools-data/huidong-posters/open-anatomy-3d.jpg",
+    "tags": [
+      "人体",
+      "解剖",
+      "人体解剖"
+    ]
+  },
+  {
+    "id": "3d-anatomy-nqwrc",
+    "name": "3D Anatomy · 系统解剖图谱",
+    "cat": "科学探索",
+    "summary": "从全身骨骼入手，切换大腿肌肉或心脏与大血管预设。侧栏可展开系统并点选结构，适合按系统查找。",
+    "url": "https://nqwrc.github.io/3d-anatomy/",
+    "poster": "./tools-data/huidong-posters/3d-anatomy-nqwrc.jpg",
+    "tags": [
+      "人体",
+      "解剖",
+      "人体解剖"
+    ]
+  },
+  {
+    "id": "anatomy-atelier",
+    "name": "Anatomy Atelier · 九种器官",
+    "cat": "科学探索",
+    "summary": "从心脏切换到肺、肝、肾等器官，拖动观察外形，点热点看结构名和说明，也可尝试剖面、分层或单独查看。",
+    "url": "https://developers.tripo3d.ai/usercases/anatomyatelier/",
+    "poster": "./tools-data/huidong-posters/anatomy-atelier.jpg",
+    "tags": [
+      "人体",
+      "解剖",
+      "人体解剖"
+    ]
+  },
+  {
+    "id": "eye-atlas",
+    "name": "Eye Atlas · 眼球解剖",
+    "cat": "科学探索",
+    "summary": "旋转眼球并切换外观、眼底和血供视图。可以单独查看角膜、晶状体、视网膜等结构，或拖动滑块展开剖面。",
+    "url": "https://eye-anatomy-delta.vercel.app/",
+    "poster": "./tools-data/huidong-posters/eye-atlas.jpg",
+    "tags": [
+      "人体",
+      "解剖",
+      "人体解剖"
+    ]
+  },
+  {
+    "id": "crash-test",
+    "name": "Kinetic · 汽车碰撞试验",
+    "cat": "物理仿真",
+    "summary": "从不同角度观察试验车碰撞及车身变形过程。",
+    "url": "https://artificialanalysiscdn.com/media-arena/d6fd0541-645e-4f77-88f8-0f633569b4eb/index.html",
+    "poster": "./tools-data/huidong-posters/crash-test.jpg",
+    "tags": [
+      "three.js",
+      "GPT-6.2 Astra",
+      "物理与机械"
+    ]
+  },
+  {
+    "id": "mrdoob-codevember-mirage",
+    "name": "Mirage · 砂岩遗迹",
+    "cat": "物理仿真",
+    "summary": "在一片由程序侵蚀生成的砂岩地貌中驾驶小车，穿过沙地、石柱和遗迹，并切换黎明、白天与日落。需支持 WebGPU 的浏览器。",
+    "url": "https://mrdoob.github.io/codevember-2026/15/",
+    "poster": "./tools-data/huidong-posters/mrdoob-codevember-mirage.jpg",
+    "tags": [
+      "three.js",
+      "WebGPU",
+      "Codevember"
+    ]
+  },
+  {
+    "id": "the-plane-of-focus",
+    "name": "The Plane of Focus · 镜头的焦平面",
+    "cat": "物理仿真",
+    "summary": "转动对焦环，观察清晰平面扫过微缩山谷。可调光圈、拆开镜头查看结构，兼容设备上可进入 AR 或 VR。Fable 5.2 为这个由 Opus 5.5 制作的作品加入了 WebXR",
+    "url": "https://sael.net/plane-of-focus/",
+    "poster": "./tools-data/huidong-posters/the-plane-of-focus.jpg",
+    "tags": [
+      "three.js",
+      "WebXR",
+      "optics"
+    ]
+  },
+  {
+    "id": "betta-tank-combos",
+    "name": "Betta Tank · 斗鱼水族箱",
+    "cat": "物理仿真",
+    "summary": "在安静的玻璃水箱里观察斗鱼，选择八种外观，调灯光、喂食或敲玻璃把鱼引过来。若 Combos 提示登录，按页面提示进入。",
+    "url": "https://combos.game/play/e628ffe99afa4f39c6e6960de99dc5d9",
+    "poster": "./tools-data/huidong-posters/betta-tank-combos.jpg",
+    "tags": [
+      "three.js",
+      "aquarium",
+      "fish"
+    ]
+  },
+  {
+    "id": "crocodile-jelly",
+    "name": "Crocodile Jelly · 果冻鳄鱼",
+    "cat": "物理仿真",
+    "summary": "用虚拟小刀尝试戳中会躲闪的果冻鳄鱼，观察软体物理怎样让它弯曲、晃动。",
+    "url": "https://claude.ai/artifact/9gpZu2ZRNVghwd4KVo3kHV",
+    "poster": "./tools-data/huidong-posters/crocodile-jelly.jpg",
+    "tags": [
+      "three.js",
+      "soft body",
+      "physics"
+    ]
+  },
+  {
+    "id": "lars-berg-shatter",
+    "name": "Shatter · 碎裂制图",
+    "cat": "物理仿真",
+    "summary": "观察空心壳体撞击后碎裂，并对照实时制图与联动的平面投影。",
+    "url": "https://larsberg.github.io/2026-codevember-02-shatter-drafting/",
+    "poster": "./tools-data/huidong-posters/lars-berg-shatter.jpg",
+    "tags": [
+      "three.js",
+      "Codevember",
+      "fracture"
+    ]
+  },
+  {
+    "id": "terrarium-glasshouse-studio",
+    "name": "Terrarium · 玻璃生态瓶",
+    "cat": "品牌展厅",
+    "summary": "把苔藓、植物和枝条布置到玻璃容器中，再调节光线观察层次和材质。",
+    "url": "https://terrarium-glasshouse-studio.openai.chatgpt.site/",
+    "poster": "./tools-data/huidong-posters/terrarium-glasshouse-studio.jpg",
+    "tags": [
+      "three.js",
+      "GPT-6.2 Astra",
+      "产品与创作"
+    ]
+  },
+  {
+    "id": "f1-car-exploded",
+    "name": "Formula One, Exploded · 赛车拆解",
+    "cat": "品牌展厅",
+    "summary": "展开赛车部件，观察轮胎、底盘和动力结构之间的位置关系。",
+    "url": "https://artificialanalysiscdn.com/media-arena/72ebf06c-8d0d-480d-9e22-c40a46b7cb27/index.html",
+    "poster": "./tools-data/huidong-posters/f1-car-exploded.jpg",
+    "tags": [
+      "three.js",
+      "GPT-6.2 Astra",
+      "物理与机械"
+    ]
+  },
+  {
+    "id": "nomad-espresso-4minus1d",
+    "name": "Nomad · 便携咖啡机",
+    "cat": "品牌展厅",
+    "summary": "滚动页面，拆解并重新观察便携式意式咖啡机，比较石墨色机身和拉丝钢表面。",
+    "url": "https://4minus1d.pro/espresso",
+    "poster": "./tools-data/huidong-posters/nomad-espresso-4minus1d.jpg",
+    "tags": [
+      "three.js",
+      "product showcase",
+      "scroll"
+    ]
+  },
+  {
+    "id": "calibre-watch-fable-52",
+    "name": "Calibre Watch · 3D 腕表展示",
+    "cat": "品牌展厅",
+    "summary": "查看由代码生成的腕表、表盘和金属材质。",
+    "url": "https://calibre-watch-snowy.vercel.app/",
+    "poster": "./tools-data/huidong-posters/calibre-watch-fable-52.jpg",
+    "tags": [
+      "Claude Fable 5.2"
+    ]
+  },
+  {
+    "id": "cabinet-of-impossible-minerals-fable-52",
+    "name": "Cabinet of Impossible Minerals · 异想矿物陈列柜",
+    "cat": "品牌展厅",
+    "summary": "旋转矿物标本，切换灯光观察不同表面的颜色。",
+    "url": "https://miaai-lab.github.io/Claude-Fable-5.2-HTML-Files/008-cabinet-of-impossible-minerals.html",
+    "poster": "./tools-data/huidong-posters/cabinet-of-impossible-minerals-fable-52.jpg",
+    "tags": [
+      "Claude Fable 5.2",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "threeui-components",
+    "name": "ThreeUI · 交互组件库",
+    "cat": "创意工具",
+    "summary": "浏览 Three.js 组件、互动着色器和网页模板。打开组件页可预览效果、查看变体和获取相应素材。",
+    "url": "https://threeui.com/",
+    "poster": "./tools-data/huidong-posters/threeui-components.jpg",
+    "tags": [
+      "Three.js",
+      "WebGL",
+      "components"
+    ]
+  },
+  {
+    "id": "x-archive-2110374982652219565-c46f659c",
+    "name": "MuTracer · 浏览器路径追踪",
+    "cat": "创意工具",
+    "summary": "开源的浏览器路径追踪项目，支持物理材质、降噪和 Three.js 场景同步；演示画面展示摩托车材质与环境光照调整。",
+    "url": "https://mutracer.meimu-studio.com/viewer/#model=yamaha-mt-09",
+    "poster": "./tools-data/huidong-posters/x-archive-2110374982652219565-c46f659c.jpg",
+    "tags": [
+      "three.js"
+    ]
+  },
+  {
+    "id": "x-archive-2108188866523943272-d48f219a",
+    "name": "Vow · 三维婚礼规划",
+    "cat": "创意工具",
+    "summary": "在花园与宴会场地的三维场景中规划婚礼布局和座位，把桌椅布置与整体氛围预览结合起来。",
+    "url": "https://wedding.wawasensei.dev/",
+    "poster": "./tools-data/huidong-posters/x-archive-2108188866523943272-d48f219a.jpg",
+    "tags": [
+      "three.js"
+    ]
+  },
+  {
+    "id": "x-archive-auth-2097463505867939865-73bbbbee",
+    "name": "Rowmates 协作选座",
+    "cat": "创意工具",
+    "summary": "用三维电影院座位图帮助朋友一起挑选座位，将分散的选座沟通集中到同一个视觉界面。",
+    "url": "https://rowmates.app",
+    "poster": "./tools-data/huidong-posters/x-archive-auth-2097463505867939865-73bbbbee.jpg",
+    "tags": [
+      "three.js"
+    ]
+  },
+  {
+    "id": "x-archive-auth-2096848193489371324-30b12abf",
+    "name": "Voxel Atelier 体素工坊",
+    "cat": "创意工具",
+    "summary": "面向电脑与平板的体素创作工具，作者演示在编辑界面中构建像素风村落。",
+    "url": "https://voxel.kogu.workers.dev/",
+    "poster": "./tools-data/huidong-posters/x-archive-auth-2096848193489371324-30b12abf.jpg",
+    "tags": [
+      "three.js"
+    ]
+  },
+  {
+    "id": "geyser-dive",
+    "name": "geyser dive · 交互作品集",
+    "cat": "获奖酷站",
+    "summary": "用滚动和键盘探索 Geysr 的交互作品集。三维场景、动态图形和工作案例在同一个网页里展开。",
+    "url": "https://www.g-ser.com/",
+    "poster": "./tools-data/huidong-posters/geyser-dive.jpg",
+    "tags": [
+      "three.js",
+      "portfolio",
+      "creative direction"
+    ]
+  },
+  {
+    "id": "yeberson-orta-portfolio",
+    "name": "Yeberson Orta · 3D 作品集",
+    "cat": "获奖酷站",
+    "summary": "滚动浏览三维作品卡片。这份仍在制作的作品集使用 Three.js、WebGPU 和 TSL 着色器。需支持 WebGPU 的浏览器。",
+    "url": "https://yebersonortaportfolio.vercel.app/",
+    "poster": "./tools-data/huidong-posters/yeberson-orta-portfolio.jpg",
+    "tags": [
+      "three.js",
+      "WebGPU",
+      "portfolio"
+    ]
+  },
+  {
+    "id": "kage-kyoto",
+    "name": "Kage · 京都夜游",
+    "cat": "获奖酷站",
+    "summary": "滚动穿过京都山寺的五个章节，穿过山门，经过庭园和灯笼，在红月与雨雾中走完一段夜路。",
+    "url": "https://mengto.github.io/kage/",
+    "poster": "./tools-data/huidong-posters/kage-kyoto.jpg",
+    "tags": [
+      "Three.js",
+      "scroll",
+      "Kyoto"
+    ]
+  },
+  {
+    "id": "roamdial-com",
+    "name": "RoamDial · 全球电台星系",
+    "cat": "获奖酷站",
+    "summary": "免费的 Three.js 网页应用，将约 3.5 万个直播电台按流派铺成可漫游的 3D 粒子星系。按下播放随机邂逅一个电台，也可按国家探索，覆盖 215 个国家和地区，无需注册",
+    "url": "https://roamdial.com/",
+    "poster": "./tools-data/huidong-posters/roamdial-com.jpg",
+    "tags": [
+      "three.js",
+      "radio",
+      "music"
+    ]
+  },
+  {
+    "id": "live-ciechanow-watch",
+    "name": "机械手表工作原理 · 全3D齿轮与擒纵机构逐层互动拆解",
+    "cat": "交互图解",
+    "summary": "从发条盒、擒纵轮、游丝摆轮到齿轮系，每一段都能亲手拖拽 3D 零件旋转与剖面拆解，直观理解机械表如何精准把控时间。",
+    "url": "https://ciechanow.ski/mechanical-watch/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-watch.jpg",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-ciechanow-gps",
+    "name": "GPS 卫星定位原理 · 轨道几何与测距球面交集互动拆解",
+    "cat": "交互图解",
+    "summary": "用几十个可实时拖拽的 3D 地球轨道与测距球面相交模拟器，彻底讲透 GPS 为什么需要至少 4 颗卫星定位。",
+    "url": "https://ciechanow.ski/gps/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-gps.jpg",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-ciechanow-engine",
+    "name": "四冲程内燃机 · 活塞曲轴、凸轮轴与点火时序 3D 拆解",
+    "cat": "交互图解",
+    "summary": "实时控制曲轴转速、观察进气压缩做功排气四冲程与气门正时联动，连化油器与差速器都有独立 3D 剖面可调。",
+    "url": "https://ciechanow.ski/internal-combustion-engine/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-engine.jpg",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-ciechanow-camera",
+    "name": "相机与镜头光学 · 焦距、光圈景深与光线折射实验室",
+    "cat": "交互图解",
+    "summary": "亲手移动三维透镜组、调节光圈叶片与传感器距离，实时观察每一束光线如何汇聚成像与产生景深虚化。",
+    "url": "https://ciechanow.ski/cameras-and-lenses/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-camera.jpg",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-ciechanow-airfoil",
+    "name": "飞机机翼升力真相 · 实时风洞流线与伯努利气压场模拟",
+    "cat": "创意实验",
+    "summary": "在网页里内置实时 CFD 空气动力学风洞：拖动机翼攻角，实时观察气流速度矢量、压强云图与失速涡流。",
+    "url": "https://ciechanow.ski/airfoil/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-airfoil.webp",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-ciechanow-bicycle",
+    "name": "自行车为什么不倒 · 陀螺效应与车架受力 3D 力学模拟",
+    "cat": "创意实验",
+    "summary": "拆解自行车无人推行也能自动回正的力学奥秘，包含辐条张力分布、车架受力形变与转向几何的实时 3D 交互。",
+    "url": "https://ciechanow.ski/bicycle/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-bicycle.webp",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-ciechanow-sound",
+    "name": "声音的物理本质 · 空气分子三维纵波碰撞与谐波交互",
+    "cat": "创意实验",
+    "summary": "把看不见的声波还原成数千个空气分子的弹性碰撞，支持亲手拨动扬声器振膜，观察疏密波传播与驻波共振。",
+    "url": "https://ciechanow.ski/sound/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-sound.webp",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-ciechanow-gears",
+    "name": "齿轮渐开线几何 · 为什么齿轮必须是渐开线齿形",
+    "cat": "创意实验",
+    "summary": "用交互动画一步步推导渐开线齿形如何保证恒定角速度传动与行星齿轮变速。",
+    "url": "https://ciechanow.ski/gears/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-gears.webp",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-ciechanow-ship",
+    "name": "船体浮力与稳心原理 · 3D 船体排水体积与横摇扶正力矩交互",
+    "cat": "创意实验",
+    "summary": "亲手倾斜 3D 船体剖面，实时观察重心、浮心移位与稳心高度（Metacentric Height）如何决定巨轮不会倾覆。",
+    "url": "https://ciechanow.ski/naval-architecture/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-ship.webp",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-ciechanow-tesseract",
+    "name": "四维超正方体（Tesseract） · 从二维截面到四维空间旋转投影",
+    "cat": "创意实验",
+    "summary": "用球体穿过平面类比四维超立方体穿过我们的三维空间，支持亲手拖动四个维度的旋转滑块观察奇异的几何内外翻转。",
+    "url": "https://ciechanow.ski/tesseract/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-tesseract.webp",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-ciechanow-lights",
+    "name": "光影与渲染方程本质 · 点光源、软阴影、漫反射与菲涅尔反射交互",
+    "cat": "创意实验",
+    "summary": "计算机图形学与 3D 打光必修课：亲手移动多光源挡板，观察本影、半影、次表面散射与球面环境光照积分。",
+    "url": "https://ciechanow.ski/lights-and-shadows/",
+    "poster": "./tools-data/huidong-posters/live-ciechanow-lights.webp",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "WebGL"
+    ]
+  },
+  {
+    "id": "live-bbycroft-llm-viz",
+    "name": "大模型 3D 内部透视 · GPT Transformer 矩阵运算三维漫游",
+    "cat": "创意实验",
+    "summary": "把 GPT 的 85,000 个参数和每一层 Token Embedding、自注意力机制画在三维空间里，跟着数据流一步步走完一次推理。",
+    "url": "https://bbycroft.net/llm",
+    "poster": "./tools-data/huidong-posters/live-bbycroft-llm-viz.webp",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "Three.js"
+    ]
+  },
+  {
+    "id": "live-tf-playground",
+    "name": "神经网络游乐场 · 亲手增减神经元观察分类决策边界演化",
+    "cat": "创意实验",
+    "summary": "在网页上点击增减隐藏层、切换激活函数与学习率，实时看每一个神经元如何拟合出复杂的螺旋分类边界。",
+    "url": "https://playground.tensorflow.org/",
+    "poster": "./tools-data/huidong-posters/live-tf-playground.webp",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "D3.js"
+    ]
+  },
+  {
+    "id": "live-ncase-trust",
+    "name": "信任的进化 · 博弈论与囚徒困境经典互动沙盒",
+    "cat": "创意实验",
+    "summary": "通过投币博弈机，带你亲手模拟复读机、老实人、黑帮在重复博弈中的演化胜负。",
+    "url": "https://ncase.me/trust/",
+    "poster": "./tools-data/huidong-posters/live-ncase-trust.webp",
+    "tags": [
+      "wanxiang-curated",
+      "explorable",
+      "Canvas"
+    ]
+  }
+]
