@@ -4,131 +4,109 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
   <title>硅基野人自媒体全自动系统 · 线上旗舰版 V3.5.13</title>
-  <meta name="description" content="硅基野人自媒体全自动系统线上网页版：免下载 200MB，打开网址即用。支持手机号同步会员、用户自填 API Key、爆款选题、20套画风动效直出视频、VIP真人短剧一句成片与一键转图文。" />
   <link rel="icon" type="image/png" href="./assets/brand/guijiyeren-avatar.png" />
-  <link rel="stylesheet" href="./css/studio.css" />
+  <link rel="stylesheet" href="./css/studio.css?v=3513r2" />
+  <script src="/assets/site-guard.js?v=5"></script>
 </head>
 <body>
   <div class="app-shell">
-    <!-- 手机端遮罩 -->
     <div class="sidebar-mask" id="sidebarMask"></div>
 
-    <!-- 左侧商业极简导航栏（与桌面版 V3.5.13 一脉相承） -->
+    <!-- 1:1 复刻桌面版 V3.5.13 极简 218px 纯白侧栏 -->
     <aside class="sidebar" id="sidebar">
       <div class="brand-head">
         <div class="brand-avatar">
           <img src="./assets/brand/guijiyeren-avatar.png" alt="硅基野人" />
         </div>
-        <div class="brand-meta">
+        <div>
           <div class="brand-name">硅基野人</div>
-          <div class="brand-sub">
-            <span>自媒体全自动</span>
-            <span class="web-badge">线上版</span>
-          </div>
+          <div class="brand-sub">硅基工作台 · 线上版</div>
         </div>
       </div>
 
       <nav class="nav-scroll" id="sidebarNav">
-        <div class="nav-group-label">核心创作流 · 全员免费</div>
-        <button class="nav-btn active" data-view="topics">
-          <span class="step-num">1</span>
+        <button class="nav-btn" data-view="guide" type="button">
+          <span class="nav-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
+          <span>新手演示</span>
+          <span class="nav-badge hot">必看</span>
+        </button>
+
+        <div class="nav-group">创作步骤</div>
+        <button class="nav-btn active" data-view="topics" type="button">
+          <span class="nav-num">1</span>
           <span>爆款选题</span>
-          <span class="nav-pill" id="navTopicBadge">每日更新</span>
         </button>
-        <button class="nav-btn" data-view="create">
-          <span class="step-num">2</span>
+        <button class="nav-btn" data-view="create" type="button">
+          <span class="nav-num">2</span>
           <span>开始出片</span>
-          <span class="nav-pill">零安装</span>
         </button>
-        <button class="nav-btn" data-view="factory">
-          <span class="step-num">3</span>
+        <button class="nav-btn" data-view="factory" type="button">
+          <span class="nav-num">3</span>
           <span>制作工厂</span>
-          <span class="nav-pill" id="navFactoryCount">0</span>
+          <span class="nav-badge" id="navFactoryCount">0</span>
         </button>
-        <button class="nav-btn" data-view="works">
-          <span class="step-num">4</span>
+        <button class="nav-btn" data-view="works" type="button">
+          <span class="nav-num">4</span>
           <span>我的作品</span>
-          <span class="nav-pill" id="navWorksCount">0</span>
+          <span class="nav-badge" id="navWorksCount">0</span>
         </button>
 
-        <div class="nav-group-label">会员增值 · 三端互通</div>
-        <button class="nav-btn" data-view="vip">
-          <span class="step-num">★</span>
-          <span>一句成片 · 日历</span>
-          <span class="nav-pill vip">VIP</span>
-        </button>
-
-        <div class="nav-group-label">素材与效率工具</div>
-        <button class="nav-btn" data-view="visuals">
-          <span class="step-num">✦</span>
-          <span>视觉特效库</span>
-          <span class="nav-pill">60套</span>
-        </button>
-        <button class="nav-btn" data-view="tools">
-          <span class="step-num">⊞</span>
+        <div class="nav-group">实用工具</div>
+        <button class="nav-btn" data-view="tools" type="button">
+          <span class="nav-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
           <span>工具合集</span>
-          <span class="nav-pill">8款</span>
+        </button>
+        <button class="nav-btn" data-view="visuals" type="button">
+          <span class="nav-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg></span>
+          <span>视觉特效库</span>
+          <span class="nav-badge">60套</span>
+        </button>
+
+        <div class="nav-group">会员增值</div>
+        <button class="nav-btn" data-view="vip" type="button">
+          <span class="nav-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M9 8l7 4-7 4V8z"/></svg></span>
+          <span>一句成片</span>
         </button>
       </nav>
 
       <div class="sidebar-foot">
-        <button class="user-card-btn" id="btnOpenUserCenter" type="button">
-          <div class="user-av" id="sbUserAv">访</div>
-          <div class="user-info">
-            <div class="user-name" id="sbUserName">未登录 · 访客试看</div>
-            <div class="user-tier" id="sbUserTier">点此用手机号免费登录</div>
+        <button class="uc-btn" id="btnNavUserCenter" type="button">
+          <div class="uc-av" id="sbUserAv">访</div>
+          <div class="uc-meta">
+            <div class="uc-name" id="sbUserName">用户中心</div>
+            <div class="uc-sub" id="sbUserSub">未登录 · 点此登录</div>
           </div>
         </button>
-        <div class="sidebar-mini-row">
-          <button class="mini-act-btn" id="btnOpenModels" type="button">⚙ 模型密钥</button>
-          <button class="mini-act-btn" id="btnToggleTheme" type="button">◐ 换主题</button>
+        <div class="sf-foot-meta">
+          <span>V3.5.13 线上加密版</span>
+          <button class="sf-icon-btn" id="btnToggleTheme" type="button" title="切换浅色/深色主题">◐ 主题</button>
         </div>
       </div>
     </aside>
 
-    <!-- 右侧主工作区 -->
+    <!-- 右侧纯净主工作区（无杂乱顶部横条，1:1 还原桌面极简呼吸感） -->
     <div class="main-wrap">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-toggle" id="btnMenuToggle" type="button" aria-label="展开导航">☰</button>
-          <h1 class="page-title" id="topbarTitle">爆款选题</h1>
-          <span class="page-sub" id="topbarSub">每日实时更新 · 找准流量切入点一键出稿</span>
+      <div class="mobile-bar">
+        <div class="row">
+          <button class="btn sm" id="btnMenuToggle" type="button" aria-label="展开菜单">☰</button>
+          <span class="mobile-bar-title" id="mobileTitle">爆款选题</span>
         </div>
-        <div class="topbar-right">
-          <button class="status-chip" id="chipLlmStatus" type="button" title="配置你自己的 AI 大模型 API Key">
-            <span class="dot" id="dotLlm"></span>
-            <span id="txtLlm">未填写稿密钥</span>
-          </button>
-          <button class="status-chip" id="chipRhStatus" type="button" title="配置你自己的 RunningHub 企业共享密钥">
-            <span class="dot" id="dotRh"></span>
-            <span id="txtRh">短剧引擎未绑</span>
-          </button>
-          <button class="btn sm vip" id="btnTopVip" type="button">开通 VIP</button>
-          <button class="btn sm primary" id="btnTopLogin" type="button">手机号登录</button>
-        </div>
-      </header>
+        <button class="btn sm primary" id="btnMobileLogin" type="button">登录</button>
+      </div>
 
       <main class="main-scroll" id="mainScroll">
-        <div class="view-inner" id="viewRoot"></div>
+        <div class="page-wrap" id="viewRoot"></div>
       </main>
     </div>
   </div>
 
-  <!-- 全局公告横幅 / 模态框容器 / 右侧抽屉容器 / Toast -->
   <div id="modalRoot"></div>
   <div id="drawerRoot"></div>
   <div class="toast-wrap" id="toastWrap"></div>
-
-  <!-- 隐藏的全局音频试听器 -->
   <audio id="globalAudio" preload="none"></audio>
 
-  <script src="./js/config.js"></script>
-  <script src="./js/db.js"></script>
-  <script src="./js/auth-pay.js"></script>
-  <script src="./js/api-clients.js"></script>
-  <script src="./js/renderer.js"></script>
-  <script src="./js/modals.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="./js/app.enc.js?v=3513r2"></script>
 </body>
 </html>

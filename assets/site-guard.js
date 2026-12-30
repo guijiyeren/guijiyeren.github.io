@@ -38,6 +38,8 @@
         p.indexOf('/wiki/') === 0 ||
         p === '/vip' ||
         p.indexOf('/vip/') === 0 ||
+        p === '/studio' ||
+        p.indexOf('/studio/') === 0 ||
         p === '/studio-pay-return.html' ||
         p === '/p' ||
         p.indexOf('/p/') === 0 ||
