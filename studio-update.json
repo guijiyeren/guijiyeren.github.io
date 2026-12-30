@@ -1,10 +1,10 @@
 {
-  "version": "3.5.11",
-  "latestVersion": "3.5.11",
+  "version": "3.5.12",
+  "latestVersion": "3.5.12",
   "minVersion": "1.0.0",
-  "notes": "V3.5.11：全新同步录制通用无版本号 1080P 新手演示视频与买家图文入门教程，与当前最新界面 100% 对齐；支持软件内一键增量自动更新（作品与密钥自动保留）。",
-  "downloadUrl": "https://guijiyeren-releases.oss-cn-beijing.aliyuncs.com/media-studio/%E7%A1%85%E5%9F%BA%E9%87%8E%E4%BA%BA%E8%87%AA%E5%AA%92%E4%BD%93%E5%85%A8%E8%87%AA%E5%8A%A8%E7%B3%BB%E7%BB%9F-V3.5.11-Windows%E5%AE%89%E8%A3%85%E5%8C%85.exe",
+  "notes": "V3.5.12：接入支付宝官方收银台（付完自动开通软件 VIP ＋ 310+ 页官网加密同步库）、修复登录页按钮换行、优化新闻资讯画面档位大白话提示。",
+  "downloadUrl": "https://guijiyeren-releases.oss-cn-beijing.aliyuncs.com/media-studio/%E7%A1%85%E5%9F%BA%E9%87%8E%E4%BA%BA%E8%87%AA%E5%AA%92%E4%BD%93%E5%85%A8%E8%87%AA%E5%8A%A8%E7%B3%BB%E7%BB%9F-V3.5.12-Windows%E5%AE%89%E8%A3%85%E5%8C%85.exe",
   "updaterFeedUrl": "https://guijiyeren-releases.oss-cn-beijing.aliyuncs.com/media-studio",
-  "sha256": "b74f28630a6702656b5a5492128cfb2ae8440c49676cc957320ef5070b0272d6",
+  "sha256": "2056ed1ed4c65c0678d05c65ae355cbf64e1e1860df0c253be31fcc8243dda73",
   "updatedAt": "2026-12-30"
 }

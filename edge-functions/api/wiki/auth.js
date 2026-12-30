@@ -5,6 +5,40 @@
  *   WIKI_PASSCODE  - 可选，覆盖口令；设为 DISABLED 则停用口令仅允许授权码
  *   WIKI_KV        - 可选，绑定 EdgeOne KV 命名空间，用于验证在线售卖的动态授权码
  */
+import { getStore } from "@edgeone/pages-blob";
+
+let _cachedBlobKv = null;
+function resolveStudioKv(env) {
+  for (const name of ["STUDIO_KV", "WIKI_KV"]) {
+    if (env && env[name] && typeof env[name].get === "function") return env[name];
+    if (typeof globalThis !== "undefined" && globalThis[name] && typeof globalThis[name].get === "function") return globalThis[name];
+  }
+  try { if (typeof STUDIO_KV !== "undefined" && STUDIO_KV && typeof STUDIO_KV.get === "function") return STUDIO_KV; } catch {}
+  try { if (typeof WIKI_KV !== "undefined" && WIKI_KV && typeof WIKI_KV.get === "function") return WIKI_KV; } catch {}
+  if (_cachedBlobKv) return _cachedBlobKv;
+  try {
+    const store = getStore({ name: "studio-kv", consistency: "strong" });
+    _cachedBlobKv = {
+      async get(key) { return await store.get(String(key), { type: "text", consistency: "strong" }); },
+    };
+    return _cachedBlobKv;
+  } catch {
+    return null;
+  }
+}
+
+async function kvGetObjSafe(kv, key) {
+  try {
+    const raw = await kv.get(key);
+    if (raw === null || raw === undefined) return { ok: true, found: false, value: null };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ok: false, error: "corrupt" };
+    return { ok: true, found: true, value: parsed };
+  } catch {
+    return { ok: false, error: "unavailable" };
+  }
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -86,6 +120,65 @@ export async function onRequestPost(context) {
           return json({ ok: false, error: "授权记录损坏，请联系客服" }, 500);
         }
       }
+    }
+
+    // Studio 签发的可撤销授权码（GJS2-...）：严格强制 KV 实时核验（绝不回退无状态放行！）
+    if (norm.startsWith("GJS2-") && env.WIKI_ADMIN_TOKEN) {
+      const parts = norm.split("-");
+      if (parts.length === 4 && /^\d{8}$/.test(parts[1]) && /^[A-Z0-9]{6}$/.test(parts[2]) && /^[A-F0-9]{10}$/.test(parts[3])) {
+        const expected = (await hmacHex(env.WIKI_ADMIN_TOKEN, "GJS2|" + parts[1] + "|" + parts[2])).slice(0, 10);
+        if (safeEqual(parts[3], expected)) {
+          const skv = resolveStudioKv(env);
+          if (!skv) return json({ ok: false, error: "云端授权核验服务暂不可用，请稍后重试" }, 503);
+          const safeKey = `studio_wikilic_${norm.replace(/[^A-Za-z0-9]/g, "_")}`;
+          const licRes = await kvGetObjSafe(skv, safeKey);
+          if (!licRes.ok) return json({ ok: false, error: "云端授权状态核验暂忙，请稍后重试" }, 503);
+          if (!licRes.found || !licRes.value) {
+            return json({ ok: false, error: "该授权码无效或已失效，请在软件内重新获取" }, 403);
+          }
+          const lic = licRes.value;
+          if (lic.status !== "active") {
+            return json({ ok: false, error: "该授权码已停用或已退款撤销" }, 403);
+          }
+          if (lic.expiresAt) {
+            const expMs = Date.parse(lic.expiresAt);
+            if (!Number.isFinite(expMs) || expMs <= Date.now()) {
+              return json({ ok: false, error: "该授权码已过期，请续费" }, 403);
+            }
+          }
+          const phone = String(lic.phone || "");
+          const uid = String(lic.uid || "");
+          const orderId = String(lic.orderId || "");
+          if (!phone || !uid) {
+            return json({ ok: false, error: "授权记录异常，请在软件内重新获取" }, 403);
+          }
+          const [banR, revR, uR, refR, refDoneR, paidR] = await Promise.all([
+            kvGetObjSafe(skv, `studio_ban_${phone}`),
+            kvGetObjSafe(skv, `studio_wikilic_rev_${phone}`),
+            kvGetObjSafe(skv, `studio_u_${phone}`),
+            orderId ? kvGetObjSafe(skv, `studio_ref_${orderId}`) : Promise.resolve({ ok: true, found: false }),
+            orderId ? kvGetObjSafe(skv, `studio_refdone_${orderId}`) : Promise.resolve({ ok: true, found: false }),
+            orderId ? kvGetObjSafe(skv, `studio_paid_${orderId}`) : Promise.resolve({ ok: true, found: false }),
+          ]);
+          if (!banR.ok || !revR.ok || !uR.ok || !refR.ok || !refDoneR.ok || !paidR.ok) {
+            return json({ ok: false, error: "云端授权状态核验暂忙，请稍后重试" }, 503);
+          }
+          if (banR.found && banR.value?.banned) {
+            return json({ ok: false, error: "该账号已停用，授权码已失效" }, 403);
+          }
+          if (revR.found && Number(revR.value?.revokedAtMs || 0) >= Number(lic.issuedAtMs || 0)) {
+            return json({ ok: false, error: "该账号会员权限已变更或订单已退款，授权码已失效" }, 403);
+          }
+          if (!uR.found || !uR.value || String(uR.value.uid || "") !== uid) {
+            return json({ ok: false, error: "该授权码与当前账号档案不匹配" }, 403);
+          }
+          if (orderId && (refR.found || refDoneR.found || !paidR.found)) {
+            return json({ ok: false, error: "该订单已退款或未完成结算，授权码已失效" }, 403);
+          }
+          return json({ ok: true, dek: dekB64, plan: "wiki-full", label: "VIP 会员同步授权" });
+        }
+      }
+      return json({ ok: false, error: "授权码无效，请核对后重试" }, 403);
     }
 
     if (norm.startsWith("GJ2-") && env.WIKI_ADMIN_TOKEN) {

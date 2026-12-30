@@ -1,13 +1,13 @@
 /* EdgeOne Pages Edge Function: /api/studio/pay-notify
- * 硅基野人桌面软件 V3.5.0 蓝兔支付（微信 / 支付宝 Native）专用无查询参数异步回调接口（R3 终审架构版）。
+ * 硅基野人桌面软件 V3.5.12 支付宝官方 Vibe Pay（RSA2）＋蓝兔支付专用无查询参数异步回调接口。
  *
  * 核心铁律：
- *   1. 回调地址严格无查询参数（https://guijiyeren.com/api/studio/pay-notify），符合蓝兔官方文档。
+ *   1. 回调地址严格无查询参数（https://guijiyeren.com/api/studio/pay-notify），同时兼容支付宝官方 RSA2 与蓝兔支付。
  *   2. 退款裁决键 studio_ref_<orderId> 永远高于收款凭证键 studio_ent_<phone>_<orderId>：
  *      即使并发主动补查与回调交错，只要写入了 studio_ref_<orderId>，该笔款项在任何接口均严格视为待退款/已退款（0 天数、0 实收）。
  *   3. 账号不存在或 uid 不匹配、账号已封停、已是永久会员 -> 一律写入 studio_ref_<orderId> 进入退款队列，绝不发放权益。
- *   4. 权益列表若发生截断（truncated=true）则 fail-closed 返回 500 触发重试，绝不静默截断。
- *   5. 全部关键写入严格检查 ok:true，任一失败返回 HTTP 500，绝不返回虚假 SUCCESS。
+ *   4. 支付宝退款通知（含 out_biz_no / gmt_refund / refund_fee>0）或 TRADE_CLOSED / WAIT_BUYER_PAY 绝不发放权益，返回 200 "success"。
+ *   5. 全部关键写入严格检查 ok:true，任一失败返回 HTTP 500，绝不返回虚假 success/SUCCESS。
  */
 
 import { getStore } from "@edgeone/pages-blob";
@@ -172,6 +172,86 @@ function lantuSign(params, mchKey) {
     .filter((k) => k !== "sign" && params[k] !== undefined && params[k] !== null && String(params[k]) !== "")
     .sort();
   return md5Hex(keys.map((k) => `${k}=${params[k]}`).join("&") + `&key=${mchKey}`).toUpperCase();
+}
+
+function stripPemKey(raw) {
+  return String(raw || "")
+    .replace(/-----BEGIN [A-Z0-9 ]+-----/g, "")
+    .replace(/-----END [A-Z0-9 ]+-----/g, "")
+    .replace(/\s+/g, "")
+    .trim();
+}
+
+function base64ToUint8(b64) {
+  const clean = stripPemKey(b64);
+  const bin = atob(clean);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function alipayNotifySignContent(params) {
+  const keys = Object.keys(params || {})
+    .filter((k) => {
+      if (k === "sign" || k === "sign_type") return false;
+      const v = params[k];
+      return v !== undefined && v !== null && String(v) !== "";
+    })
+    .sort((a, b) => (a < b ? -1 : (a > b ? 1 : 0)));
+  return keys.map((k) => `${k}=${params[k]}`).join("&");
+}
+
+async function alipayVerifyNotifyRsa2(params, alipayPubKeyB64) {
+  if (!params || String(params.sign_type || "").trim().toUpperCase() !== "RSA2") return false;
+  const signB64 = String(params.sign || "").trim();
+  if (!signB64 || !alipayPubKeyB64) return false;
+  try {
+    const pubKey = await crypto.subtle.importKey(
+      "spki",
+      base64ToUint8(alipayPubKeyB64),
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    const content = alipayNotifySignContent(params);
+    return await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      pubKey,
+      base64ToUint8(signB64),
+      new TextEncoder().encode(content)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function getAlipayOfficialConfig(env) {
+  const appId = String(env?.ALIPAY_APP_ID || "").trim();
+  const publicKey = stripPemKey(env?.ALIPAY_PUBLIC_KEY || "");
+  const sellerId = String(env?.ALIPAY_SELLER_ID || "").trim();
+  if (!/^\d{14,24}$/.test(appId) || publicKey.length < 200) return null;
+  return { appId, publicKey, sellerId };
+}
+
+async function ensureFeishuQueueIdempotent(kv, ord, paidAtIso, notifyChannel, notifyProvider) {
+  if (!kv || !ord?.orderId) return false;
+  const qKey = `studio_feishu_q_${ord.orderId}`;
+  const ex = await kvGetObjStrict(kv, qKey);
+  if (ex.ok && ex.found) return true;
+  const w = await kvPutStrict(kv, qKey, {
+    orderId: ord.orderId,
+    phone: ord.phone,
+    uid: ord.uid,
+    planName: ord.planName,
+    days: ord.days,
+    amountYuan: ord.amountYuan,
+    channel: notifyChannel || ord.channel || "alipay",
+    provider: notifyProvider || ord.provider || "",
+    paidAt: paidAtIso || ord.paidAt || new Date().toISOString(),
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  });
+  return Boolean(w.ok);
 }
 
 function getLantuChannels(env) {
@@ -360,7 +440,7 @@ export async function onRequestPost(context) {
   if (ct.includes("application/json")) {
     payload = await request.json().catch(() => ({}));
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) payload = {};
-  } else if (ct.includes("application/x-www-form-urlencoded") || ct.includes("multipart/form-data")) {
+  } else if (ct.includes("multipart/form-data")) {
     const fd = await request.formData().catch(() => null);
     if (fd) for (const [k, v] of fd.entries()) payload[k] = String(v);
   } else {
@@ -370,45 +450,183 @@ export async function onRequestPost(context) {
     }
   }
 
-  const lantu = getLantuChannels(env);
-  const mchIdGot = String(payload.mch_id || "").trim();
-  const isWx = Boolean(lantu.wxMchId && equalLengthCompare(mchIdGot, lantu.wxMchId));
-  const isAli = Boolean(lantu.aliMchId && equalLengthCompare(mchIdGot, lantu.aliMchId));
-  if (!isWx && !isAli) return new Response("invalid merchant", { status: 403 });
-  const mchKey = isAli ? lantu.aliKey : lantu.wxKey;
-  if (!mchKey) return new Response("missing key", { status: 500 });
+  const isAlipayOfficialNotify = Boolean(
+    String(payload.app_id || "").trim()
+    && String(payload.out_trade_no || "").trim()
+    && !String(payload.mch_id || "").trim()
+  );
+  const okAck = isAlipayOfficialNotify ? "success" : "SUCCESS";
+  const retryAck = (tag) => (isAlipayOfficialNotify ? "fail" : tag);
 
-  const reqFields = ["code", "timestamp", "mch_id", "order_no", "out_trade_no", "pay_no", "total_fee"];
-  const signedObj = {};
-  for (const f of reqFields) {
-    if (payload[f] !== undefined && payload[f] !== "") signedObj[f] = payload[f];
+  let notifyChannel = "wechat";
+  let notifyProvider = "";
+  let mchIdGot = "";
+  let orderId = "";
+  let paidFeeCents = 0;
+  let paidAtRaw = "";
+  let tradeNo = "";
+
+  let isAlipayRefundEvent = false;
+  let alipayRefundFull = false;
+  let alipayRefundCents = 0;
+
+  if (isAlipayOfficialNotify) {
+    const alipayCfg = getAlipayOfficialConfig(env);
+    if (!alipayCfg) return new Response("fail", { status: 500 });
+    const appIdGot = String(payload.app_id || "").trim();
+    if (!equalLengthCompare(appIdGot, alipayCfg.appId)) return new Response("fail", { status: 403 });
+    if (alipayCfg.sellerId && payload.seller_id && !equalLengthCompare(String(payload.seller_id).trim(), alipayCfg.sellerId)) {
+      return new Response("fail", { status: 403 });
+    }
+    const sigValid = await alipayVerifyNotifyRsa2(payload, alipayCfg.publicKey);
+    if (!sigValid) return new Response("fail", { status: 403 });
+
+    const tradeStatus = String(payload.trade_status || "").trim();
+    const refundFeeStr = String(payload.refund_fee || "").trim();
+    const hasRefundSignal = Boolean(
+      String(payload.out_biz_no || "").trim()
+      || String(payload.gmt_refund || "").trim()
+      || (refundFeeStr && /^\d+(\.\d{1,2})?$/.test(refundFeeStr) && Number(refundFeeStr) > 0)
+    );
+    if (tradeStatus === "WAIT_BUYER_PAY") {
+      return new Response("success", { status: 200 });
+    }
+    const amtStr = String(payload.total_amount || "").trim();
+    if (!/^\d+(\.\d{1,2})?$/.test(amtStr)) return new Response("fail", { status: 400 });
+
+    notifyChannel = "alipay";
+    notifyProvider = "alipay_official";
+    mchIdGot = appIdGot;
+    orderId = sanitizeText(payload.out_trade_no || "", 40);
+    paidFeeCents = Math.round(Number(amtStr) * 100);
+    paidAtRaw = payload.gmt_payment || payload.notify_time || "";
+    tradeNo = sanitizeText(payload.trade_no || "", 64);
+    if (!tradeNo) return new Response("fail", { status: 400 });
+
+    if (hasRefundSignal) {
+      isAlipayRefundEvent = true;
+      alipayRefundCents = (refundFeeStr && /^\d+(\.\d{1,2})?$/.test(refundFeeStr)) ? Math.round(Number(refundFeeStr) * 100) : paidFeeCents;
+      alipayRefundFull = Boolean(tradeStatus === "TRADE_CLOSED" || alipayRefundCents >= paidFeeCents);
+    } else if (tradeStatus === "TRADE_CLOSED") {
+      // 未付款超时关闭（无退款字段）：绝不发放权益，也绝不抹除已入账订单
+      return new Response("success", { status: 200 });
+    } else if (tradeStatus !== "TRADE_SUCCESS" && tradeStatus !== "TRADE_FINISHED") {
+      return new Response("fail", { status: 400 });
+    }
+  } else {
+    const lantu = getLantuChannels(env);
+    mchIdGot = String(payload.mch_id || "").trim();
+    const isWx = Boolean(lantu.wxMchId && equalLengthCompare(mchIdGot, lantu.wxMchId));
+    const isAli = Boolean(lantu.aliMchId && equalLengthCompare(mchIdGot, lantu.aliMchId));
+    if (!isWx && !isAli) return new Response("invalid merchant", { status: 403 });
+    const mchKey = isAli ? lantu.aliKey : lantu.wxKey;
+    if (!mchKey) return new Response("missing key", { status: 500 });
+
+    const reqFields = ["code", "timestamp", "mch_id", "order_no", "out_trade_no", "pay_no", "total_fee"];
+    const signedObj = {};
+    for (const f of reqFields) {
+      if (payload[f] !== undefined && payload[f] !== "") signedObj[f] = payload[f];
+    }
+    const expectedSign = lantuSign(signedObj, mchKey);
+    const gotSign = String(payload.sign || "").trim().toUpperCase();
+    if (!equalLengthCompare(gotSign, expectedSign)) return new Response("invalid signature", { status: 403 });
+    if (String(payload.code) !== "0") return new Response("FAIL", { status: 400 });
+
+    notifyChannel = isAli ? "alipay" : "wechat";
+    notifyProvider = isAli ? "lantu_alipay" : "lantu_wechat";
+    orderId = sanitizeText(payload.out_trade_no || "", 40);
+    paidFeeCents = Math.round(Number(payload.total_fee) * 100);
+    paidAtRaw = payload.success_time || "";
+    tradeNo = sanitizeText(payload.pay_no || payload.order_no || "", 64);
   }
-  const expectedSign = lantuSign(signedObj, mchKey);
-  const gotSign = String(payload.sign || "").trim().toUpperCase();
-  if (!equalLengthCompare(gotSign, expectedSign)) return new Response("invalid signature", { status: 403 });
-  if (String(payload.code) !== "0") return new Response("FAIL", { status: 400 });
 
-  const orderId = sanitizeText(payload.out_trade_no || "", 40);
-  if (!/^[A-Za-z0-9_]{8,40}$/.test(orderId)) return new Response("invalid order", { status: 400 });
+  if (!/^[A-Za-z0-9_]{8,40}$/.test(orderId)) return new Response(isAlipayOfficialNotify ? "fail" : "invalid order", { status: 400 });
 
   const ordKey = `studio_ord_${orderId}`;
   const ordRes = await kvGetObjStrict(kv, ordKey);
-  if (!ordRes.ok) return new Response("RETRY", { status: 500 });
-  if (!ordRes.found || !ordRes.value) return new Response("order not found", { status: 404 });
+  if (!ordRes.ok) return new Response(retryAck("RETRY"), { status: 500 });
+  if (!ordRes.found || !ordRes.value) return new Response(isAlipayOfficialNotify ? "fail" : "order not found", { status: 404 });
   const ord = ordRes.value;
 
-  const notifyChannel = isAli ? "alipay" : "wechat";
-  if (ord.mchId && !equalLengthCompare(ord.mchId, mchIdGot)) return new Response("merchant mismatch", { status: 403 });
-  if (ord.channel && ord.channel !== notifyChannel) return new Response("channel mismatch", { status: 403 });
-  const paidFeeCents = Math.round(Number(payload.total_fee) * 100);
+  if (ord.mchId && !equalLengthCompare(ord.mchId, mchIdGot)) return new Response(isAlipayOfficialNotify ? "fail" : "merchant mismatch", { status: 403 });
+  if (ord.channel && ord.channel !== notifyChannel) return new Response(isAlipayOfficialNotify ? "fail" : "channel mismatch", { status: 403 });
+  if (ord.provider && notifyProvider && ord.provider !== notifyProvider) return new Response(isAlipayOfficialNotify ? "fail" : "provider mismatch", { status: 403 });
+  if (isAlipayOfficialNotify && !ord.provider) return new Response("fail", { status: 403 });
+  if (ord.tradeNo && tradeNo && !equalLengthCompare(ord.tradeNo, tradeNo)) return new Response(isAlipayOfficialNotify ? "fail" : "trade mismatch", { status: 403 });
   if (!Number.isFinite(paidFeeCents) || paidFeeCents <= 0 || paidFeeCents !== Number(ord.amountCents)) {
-    return new Response("amount mismatch", { status: 400 });
+    return new Response(isAlipayOfficialNotify ? "fail" : "amount mismatch", { status: 400 });
+  }
+
+  // 支付宝官方已验签退款通知：严禁静默忽略！全额退款立即写入不可逆 studio_refdone_ 撤销权益；部分退款写入 studio_ref_ 隔离并告警！
+  if (isAlipayRefundEvent) {
+    const nowIsoRef = new Date().toISOString();
+    const refKeyAl = `studio_ref_${orderId}`;
+    const refDoneKeyAl = `studio_refdone_${orderId}`;
+    const [curRefAl, curDoneAl] = await Promise.all([
+      kvGetObjStrict(kv, refKeyAl),
+      kvGetObjStrict(kv, refDoneKeyAl),
+    ]);
+    if (!curRefAl.ok || !curDoneAl.ok) return new Response("fail", { status: 500 });
+    const isAlreadyDone = curDoneAl.found;
+    const isFullNow = alipayRefundFull || isAlreadyDone;
+    const refObj = {
+      orderId,
+      phone: ord.phone,
+      uid: ord.uid,
+      planId: ord.planId,
+      planName: ord.planName,
+      channel: "alipay",
+      amountCents: ord.amountCents,
+      amountYuan: ord.amountYuan,
+      refundCents: alipayRefundCents,
+      days: ord.days,
+      tradeNo,
+      reason: isFullNow ? "alipay_full_refund_notify" : "alipay_partial_refund_notify",
+      status: isFullNow ? "refunded" : "pending_refund",
+      paidAt: ord.paidAt || nowIsoRef,
+      createdAt: curRefAl.value?.createdAt || nowIsoRef,
+      resolvedAt: isFullNow ? (curDoneAl.value?.resolvedAt || nowIsoRef) : null,
+      resolvedNote: isFullNow ? "支付宝官方全额退款回执自动入账" : `支付宝部分退款 ¥${(alipayRefundCents / 100).toFixed(2)}，待人工核对`,
+    };
+    const wRefAl = await kvPutStrict(kv, refKeyAl, refObj);
+    if (!wRefAl.ok) return new Response("fail", { status: 500 });
+    if (isFullNow && !isAlreadyDone) {
+      const wDoneAl = await kvPutStrict(kv, refDoneKeyAl, {
+        orderId,
+        phone: ord.phone,
+        status: "refunded",
+        resolvedAt: nowIsoRef,
+        resolvedNote: refObj.resolvedNote,
+      });
+      if (!wDoneAl.ok) return new Response("fail", { status: 500 });
+    }
+    const wOrdRefAl = await kvPutStrict(kv, ordKey, {
+      ...ord,
+      channel: "alipay",
+      status: isFullNow ? "refunded" : "paid_needs_refund",
+      needsRefund: !isFullNow,
+      refundedAt: isFullNow ? nowIsoRef : ord.refundedAt,
+      refundReason: refObj.reason,
+      tradeNo: tradeNo || ord.tradeNo || "",
+      newVipExpiresAt: null,
+    });
+    if (!wOrdRefAl.ok) return new Response("fail", { status: 500 });
+    const wRevLic = await kvPutStrict(kv, `studio_wikilic_rev_${ord.phone}`, { revokedAtMs: Date.now(), updatedAt: nowIsoRef });
+    if (!wRevLic.ok) return new Response("fail", { status: 500 });
+    if (!curRefAl.found || (isFullNow && !isAlreadyDone)) {
+      const { pretty } = bjTimePretty(Date.now());
+      dispatchFeishuNonBlocking(
+        context,
+        env,
+        `↩️【支付宝${isFullNow ? "全额退款已自动撤销权益" : "部分退款待核对"}】¥${(alipayRefundCents / 100).toFixed(2)}\n订单号：${orderId}\n手机：${maskPhone(ord.phone)}\n时间：${pretty}`
+      );
+    }
+    return new Response("success", { status: 200 });
   }
 
   const nowMs = Date.now();
-  const paidAtMs = parsePaidAtMs(payload.success_time, nowMs);
+  const paidAtMs = parsePaidAtMs(paidAtRaw, nowMs);
   const paidAtIso = new Date(paidAtMs).toISOString();
-  const tradeNo = sanitizeText(payload.pay_no || payload.order_no || "", 64);
   const entKey = `studio_ent_${ord.phone}_${orderId}`;
   const paidKey = `studio_paid_${orderId}`;
   const refKey = `studio_ref_${orderId}`;
@@ -426,11 +644,11 @@ export async function onRequestPost(context) {
     listPrefixValuesStrict(kv, `studio_ent_${ord.phone}_`),
   ]);
   if (!existingEntRes.ok || !existingPaidRes.ok || !existingRefRes.ok || !existingRefDoneRes.ok || !userRes.ok || !banRes.ok || !legacyGovRes.ok || !admRes.ok || !entListRes.ok) {
-    return new Response("RETRY_KV_READ", { status: 500 });
+    return new Response(retryAck("RETRY_KV_READ"), { status: 500 });
   }
 
   const refSetRes = await loadRefOrderSetStrict(kv, entListRes.items);
-  if (!refSetRes.ok) return new Response("RETRY_REF_READ", { status: 500 });
+  if (!refSetRes.ok) return new Response(retryAck("RETRY_REF_READ"), { status: 500 });
   const refOrderSet = refSetRes.refSet;
   if (existingRefRes.found || existingRefDoneRes.found) refOrderSet.add(orderId);
 
@@ -460,6 +678,7 @@ export async function onRequestPost(context) {
   // R01: 只要已存在不可逆 studio_paid_ 提交证明（或旧单已是 active+paid）且无退款键，
   // 哪怕本次回调拿着旧 pending 快照、且用户之后升了永久会员或被封禁，也绝不反转为待退款或抹除已入账实收！
   if (alreadyCommittedPaid) {
+    await ensureFeishuQueueIdempotent(kv, ord, existingPaidRes.value?.paidAt || entRec?.paidAt || paidAtIso, notifyChannel, notifyProvider);
     if (ord.status !== "paid") {
       const wRepair = await kvPutStrict(kv, ordKey, {
         ...ord,
@@ -473,9 +692,9 @@ export async function onRequestPost(context) {
         tradeNo: tradeNo || existingPaidRes.value?.tradeNo || entRec?.tradeNo || ord.tradeNo || "",
         newVipExpiresAt: existingPaidRes.value?.newVipExpiresAt || ord.newVipExpiresAt || null,
       });
-      if (!wRepair.ok) return new Response("RETRY_ORD_REPAIR", { status: 500 });
+      if (!wRepair.ok) return new Response(retryAck("RETRY_ORD_REPAIR"), { status: 500 });
     }
-    return new Response("SUCCESS", { status: 200 });
+    return new Response(okAck, { status: 200 });
   }
   const isFirstReceipt = !entRec;
   // 若账号暂不可读（且无封停/永久会员/既有退款裁决），始终停留在可自动自愈的 paid_provisioning，超过 180 秒仅通知飞书提醒人工关注，绝不写入不可逆待退款锁死自动入账！
@@ -502,7 +721,7 @@ export async function onRequestPost(context) {
         `⏳【付款待账号同步提醒】¥${ord.amountYuan}\n订单号：${orderId}\n手机：${maskPhone(ord.phone)}\n说明：已收款超过 3 分钟但云端暂未读到账号档案，订单保持「权益补发中」，账号同步后将自动开通（未误入退款）。\n时间：${pretty}`
       );
     }
-    return new Response("RETRY_ACCOUNT_SYNC", { status: 500 });
+    return new Response(retryAck("RETRY_ACCOUNT_SYNC"), { status: 500 });
   }
   let refundReason = existingRefRes.found ? String(existingRefRes.value.reason || "") : "";
   if (!refundReason) {
@@ -542,7 +761,7 @@ export async function onRequestPost(context) {
   if (needsRefundVerdict) {
     if (!refRec && !refDoneRec) {
       const recheckPaid = await kvGetObjStrict(kv, paidKey);
-      if (!recheckPaid.ok) return new Response("RETRY_PAID_RECHECK", { status: 500 });
+      if (!recheckPaid.ok) return new Response(retryAck("RETRY_PAID_RECHECK"), { status: 500 });
       if (recheckPaid.found && recheckPaid.value) {
         if (ord.status !== "paid") {
           const wRepA = await kvPutStrict(kv, ordKey, {
@@ -557,9 +776,9 @@ export async function onRequestPost(context) {
             tradeNo: tradeNo || recheckPaid.value.tradeNo || ord.tradeNo || "",
             newVipExpiresAt: recheckPaid.value.newVipExpiresAt || ord.newVipExpiresAt || null,
           });
-          if (!wRepA.ok) return new Response("RETRY_ORD_REPAIR", { status: 500 });
+          if (!wRepA.ok) return new Response(retryAck("RETRY_ORD_REPAIR"), { status: 500 });
         }
-        return new Response("SUCCESS", { status: 200 });
+        return new Response(okAck, { status: 200 });
       }
     }
     refOrderSet.add(orderId);
@@ -583,15 +802,15 @@ export async function onRequestPost(context) {
         resolvedNote: "",
       };
       const wRef = await kvPutStrict(kv, refKey, refRec);
-      if (!wRef.ok) return new Response("RETRY_REF_WRITE", { status: 500 });
+      if (!wRef.ok) return new Response(retryAck("RETRY_REF_WRITE"), { status: 500 });
     }
     if (!entRec) {
       entRec = buildEntObj(true);
       const wEnt = await kvPutStrict(kv, entKey, entRec);
-      if (!wEnt.ok) return new Response("RETRY_ENT_WRITE", { status: 500 });
+      if (!wEnt.ok) return new Response(retryAck("RETRY_ENT_WRITE"), { status: 500 });
     }
     const done1 = await kvGetObjStrict(kv, refDoneKey);
-    if (!done1.ok) return new Response("RETRY_POST_REF", { status: 500 });
+    if (!done1.ok) return new Response(retryAck("RETRY_POST_REF"), { status: 500 });
     if (done1.found) refDoneRec = done1.value;
     let stA = (refDoneRec || refRec?.status === "refunded")
       ? "refunded"
@@ -608,10 +827,10 @@ export async function onRequestPost(context) {
       tradeNo: tradeNo || ord.tradeNo || "",
       newVipExpiresAt: null,
     });
-    if (!wOrdA.ok) return new Response("RETRY_ORD_WRITE", { status: 500 });
+    if (!wOrdA.ok) return new Response(retryAck("RETRY_ORD_WRITE"), { status: 500 });
     if (stA !== "refunded") {
       const done2 = await kvGetObjStrict(kv, refDoneKey);
-      if (!done2.ok) return new Response("RETRY_ORD_POST", { status: 500 });
+      if (!done2.ok) return new Response(retryAck("RETRY_ORD_POST"), { status: 500 });
       if (done2.found && done2.value) {
         refDoneRec = done2.value;
         stA = "refunded";
@@ -628,7 +847,7 @@ export async function onRequestPost(context) {
           tradeNo: tradeNo || ord.tradeNo || "",
           newVipExpiresAt: null,
         });
-        if (!wOrdDone.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+        if (!wOrdDone.ok) return new Response(retryAck("RETRY_ORD_FIX_DONE"), { status: 500 });
       }
     }
     if (isFirstReceipt && refRec && !refDoneRec && refRec.status !== "refunded") {
@@ -643,7 +862,7 @@ export async function onRequestPost(context) {
         `🚨【待原路退款核对 · ${chLabel}】¥${ord.amountYuan}\n订单号：${orderId}\n套餐：${ord.planName}\n手机：${maskPhone(ord.phone)}\n原因：${reasonCn}，已自动列入后台「待退款队列」。\n时间：${pretty}`
       );
     }
-    return new Response("SUCCESS", { status: 200 });
+    return new Response(okAck, { status: 200 });
   }
 
   // 分支 B（正常入账严格两阶段提交，R02：先写 paid_provisioning 过渡态 -> 落盘 active studio_ent_ -> 升格 paid）：
@@ -673,7 +892,7 @@ export async function onRequestPost(context) {
       tradeNo: tradeNo || ord.tradeNo || "",
       newVipExpiresAt: postState.vipExpiresAt,
     });
-    if (!wOrdProv.ok) return new Response("RETRY_ORD_WRITE", { status: 500 });
+    if (!wOrdProv.ok) return new Response(retryAck("RETRY_ORD_WRITE"), { status: 500 });
   }
 
   // 阶段 2（写入 active studio_ent_ 之前复检 ban + ref + refdone + paid）：发现已正式提交直接放行，发现封禁/退款立刻中止激活！
@@ -683,7 +902,7 @@ export async function onRequestPost(context) {
     kvGetObjStrict(kv, refDoneKey),
     kvGetObjStrict(kv, paidKey),
   ]);
-  if (!midBan.ok || !midRef.ok || !midDone.ok || !midPaid.ok) return new Response("RETRY_POST_REF", { status: 500 });
+  if (!midBan.ok || !midRef.ok || !midDone.ok || !midPaid.ok) return new Response(retryAck("RETRY_POST_REF"), { status: 500 });
   if (midPaid.found && !midRef.found && !midDone.found) {
     const wRepairMid = await kvPutStrict(kv, ordKey, {
       ...ord,
@@ -697,15 +916,15 @@ export async function onRequestPost(context) {
       tradeNo: tradeNo || midPaid.value?.tradeNo || ord.tradeNo || "",
       newVipExpiresAt: midPaid.value?.newVipExpiresAt || postState.vipExpiresAt,
     });
-    if (!wRepairMid.ok) return new Response("RETRY_ORD_REPAIR", { status: 500 });
-    return new Response("SUCCESS", { status: 200 });
+    if (!wRepairMid.ok) return new Response(retryAck("RETRY_ORD_REPAIR"), { status: 500 });
+    return new Response(okAck, { status: 200 });
   }
   let finalRefDone = midDone.found ? midDone.value : null;
   let finalRef = midRef.found ? midRef.value : null;
   if (!finalRefDone && !finalRef && midBan.found && midBan.value?.banned) {
     // 写 studio_ref_ 前做 happens-before 复检 paidKey：若并发结算已跨过提交点，绝不反悔！
     const midPaid2 = await kvGetObjStrict(kv, paidKey);
-    if (!midPaid2.ok) return new Response("RETRY_PAID_RECHECK", { status: 500 });
+    if (!midPaid2.ok) return new Response(retryAck("RETRY_PAID_RECHECK"), { status: 500 });
     if (midPaid2.found && midPaid2.value) {
       const wRepMid2 = await kvPutStrict(kv, ordKey, {
         ...ord,
@@ -719,8 +938,8 @@ export async function onRequestPost(context) {
         tradeNo: tradeNo || midPaid2.value.tradeNo || ord.tradeNo || "",
         newVipExpiresAt: midPaid2.value.newVipExpiresAt || postState.vipExpiresAt,
       });
-      if (!wRepMid2.ok) return new Response("RETRY_ORD_REPAIR", { status: 500 });
-      return new Response("SUCCESS", { status: 200 });
+      if (!wRepMid2.ok) return new Response(retryAck("RETRY_ORD_REPAIR"), { status: 500 });
+      return new Response(okAck, { status: 200 });
     }
     finalRef = {
       orderId,
@@ -741,7 +960,7 @@ export async function onRequestPost(context) {
       resolvedNote: "",
     };
     const wLateRef = await kvPutStrict(kv, refKey, finalRef);
-    if (!wLateRef.ok) return new Response("RETRY_REF_WRITE", { status: 500 });
+    if (!wLateRef.ok) return new Response(retryAck("RETRY_REF_WRITE"), { status: 500 });
   }
   if (finalRefDone || finalRef) {
     let effOrdStatus = (finalRefDone || finalRef?.status === "refunded")
@@ -759,10 +978,10 @@ export async function onRequestPost(context) {
       tradeNo: tradeNo || ord.tradeNo || "",
       newVipExpiresAt: null,
     });
-    if (!wOrdFix.ok) return new Response("RETRY_ORD_FIX", { status: 500 });
+    if (!wOrdFix.ok) return new Response(retryAck("RETRY_ORD_FIX"), { status: 500 });
     if (effOrdStatus !== "refunded") {
       const postFixDone = await kvGetObjStrict(kv, refDoneKey);
-      if (!postFixDone.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+      if (!postFixDone.ok) return new Response(retryAck("RETRY_ORD_FIX_DONE"), { status: 500 });
       if (postFixDone.found && postFixDone.value) {
         finalRefDone = postFixDone.value;
         const wFixDone = await kvPutStrict(kv, ordKey, {
@@ -778,17 +997,17 @@ export async function onRequestPost(context) {
           tradeNo: tradeNo || ord.tradeNo || "",
           newVipExpiresAt: null,
         });
-        if (!wFixDone.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+        if (!wFixDone.ok) return new Response(retryAck("RETRY_ORD_FIX_DONE"), { status: 500 });
       }
     }
-    return new Response("SUCCESS", { status: 200 });
+    return new Response(okAck, { status: 200 });
   }
 
   // 阶段 3（确认未封禁且无退款裁决后才落盘 active studio_ent_！）
   if (!entRec) {
     entRec = candEnt;
     const wEnt = await kvPutStrict(kv, entKey, entRec);
-    if (!wEnt.ok) return new Response("RETRY_ENT_WRITE", { status: 500 });
+    if (!wEnt.ok) return new Response(retryAck("RETRY_ENT_WRITE"), { status: 500 });
   }
 
   // 阶段 4：落盘 active 凭证后复检 ban + ref + refdone + paid
@@ -798,7 +1017,7 @@ export async function onRequestPost(context) {
     kvGetObjStrict(kv, refDoneKey),
     kvGetObjStrict(kv, paidKey),
   ]);
-  if (!finBan.ok || !finRef.ok || !finDone.ok || !finPaid.ok) return new Response("RETRY_ORD_POST", { status: 500 });
+  if (!finBan.ok || !finRef.ok || !finDone.ok || !finPaid.ok) return new Response(retryAck("RETRY_ORD_POST"), { status: 500 });
   if (finPaid.found && !finRef.found && !finDone.found) {
     const wRepairFin = await kvPutStrict(kv, ordKey, {
       ...ord,
@@ -812,15 +1031,15 @@ export async function onRequestPost(context) {
       tradeNo: tradeNo || finPaid.value?.tradeNo || ord.tradeNo || "",
       newVipExpiresAt: finPaid.value?.newVipExpiresAt || postState.vipExpiresAt,
     });
-    if (!wRepairFin.ok) return new Response("RETRY_ORD_REPAIR", { status: 500 });
-    return new Response("SUCCESS", { status: 200 });
+    if (!wRepairFin.ok) return new Response(retryAck("RETRY_ORD_REPAIR"), { status: 500 });
+    return new Response(okAck, { status: 200 });
   }
   finalRefDone = finDone.found ? finDone.value : null;
   finalRef = finRef.found ? finRef.value : null;
   if (!finalRefDone && !finalRef && finBan.found && finBan.value?.banned) {
     // 写 studio_ref_ 前做 happens-before 复检 paidKey：若并发结算已跨过提交点，绝不反悔！
     const finPaid2 = await kvGetObjStrict(kv, paidKey);
-    if (!finPaid2.ok) return new Response("RETRY_PAID_RECHECK", { status: 500 });
+    if (!finPaid2.ok) return new Response(retryAck("RETRY_PAID_RECHECK"), { status: 500 });
     if (finPaid2.found && finPaid2.value) {
       const wRepFin2 = await kvPutStrict(kv, ordKey, {
         ...ord,
@@ -834,8 +1053,8 @@ export async function onRequestPost(context) {
         tradeNo: tradeNo || finPaid2.value.tradeNo || ord.tradeNo || "",
         newVipExpiresAt: finPaid2.value.newVipExpiresAt || postState.vipExpiresAt,
       });
-      if (!wRepFin2.ok) return new Response("RETRY_ORD_REPAIR", { status: 500 });
-      return new Response("SUCCESS", { status: 200 });
+      if (!wRepFin2.ok) return new Response(retryAck("RETRY_ORD_REPAIR"), { status: 500 });
+      return new Response(okAck, { status: 200 });
     }
     finalRef = {
       orderId,
@@ -856,7 +1075,7 @@ export async function onRequestPost(context) {
       resolvedNote: "",
     };
     const wLate2 = await kvPutStrict(kv, refKey, finalRef);
-    if (!wLate2.ok) return new Response("RETRY_REF_WRITE", { status: 500 });
+    if (!wLate2.ok) return new Response(retryAck("RETRY_REF_WRITE"), { status: 500 });
   }
   if (finalRefDone || finalRef) {
     let effOrdStatus2 = (finalRefDone || finalRef?.status === "refunded")
@@ -874,10 +1093,10 @@ export async function onRequestPost(context) {
       tradeNo: tradeNo || ord.tradeNo || "",
       newVipExpiresAt: null,
     });
-    if (!wOrdFix2.ok) return new Response("RETRY_ORD_FIX", { status: 500 });
+    if (!wOrdFix2.ok) return new Response(retryAck("RETRY_ORD_FIX"), { status: 500 });
     if (effOrdStatus2 !== "refunded") {
       const postFixDone2 = await kvGetObjStrict(kv, refDoneKey);
-      if (!postFixDone2.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+      if (!postFixDone2.ok) return new Response(retryAck("RETRY_ORD_FIX_DONE"), { status: 500 });
       if (postFixDone2.found && postFixDone2.value) {
         finalRefDone = postFixDone2.value;
         const wFixDone2 = await kvPutStrict(kv, ordKey, {
@@ -893,10 +1112,10 @@ export async function onRequestPost(context) {
           tradeNo: tradeNo || ord.tradeNo || "",
           newVipExpiresAt: null,
         });
-        if (!wFixDone2.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+        if (!wFixDone2.ok) return new Response(retryAck("RETRY_ORD_FIX_DONE"), { status: 500 });
       }
     }
-    return new Response("SUCCESS", { status: 200 });
+    return new Response(okAck, { status: 200 });
   }
 
   // 阶段 5（单点线性化终态提交）：先落盘不可逆 studio_paid_ 证明（唯一提交点），再升格 studio_ord_ 为 paid；
@@ -914,7 +1133,7 @@ export async function onRequestPost(context) {
     tradeNo: tradeNo || ord.tradeNo || "",
     newVipExpiresAt: postState.vipExpiresAt,
   });
-  if (!wPaidProof.ok) return new Response("RETRY_PAID_PROOF", { status: 500 });
+  if (!wPaidProof.ok) return new Response(retryAck("RETRY_PAID_PROOF"), { status: 500 });
   const wOrdCommit = await kvPutStrict(kv, ordKey, {
     ...ord,
     channel: notifyChannel,
@@ -927,12 +1146,12 @@ export async function onRequestPost(context) {
     tradeNo: tradeNo || ord.tradeNo || "",
     newVipExpiresAt: postState.vipExpiresAt,
   });
-  if (!wOrdCommit.ok) return new Response("RETRY_ORD_COMMIT", { status: 500 });
+  if (!wOrdCommit.ok) return new Response(retryAck("RETRY_ORD_COMMIT"), { status: 500 });
   const [postRef, postDone] = await Promise.all([
     kvGetObjStrict(kv, refKey),
     kvGetObjStrict(kv, refDoneKey),
   ]);
-  if (!postRef.ok || !postDone.ok) return new Response("RETRY_ORD_POST_CHECK", { status: 500 });
+  if (!postRef.ok || !postDone.ok) return new Response(retryAck("RETRY_ORD_POST_CHECK"), { status: 500 });
   const rObj = postRef.found ? postRef.value : null;
   if (postDone.found || rObj) {
     let stFin = (postDone.found || rObj?.status === "refunded")
@@ -951,10 +1170,10 @@ export async function onRequestPost(context) {
       tradeNo: tradeNo || ord.tradeNo || "",
       newVipExpiresAt: null,
     });
-    if (!wRevert.ok) return new Response("RETRY_ORD_FIX", { status: 500 });
+    if (!wRevert.ok) return new Response(retryAck("RETRY_ORD_FIX"), { status: 500 });
     if (stFin !== "refunded") {
       const postRevDone = await kvGetObjStrict(kv, refDoneKey);
-      if (!postRevDone.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+      if (!postRevDone.ok) return new Response(retryAck("RETRY_ORD_FIX_DONE"), { status: 500 });
       if (postRevDone.found && postRevDone.value) {
         const wRevDone = await kvPutStrict(kv, ordKey, {
           ...ord,
@@ -969,22 +1188,23 @@ export async function onRequestPost(context) {
           tradeNo: tradeNo || ord.tradeNo || "",
           newVipExpiresAt: null,
         });
-        if (!wRevDone.ok) return new Response("RETRY_ORD_FIX_DONE", { status: 500 });
+        if (!wRevDone.ok) return new Response(retryAck("RETRY_ORD_FIX_DONE"), { status: 500 });
       }
     }
-    return new Response("SUCCESS", { status: 200 });
+    return new Response(okAck, { status: 200 });
   }
 
+  await ensureFeishuQueueIdempotent(kv, ord, effPaidAtIso, notifyChannel, notifyProvider);
   if (isFirstReceipt) {
-    const chLabel = notifyChannel === "alipay" ? "支付宝" : "微信";
+    const chLabel = notifyChannel === "alipay" ? (notifyProvider === "alipay_official" ? "支付宝官方" : "支付宝") : "微信";
     const { pretty } = bjTimePretty(nowMs);
     const expLabel = postState.vipExpiresAt ? bjTimePretty(Date.parse(postState.vipExpiresAt)).date : "永久有效";
     dispatchFeishuNonBlocking(
       context,
       env,
-      `💰【软件${chLabel}自动收款到账】¥${ord.amountYuan}\n套餐：${ord.planName}（+${ord.days} 天）\n手机：${maskPhone(ord.phone)}（完整号见官网后台）\n新到期日：${expLabel}\n订单号：${orderId}\n时间：${pretty}`
+      `💰【软件${chLabel}自动收款到账】¥${ord.amountYuan}\n套餐：${ord.planName}（+${ord.days} 天）\n手机：${maskPhone(ord.phone)}（软件 VIP ＋ 官网 310+ 页总仓已秒开，完整号见官网后台）\n新到期日：${expLabel}\n订单号：${orderId}\n时间：${pretty}`
     );
   }
 
-  return new Response("SUCCESS", { status: 200 });
+  return new Response(okAck, { status: 200 });
 }

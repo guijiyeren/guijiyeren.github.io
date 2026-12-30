@@ -115,9 +115,9 @@ async function callAliyunDypnsapiAdmin(env, action, params) {
 }
 
 const DEFAULT_STUDIO_PLANS = [
-  { id: "studio_m1", name: "月卡专业会员", priceCny: 59, days: 30, badge: "灵活体验", enabled: true },
-  { id: "studio_q1", name: "季卡专业会员", priceCny: 149, days: 90, badge: "立省优惠", enabled: true },
-  { id: "studio_y1", name: "年卡专业会员", priceCny: 399, days: 365, badge: "最划算", enabled: true },
+  { id: "studio_m1", name: "月卡专业会员", priceCny: 59, days: 30, badge: "灵活体验", enabled: false },
+  { id: "studio_q1", name: "季卡专业会员", priceCny: 149, days: 90, badge: "立省优惠", enabled: false },
+  { id: "studio_y1", name: "硅基野人 VIP 实战会员（年卡）", priceCny: 299, days: 365, badge: "创始早鸟 · 三端通用", enabled: true },
 ];
 
 function json(data, status = 200) {
@@ -395,16 +395,235 @@ function readExpiringInt(rec) {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
-function getLantuChannels(env) {
+function stripPemKey(raw) {
+  return String(raw || "")
+    .replace(/-----BEGIN [A-Z0-9 ]+-----/g, "")
+    .replace(/-----END [A-Z0-9 ]+-----/g, "")
+    .replace(/\s+/g, "")
+    .trim();
+}
+
+function base64ToUint8(b64) {
+  const clean = stripPemKey(b64);
+  const bin = atob(clean);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function uint8ToBase64(bytes) {
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let bin = "";
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin);
+}
+
+function bjTimestampFull(nowMs = Date.now()) {
+  const bj = new Date(nowMs + 8 * 3600 * 1000);
+  const y = bj.getUTCFullYear();
+  const m = String(bj.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(bj.getUTCDate()).padStart(2, "0");
+  const h = String(bj.getUTCHours()).padStart(2, "0");
+  const mi = String(bj.getUTCMinutes()).padStart(2, "0");
+  const sec = String(bj.getUTCSeconds()).padStart(2, "0");
+  return `${y}-${m}-${d} ${h}:${mi}:${sec}`;
+}
+
+function extractTopLevelAlipayResponseStrict(rawText, keyName) {
+  const s = String(rawText || "");
+  let i = 0;
+  const skipWs = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+  const readJsonString = () => {
+    if (s[i] !== "\"") return null;
+    const start = i;
+    i++;
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === "\\") { i += 2; continue; }
+      if (ch === "\"") {
+        const raw = s.slice(start, i + 1);
+        i++;
+        try { return JSON.parse(raw); } catch { return null; }
+      }
+      i++;
+    }
+    return null;
+  };
+  const readRawValue = () => {
+    skipWs();
+    if (i >= s.length) return null;
+    const start = i;
+    const ch = s[i];
+    if (ch === "{" || ch === "[") {
+      const open = ch;
+      const close = ch === "{" ? "}" : "]";
+      let depth = 0;
+      let inStr = false;
+      let esc = false;
+      for (; i < s.length; i++) {
+        const c = s[i];
+        if (inStr) {
+          if (esc) { esc = false; continue; }
+          if (c === "\\") { esc = true; continue; }
+          if (c === "\"") inStr = false;
+        } else {
+          if (c === "\"") inStr = true;
+          else if (c === open) depth++;
+          else if (c === close) {
+            depth--;
+            if (depth === 0) { i++; return s.slice(start, i); }
+          }
+        }
+      }
+      return null;
+    }
+    if (ch === "\"") {
+      const val = readJsonString();
+      return val === null ? null : s.slice(start, i);
+    }
+    while (i < s.length && !/[,}\s]/.test(s[i])) i++;
+    return s.slice(start, i);
+  };
+  skipWs();
+  if (s[i] !== "{") return null;
+  i++;
+  let nodeSlice = "";
+  let nodeCount = 0;
+  let signVal = "";
+  let signCount = 0;
+  skipWs();
+  while (i < s.length && s[i] !== "}") {
+    const key = readJsonString();
+    if (key === null) return null;
+    skipWs();
+    if (s[i] !== ":") return null;
+    i++;
+    const rawVal = readRawValue();
+    if (rawVal === null) return null;
+    if (key === keyName) {
+      nodeCount++;
+      if (rawVal.startsWith("{")) nodeSlice = rawVal;
+    } else if (key === "sign") {
+      signCount++;
+      try {
+        const parsedSign = JSON.parse(rawVal);
+        if (typeof parsedSign === "string") signVal = parsedSign.trim();
+      } catch { return null; }
+    }
+    skipWs();
+    if (s[i] === ",") { i++; skipWs(); continue; }
+    if (s[i] === "}") break;
+    return null;
+  }
+  if (s[i] !== "}") return null;
+  i++;
+  skipWs();
+  if (i !== s.length) return null;
+  if (nodeCount !== 1 || signCount !== 1 || !nodeSlice || !signVal) return null;
+  return { rawSlice: nodeSlice, sign: signVal };
+}
+
+async function queryAlipayTradeAdmin(alipayCfg, orderId) {
+  const params = {
+    app_id: alipayCfg.appId,
+    method: "alipay.trade.query",
+    format: "JSON",
+    charset: "utf-8",
+    sign_type: "RSA2",
+    timestamp: bjTimestampFull(Date.now()),
+    version: "1.0",
+    biz_content: JSON.stringify({ out_trade_no: orderId }),
+  };
+  const signContent = Object.keys(params)
+    .filter((k) => params[k] !== undefined && params[k] !== null && String(params[k]) !== "")
+    .sort((a, b) => (a < b ? -1 : (a > b ? 1 : 0)))
+    .map((k) => `${k}=${params[k]}`)
+    .join("&");
+  const privKey = await crypto.subtle.importKey(
+    "pkcs8",
+    base64ToUint8(alipayCfg.privateKey),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sigBuf = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", privKey, new TextEncoder().encode(signContent));
+  const sign = uint8ToBase64(new Uint8Array(sigBuf));
+  const resp = await fetchBodyWithTimeout("https://openapi.alipay.com/gateway.do", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
+    body: new URLSearchParams({ ...params, sign }).toString(),
+  }, 8000, "text");
+  if (!resp.ok || !resp.text) return { ok: false, error: "连接支付宝查单接口失败" };
+  const extracted = extractTopLevelAlipayResponseStrict(resp.text, "alipay_trade_query_response");
+  if (!extracted) return { ok: false, error: "支付宝查单未返回唯一签名节点" };
+  const pubKey = await crypto.subtle.importKey(
+    "spki",
+    base64ToUint8(alipayCfg.publicKey),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["verify"]
+  );
+  const sigBytes = base64ToUint8(extracted.sign);
+  let verified = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", pubKey, sigBytes, new TextEncoder().encode(extracted.rawSlice));
+  if (!verified && extracted.rawSlice.includes("\\/")) {
+    verified = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", pubKey, sigBytes, new TextEncoder().encode(extracted.rawSlice.replace(/\\\//g, "/")));
+  }
+  if (!verified) return { ok: false, error: "支付宝查单回执验签失败" };
+  let node = null;
+  try { node = JSON.parse(extracted.rawSlice); } catch { return { ok: false, error: "支付宝查单节点 JSON 损坏" }; }
+  if (!node || typeof node !== "object" || Array.isArray(node)) return { ok: false, error: "支付宝查单节点格式异常" };
+  return { ok: true, node };
+}
+
+let _adminAlipayKeyCache = "";
+let _adminAlipayKeyOk = false;
+async function getLantuChannels(env) {
+  const alipayAppId = String(env?.ALIPAY_APP_ID || "").trim();
+  const alipayPrivateKey = stripPemKey(env?.ALIPAY_PRIVATE_KEY || "");
+  const alipayPublicKey = stripPemKey(env?.ALIPAY_PUBLIC_KEY || "");
+  const candAlipay = (/^\d{14,24}$/.test(alipayAppId) && alipayPrivateKey.length >= 200 && alipayPublicKey.length >= 200)
+    ? { appId: alipayAppId, privateKey: alipayPrivateKey, publicKey: alipayPublicKey }
+    : null;
+  let hasAlipayOfficial = false;
+  if (candAlipay) {
+    const ck = `${alipayAppId}|${alipayPrivateKey.slice(0, 24)}|${alipayPrivateKey.length}|${alipayPublicKey.slice(0, 24)}|${alipayPublicKey.length}`;
+    if (ck === _adminAlipayKeyCache) hasAlipayOfficial = _adminAlipayKeyOk;
+    else {
+      try {
+        await Promise.all([
+          crypto.subtle.importKey("pkcs8", base64ToUint8(alipayPrivateKey), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]),
+          crypto.subtle.importKey("spki", base64ToUint8(alipayPublicKey), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]),
+        ]);
+        hasAlipayOfficial = true;
+      } catch {
+        hasAlipayOfficial = false;
+      }
+      _adminAlipayKeyCache = ck;
+      _adminAlipayKeyOk = hasAlipayOfficial;
+    }
+  }
+
   const isLantuLegacy = String(env?.PAY_PROVIDER || "").trim().toLowerCase() === "lantu";
   const wxMchId = String(env?.LANTU_WX_MCH_ID || (isLantuLegacy ? env?.PAY_APP_ID : "") || "").trim();
   const wxKey = String(env?.LANTU_WX_KEY || (isLantuLegacy ? env?.PAY_SECRET : "") || "").trim();
   const aliMchId = String(env?.LANTU_ALI_MCH_ID || "").trim();
   const aliKey = String(env?.LANTU_ALI_KEY || "").trim();
   const channels = [];
+  if (hasAlipayOfficial) channels.push("alipay");
   if (wxMchId && wxKey) channels.push("wechat");
-  if (aliMchId && aliKey) channels.push("alipay");
-  return { wxMchId, wxKey, aliMchId, aliKey, hasWx: Boolean(wxMchId && wxKey), hasAli: Boolean(aliMchId && aliKey), channels, configured: channels.length > 0 };
+  if (!hasAlipayOfficial && aliMchId && aliKey) channels.push("alipay");
+  return {
+    alipayOfficial: hasAlipayOfficial ? candAlipay : null,
+    hasAlipayOfficial,
+    wxMchId,
+    wxKey,
+    aliMchId,
+    aliKey,
+    hasWx: Boolean(wxMchId && wxKey),
+    hasAli: Boolean(hasAlipayOfficial || (aliMchId && aliKey)),
+    channels,
+    configured: channels.length > 0,
+  };
 }
 
 function normalizePlansConfig(rawList) {
@@ -685,7 +904,7 @@ export async function onRequestPost(context) {
   const kv = resolveStudioKv(env);
   const hasKv = Boolean(kv);
   const hasAliyunSms = Boolean(String(env?.ALIYUN_ACCESS_KEY_ID || "").trim() && String(env?.ALIYUN_ACCESS_KEY_SECRET || "").trim());
-  const lantu = getLantuChannels(env);
+  const lantu = await getLantuChannels(env);
   const hasAtomicRedis = Boolean(String(env?.STUDIO_ATOMIC_REDIS_URL || "").trim().startsWith("https://") && String(env?.STUDIO_ATOMIC_REDIS_TOKEN || "").trim());
   const hasDedicatedSecret = String(env?.STUDIO_SESSION_SECRET || "").trim().length >= 16;
   const hasFeishuWebhook = /^https:\/\/open\.(feishu\.cn|larksuite\.com)\/open-apis\/bot\/v2\/hook\/[A-Za-z0-9_-]{8,}$/i.test(String(env?.FEISHU_STUDIO_WEBHOOK || env?.FEISHU_WEBHOOK_URL || "").trim());
@@ -947,6 +1166,7 @@ export async function onRequestPost(context) {
       hasKv,
       hasAliyunSms,
       hasLantuPay: lantu.configured,
+      hasAlipayOfficial: lantu.hasAlipayOfficial,
       hasLantuWx: lantu.hasWx,
       hasLantuAli: lantu.hasAli,
       payChannels: lantu.channels,
@@ -1119,10 +1339,14 @@ export async function onRequestPost(context) {
     if (!wDone.ok) return json({ ok: false, error: "保存退款完成裁决失败，请重试" }, 503);
     const wRef = await kvPutStrict(kv, `studio_ref_${orderId}`, { ...refRes.value, status: "refunded", resolvedAt: nowIso, resolvedNote: note });
     if (!wRef.ok) return json({ ok: false, error: "更新待退款记录失败，请重试" }, 503);
+    if (refRes.value.phone) {
+      const wLicRevRef = await kvPutStrict(kv, `studio_wikilic_rev_${refRes.value.phone}`, { revokedAtMs: Date.now(), updatedAt: nowIso });
+      if (!wLicRevRef.ok) return json({ ok: false, error: "撤销同步库授权码失败，请重试" }, 503);
+    }
     return json({ ok: true, orderId, status: "refunded" });
   }
 
-  // 管理员按订单号向蓝兔双通道（微信/支付宝）主动补查对账
+  // 管理员按订单号向支付宝官方 / 蓝兔双通道主动补查对账
   if (action === "reconcile_order") {
     const orderId = sanitizeText(body.orderId || "", 40);
     if (!/^[A-Za-z0-9_]{8,40}$/.test(orderId)) return json({ ok: false, error: "订单号格式不正确" }, 400);
@@ -1130,6 +1354,62 @@ export async function onRequestPost(context) {
     if (!ordRes.ok) return json({ ok: false, error: "读取订单失败" }, 503);
     if (!ordRes.found || !ordRes.value) return json({ ok: false, error: "未找到该订单" }, 404);
     const ord = ordRes.value;
+    if (ord.provider === "alipay_official") {
+      if (!lantu.alipayOfficial) return json({ ok: false, error: "尚未配置支付宝官方密钥" }, 400);
+      let r;
+      try { r = await queryAlipayTradeAdmin(lantu.alipayOfficial, orderId); }
+      catch { return json({ ok: false, error: "连接支付宝查单接口超时，请稍后重试" }, 502); }
+      if (!r.ok) return json({ ok: false, error: r.error || "支付宝查单失败" }, 502);
+      const node = r.node;
+      const code = String(node.code || "");
+      const subCode = String(node.sub_code || "");
+      const ts = String(node.trade_status || "");
+      let remoteCategory = "error";
+      let remotePayStatus = 0;
+      let remoteDetail = sanitizeText(node.sub_msg || node.msg || code || "未知状态", 120);
+      if (code === "10000") {
+        if (ts === "TRADE_SUCCESS" || ts === "TRADE_FINISHED") {
+          const amtStr = String(node.total_amount || "").trim();
+          const amtOk = /^\d+(\.\d{1,2})?$/.test(amtStr) && Math.round(Number(amtStr) * 100) === Number(ord.amountCents);
+          const idOk = equalLengthCompare(String(node.out_trade_no || "").trim(), ord.orderId);
+          const tnoOk = Boolean(String(node.trade_no || "").trim());
+          if (amtOk && idOk && tnoOk) {
+            remoteCategory = "paid";
+            remotePayStatus = 1;
+            remoteDetail = `已支付（¥${amtStr}，流水 ${node.trade_no}）`;
+          } else {
+            remoteCategory = "mismatch";
+            remotePayStatus = -1;
+            remoteDetail = `单号或金额不匹配（本地 ¥${ord.amountYuan} vs 支付宝 ¥${amtStr}）`;
+          }
+        } else if (ts === "TRADE_CLOSED") {
+          remoteCategory = "closed";
+          remoteDetail = "交易已关闭（未付款超时或已全额退款）";
+        } else if (ts === "WAIT_BUYER_PAY") {
+          remoteCategory = "unpaid";
+          remoteDetail = "等待买家付款";
+        } else {
+          remoteCategory = "error";
+          remoteDetail = `未识别状态：${ts}`;
+        }
+      } else if (subCode === "ACQ.TRADE_NOT_EXIST") {
+        remoteCategory = "unpaid";
+        remoteDetail = "支付宝尚未创建交易（买家未进入付款页或未付款）";
+      }
+      return json({
+        ok: true,
+        orderId,
+        channel: "alipay",
+        provider: "alipay_official",
+        remoteCategory,
+        remotePayStatus,
+        remoteTradeStatus: ts || subCode || code,
+        remoteDetail,
+        remoteTotalFee: String(node.total_amount || ""),
+        remotePayNo: String(node.trade_no || ""),
+        localStatus: ord.status,
+      });
+    }
     const isAli = ord.channel === "alipay";
     const mchId = isAli ? lantu.aliMchId : lantu.wxMchId;
     const mchKey = isAli ? lantu.aliKey : lantu.wxKey;
@@ -1154,6 +1434,7 @@ export async function onRequestPost(context) {
       ok: true,
       orderId,
       channel: ord.channel || "wechat",
+      provider: isAli ? "lantu_alipay" : "lantu_wechat",
       remotePayStatus: Number(qJson.data.pay_status || 0),
       remoteTotalFee: String(qJson.data.total_fee || ""),
       remotePayNo: String(qJson.data.pay_no || qJson.data.order_no || ""),
@@ -1351,15 +1632,19 @@ export async function onRequestPost(context) {
       const evKey = `studio_admvip_${phone}_${evId}`;
       const exEv = reqId ? await kvGetObjStrict(kv, evKey) : { ok: true, found: false };
       if (!exEv.ok) return json({ ok: false, error: "检查撤会员幂等键失败，请重试" }, 503);
+      if (!exEv.found) {
+        const wEv = await kvPutStrict(kv, evKey, {
+          id: evId,
+          kind: "revoke",
+          days: 0,
+          ts: nowMs,
+          iso: nowIso,
+        });
+        if (!wEv.ok) return json({ ok: false, error: "写入撤会员事件失败，请重试" }, 503);
+      }
+      const wRevLic = await kvPutStrict(kv, `studio_wikilic_rev_${phone}`, { revokedAtMs: Date.now(), updatedAt: nowIso });
+      if (!wRevLic.ok) return json({ ok: false, error: "撤销官网同步库授权码失败，请重试" }, 503);
       if (exEv.found) return json({ ok: true, duplicateIgnored: true });
-      const wEv = await kvPutStrict(kv, evKey, {
-        id: evId,
-        kind: "revoke",
-        days: 0,
-        ts: nowMs,
-        iso: nowIso,
-      });
-      if (!wEv.ok) return json({ ok: false, error: "写入撤会员事件失败，请重试" }, 503);
     } else if (sub === "ban") {
       const wBan = await kvPutStrict(kv, `studio_ban_${phone}`, {
         banned: true,
@@ -1367,6 +1652,8 @@ export async function onRequestPost(context) {
         updatedAt: nowIso,
       });
       if (!wBan.ok) return json({ ok: false, error: "保存封停状态失败，请重试" }, 503);
+      const wBanLic = await kvPutStrict(kv, `studio_wikilic_rev_${phone}`, { revokedAtMs: Date.now(), updatedAt: nowIso });
+      if (!wBanLic.ok) return json({ ok: false, error: "撤销官网同步库授权码失败，请重试" }, 503);
       const wRev = await kvPutStrict(kv, `studio_rev_${phone}`, {
         sessionRev: curGov.sessionRev + 1,
         devicesClearedAt: curGov.devicesClearedAt,

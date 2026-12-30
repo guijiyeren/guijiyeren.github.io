@@ -146,19 +146,19 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
       </h3>
       <div class="grid3">
         <div style="border:1px solid var(--line);border-radius:12px;padding:12px">
-          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>月卡（studio_m1）</b><label style="font-size:12px;cursor:pointer"><input type="checkbox" id="plM1Enabled" checked> 上架</label></div>
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>月卡（studio_m1）</b><label style="font-size:12px;cursor:pointer"><input type="checkbox" id="plM1Enabled"> 上架</label></div>
           <div class="row" style="margin-bottom:6px"><label style="font-size:12px;color:var(--muted)">价格(¥)</label><input type="number" class="inp" id="plM1Price" min="1" max="99999" step="0.01" value="59" style="width:94px"><label style="font-size:12px;color:var(--muted)">天数</label><input type="number" class="inp" id="plM1Days" min="1" max="3650" step="1" value="30" style="width:74px"></div>
           <input type="text" class="inp" id="plM1Badge" value="灵活体验" placeholder="角标文案（如 灵活体验）">
         </div>
         <div style="border:1px solid var(--line);border-radius:12px;padding:12px">
-          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>季卡（studio_q1）</b><label style="font-size:12px;cursor:pointer"><input type="checkbox" id="plQ1Enabled" checked> 上架</label></div>
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>季卡（studio_q1）</b><label style="font-size:12px;cursor:pointer"><input type="checkbox" id="plQ1Enabled"> 上架</label></div>
           <div class="row" style="margin-bottom:6px"><label style="font-size:12px;color:var(--muted)">价格(¥)</label><input type="number" class="inp" id="plQ1Price" min="1" max="99999" step="0.01" value="149" style="width:94px"><label style="font-size:12px;color:var(--muted)">天数</label><input type="number" class="inp" id="plQ1Days" min="1" max="3650" step="1" value="90" style="width:74px"></div>
           <input type="text" class="inp" id="plQ1Badge" value="立省优惠" placeholder="角标文案（如 立省优惠）">
         </div>
         <div style="border:1px solid var(--line);border-radius:12px;padding:12px">
-          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>年卡（studio_y1）</b><label style="font-size:12px;cursor:pointer"><input type="checkbox" id="plY1Enabled" checked> 上架</label></div>
-          <div class="row" style="margin-bottom:6px"><label style="font-size:12px;color:var(--muted)">价格(¥)</label><input type="number" class="inp" id="plY1Price" min="1" max="99999" step="0.01" value="399" style="width:94px"><label style="font-size:12px;color:var(--muted)">天数</label><input type="number" class="inp" id="plY1Days" min="1" max="3650" step="1" value="365" style="width:74px"></div>
-          <input type="text" class="inp" id="plY1Badge" value="最划算" placeholder="角标文案（如 最划算）">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>VIP 实战年卡（studio_y1）</b><label style="font-size:12px;cursor:pointer"><input type="checkbox" id="plY1Enabled" checked> 上架</label></div>
+          <div class="row" style="margin-bottom:6px"><label style="font-size:12px;color:var(--muted)">价格(¥)</label><input type="number" class="inp" id="plY1Price" min="1" max="99999" step="0.01" value="299" style="width:94px"><label style="font-size:12px;color:var(--muted)">天数</label><input type="number" class="inp" id="plY1Days" min="1" max="3650" step="1" value="365" style="width:74px"></div>
+          <input type="text" class="inp" id="plY1Badge" value="创始早鸟 · 三端通用" placeholder="角标文案（如 创始早鸟 · 三端通用）">
         </div>
       </div>
       <div class="row" style="justify-content:space-between;margin-bottom:14px">
@@ -424,12 +424,13 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
     document.getElementById('stSms').textContent = d.smsSubmittedToday + ' / ' + d.smsReservedToday + ' / ' + d.smsDailyCap;
     document.getElementById('stCost').textContent = '今日实发约 ¥' + d.estTodayCostCny.toFixed(2) + '（当日封顶保护 ¥' + d.estMaxReservedCostCny.toFixed(2) + '）';
     document.getElementById('stVer').textContent = 'V' + (d.updateConfig.version || '3.5.5');
-    var chSummary = (!d.hasKv ? '⚠️ 待绑定云存储' : ((d.hasAliyunSms ? '✅ 短信' : '⏳ 短信') + ' · ' + (d.hasLantuWx ? '✅ 微信' : '⏳ 微信') + (d.hasLantuAli ? ' · ✅ 支付宝' : ''))) + ' · ' + (d.hasFeishuWebhook ? '✅ 飞书' : '飞书可选');
+    var aliLbl = d.hasAlipayOfficial ? '✅ 支付宝官方' : (d.hasLantuAli ? '✅ 支付宝' : '⏳ 支付宝');
+    var chSummary = (!d.hasKv ? '⚠️ 待绑定云存储' : ((d.hasAliyunSms ? '✅ 短信' : '⏳ 短信') + ' · ' + aliLbl + (d.hasLantuWx ? ' · ✅ 微信' : ''))) + ' · ' + (d.hasFeishuWebhook ? '✅ 飞书' : '飞书可选');
     document.getElementById('stChannels').textContent = chSummary;
 
     document.getElementById('payStatusPills').innerHTML =
-      '<span class="pill ' + (d.hasLantuWx ? 'ok' : 'warn') + '">' + (d.hasLantuWx ? '✅ 微信收款已接通' : '⏳ 待填蓝兔微信商户号') + '</span>' +
-      '<span class="pill ' + (d.hasLantuAli ? 'ok' : '') + '">' + (d.hasLantuAli ? '✅ 支付宝已接通' : '支付宝可选未配') + '</span>' +
+      '<span class="pill ' + (d.hasLantuAli ? 'ok' : 'warn') + '">' + (d.hasAlipayOfficial ? '✅ 支付宝官方已接通（0.6%）' : (d.hasLantuAli ? '✅ 支付宝已接通' : '⏳ 待配支付宝密钥')) + '</span>' +
+      '<span class="pill ' + (d.hasLantuWx ? 'ok' : '') + '">' + (d.hasLantuWx ? '✅ 微信收款已接通' : '微信可选未配') + '</span>' +
       (os.statsComplete === false ? '<span class="pill warn">⚠️ 订单量较大或存在读取异常，汇总为已加载部分</span>' : '') +
       (os.provisioningCount > 0 ? '<span class="pill warn">⏳ 有 ' + esc(os.provisioningCount) + ' 笔已收款·权益补发中</span>' : '') +
       (os.refundAlertCount > 0 ? '<span class="pill err">🚨 有 ' + esc(os.refundAlertCount) + ' 笔待人工退款核对</span>' : '');
@@ -667,12 +668,18 @@ html[data-theme="night"] .btn.green { background:#065f46; border-color:transpare
         var res = await api({ action: 'lookup_order', orderId: oid });
         var o = res.order;
         out.hidden = false;
-        out.innerHTML = '<b>查单结果：</b><code>' + esc(o.orderId) + '</code> · ' + (o.channel === 'alipay' ? '支付宝' : '微信') + ' · 手机 <b>' + esc(o.phone) + '</b> · ' + esc(o.planName) + ' ¥' + esc(Number(o.amountYuan || 0).toFixed(2)) + ' · 状态：<b>' + esc(ordStatusCn(o.status)) + '</b> · 权益账本：' + esc(res.entitlement ? entStatusCn(res.entitlement.status) : '未到账') + ' <button type="button" class="btn sm" id="reconcileOneBtn" style="margin-left:8px">向蓝兔核对</button>';
+        out.innerHTML = '<b>查单结果：</b><code>' + esc(o.orderId) + '</code> · ' + (o.channel === 'alipay' ? '支付宝' : '微信') + ' · 手机 <b>' + esc(o.phone) + '</b> · ' + esc(o.planName) + ' ¥' + esc(Number(o.amountYuan || 0).toFixed(2)) + ' · 状态：<b>' + esc(ordStatusCn(o.status)) + '</b> · 权益账本：' + esc(res.entitlement ? entStatusCn(res.entitlement.status) : '未到账') + ' <button type="button" class="btn sm" id="reconcileOneBtn" style="margin-left:8px">向支付渠道核对</button>';
         document.getElementById('reconcileOneBtn').addEventListener('click', function () {
           withBtnBusy(this, async function () {
             try {
               var rr = await api({ action: 'reconcile_order', orderId: o.orderId });
-              alert('蓝兔通道返回：' + (rr.remotePayStatus === 1 ? '已支付（¥' + rr.remoteTotalFee + '，流水 ' + rr.remotePayNo + '）' : '未支付（pay_status=' + rr.remotePayStatus + '）'));
+              var pName = rr.provider === 'alipay_official' ? '支付宝官方' : '蓝兔通道';
+              if (rr.remoteDetail) {
+                var prefix = rr.remoteCategory === 'paid' ? '✅ ' : (rr.remoteCategory === 'mismatch' ? '⚠️ ' : (rr.remoteCategory === 'error' ? '❌ ' : 'ℹ️ '));
+                alert(pName + '核对结果：' + prefix + rr.remoteDetail);
+              } else {
+                alert(pName + '返回：' + (rr.remotePayStatus === 1 ? '已支付（¥' + rr.remoteTotalFee + '，流水 ' + rr.remotePayNo + '）' : '未支付（' + (rr.remoteTradeStatus || ('pay_status=' + rr.remotePayStatus)) + '）'));
+              }
             } catch (err) { alert(err.message); }
           });
         });
