@@ -398,6 +398,8 @@
     }
     .sw-stage.is-fading { opacity: 0.25; }
     .sw-shot-wrap {
+      display: block;
+      width: 100%;
       max-width: 1040px;
       border-radius: var(--radius-img);
       overflow: hidden;
@@ -539,7 +541,10 @@
       font-weight: 700;
     }
     .vault-shot {
+      display: block;
+      width: 100%;
       max-width: 1040px;
+      aspect-ratio: 16 / 9;
       border-radius: var(--radius-img);
       overflow: hidden;
       border: 1px solid var(--line-light);
@@ -547,7 +552,7 @@
       background: #151413;
       cursor: zoom-in;
     }
-    .vault-shot img { width: 100%; height: auto; }
+    .vault-shot img { width: 100%; height: 100%; object-fit: cover; }
     .vault-caption {
       margin-top: 14px;
       font-size: 15px;
@@ -1002,6 +1007,8 @@
       align-items: center;
       justify-content: center;
       padding: 2px;
+      font-size: 13px;
+      color: var(--ink-muted);
     }
     .captcha-btn img { width: 100%; height: 100%; object-fit: contain; }
     .btn-sms {
@@ -1454,7 +1461,8 @@
       .hero-cta-wrap { margin-bottom: 36px; }
       .btn-primary { width: 100%; min-width: 0; height: 54px; font-size: 17px; }
       .shot-frame, .sw-shot-wrap, .vault-shot { border-radius: 14px; }
-      .hero-caption { justify-content: flex-start; font-size: 14px; }
+      .hero-caption { justify-content: flex-start; font-size: 14px; gap: 4px 12px; }
+      .hero-caption span.dot { display: none; }
 
       h2.sec-title { font-size: 30px; line-height: 1.28; margin-bottom: 14px; }
       .sec-sub { font-size: 17px; }
@@ -1695,7 +1703,7 @@
       <div class="container">
         <div class="sw-head">
           <p class="eyebrow">自研 Windows 桌面软件 · <span id="swVerBadge">V3.5.13</span></p>
-          <h2 class="sec-title">从找选题，到做出一条片。</h2>
+          <h2 class="sec-title">从找选题，<br>到做出一条片。</h2>
           <p class="sec-sub">我把每天自己用的流程，做进了一个 Windows 软件。</p>
         </div>
 
@@ -1708,7 +1716,7 @@
 
         <div class="sw-stage" id="swStage">
           <button type="button" class="sw-shot-wrap" id="swStageZoom" aria-label="放大查看当前模块界面">
-            <img id="swStageImg" src="/vip/assets/sw-oneclick.webp" alt="一句成片真实软件界面" width="1400" height="728" loading="lazy">
+            <img id="swStageImg" src="/vip/assets/sw-oneclick.webp" alt="一句成片真实软件界面" width="1400" height="728">
           </button>
           <div class="sw-stage-copy">
             <h3 id="swStageTitle">说一句想法，做成新闻或真人短剧。</h3>
@@ -1772,7 +1780,7 @@
             找低粉爆款选题<span class="arr">→</span>磨好前 3 秒<span class="arr">→</span>做 10 秒试片<span class="arr">→</span>审片发布<span class="arr">→</span>复盘 48 小时数据
           </p>
           <button type="button" class="vault-shot" id="vaultShotZoom" aria-label="放大查看黑金实战战报视频实景">
-            <img src="/vip/assets/vault-video.webp" alt="第 239 期黑金实战战报视频实景截图" width="1280" height="720" loading="lazy">
+            <img src="/vip/assets/vault-video.webp" alt="第 239 期黑金实战战报视频实景截图" width="1280" height="720">
           </button>
           <p class="vault-caption">最新第 239 期（12 月 30 日）90 秒黑金战报实景 · 每篇复盘均配有真机截图与语音速听</p>
         </div>
@@ -2037,7 +2045,8 @@
               <label for="captchaAnswer">图形验证码（点图刷新）</label>
               <div class="field-row">
                 <button type="button" class="captcha-btn" id="captchaRefreshBtn" title="点击刷新图形验证码">
-                  <img id="captchaImg" alt="图形验证码">
+                  <span id="captchaLoading">加载中…</span>
+                  <img id="captchaImg" alt="图形验证码" hidden>
                 </button>
                 <input class="ipt" id="captchaAnswer" type="text" autocomplete="off" maxlength="4" placeholder="输入 4 位图形码">
               </div>
@@ -2207,7 +2216,8 @@
           <label for="mCaptchaAnswer">图形验证码（点图刷新）</label>
           <div class="field-row">
             <button type="button" class="captcha-btn" id="mCaptchaRefreshBtn" title="点击刷新图形验证码">
-              <img id="mCaptchaImg" alt="图形验证码">
+              <span id="mCaptchaLoading">加载中…</span>
+              <img id="mCaptchaImg" alt="图形验证码" hidden>
             </button>
             <input class="ipt" id="mCaptchaAnswer" type="text" autocomplete="off" maxlength="4" placeholder="输入 4 位图形码">
           </div>

@@ -593,12 +593,18 @@
   }
 
   /* ===== Captcha & SMS (Shared Logic for Checkout & Member Modals) ===== */
-  async function loadCaptcha(scope) {
+  async function loadCaptcha(scope, attempt) {
     var isMember = scope === 'm';
     var imgEl = $(isMember ? 'mCaptchaImg' : 'captchaImg');
+    var loadEl = $(isMember ? 'mCaptchaLoading' : 'captchaLoading');
     var errId = isMember ? 'mFormErr' : 'formErr';
+    var tries = Number(attempt || 0);
     if (isMember) state.mChallengeToken = '';
     else state.coChallengeToken = '';
+
+    imgEl.hidden = true;
+    loadEl.hidden = false;
+    loadEl.textContent = '加载中…';
 
     try {
       var r = await postJson('/api/studio/auth', { action: 'challenge' });
@@ -606,10 +612,16 @@
         if (isMember) state.mChallengeToken = r.data.challengeToken || '';
         else state.coChallengeToken = r.data.challengeToken || '';
         imgEl.src = r.data.svgDataUrl;
-      } else {
-        showBox(errId, (r.data && r.data.error) || '加载图形码失败，请点图刷新');
+        imgEl.hidden = false;
+        loadEl.hidden = true;
+        return;
       }
+      if (tries < 1) return loadCaptcha(scope, tries + 1);
+      loadEl.textContent = '点此重试';
+      showBox(errId, (r.data && r.data.error) || '加载图形码失败，请点图刷新');
     } catch (e) {
+      if (tries < 1) return loadCaptcha(scope, tries + 1);
+      loadEl.textContent = '点此重试';
       showBox(errId, '网络波动，请点图重试');
     }
   }
@@ -1175,9 +1187,13 @@
   function init() {
     state.deviceId = getOrCreateDeviceId();
 
-    // Primary Buy Triggers (All open Checkout Modal)
+    // Primary Buy Triggers (All open Checkout Modal + warm captcha on hover)
     ['heroBuyBtn', 'stickyBuyBtn', 'closeBuyBtn', 'mobileBuyBtn', 'letterGoBuyBtn'].forEach(function (id) {
-      $(id).addEventListener('click', function () { openCheckoutModal(false); });
+      var el = $(id);
+      el.addEventListener('click', function () { openCheckoutModal(false); });
+      el.addEventListener('pointerenter', function () {
+        if (!state.sessionToken && !state.coChallengeToken) loadCaptcha('co');
+      }, { once: true });
     });
 
     // Member Triggers
