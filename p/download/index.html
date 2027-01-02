@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>免费资源下载 · 硅基野人｜自媒体全自动系统与视频同款成品</title>
-<meta name="description" content="硅基野人免费资源下载站：按最新更新时间排列，提供自媒体全自动系统 Windows 版及 92 份飞书公开互动游戏、趣味卡片、AI 技能、实战工具与三维课件。">
+<title>免费资源下载 · 硅基野人｜原创自研软件与视频同款成品</title>
+<meta name="description" content="硅基野人免费资源下载站：按最新更新时间单条排列，涵盖原创自研软件、解压互动游戏、趣味互动卡片、同款技能合集、实战工具桌宠与三维课件大屏。">
 <link rel="canonical" href="https://guijiyeren.com/p/download/">
-<link rel="stylesheet" href="./download.css?v=20270102v2">
+<link rel="stylesheet" href="./download.css?v=20270102v3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="get" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol></defs></svg>
@@ -23,8 +23,7 @@
         <input id="q" type="search" autocomplete="off" placeholder="搜软件、小游戏、互动卡、Skill、工具或 3D 课件" aria-label="搜索全部资源">
         <button type="button" class="search-clear" id="q-clear" hidden aria-label="清空">✕</button>
       </label>
-      <a class="top-link hide-m" href="../">个人官网</a>
-      <a class="top-link" href="https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj" target="_blank" rel="noopener">飞书原页 ↗</a>
+      <a class="top-link" href="../">返回个人官网</a>
     </div>
   </div>
 </header>
@@ -36,11 +35,11 @@
     <div>
       <p class="nav-title">总览</p>
       <div class="nav-tree" id="side-all"></div>
-      <p class="nav-title">分类目录（对齐飞书 02）</p>
+      <p class="nav-title">分类目录</p>
       <div class="nav-tree" id="side-cats"></div>
     </div>
     <div class="side-foot">
-      <a href="https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj" target="_blank" rel="noopener"><span>飞书 02 公开原页</span><span>↗</span></a>
+      <div class="side-note">全部资源按单条最近更新时间倒序排列；百度、夸克网盘推广审核通过后将统一开放网盘下载。</div>
       <a href="../"><span>返回个人官网</span><span>↗</span></a>
     </div>
   </aside>
@@ -49,16 +48,16 @@
     <div class="page-head">
       <div>
         <h1 id="page-title">全部免费资源</h1>
-        <p id="page-sub">按最近更新时间从新到旧排列 · 涵盖自研软件与飞书 02 全部公开成品</p>
+        <p id="page-sub">按最近更新时间从新到旧逐条排列 · 哪个刚更新一眼看清</p>
       </div>
-      <span class="sort-tag">↓ 最近更新在前</span>
+      <span class="sort-tag">↓ 最新更新在最前</span>
     </div>
 
     <section class="date-group" id="group-software">
       <div class="date-label">
         <span class="date-dot" aria-hidden="true"></span>
         <span class="date-text">2027-01-02</span>
-        <span class="date-note">最新更新 · 独立下载站上线</span>
+        <span class="date-note">最新更新</span>
         <span class="date-line" aria-hidden="true"></span>
       </div>
       <div class="res-list">
@@ -70,7 +69,7 @@
             </button>
             <div class="res-info">
               <div class="res-meta">
-                <span class="tag-cat sw">自研软件</span>
+                <span class="tag-cat sw">原创自研软件</span>
                 <span class="tag-ver">V3.5.13</span>
                 <span>发版 2026-12-30</span>
                 <span>Windows 10/11 64位 · 约 205 MB</span>
@@ -117,7 +116,11 @@
       </div>
     </section>
 
-    <div id="feishu-feed"></div>
+    <div id="items-feed"></div>
+
+    <div class="load-more-wrap" id="load-more-wrap" hidden>
+      <button type="button" class="btn-more" id="btn-load-more">加载更多资源</button>
+    </div>
 
     <div class="empty-state" id="empty-box" hidden>
       <h2 id="empty-title">没有找到相关资源</h2>
@@ -126,13 +129,13 @@
     </div>
 
     <footer class="quiet-foot">
-      <span>说明：HTML 文件下载后双击浏览器直开；SKILL.md 直接拖进 AI 工具使用；ZIP 请先完整解压。百度与夸克网盘推广审核通过后将自动切换下载通道。</span>
-      <a href="https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj" target="_blank" rel="noopener">打开飞书 02 原页 ↗</a>
+      <span>说明：HTML 文件下载后双击浏览器即可离线打开；SKILL.md 直接拖进 AI 工具使用；ZIP 请先解压。其余成品待百度、夸克网盘审核通过后统一挂载网盘直下。</span>
+      <a href="../">返回个人官网 ↗</a>
     </footer>
   </main>
 </div>
 
-<script src="./catalog-data.js?v=20270102v2"></script>
-<script src="./app.js?v=20270102v2"></script>
+<script src="./catalog-data.js?v=20270102v3"></script>
+<script src="./app.js?v=20270102v3"></script>
 </body>
 </html>

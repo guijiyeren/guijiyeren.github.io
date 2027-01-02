@@ -1,9 +1,8 @@
 (function () {
-  const SECTIONS = window.FEISHU_SECTIONS || [];
+  const ITEMS = window.CATALOG_ITEMS || [];
   const META = window.MEDIA_STUDIO_META || {
     canonicalUrl: "https://guijiyeren.com/p/download/#media-studio",
-    feishuLibrary: "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj",
-    keywords: "自研软件 硅基野人自媒体全自动系统 V3.5.13 Windows",
+    keywords: "原创自研软件 自研软件 硅基野人自媒体全自动系统 V3.5.13 Windows",
     screenshots: []
   };
 
@@ -44,7 +43,7 @@
     }
   }
 
-  // Lightbox (supports single wall image or multi-slide software screenshots)
+  // Lightbox
   let galleryList = [];
   let galleryIdx = 0;
   function ensureLightbox() {
@@ -97,7 +96,7 @@
     const img = modal.querySelector("img");
     img.src = cur.src;
     img.alt = cur.title || "";
-    modal.querySelector(".gy-lb-badge").textContent = cur.badge || "软件界面示例";
+    modal.querySelector(".gy-lb-badge").textContent = cur.badge || "界面示例";
     modal.querySelector("strong").textContent = cur.title || "";
     modal.querySelector("p").textContent = cur.caption || "";
     const nav = modal.querySelector(".gy-lb-nav");
@@ -118,7 +117,7 @@
     document.body.style.overflow = "hidden";
   }
 
-  // If netdisk auto-swapper replaced official link, clean up the "审核中" text automatically
+  // Auto-clean pending text once netdisk swapper replaces official button on #media-studio
   const swCard = document.getElementById("media-studio");
   if (swCard && !swCard.querySelector('[data-channel="official"]')) {
     const infoEl = swCard.querySelector(".info");
@@ -127,29 +126,35 @@
     if (statusText) statusText.textContent = "网盘通道已启用";
   }
 
-  const norm = (s) => (s || "").toLowerCase().replace(/\s+/g, "");
-  const cleanFileLabel = (filename) => {
-    const m = filename.match(/\.([a-zA-Z0-9]+)$/);
-    return {
-      ext: m ? m[1].toUpperCase() : "文件",
-      base: filename.replace(/\.[a-zA-Z0-9]+$/, "").replace(/_/g, " ")
-    };
-  };
-
-  const CAT_LIST = [
-    { num: "00", category: "自研软件", count: "1" },
-    ...SECTIONS.map((s) => ({ num: s.num, category: s.category, count: s.items.length ? String(s.items.length) : "合集" }))
+  // All 8 categories: EXACTLY 6 Chinese characters each!
+  const CAT_DEFS = [
+    { num: "00", category: "原创自研软件", theme: "sw" },
+    { num: "01", category: "解压互动游戏", theme: "c1" },
+    { num: "02", category: "趣味互动卡片", theme: "c2" },
+    { num: "03", category: "同款技能合集", theme: "c3" },
+    { num: "04", category: "实战工具桌宠", theme: "c4" },
+    { num: "05", category: "三维课件大屏", theme: "c5" },
+    { num: "06", category: "打包合集彩蛋", theme: "c6" },
+    { num: "07", category: "复刻提示词库", theme: "c7" }
   ];
-  const totalCount = 1 + SECTIONS.reduce((acc, s) => acc + s.items.length, 0);
+
+  const themeOf = (cat) => (CAT_DEFS.find((c) => c.category === cat) || { theme: "c1" }).theme;
+  const countByCat = (cat) => (cat === "原创自研软件" ? 1 : ITEMS.filter((x) => x.category === cat).length);
+  const totalCount = 1 + ITEMS.length;
+
+  const norm = (s) => (s || "").toLowerCase().replace(/\s+/g, "");
 
   let curCat = "全部";
-  const openDrawers = new Set();
+  const PAGE_SIZE = 18;
+  let visibleLimit = PAGE_SIZE;
 
   const sideAll = document.getElementById("side-all");
   const sideCats = document.getElementById("side-cats");
   const mCats = document.getElementById("m-cats");
   const groupSw = document.getElementById("group-software");
-  const feishuFeed = document.getElementById("feishu-feed");
+  const itemsFeed = document.getElementById("items-feed");
+  const loadMoreWrap = document.getElementById("load-more-wrap");
+  const btnLoadMore = document.getElementById("btn-load-more");
   const emptyBox = document.getElementById("empty-box");
   const qInput = document.getElementById("q");
   const qClear = document.getElementById("q-clear");
@@ -160,114 +165,142 @@
     sideAll.innerHTML =
       `<button type="button" class="nav-item" data-cat="全部" aria-pressed="${curCat === '全部'}">` +
       `<span class="ni-l"><span class="ni-name">全部免费资源</span></span>` +
-      `<span class="ni-cnt">${totalCount}+</span></button>`;
+      `<span class="ni-cnt">${totalCount}</span></button>`;
 
-    sideCats.innerHTML = CAT_LIST.map((c) =>
-      `<button type="button" class="nav-item" data-cat="${c.category}" aria-pressed="${curCat === c.category}">` +
-      `<span class="ni-l"><span class="ni-num">${c.num}</span><span class="ni-name">${c.category}</span></span>` +
-      `<span class="ni-cnt">${c.count}</span></button>`
-    ).join("");
+    sideCats.innerHTML = CAT_DEFS.map((c) => {
+      const cnt = countByCat(c.category);
+      return (
+        `<button type="button" class="nav-item" data-cat="${c.category}" aria-pressed="${curCat === c.category}">` +
+        `<span class="ni-l"><span class="ni-num">${c.num}</span><span class="ni-name">${c.category}</span></span>` +
+        `<span class="ni-cnt">${cnt}</span></button>`
+      );
+    }).join("");
 
     mCats.innerHTML = [
-      `<button type="button" data-cat="全部" aria-pressed="${curCat === '全部'}">全部 (${totalCount}+)</button>`,
-      ...CAT_LIST.map((c) =>
-        `<button type="button" data-cat="${c.category}" aria-pressed="${curCat === c.category}">${c.category}${c.count !== '合集' ? ' (' + c.count + ')' : ''}</button>`
-      )
+      `<button type="button" data-cat="全部" aria-pressed="${curCat === '全部'}">全部 (${totalCount})</button>`,
+      ...CAT_DEFS.map((c) => {
+        const cnt = countByCat(c.category);
+        return `<button type="button" data-cat="${c.category}" aria-pressed="${curCat === c.category}">${c.category} (${cnt})</button>`;
+      })
     ].join("");
   }
 
-  function renderSectionCard(s, q, autoExpand) {
-    const isExpanded = autoExpand || openDrawers.has(s.id);
-    const matched = q ? s.items.filter((it) => norm(it.name + it.kind).includes(q)) : s.items;
-    const showItems = matched.length ? matched : s.items;
+  function renderItemCard(it) {
+    const theme = themeOf(it.category);
+    const thumbHtml = it.cover
+      ? `<button type="button" class="res-thumb" data-item-zoom="${it.id}" aria-label="查看大图：${it.title}">` +
+        `<img src="${it.cover}" alt="${it.title}" loading="lazy"></button>`
+      : `<div class="thumb-card-typo theme-${theme}">` +
+        `<span class="tct-top"><b>${it.issue || it.num}</b><em>${it.format}</em></span>` +
+        `<strong>${it.title}</strong>` +
+        `<small>${it.category}</small></div>`;
 
-    const thumb = s.cover
-      ? `<button type="button" class="res-thumb" data-wall="${s.id}" aria-label="放大查看 ${s.category} 视觉预览墙">` +
-        `<img src="${s.cover}" alt="${s.title} 预览图" loading="lazy">` +
-        `<span class="thumb-badge">成品实拍墙 · 点击大图</span></button>`
-      : `<div class="thumb-text-cover"><b>07 · PROMPTS</b><span>复刻提示词库</span><small>往期视频指令集中存档</small></div>`;
-
-    const drawer = s.items.length
-      ? `<div class="res-drawer" id="drawer-${s.id}" ${isExpanded ? "" : "hidden"}>` +
-        `<div class="file-list-head">` +
-        `<span>${q && matched.length ? `匹配到 ${matched.length} 项（共 ${s.items.length} 项）` : `共 ${s.items.length} 份已公开附件（点击直达飞书对应分区展开下载）`}</span>` +
-        `<a href="${s.url}" target="_blank" rel="noopener">在飞书中查看整组 ↗</a></div>` +
-        `<div class="file-grid">${showItems.map((it) => {
-          const { base, ext } = cleanFileLabel(it.name);
-          const hit = !!(q && norm(it.name + it.kind).includes(q));
-          return `<a class="file-row ${hit ? "hit" : ""}" href="${it.url || s.url}" target="_blank" rel="noopener" title="${it.name}">` +
-            `<span class="file-name">${base}</span><span class="file-ext">${ext}</span></a>`;
-        }).join("")}</div></div>`
-      : "";
+    // Netdisk-ready action slot: renders real Quark / Baidu buttons once URLs are filled, NEVER redirects to Feishu!
+    let actHtml = "";
+    if (it.quarkUrl || it.baiduUrl) {
+      if (it.quarkUrl) {
+        actHtml += `<a class="cta" data-channel="quark" href="${it.quarkUrl}" target="_blank" rel="noopener noreferrer">夸克网盘下载<svg class="ico" aria-hidden="true"><use href="#get"/></svg></a>`;
+      }
+      if (it.baiduUrl) {
+        actHtml += `<a class="cta" data-channel="baidu" href="${it.baiduUrl}" target="_blank" rel="noopener noreferrer">百度网盘下载<svg class="ico" aria-hidden="true"><use href="#get"/></svg></a>`;
+      }
+      actHtml += `<div class="info">${it.format} · ${it.size}</div>`;
+    } else {
+      actHtml =
+        `<div class="btn-wait" aria-disabled="true">网盘即将开放</div>` +
+        `<div class="info">百度/夸克审核通过后挂载</div>`;
+    }
 
     return (
-      `<article class="res-item" id="sec-${s.id}">` +
-      `<div class="res-main">${thumb}` +
+      `<article class="res-item" id="${it.id}">` +
+      `<div class="res-main">${thumbHtml}` +
       `<div class="res-info">` +
-      `<div class="res-meta"><span class="tag-cat">${s.num} · ${s.category}</span><span class="tag-ver">${s.badge}</span><span>${s.format}</span></div>` +
-      `<div class="res-title-row"><h2>${s.title}</h2></div>` +
-      `<p class="res-desc">${s.summary}</p>` +
-      `<div class="res-links">` +
-      (s.cover ? `<button type="button" class="link-btn" data-wall="${s.id}">查看大图预览</button>` : "") +
-      (s.items.length ? `<button type="button" class="link-btn ${isExpanded ? "active" : ""}" data-toggle="${s.id}" aria-expanded="${isExpanded}">${isExpanded ? `收起全部 ${s.items.length} 项 ▴` : `展开清单 (${s.items.length}) ▾`}</button>` : "") +
-      `</div></div>` +
-      `<div class="res-act">` +
-      `<a class="btn-dl outline" href="${s.url}" target="_blank" rel="noopener">${s.items.length ? "前往飞书下载 ↗" : "前往飞书复制 ↗"}</a>` +
-      `<div class="info">飞书公开免费直取</div>` +
-      `</div></div>${drawer}</article>`
+      `<div class="res-meta">` +
+      `<span class="tag-cat ${theme}">${it.category}</span>` +
+      `<span class="tag-ver">${it.format}</span>` +
+      `<span>${it.size}</span>` +
+      `<span>更新 ${it.date}</span>` +
+      `</div>` +
+      `<div class="res-title-row"><h2>${it.title}</h2></div>` +
+      `<p class="res-desc">${it.summary}</p>` +
+      `</div>` +
+      `<div class="res-act">${actHtml}</div>` +
+      `</div></article>`
     );
   }
 
-  function renderAll() {
+  function renderFeed() {
     const rawQ = qInput.value.trim();
     const q = norm(rawQ);
     qClear.hidden = !rawQ;
 
-    const swMatch = (curCat === "全部" || curCat === "自研软件") && (!q || norm(META.keywords).includes(q));
+    const swMatch =
+      (curCat === "全部" || curCat === "原创自研软件") &&
+      (!q || norm(META.keywords).includes(q));
     groupSw.hidden = !swMatch;
 
-    const matchedSecs = SECTIONS.filter((s) => {
-      if (curCat !== "全部" && s.category !== curCat) return false;
+    const matchedItems = ITEMS.filter((it) => {
+      if (curCat !== "全部" && it.category !== curCat) return false;
       if (!q) return true;
-      return norm(s.category + s.title + s.summary + s.items.map((i) => i.name).join(" ")).includes(q);
-    });
+      return norm(it.title + it.category + it.summary + it.fileName + it.format + it.date).includes(q);
+    }).sort((a, b) => b.date.localeCompare(a.date));
 
-    const autoExpand = curCat !== "全部" || !!q;
+    const totalMatches = (swMatch ? 1 : 0) + matchedItems.length;
+    const shownItems = matchedItems.slice(0, visibleLimit);
+    const remaining = matchedItems.length - shownItems.length;
 
-    if (matchedSecs.length) {
-      feishuFeed.hidden = false;
-      feishuFeed.innerHTML =
-        `<section class="date-group">` +
-        `<div class="date-label"><span class="date-dot old" aria-hidden="true"></span>` +
-        `<span class="date-text">2026-12-29</span><span class="date-note">视频同款成品库同步整理</span><span class="date-line" aria-hidden="true"></span></div>` +
-        `<div class="res-list">${matchedSecs.map((s) => renderSectionCard(s, q, autoExpand)).join("")}</div>` +
-        `</section>`;
-    } else {
-      feishuFeed.hidden = true;
-      feishuFeed.innerHTML = "";
-    }
-
-    const hitGroups = (swMatch ? 1 : 0) + matchedSecs.length;
-    const hitItems = (swMatch ? 1 : 0) + matchedSecs.reduce((sum, s) => {
-      if (!q) return sum + (s.items.length || 1);
-      const c = s.items.filter((it) => norm(it.name + it.kind).includes(q)).length;
-      return sum + (c || s.items.length || 1);
-    }, 0);
-
-    pageTitle.textContent = rawQ ? `搜索「${rawQ}」` : (curCat === "全部" ? "全部免费资源" : curCat);
-    pageSub.textContent = hitGroups
-      ? (rawQ ? `在 ${hitGroups} 个分类中找到相关资源（共 ${hitItems} 项）` : `共 ${hitGroups} 个板块 · ${hitItems}+ 份公开成品 · 最新更新排在最前`)
+    pageTitle.textContent = rawQ ? `搜索「${rawQ}」` : curCat === "全部" ? "全部免费资源" : curCat;
+    pageSub.textContent = totalMatches
+      ? rawQ
+        ? `共找到 ${totalMatches} 项匹配资源 · 按最近更新时间排列`
+        : `共 ${totalMatches} 项资源 · 哪个刚更新一眼看清（每项独立配图）`
       : `没有找到与「${rawQ}」匹配的资源`;
 
-    emptyBox.hidden = hitGroups > 0;
-    if (!hitGroups) {
+    emptyBox.hidden = totalMatches > 0;
+    if (!totalMatches) {
       document.getElementById("empty-title").textContent = `没有找到「${rawQ}」`;
+    }
+
+    if (!shownItems.length) {
+      itemsFeed.innerHTML = "";
+      loadMoreWrap.hidden = true;
+      return;
+    }
+
+    // Group individual items by their own update date (newest date on top!)
+    const groups = new Map();
+    for (const it of shownItems) {
+      if (!groups.has(it.date)) groups.set(it.date, []);
+      groups.get(it.date).push(it);
+    }
+
+    itemsFeed.innerHTML = [...groups.entries()]
+      .map(([date, list], idx) => {
+        const isFirstAndNoSw = idx === 0 && !swMatch;
+        return (
+          `<section class="date-group">` +
+          `<div class="date-label">` +
+          `<span class="date-dot ${isFirstAndNoSw ? "" : "old"}" aria-hidden="true"></span>` +
+          `<span class="date-text">${date}</span>` +
+          `<span class="date-note">${date === "2026-12-29" ? "本批更新" : "更新"} · ${list.length} 项</span>` +
+          `<span class="date-line" aria-hidden="true"></span></div>` +
+          `<div class="res-list">${list.map(renderItemCard).join("")}</div>` +
+          `</section>`
+        );
+      })
+      .join("");
+
+    if (remaining > 0) {
+      loadMoreWrap.hidden = false;
+      btnLoadMore.textContent = `加载更多资源（还有 ${remaining} 项）`;
+    } else {
+      loadMoreWrap.hidden = true;
     }
   }
 
   function update() {
     renderNav();
-    renderAll();
+    renderFeed();
   }
 
   [sideAll, sideCats, mCats].forEach((el) =>
@@ -276,6 +309,7 @@
       if (!b) return;
       curCat = b.dataset.cat;
       qInput.value = "";
+      visibleLimit = PAGE_SIZE;
       update();
       window.scrollTo({ top: 0, behavior: "smooth" });
     })
@@ -283,21 +317,27 @@
 
   qInput.addEventListener("input", () => {
     if (qInput.value.trim()) curCat = "全部";
+    visibleLimit = PAGE_SIZE;
     update();
   });
   qClear.onclick = () => {
     qInput.value = "";
     curCat = "全部";
+    visibleLimit = PAGE_SIZE;
     update();
     qInput.focus();
   };
   document.getElementById("empty-reset").onclick = () => {
     qInput.value = "";
     curCat = "全部";
+    visibleLimit = PAGE_SIZE;
     update();
   };
+  btnLoadMore.onclick = () => {
+    visibleLimit += 24;
+    renderFeed();
+  };
 
-  // Delegated actions for both static software card & dynamic Feishu sections
   document.querySelector(".main").addEventListener("click", (e) => {
     if (e.target.closest("[data-sw-gallery]")) {
       openGallery(
@@ -306,11 +346,11 @@
       );
       return;
     }
-    const wall = e.target.closest("[data-wall]");
-    if (wall) {
-      const sec = SECTIONS.find((x) => x.id === wall.dataset.wall);
-      if (sec && sec.cover) {
-        openGallery([{ src: sec.cover, title: sec.title, caption: sec.summary, badge: "成品实拍墙" }], 0);
+    const iz = e.target.closest("[data-item-zoom]");
+    if (iz) {
+      const item = ITEMS.find((x) => x.id === iz.dataset.itemZoom);
+      if (item && item.cover) {
+        openGallery([{ src: item.cover, title: item.title, caption: item.summary, badge: item.category }], 0);
       }
       return;
     }
@@ -321,16 +361,9 @@
       if (!drawer) return;
       const willOpen = drawer.hidden;
       drawer.hidden = !willOpen;
-      if (willOpen) openDrawers.add(id);
-      else openDrawers.delete(id);
       tog.classList.toggle("active", willOpen);
       tog.setAttribute("aria-expanded", String(willOpen));
-      if (id === "media-studio") {
-        tog.textContent = willOpen ? "收起说明与校验 ▴" : "更新说明与校验 ▾";
-      } else {
-        const sec = SECTIONS.find((x) => x.id === id);
-        tog.textContent = willOpen ? `收起全部 ${sec.items.length} 项 ▴` : `展开清单 (${sec.items.length}) ▾`;
-      }
+      tog.textContent = willOpen ? "收起说明与校验 ▴" : "更新说明与校验 ▾";
       return;
     }
     if (e.target.closest("[data-copy-url]")) {
@@ -343,11 +376,11 @@
     }
   });
 
-  // Hash anchor support (e.g. #media-studio from Feishu 02 / 04)
   function jumpHash() {
     if (location.hash === "#media-studio") {
       curCat = "全部";
       qInput.value = "";
+      visibleLimit = PAGE_SIZE;
       update();
       document.getElementById("media-studio")?.scrollIntoView({ block: "start" });
     }

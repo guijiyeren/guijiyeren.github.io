@@ -1,570 +1,1418 @@
-window.FEISHU_SECTIONS = [
+window.CATALOG_ITEMS = [
   {
-    "id": "games",
+    "id": "res-01-001",
     "num": "01",
     "category": "解压互动游戏",
-    "title": "01｜解压互动游戏（抖音同款小站）",
+    "title": "脆皮雪糕 · 三十味 · 小站最新版",
+    "fileName": "01_脆皮雪糕_三十味_小站最新版.html",
     "date": "2026-12-29",
-    "badge": "6 款 HTML",
-    "format": "HTML · 浏览器直玩",
-    "summary": "下载后双击浏览器即可直接玩的解压闯关小游戏，含脆皮雪糕三十味、羊气冲天、一掌劈瓦、咩飞了、爆浆小橘、小鲸撞彩云。",
-    "cover": "./assets/walls/wall_01_games.jpg",
-    "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnQjowBrpaZxrRBFRKpVi77b",
-    "items": [
-      {
-        "name": "01_脆皮雪糕_三十味_小站最新版.html",
-        "kind": "互动游戏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnQjowBrpaZxrRBFRKpVi77b"
-      },
-      {
-        "name": "02_羊气冲天_直冲九霄_小站最新版.html",
-        "kind": "互动游戏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnQjowBrpaZxrRBFRKpVi77b"
-      },
-      {
-        "name": "04_一掌劈瓦_防背节拍试玩.html",
-        "kind": "互动游戏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnQjowBrpaZxrRBFRKpVi77b"
-      },
-      {
-        "name": "03_咩飞了_999999米语音版.html",
-        "kind": "互动游戏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnQjowBrpaZxrRBFRKpVi77b"
-      },
-      {
-        "name": "05_爆浆小橘_加难版试玩.html",
-        "kind": "互动游戏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnQjowBrpaZxrRBFRKpVi77b"
-      },
-      {
-        "name": "06_小鲸撞彩云_防背节拍最新版.html",
-        "kind": "互动游戏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnQjowBrpaZxrRBFRKpVi77b"
-      }
-    ]
+    "format": "HTML",
+    "size": "19.3 MB",
+    "issue": "",
+    "summary": "30种口味巧克力脆皮捏至空棍＋真实碎裂反馈",
+    "cover": "./assets/items/game_cuipi.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
   },
   {
-    "id": "cards",
+    "id": "res-01-002",
+    "num": "01",
+    "category": "解压互动游戏",
+    "title": "羊气冲天 · 直冲九霄 · 小站最新版",
+    "fileName": "02_羊气冲天_直冲九霄_小站最新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "9.7 MB",
+    "issue": "",
+    "summary": "固定中线正中自动冲99999＋12次蓄力爆发",
+    "cover": "./assets/items/game_yangqi.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-01-003",
+    "num": "01",
+    "category": "解压互动游戏",
+    "title": "一掌劈瓦 · 防背节拍试玩",
+    "fileName": "04_一掌劈瓦_防背节拍试玩.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "14.9 MB",
+    "issue": "",
+    "summary": "防背节拍踩点劈瓦直达地心",
+    "cover": "./assets/items/game_piwa.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-01-004",
+    "num": "01",
+    "category": "解压互动游戏",
+    "title": "咩飞了 · 999999米语音版",
+    "fileName": "03_咩飞了_999999米语音版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "8.9 MB",
+    "issue": "",
+    "summary": "正中直冲999999米40段580颗带中文语音",
+    "cover": "./assets/items/game_miefeile.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-01-005",
+    "num": "01",
+    "category": "解压互动游戏",
+    "title": "爆浆小橘 · 加难版试玩",
+    "fileName": "05_爆浆小橘_加难版试玩.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "11.1 MB",
+    "issue": "",
+    "summary": "四味爆浆捏捏乐提速加难版连按爆汁",
+    "cover": "./assets/items/game_xiaoju.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-01-006",
+    "num": "01",
+    "category": "解压互动游戏",
+    "title": "小鲸撞彩云 · 防背节拍最新版",
+    "fileName": "06_小鲸撞彩云_防背节拍最新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "8.8 MB",
+    "issue": "",
+    "summary": "一冲到底撞开彩虹云海连击提速（已更新防背节拍最新版）",
+    "cover": "./assets/items/game_xiaojing.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-007",
     "num": "02",
     "category": "趣味互动卡片",
-    "title": "02｜趣味互动卡片（抖音兴趣卡）",
+    "title": "宋韵步摇 · 素雅试戴新版",
+    "fileName": "01_宋韵步摇_素雅试戴新版.html",
     "date": "2026-12-29",
-    "badge": "15 款 HTML",
-    "format": "HTML · 浏览器直开",
-    "summary": "古风试戴、开蚌盲盒、弹珠与职场解压等高颜值交互卡片，含宋韵步摇、翡翠算盘、一签穿三颗、深海开蚌、胡桃弹珠等 15 款。",
-    "cover": "./assets/walls/wall_02_cards.jpg",
-    "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb",
-    "items": [
-      {
-        "name": "01_宋韵步摇_素雅试戴新版.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "02_翡翠算盘_茶铺找零新版.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "05_一签穿三颗_金签糖王试玩.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "07_一颗别漏_新卡试玩.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "03_春节脆皮捏捏乐_揉搓版.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "04_深海开蚌_珍珠盲盒新版.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "06_胡桃弹珠_清脆响铃新版.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "08_电影打板_绿灯开拍新版.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "09_班味清零_赛博敲敲乐新版.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "10_AI减负_出门不漏带新版.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "11_AI眼力挑战_一图找一处新版.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "12_职场嘴替_救急回话新版.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "13_刚好满杯_加难版试玩.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "14_汤圆跳大绳_试玩.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      },
-      {
-        "name": "15_洗出锦鲤_试玩.html",
-        "kind": "互动卡片",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZqcD4wFZJcrCsNTlcLRytb"
-      }
-    ]
+    "format": "HTML",
+    "size": "39.9 MB",
+    "issue": "",
+    "summary": "16套97款古风步摇＋本机自动转正补光",
+    "cover": "./assets/items/card_buyao.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
   },
   {
-    "id": "skills",
+    "id": "res-02-008",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "翡翠算盘 · 茶铺找零新版",
+    "fileName": "02_翡翠算盘_茶铺找零新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "177 KB",
+    "issue": "",
+    "summary": "茶铺八单点金币＋保留自用算盘与聚餐分账",
+    "cover": "./assets/items/card_suanpan.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-009",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "一签穿三颗 · 金签糖王试玩",
+    "fileName": "05_一签穿三颗_金签糖王试玩.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "568 KB",
+    "issue": "",
+    "summary": "三颗全穿中计分＋慢镜爆浆标尺",
+    "cover": "./assets/items/card_yiqian.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-010",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "一颗别漏 · 新卡试玩",
+    "fileName": "07_一颗别漏_新卡试玩.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "256 KB",
+    "issue": "",
+    "summary": "深海发光珍珠极速连击接物挑战（已换无虚化满屏新封面，云端 V19 新增左右按键）",
+    "cover": "./assets/items/card_yike.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-012",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "深海开蚌 · 珍珠盲盒新版",
+    "fileName": "04_深海开蚌_珍珠盲盒新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "7.7 MB",
+    "issue": "",
+    "summary": "珍珠逐颗跳出爆七彩珠王＋12款丝绒珍宝盒",
+    "cover": "./assets/items/card_kaibang.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-013",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "胡桃弹珠 · 清脆响铃新版",
+    "fileName": "06_胡桃弹珠_清脆响铃新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "163 KB",
+    "issue": "",
+    "summary": "胡桃木黄铜手工弹珠台三珠同发＋铜铃声（已换无虚化满屏新封面，云端 V18 优化自动发球）",
+    "cover": "./assets/items/card_hutao.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-03-022",
     "num": "03",
     "category": "同款技能合集",
-    "title": "03｜视频同款轻量 AI 技能包",
+    "title": "个人AI工作台起步三件套框架 Skill",
+    "fileName": "01_个人AI工作台起步三件套框架_SKILL.md",
     "date": "2026-12-29",
-    "badge": "6 套框架 ＋ 80 技能",
-    "format": "SKILL.md · 拖进 AI 即用",
-    "summary": "把搭工作台、建商业网页、做述职大屏、3D 教学立体书与小游戏原型封成即用技能包，拖进常用 AI 工具按提问答完即可出框架。",
-    "cover": "./assets/walls/wall_03_skills.jpg",
-    "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcn3FhZ89yt1oiqogvl3OSpLb",
-    "items": [
-      {
-        "name": "01_个人AI工作台起步三件套框架_SKILL.md",
-        "kind": "技能与工作流",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcn3FhZ89yt1oiqogvl3OSpLb"
-      },
-      {
-        "name": "02_一句话搭商业网页与落地页框架_SKILL.md",
-        "kind": "技能与工作流",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcn3FhZ89yt1oiqogvl3OSpLb"
-      },
-      {
-        "name": "03_年度述职与汇报动态大屏框架_SKILL.md",
-        "kind": "技能与工作流",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcn3FhZ89yt1oiqogvl3OSpLb"
-      },
-      {
-        "name": "04_互动教学立体书与课件框架_SKILL.md",
-        "kind": "技能与工作流",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcn3FhZ89yt1oiqogvl3OSpLb"
-      },
-      {
-        "name": "05_轻互动小游戏与趣味卡原型框架_SKILL.md",
-        "kind": "技能与工作流",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcn3FhZ89yt1oiqogvl3OSpLb"
-      },
-      {
-        "name": "06_把高频活封成复用Skill通用脚手架_SKILL.md",
-        "kind": "技能与工作流",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcn3FhZ89yt1oiqogvl3OSpLb"
-      }
-    ]
+    "format": "SKILL.md",
+    "size": "3 KB",
+    "issue": "SKILL",
+    "summary": "个人 AI 工作台起步三件套框架（来自 #112 / #157） · 问答式生成你的工作目录树、全局规矩清单与每日交接单模板，10…",
+    "cover": "./assets/items/skill_01.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
   },
   {
-    "id": "tools",
+    "id": "res-03-023",
+    "num": "03",
+    "category": "同款技能合集",
+    "title": "一句话搭商业网页与落地页框架 Skill",
+    "fileName": "02_一句话搭商业网页与落地页框架_SKILL.md",
+    "date": "2026-12-29",
+    "format": "SKILL.md",
+    "size": "3 KB",
+    "issue": "SKILL",
+    "summary": "按你的业务先锁定首屏卖点、模块骨架与视觉配色，输出能直接发给 AI 生成单文件网页的精准蓝图。",
+    "cover": "./assets/items/skill_02.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-03-024",
+    "num": "03",
+    "category": "同款技能合集",
+    "title": "年度述职与汇报动态大屏框架 Skill",
+    "fileName": "03_年度述职与汇报动态大屏框架_SKILL.md",
+    "date": "2026-12-29",
+    "format": "SKILL.md",
+    "size": "3 KB",
+    "issue": "SKILL",
+    "summary": "把你的年度数据、里程碑和目标排成投屏汇报结构与交互大屏蓝图，换上自己的数字就能展示。",
+    "cover": "./assets/items/skill_03.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-03-025",
+    "num": "03",
+    "category": "同款技能合集",
+    "title": "互动教学立体书与课件框架 Skill",
+    "fileName": "04_互动教学立体书与课件框架_SKILL.md",
+    "date": "2026-12-29",
+    "format": "SKILL.md",
+    "size": "3 KB",
+    "issue": "SKILL",
+    "summary": "把小学到中学的科学、数学知识点拆成「可拖动参数 + 即时视觉变化」的互动实验骨架，家长辅导和备课都能套用。",
+    "cover": "./assets/items/skill_04.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-03-026",
+    "num": "03",
+    "category": "同款技能合集",
+    "title": "轻互动小游戏与趣味卡原型框架 Skill",
+    "fileName": "05_轻互动小游戏与趣味卡原型框架_SKILL.md",
+    "date": "2026-12-29",
+    "format": "SKILL.md",
+    "size": "3 KB",
+    "issue": "SKILL",
+    "summary": "轻互动小游戏与趣味卡原型框架（来自 #316 / #315） · 把一个解压点子快速定好核心玩法、视觉风格与手感参数，帮你搭出手机竖…",
+    "cover": "./assets/items/skill_05.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-03-027",
+    "num": "03",
+    "category": "同款技能合集",
+    "title": "把高频活封成复用Skill通用脚手架 Skill",
+    "fileName": "06_把高频活封成复用Skill通用脚手架_SKILL.md",
+    "date": "2026-12-29",
+    "format": "SKILL.md",
+    "size": "2 KB",
+    "issue": "SKILL",
+    "summary": "把高频活封成复用 Skill 通用脚手架（来自 #96） · 回答 4 个问题，就能把你平时反复干的固定步骤封装成一份标准 SKIL…",
+    "cover": "./assets/items/skill_06.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-028",
     "num": "04",
     "category": "实战工具桌宠",
-    "title": "04｜AI 实战工具、自查清单与桌宠",
+    "title": "267号-AI短剧21块4步不换脸速查与成本账单",
+    "fileName": "267号-AI短剧21块4步不换脸速查与成本账单.html",
     "date": "2026-12-29",
-    "badge": "40 款工具/清单",
-    "format": "HTML / Windows 绿色版",
-    "summary": "电商盈利算账、租房合同排雷、小白 30 天自媒体启动清单、个人工作台 4.0 自查卡、爆款封面速查与硅基小野电脑桌宠等 40 款实战工具。",
-    "cover": "./assets/walls/wall_04_tools.jpg",
-    "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe",
-    "items": [
-      {
-        "name": "267号-AI短剧21块4步不换脸速查与成本账单.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "157号-WorkBuddy三步自动干活速查与定时模板.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "147号-AI聊斋3天145万赞三步复刻提示词卡.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "141号-隔空手势空气遥控舱.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "117号-七步做短视频爆款封面速查卡.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "112号-个人工作台4.0六大模块落地自查卡.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "108号-个人工作台4.0八大核心升级自查卡.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "106号-小白30天一人自媒体启动清单.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "105号-个人AI助理全天分工速查与满减防亏算账工具.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "104号-AI通宵出片三招自检台.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "102号-用AI干活5个真坑开工自查表与数据口径.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "92号-企业宣传片多线开工自查表.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "89号-一人用AI跑4块实业实战起盘自查卡.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "88号-AI穿搭控脸三招自查表.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "87号-四大实业工作流落地死规矩离线自检台.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "86号-三行排障与三道滤镜自查台.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "85号-入局前避坑测算卡.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "82号-硅基小野桌宠-Windows绿色版.zip",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "82号-硅基小野桌宠-离线网页试玩版.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "81号-电脑长猫指令卡与安全自查台.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "79号-个人多线程任务树规划速查表.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "77号-打工人提前退休模拟器野人算账舱.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "75号-按空格秒变报表野人解压馆.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "71号-新手7天AI实操路线速查表与派活模板.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "68号-闯关学习机.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "67号-星云资产复盘台.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "66号-个人AI中控台.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "65号-电商选品上架台.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "64号-赛博视频剪辑控制台.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "62号-租房合同避坑排雷台.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "61号-交互式方案书生成器.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "59号-实体店点单后厨系统.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "56号C-重力物理画板.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "56号B-电商大促作战大屏.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "56号A-硬核极客节拍器.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "54号-创业避坑像素街机.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "53号-电商盈利指挥舱.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "44号-AI时代做减法22渠道止损公开速查表.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "43号-207条AI落地速查表.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      },
-      {
-        "name": "39号-一句话做商业官网.html",
-        "kind": "实战工具",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnFHC6FhKvJXoHj7weYy3pPe"
-      }
-    ]
+    "format": "HTML",
+    "size": "8 KB",
+    "issue": "267号",
+    "summary": "解决 AI 拍短剧换镜变脸、开口像假唱、抽废片烧钱三大痛点的 4 步速查卡，完整收录 20 镜横屏实花 21.18 元与 5 镜竖屏…",
+    "cover": "./assets/items/tool_drama.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
   },
   {
-    "id": "3d",
+    "id": "res-04-032",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "117号-七步做短视频爆款封面速查卡",
+    "fileName": "117号-七步做短视频爆款封面速查卡.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "3 KB",
+    "issue": "117号",
+    "summary": "图字分离做短视频爆款封面的七步离线速查卡（主页网格体检、避字三秒定主角、角色占比、垫图无字底图、先竖后横一比一排雷），纯单文件零外链…",
+    "cover": "./assets/items/tool_cover.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-033",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "112号-个人工作台4.0六大模块落地自查卡",
+    "fileName": "112号-个人工作台4.0六大模块落地自查卡.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "11 KB",
+    "issue": "112号",
+    "summary": "普通人搭建自己的 AI 个人工作台先做哪步、哪些坑别踩？18 项逐条可勾选的离线落地自查清单（涵盖拍板红线、跨厂互查、省额度防卡机等…",
+    "cover": "./assets/items/tool_wb4.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-034",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "108号-个人工作台4.0八大核心升级自查卡",
+    "fileName": "108号-个人工作台4.0八大核心升级自查卡.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "8 KB",
+    "issue": "108号",
+    "summary": "四十天实跑沉淀的个人工作台 4.0 八大核心模块自查清单，逐条核对极速暗夜总台、多块实时作战大屏、拍板五条红线等核心环节。纯离线单文…",
+    "cover": "./assets/items/tool_wb4.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-045",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "82号-硅基小野桌宠-Windows绿色版",
+    "fileName": "82号-硅基小野桌宠-Windows绿色版.zip",
+    "date": "2026-12-29",
+    "format": "ZIP",
+    "size": "2.8 MB",
+    "issue": "82号",
+    "summary": "红发绿草裙野人与蓝眼小机器人 73 帧高清像素桌面宠物，支持敲键盘同步加速、16 方向 360 度盯鼠标、单击招手、双击起跳与四连戳…",
+    "cover": "./assets/items/tool_deskpet.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-046",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "82号-硅基小野桌宠-离线网页试玩版",
+    "fileName": "82号-硅基小野桌宠-离线网页试玩版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "701 KB",
+    "issue": "82号",
+    "summary": "红发绿草裙野人与蓝眼小机器人 73 帧高清像素桌面宠物，支持敲键盘同步加速、16 方向 360 度盯鼠标、单击招手、双击起跳与四连戳…",
+    "cover": "./assets/items/tool_deskpet.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-049",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "77号-打工人提前退休模拟器野人算账舱",
+    "fileName": "77号-打工人提前退休模拟器野人算账舱.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "63 KB",
+    "issue": "77号",
+    "summary": "电脑端豆包工作实测：拖4个滑块实时看双轨复利推演曲线与风险波动，纯数学演示。独立单文件网页，双击用浏览器即可离线体验，仅供个人学习体…",
+    "cover": "./assets/items/pack_retire.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-057",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "62号-租房合同避坑排雷台",
+    "fileName": "62号-租房合同避坑排雷台.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "74 KB",
+    "issue": "62号",
+    "summary": "租房签合同前逐项勾选排查霸王条款、押金坑和隐形费用。",
+    "cover": "./assets/items/tool_lease.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-059",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "59号-实体店点单后厨系统",
+    "fileName": "59号-实体店点单后厨系统.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "100 KB",
+    "issue": "59号",
+    "summary": "前台点单、后厨实时出票、桌台统计一体化的实体店轻系统。",
+    "cover": "./assets/items/tool_pos.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-064",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "53号-电商盈利指挥舱",
+    "fileName": "53号-电商盈利指挥舱.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "83 KB",
+    "issue": "53号",
+    "summary": "拖滑块秒算毛利、退货率盈亏红线与保本投产比的电商算账神器。",
+    "cover": "./assets/items/tool_ecom.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-068",
     "num": "05",
     "category": "三维课件大屏",
-    "title": "05｜三维互动课件与创意大屏",
+    "title": "156号-物理浮力3D立体书电影插画终版",
+    "fileName": "156号-物理浮力3D立体书电影插画终版.html",
     "date": "2026-12-29",
-    "badge": "15 款 3D 交互",
-    "format": "HTML / ZIP · 纯离线 3D",
-    "summary": "物理浮力与数学分数立体书课件、3D 樱花海岛漫游、年度述职 3D 投屏、2027 年会粒子抽奖大屏、3D 机器人拆解展厅等 15 套 3D 作品。",
-    "cover": "./assets/walls/wall_05_3d.jpg",
-    "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh",
-    "items": [
-      {
-        "name": "156号-物理浮力3D立体书电影插画终版.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "156号-数学分数互动立体书课件.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "150号-3D樱花海岛漫游世界.zip",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "100号-年度述职3D投屏大屏.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "76号-3D上帝造岛沙盒野人荒岛.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "74号-3D小机器人核心爆炸拆解展厅.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "73号-3D街机球馆乒羽网三合一.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "72号-硅基野人版经典泡泡堂.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "70号-2027年会3D粒子抽奖大屏.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "69号-人生指南3D太阳系星云_硅基野人二开版.zip",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "69号-人生指南3D太阳系星云-入口页.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "63号-3D微缩开店模拟器.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "60号-3D户型装修模拟器.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "55号-AI做网页3D原理实验室.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      },
-      {
-        "name": "彩蛋-3D粒子圣诞树.html",
-        "kind": "课件与大屏",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnZO63pfoZKe8llW7K4FjEBh"
-      }
-    ]
+    "format": "HTML",
+    "size": "2.5 MB",
+    "issue": "156号",
+    "summary": "孩子学物理浮力、数学分数光看课本太抽象？直接下载这两份纯离线互动立体书课件，拖滑块实时看弹簧测力计读数、加盐让鸡蛋浮起来、给潜水艇排…",
+    "cover": "./assets/items/3d_physics.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
   },
   {
-    "id": "packs",
+    "id": "res-05-069",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "156号-数学分数互动立体书课件",
+    "fileName": "156号-数学分数互动立体书课件.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "41 KB",
+    "issue": "156号",
+    "summary": "孩子学物理浮力、数学分数光看课本太抽象？直接下载这两份纯离线互动立体书课件，拖滑块实时看弹簧测力计读数、加盐让鸡蛋浮起来、给潜水艇排…",
+    "cover": "./assets/items/3d_physics.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-070",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "150号-3D樱花海岛漫游世界",
+    "fileName": "150号-3D樱花海岛漫游世界.zip",
+    "date": "2026-12-29",
+    "format": "ZIP",
+    "size": "63.9 MB",
+    "issue": "150号",
+    "summary": "把红发野人与小机器人住进樱花浮岛，打包完整 Three.js 3D 交互漫游工程（含 3D 岛屿模型与晨曦/正午/日落/星夜光影切换…",
+    "cover": "./assets/items/3d_sakura.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-071",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "100号-年度述职3D投屏大屏",
+    "fileName": "100号-年度述职3D投屏大屏.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "61 KB",
+    "issue": "100号",
+    "summary": "年终述职不想念一堆文字？把真实数字、全年三件大事和明年目标交给豆包工作的 HTML 技能，三轮就能做出能投屏的 3D 年度报告：6…",
+    "cover": "./assets/items/3d_report.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-072",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "76号-3D上帝造岛沙盒野人荒岛",
+    "fileName": "76号-3D上帝造岛沙盒野人荒岛.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "74 KB",
+    "issue": "76号",
+    "summary": "电脑端豆包工作实测：鼠标抬山挖海实时变雪山森林，切日出极光还能盖灯塔导海报。独立单文件网页，双击用浏览器即可离线体验，仅供个人学习体…",
+    "cover": "./assets/items/3d_island.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-073",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "74号-3D小机器人核心爆炸拆解展厅",
+    "fileName": "74号-3D小机器人核心爆炸拆解展厅.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "66 KB",
+    "issue": "74号",
+    "summary": "电脑端豆包工作实测：把蓝眼小机器人做成3D爆炸拆解展厅，三材质秒切加零件解说。独立单文件网页，双击用浏览器即可离线体验，仅供个人学习…",
+    "cover": "./assets/items/3d_bot.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-076",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "70号-2027年会3D粒子抽奖大屏",
+    "fileName": "70号-2027年会3D粒子抽奖大屏.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "102 KB",
+    "issue": "70号",
+    "summary": "电脑端豆包工作实测：两轮造黑金3D粒子旋转球抽奖大屏，还能一键切跨年互动邀请函。独立单文件网页，双击用浏览器即可离线体验，仅供个人学…",
+    "cover": "./assets/items/3d_lottery.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-077",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "69号-人生指南3D太阳系星云 · 硅基野人二开版",
+    "fileName": "69号-人生指南3D太阳系星云_硅基野人二开版.zip",
+    "date": "2026-12-29",
+    "format": "ZIP",
+    "size": "36.3 MB",
+    "issue": "69号",
+    "summary": "基于开源 3D 人生指南两轮二次开发：保留 11 套 3D 视觉风格与 774 张插画，新增 3D 蓝眼小机器人导航、767 条全库…",
+    "cover": "./assets/items/3d_nebula.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-078",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "69号-人生指南3D太阳系星云-入口页",
+    "fileName": "69号-人生指南3D太阳系星云-入口页.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "432 KB",
+    "issue": "69号",
+    "summary": "基于开源 3D 人生指南两轮二次开发：保留 11 套 3D 视觉风格与 774 张插画，新增 3D 蓝眼小机器人导航、767 条全库…",
+    "cover": "./assets/items/3d_nebula.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-082",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "彩蛋-3D粒子圣诞树",
+    "fileName": "彩蛋-3D粒子圣诞树.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "53 KB",
+    "issue": "",
+    "summary": "早期互动网页彩蛋：满屏星雪里立体旋转发光的 3D 粒子圣诞树，支持拖动视角旋转、点击一键「炸开」漫天光粒再聚拢，纯离线单文件零外链…",
+    "cover": "./assets/items/pack_xmas.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-06-083",
     "num": "06",
     "category": "打包合集彩蛋",
-    "title": "06｜一键打包合集与专题体验",
+    "title": "硅基野人-13款视频同款互动小工具合集",
+    "fileName": "硅基野人-13款视频同款互动小工具合集.zip",
     "date": "2026-12-29",
-    "badge": "10 款合集/专题",
-    "format": "ZIP / HTML · 解压直开",
-    "summary": "13 款视频同款互动小工具一键打包 ZIP、AI 建站对比样板、工作台协作演示与职场效率算账专题合集。",
-    "cover": "./assets/walls/wall_06_packs.jpg",
-    "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh",
-    "items": [
-      {
-        "name": "硅基野人-13款视频同款互动小工具合集.zip",
-        "kind": "工具合集",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh"
-      },
-      {
-        "name": "专题-AI做官网01只说炫酷版.html",
-        "kind": "工具合集",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh"
-      },
-      {
-        "name": "专题-AI做官网02追改版.html",
-        "kind": "工具合集",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh"
-      },
-      {
-        "name": "体验-个人工作台一句交办变交接单演示.html",
-        "kind": "工具合集",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh"
-      },
-      {
-        "name": "样板-后台平行屏协作演示.html",
-        "kind": "工具合集",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh"
-      },
-      {
-        "name": "样板-Windows磁盘安全体检报告.html",
-        "kind": "工具合集",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh"
-      },
-      {
-        "name": "职场01_副业投入产出算账器.html",
-        "kind": "工具合集",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh"
-      },
-      {
-        "name": "职场02_问AI高低手对比馆.html",
-        "kind": "工具合集",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh"
-      },
-      {
-        "name": "职场03_下班微技能翻牌机.html",
-        "kind": "工具合集",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh"
-      },
-      {
-        "name": "职场04_打工人天赋三连牌.html",
-        "kind": "工具合集",
-        "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnfIVKeMkexh8TtddgYGqHUh"
-      }
-    ]
+    "format": "ZIP",
+    "size": "164 KB",
+    "issue": "",
+    "summary": "含电商 ROI 保本算账、满减防亏定价、自媒体成本算账、老板时间黑洞自测、福格 15 秒微习惯、未来十年 25 项技能盘、散户防亏模…",
+    "cover": "./assets/items/pack_13tools.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
   },
   {
-    "id": "prompts",
+    "id": "res-06-084",
+    "num": "06",
+    "category": "打包合集彩蛋",
+    "title": "专题-AI做官网01只说炫酷版",
+    "fileName": "专题-AI做官网01只说炫酷版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "43 KB",
+    "issue": "",
+    "summary": "AI做官网前后真机对照包：直接把「只跟AI说做炫酷点」出的初版和「按业务目标追改」后的终版做成两份独立单文件网页，双击用浏览器左右一…",
+    "cover": "./assets/items/pack_siteab.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-06-085",
+    "num": "06",
+    "category": "打包合集彩蛋",
+    "title": "专题-AI做官网02追改版",
+    "fileName": "专题-AI做官网02追改版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "39 KB",
+    "issue": "",
+    "summary": "AI做官网前后真机对照包：直接把「只跟AI说做炫酷点」出的初版和「按业务目标追改」后的终版做成两份独立单文件网页，双击用浏览器左右一…",
+    "cover": "./assets/items/pack_siteab.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-06-086",
+    "num": "06",
+    "category": "打包合集彩蛋",
+    "title": "体验-个人工作台一句交办变交接单演示",
+    "fileName": "体验-个人工作台一句交办变交接单演示.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "28 KB",
+    "issue": "",
+    "summary": "个人 AI 工作台纯离线互动体验页：不用装任何环境，浏览器双击就能亲手跑通「交办任务 → 查看回执 → 人工确认 → 导出示例交接单…",
+    "cover": "./assets/items/pack_handoff.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-06-089",
+    "num": "06",
+    "category": "打包合集彩蛋",
+    "title": "职场01 · 副业投入产出算账器",
+    "fileName": "职场01_副业投入产出算账器.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "362 KB",
+    "issue": "",
+    "summary": "输入每周时长推演30/60/90天投入产出曲线",
+    "cover": "./assets/items/pack_workplace.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-06-090",
+    "num": "06",
+    "category": "打包合集彩蛋",
+    "title": "职场02 · 问AI高低手对比馆",
+    "fileName": "职场02_问AI高低手对比馆.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "316 KB",
+    "issue": "",
+    "summary": "一键对比新手问法与高手公式含6大办公模板",
+    "cover": "./assets/items/pack_workplace.jpg",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-011",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "春节脆皮捏捏乐 · 揉搓版",
+    "fileName": "03_春节脆皮捏捏乐_揉搓版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "625 KB",
+    "issue": "",
+    "summary": "揉搓回弹长按捏碎爆浆糖渣配ASMR脆壳音",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-014",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "电影打板 · 绿灯开拍新版",
+    "fileName": "08_电影打板_绿灯开拍新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "3.3 MB",
+    "issue": "",
+    "summary": "红灯等绿灯拍五条极速反应挑战赛",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-015",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "班味清零 · 赛博敲敲乐新版",
+    "fileName": "09_班味清零_赛博敲敲乐新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "5.4 MB",
+    "issue": "",
+    "summary": "三连敲双波纹＋四材质真声颂钵解压（云端 V64 优化回声挑战排布）",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-016",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "AI减负 · 出门不漏带新版",
+    "fileName": "10_AI减负_出门不漏带新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "315 KB",
+    "issue": "",
+    "summary": "按天数人数天气自动生成打包清单勾选保存",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-017",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "AI眼力挑战 · 一图找一处新版",
+    "fileName": "11_AI眼力挑战_一图找一处新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "10.9 MB",
+    "issue": "",
+    "summary": "轻松模式每图找一处破绽带范围提示不限时",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-018",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "职场嘴替 · 救急回话新版",
+    "fileName": "12_职场嘴替_救急回话新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "190 KB",
+    "issue": "",
+    "summary": "12个高频场景即选三句话可改可一键复制",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-019",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "刚好满杯 · 加难版试玩",
+    "fileName": "13_刚好满杯_加难版试玩.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "1.9 MB",
+    "issue": "",
+    "summary": "按住倒橘子汽水精准停在刚好满杯防背节拍",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-020",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "汤圆跳大绳 · 试玩",
+    "fileName": "14_汤圆跳大绳_试玩.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "4.9 MB",
+    "issue": "",
+    "summary": "软萌汤圆跟甩绳节奏连跳提速与动态换景（云端 V17 修复弱网黑屏）",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-02-021",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "洗出锦鲤 · 试玩",
+    "fileName": "15_洗出锦鲤_试玩.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "4.0 MB",
+    "issue": "",
+    "summary": "长按连洗换毯刮除泡泡露出喜庆金锦鲤（云端 V16 优化无字场景与按钮居中）",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-029",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "157号-WorkBuddy三步自动干活速查与定时模板",
+    "fileName": "157号-WorkBuddy三步自动干活速查与定时模板.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "8 KB",
+    "issue": "157号",
+    "summary": "刚装好 WorkBuddy 别只拿来聊天！按「给它一个文件夹、装一个技能、上一个闹钟」三步配齐就能每天自动干活，内置三条防翻车定时保…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-030",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "147号-AI聊斋3天145万赞三步复刻提示词卡",
+    "fileName": "147号-AI聊斋3天145万赞三步复刻提示词卡.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "8 KB",
+    "issue": "147号",
+    "summary": "拆解古风志怪短片 3 天 145 万赞的三步照抄拍法（挑公版老故事、设双面视觉反差、落一句不超过 16 字戳心大白话），内置原版三招…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-031",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "141号-隔空手势空气遥控舱",
+    "fileName": "141号-隔空手势空气遥控舱.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "26 KB",
+    "issue": "141号",
+    "summary": "吃饭手油、做饭看菜谱或开会讲方案不想碰鼠标？下载这个纯前端空气遥控舱单文件网页，浏览器双击直接体验隔空手势翻页、音量调节与雷达响应交…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-035",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "106号-小白30天一人自媒体启动清单",
+    "fileName": "106号-小白30天一人自媒体启动清单.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "9 KB",
+    "issue": "106号",
+    "summary": "一人在家做自媒体从零起号不知道每天干啥？按 4 周 12 个实操动作拆好的 30 天启动清单（排雷定调、破窗发首条、建复用流水线、跑…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-036",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "105号-个人AI助理全天分工速查与满减防亏算账工具",
+    "fileName": "105号-个人AI助理全天分工速查与满减防亏算账工具.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "17 KB",
+    "issue": "105号",
+    "summary": "把视频里实测的个人 AI 助理全天三列分工清单做成可增改离线工具箱，还顺手内置「电商满减防亏算账台」和「租房合同排查核对表」三合一标…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-037",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "104号-AI通宵出片三招自检台",
+    "fileName": "104号-AI通宵出片三招自检台.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "21 KB",
+    "issue": "104号",
+    "summary": "睡前给 AI 派活通宵出视频前必查的三招自检小工具：内置多角色声道错峰立体声配方、断点分片免重渲占比测算与最终响度真峰值校验，纯离线…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-038",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "102号-用AI干活5个真坑开工自查表与数据口径",
+    "fileName": "102号-用AI干活5个真坑开工自查表与数据口径.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "8 KB",
+    "issue": "102号",
+    "summary": "每次用 AI 开工前花 30 秒对照的 5 条防踩坑自查清单（先定交付物、抄同行结构、写死收尾清单等）并附完整实测数据口径。纯离线单…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-039",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "92号-企业宣传片多线开工自查表",
+    "fileName": "92号-企业宣传片多线开工自查表.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "26 KB",
+    "issue": "92号",
+    "summary": "用AI同时做几家企业宣传片，最怕素材混串、电脑卡死、门头招牌写错字？打开这张纯离线互动自查表，对照勾选「一客一车间、双算力错峰排、交…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-040",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "89号-一人用AI跑4块实业实战起盘自查卡",
+    "fileName": "89号-一人用AI跑4块实业实战起盘自查卡.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "11 KB",
+    "issue": "89号",
+    "summary": "挑定眼下饭碗先把单条业务线跑稳！覆盖网店实战、自媒体流水线、个人工作台、服装穿搭视觉 4 大实业方向的可勾选起盘自查卡，逐条标出新手…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-041",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "88号-AI穿搭控脸三招自查表",
+    "fileName": "88号-AI穿搭控脸三招自查表.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "14 KB",
+    "issue": "88号",
+    "summary": "做电商服装主图或穿搭换景老遇到变脸、串衣、近看发假？打开这张纯离线互动自查表，逐项勾选「双锚控脸、三点锁衣、控光去假」9 项出图前核…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-042",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "87号-四大实业工作流落地死规矩离线自检台",
+    "fileName": "87号-四大实业工作流落地死规矩离线自检台.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "10 KB",
+    "issue": "87号",
+    "summary": "按电商全自动化、自媒体全自动、个人 AI 工作台、AI 穿搭工作流 4 条主行当拆解的落地死规矩自检工具，每一条都有上线前必过核验项…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-043",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "86号-三行排障与三道滤镜自查台",
+    "fileName": "86号-三行排障与三道滤镜自查台.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "13 KB",
+    "issue": "86号",
+    "summary": "实战复盘必备的双合一互动小工具：左侧「三行排障记录台」帮你快速记下卡在哪、怎么查、怎么固化防复发并一键复制；右侧「三道项目精简滤镜」…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-044",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "85号-入局前避坑测算卡",
+    "fileName": "85号-入局前避坑测算卡.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "15 KB",
+    "issue": "85号",
+    "summary": "刷到热门方向先别急着冲，打开这张纯离线自核卡，填入每天真能腾出的空档、方向真实日耗、试错预算与底线预算，并勾选三道反证（源头去重、隐…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-047",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "81号-电脑长猫指令卡与安全自查台",
+    "fileName": "81号-电脑长猫指令卡与安全自查台.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "8 KB",
+    "issue": "81号",
+    "summary": "老吴猫 Clack-Clack 与开源小黑猫 KuroCat 安装辅助指令卡及双坑安全核验清单，纯离线单文件网页，双击用浏览器即可打…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-048",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "79号-个人多线程任务树规划速查表",
+    "fileName": "79号-个人多线程任务树规划速查表.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "9 KB",
+    "issue": "79号",
+    "summary": "79号《我把一个人，活成了一棵代码树》同款脱敏离线工具：把日常重复手工活拆成十条可并行分支，勾选即可生成任务拆解提示词草稿，双击用浏…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-050",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "75号-按空格秒变报表野人解压馆",
+    "fileName": "75号-按空格秒变报表野人解压馆.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "75 KB",
+    "issue": "75号",
+    "summary": "电脑端豆包工作实测：赛博木鱼加无限泡泡纸，按一下空格瞬间切换仿真业务数据表格。独立单文件网页，双击用浏览器即可离线体验，仅供个人学习…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-051",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "71号-新手7天AI实操路线速查表与派活模板",
+    "fileName": "71号-新手7天AI实操路线速查表与派活模板.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "15 KB",
+    "issue": "71号",
+    "summary": "补齐 70～72 号空缺！把新手 7 天 AI 上手路线做成每天可勾选打卡的纯离线单页速查表，附现成派活模板与每天 20～60 分钟…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-052",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "68号-闯关学习机",
+    "fileName": "68号-闯关学习机.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "141 KB",
+    "issue": "68号",
+    "summary": "游戏化闯关式知识复习与打卡练习网页，下载后双击直接打开用。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-053",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "67号-星云资产复盘台",
+    "fileName": "67号-星云资产复盘台.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "127 KB",
+    "issue": "67号",
+    "summary": "用星云交互图谱梳理个人内容资产与业务复盘的交互看板。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-054",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "66号-个人AI中控台",
+    "fileName": "66号-个人AI中控台.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "101 KB",
+    "issue": "66号",
+    "summary": "单人指挥多 AI 协作任务与日程进度的可视化中控面板。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-055",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "65号-电商选品上架台",
+    "fileName": "65号-电商选品上架台.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "120 KB",
+    "issue": "65号",
+    "summary": "电商差评选品评估、利润核算与合规上架检查四步工作台。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-056",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "64号-赛博视频剪辑控制台",
+    "fileName": "64号-赛博视频剪辑控制台.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "142 KB",
+    "issue": "64号",
+    "summary": "浏览器里就能玩的赛博风多轨视频剪辑控制台界面。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-058",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "61号-交互式方案书生成器",
+    "fileName": "61号-交互式方案书生成器.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "113 KB",
+    "issue": "61号",
+    "summary": "填完项目要点一键生成高颜值交互式商业提案网页。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-060",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "56号C-重力物理画板",
+    "fileName": "56号C-重力物理画板.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "33 KB",
+    "issue": "56号",
+    "summary": "56号三连实测第3弹：点击抛霓虹积木，实时调节重力方向与弹性。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-061",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "56号B-电商大促作战大屏",
+    "fileName": "56号B-电商大促作战大屏.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "51 KB",
+    "issue": "56号",
+    "summary": "56号三连实测第2弹：模拟大促实时销量、转化与投产比的作战大屏。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-062",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "56号A-硬核极客节拍器",
+    "fileName": "56号A-硬核极客节拍器.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "54 KB",
+    "issue": "56号",
+    "summary": "56号三连实测第1弹：带真实发声和波形动画的硬核极客节拍器。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-063",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "54号-创业避坑像素街机",
+    "fileName": "54号-创业避坑像素街机.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "101 KB",
+    "issue": "54号",
+    "summary": "复古赛博像素闯关小游戏，沉浸式体验创业常见六道大坑。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-065",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "44号-AI时代做减法22渠道止损公开速查表",
+    "fileName": "44号-AI时代做减法22渠道止损公开速查表.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "4 KB",
+    "issue": "44号",
+    "summary": "22 个内容渠道铺开实测后亲手砍掉 17 个的公开脱敏数据速查表，逐行对比保留聚焦与暂停止损的播放占比与投入产出，帮你看清做减法的底…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-066",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "43号-207条AI落地速查表",
+    "fileName": "43号-207条AI落地速查表.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "103 KB",
+    "issue": "43号",
+    "summary": "收录 207 条普通人可落地的 AI 实操场景，按行业关键词秒查。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-04-067",
+    "num": "04",
+    "category": "实战工具桌宠",
+    "title": "39号-一句话做商业官网",
+    "fileName": "39号-一句话做商业官网.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "1.8 MB",
+    "issue": "39号",
+    "summary": "一句话让 AI 生成的高颜值商业品牌落地页完整源码。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-074",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "73号-3D街机球馆乒羽网三合一",
+    "fileName": "73号-3D街机球馆乒羽网三合一.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "110 KB",
+    "issue": "73号",
+    "summary": "电脑端豆包工作实测：两轮造3D街机球馆，乒乓、羽毛、网球三套物理手感一键切换。独立单文件网页，双击用浏览器即可离线体验，仅供个人学习…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-075",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "72号-硅基野人版经典泡泡堂",
+    "fileName": "72号-硅基野人版经典泡泡堂.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "112 KB",
+    "issue": "72号",
+    "summary": "电脑端豆包工作实测：把野人与小机器人做成经典泡泡堂双人街机，带跑鞋道具和手机摇杆。独立单文件网页，双击用浏览器即可离线体验，仅供个人…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-079",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "63号-3D微缩开店模拟器",
+    "fileName": "63号-3D微缩开店模拟器.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "93 KB",
+    "issue": "63号",
+    "summary": "3D 微缩经营模拟小游戏，模拟开一家小店 30 天算账运营。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-080",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "60号-3D户型装修模拟器",
+    "fileName": "60号-3D户型装修模拟器.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "97 KB",
+    "issue": "60号",
+    "summary": "可旋转拖拽摆放家具、切换灯光材质的 3D 户型装修沙盘。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-05-081",
+    "num": "05",
+    "category": "三维课件大屏",
+    "title": "55号-AI做网页3D原理实验室",
+    "fileName": "55号-AI做网页3D原理实验室.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "94 KB",
+    "issue": "55号",
+    "summary": "拖滑块 3D 分层拆解网页骨架、样式与交互原理，零基础一眼看懂。",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-06-087",
+    "num": "06",
+    "category": "打包合集彩蛋",
+    "title": "样板-后台平行屏协作演示",
+    "fileName": "样板-后台平行屏协作演示.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "17 KB",
+    "issue": "",
+    "summary": "两份豆包工作场景可视化样板：一份演示人在前台看片、AI 在后台并行产出的平行屏协作节奏；另一份演示只读扫描 Windows 磁盘并标…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-06-088",
+    "num": "06",
+    "category": "打包合集彩蛋",
+    "title": "样板-Windows磁盘安全体检报告",
+    "fileName": "样板-Windows磁盘安全体检报告.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "16 KB",
+    "issue": "",
+    "summary": "两份豆包工作场景可视化样板：一份演示人在前台看片、AI 在后台并行产出的平行屏协作节奏；另一份演示只读扫描 Windows 磁盘并标…",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-06-091",
+    "num": "06",
+    "category": "打包合集彩蛋",
+    "title": "职场03 · 下班微技能翻牌机",
+    "fileName": "职场03_下班微技能翻牌机.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "574 KB",
+    "issue": "",
+    "summary": "翻牌抽今晚15分钟可落地微技能带倒计时",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-06-092",
+    "num": "06",
+    "category": "打包合集彩蛋",
+    "title": "职场04 · 打工人天赋三连牌",
+    "fileName": "职场04_打工人天赋三连牌.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "507 KB",
+    "issue": "",
+    "summary": "三连翻牌组合测职场隐形天赋角色与名片",
+    "cover": "",
+    "quarkUrl": "",
+    "baiduUrl": ""
+  },
+  {
+    "id": "res-07-001",
     "num": "07",
     "category": "复刻提示词库",
-    "title": "07｜往期视频复刻提示词存档",
+    "title": "往期视频完整复刻提示词存档",
+    "fileName": "历史复刻提示词合集.txt",
     "date": "2026-12-29",
-    "badge": "持续归档",
-    "format": "在线文本 · 一键复制",
-    "summary": "往期实战视频配套的完整复刻指令集中存档，直接复制发给 AI 工具即可照着复刻同类应用与页面。",
+    "format": "文本合集",
+    "size": "持续更新",
+    "issue": "合集",
+    "summary": "往期实战视频的完整复刻指令集中归档，待网盘审核通过后统一提供打包下载。",
     "cover": "",
-    "url": "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj#doxcnS8IdSR2DJcu9ZU9OizE4vC",
-    "items": []
+    "quarkUrl": "",
+    "baiduUrl": ""
   }
 ];
-
 window.MEDIA_STUDIO_META = {
-  canonicalUrl: "https://guijiyeren.com/p/download/#media-studio",
-  feishuLibrary: "https://guijiyeren.feishu.cn/wiki/Si02wJ6PhioYXek4zLOcfmygnBj",
-  keywords: "自研软件 硅基野人自媒体全自动系统 自媒体工作台 视频剪辑 免费 口播 选题 视频制作 Windows win10 win11 V3.5.13 视觉库 封面 降噪 混剪 8款本地工具",
-  screenshots: [
-    { src: "./assets/shot-2-studio.jpg", title: "开始出片工作台", caption: "输入标题与口播文案，右侧可收起参考素材，一键生成 1080P 高清成片。" },
-    { src: "./assets/shot-3-works.jpg", title: "我的作品与转图文", caption: "预置官方案例可先试效果，成品与草稿分区存放，支持一键转图文笔记。" },
-    { src: "./assets/shot-4-tools.jpg", title: "8 款纯本地免费工具", caption: "2×4 工具合集矩阵，免费手机号注册后导出与处理永久不限次。" }
+  "canonicalUrl": "https://guijiyeren.com/p/download/#media-studio",
+  "keywords": "原创自研软件 自研软件 硅基野人自媒体全自动系统 自媒体工作台 视频剪辑 免费 口播 选题 视频制作 Windows win10 win11 V3.5.13 视觉库 8款本地工具",
+  "screenshots": [
+    {
+      "src": "./assets/shot-2-studio.jpg",
+      "title": "开始出片工作台",
+      "caption": "输入标题与口播文案，右侧可收起参考素材，一键生成 1080P 高清成片。"
+    },
+    {
+      "src": "./assets/shot-3-works.jpg",
+      "title": "我的作品与转图文",
+      "caption": "预置官方案例可先试效果，成品与草稿分区存放，支持一键转图文笔记。"
+    },
+    {
+      "src": "./assets/shot-4-tools.jpg",
+      "title": "8 款纯本地免费工具",
+      "caption": "2×4 工具合集矩阵，免费手机号注册后导出与处理永久不限次。"
+    }
   ]
 };
