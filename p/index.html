@@ -13,6 +13,12 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='6' fill='%230B0D11'/%3E%3Cpath d='M32 8H13L8 13V22.5H15.5L21 17H13.5V13.5H26.5L32 8Z M8 32H27L32 27V17.5H24.5L19 23H26.5V26.5H13.5L8 32Z' fill='%23E2C58F'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/site.css?v=20261221-p1">
 <link rel="stylesheet" href="./personal.css?v=20261221-p2">
+<style>
+@media (min-width:961px) and (max-width:1279px){
+  .nav .nav-in{height:auto;flex-wrap:wrap;row-gap:5px;padding-block:12px 6px}
+  .nav .nav-links{order:3;flex-basis:100%;justify-content:center;gap:clamp(22px,4vw,48px)}
+}
+</style>
 </head>
 <body>
 
@@ -27,6 +33,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
       </a>
       <nav class="nav-links" aria-label="个人官网导航">
         <a href="#feishu">飞书实战库</a>
+        <a href="./download/">资源下载</a>
         <a href="#pipelines">四大实盘</a>
         <a href="#creations">开源作品</a>
         <a href="#offers">实战进阶</a>
@@ -42,6 +49,7 @@ if (!location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname)) {
 
   <nav class="m-subnav" aria-label="快捷导航">
     <a href="#feishu" class="active">飞书库</a>
+    <a href="./download/">资源下载</a>
     <a href="../wiki/">加密备份</a>
     <a href="#pipelines">四大实盘</a>
     <a href="#creations">开源作品</a>

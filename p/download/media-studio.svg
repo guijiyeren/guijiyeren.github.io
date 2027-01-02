@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 380" fill="none" aria-hidden="true">
+<defs>
+ <linearGradient id="edge" x2=".75" y2="1"><stop stop-color="#fff6dd"/><stop offset=".26" stop-color="#c6a46b"/><stop offset=".48" stop-color="#5d4b31"/><stop offset=".75" stop-color="#dfb979"/><stop offset="1" stop-color="#715c3f"/></linearGradient>
+ <linearGradient id="metal" x2=".66" y2=".93"><stop stop-color="#f4deb9"/><stop offset=".19" stop-color="#504f4f"/><stop offset=".38" stop-color="#1d1f22"/><stop offset=".6" stop-color="#393937"/><stop offset="1" stop-color="#111316"/></linearGradient>
+ <linearGradient id="face" x1=".1" y1="0" x2=".85" y2="1"><stop stop-color="#424449"/><stop offset=".28" stop-color="#26272a"/><stop offset=".62" stop-color="#131417"/><stop offset="1" stop-color="#292929"/></linearGradient>
+ <linearGradient id="glint" x2=".96" y2=".26"><stop stop-color="#fff4df"/><stop offset=".24" stop-color="#d5c9ae"/><stop offset=".34" stop-color="#38352c"/><stop offset=".74" stop-color="#796c59"/><stop offset="1" stop-color="#eee0ca"/></linearGradient>
+ <linearGradient id="gold" x1=".22" y1=".08" x2=".62" y2="1"><stop stop-color="#fff5d4"/><stop offset=".38" stop-color="#eac485"/><stop offset=".72" stop-color="#c08b48"/><stop offset="1" stop-color="#f2cd86"/></linearGradient>
+ <linearGradient id="ribbon" x2=".98" y2=".1"><stop stop-color="#b6925e" stop-opacity="0"/><stop offset=".45" stop-color="#fce9c5"/><stop offset="1" stop-color="#b6925e" stop-opacity="0"/></linearGradient>
+ <pattern id="holes" width="20" height="12" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="11" height="6" rx="1" fill="#121212"/></pattern>
+ <pattern id="groove" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1H3" stroke="#eee" stroke-opacity=".034"/></pattern>
+ <filter id="shadow" x="-70%" y="-70%" width="240%" height="260%"><feGaussianBlur stdDeviation="12"/></filter>
+ <filter id="bloom" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+ <path id="play" d="M-29-41Q-29-51-19-46L45-8Q55-2 45 5L-19 44Q-29 50-29 39Z"/>
+ <g id="tile"><rect x="-99" y="-99" width="204" height="204" rx="44" fill="url(#metal)" stroke="#040404" stroke-width="2"/><rect x="-103" y="-104" width="204" height="204" rx="44" fill="url(#face)" stroke="url(#glint)" stroke-width="1.3"/><rect x="-98" y="-99" width="194" height="194" rx="40" stroke="#080808"/><rect x="-96" y="-97" width="190" height="190" rx="38" stroke="#ffffff" stroke-opacity=".12" fill="url(#groove)"/></g>
+</defs>
+<g opacity=".37" stroke="#b49971" stroke-width=".7"><ellipse cx="268" cy="210" rx="230" ry="120" transform="rotate(-15 268 210)" stroke-dasharray="2 6"/><path d="M26 188h26m-13-13v26M472 212h23m-12-12v23M306 32h12M138 314h12"/></g>
+<g transform="translate(267 323) rotate(-9)"><ellipse rx="151" ry="23" fill="#000" opacity=".9" filter="url(#shadow)"/><path d="M-203-1H203" stroke="url(#ribbon)" stroke-width="1.4"/></g>
+<g transform="translate(16 150) rotate(-14)" opacity=".72">
+ <rect width="470" height="84" rx="3" fill="#241f19" stroke="url(#ribbon)"/><rect y="3" width="470" height="9" fill="url(#holes)"/><rect y="74" width="470" height="9" fill="url(#holes)"/>
+ <path d="M0 14h470M0 69h470M40 14v55m77-55v55m80-55v55m80-55v55m80-55v55m78-55v55" stroke="url(#ribbon)" opacity=".65" stroke-width="1"/>
+</g>
+<g transform="translate(303 171) rotate(13) skewY(-6)"><use href="#tile"/><rect x="-101" y="-102" width="200" height="200" rx="44" fill="url(#edge)" opacity=".69"/><rect x="-92" y="-93" width="182" height="182" rx="37" stroke="#fff2c9" opacity=".7"/></g>
+<g transform="translate(284 187) rotate(3) skewY(-8)"><use href="#tile"/></g>
+<g transform="translate(239 194) rotate(-11) skewY(-3) scale(1.12)"><rect x="-88" y="-83" width="199" height="194" rx="41" fill="black" opacity=".8" filter="url(#shadow)"/><use href="#tile"/><circle r="65" stroke="#090909" stroke-width="2"/><circle r="64" stroke="url(#edge)" stroke-opacity=".64"/><circle r="72" stroke="#e7c894" stroke-opacity=".62" stroke-dasharray="1.1 5.2" stroke-width="3"/><use href="#play" fill="#c9a269" opacity=".27" filter="url(#bloom)"/><use href="#play" y="5" fill="#634422" stroke="#100c07"/><use href="#play" fill="url(#gold)" stroke="#ffe9bc" stroke-width="1.6"/><path d="M-69-75h14m-7-7v14m116 146h15" stroke="#ebcca0" stroke-width="1.2"/></g>
+<g transform="translate(344 260) rotate(-12)"><rect width="121" height="55" y="4" rx="14" fill="#090909"/><rect width="121" height="55" rx="14" fill="url(#face)" stroke="url(#glint)"/><g stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round"><path d="M16 25v5m7-8v11m7-17v23m7-27v31m7-23v15m7-12v9m7-15v21m7-25v29m7-23v17m7-12v7m7-13v19m7-22v25m7-17v9m7-7v5"/></g></g>
+</svg>
