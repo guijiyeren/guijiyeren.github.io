@@ -150,19 +150,60 @@ svg{display:block;flex:none}
   gap:18px;padding:16px;align-items:center;
 }
 
-/* Thumbnail */
+/* Thumbnail: Uniform Outer Stage (16:10) with Auto Portrait/Landscape Handling — ZERO Cropping */
 .res-thumb{
   position:relative;border-radius:8px;overflow:hidden;
-  border:1px solid var(--line);background:#f3f4f6;
-  aspect-ratio:16/9;cursor:zoom-in;width:100%;display:block;
+  border:1px solid var(--line);background:#12151b;
+  aspect-ratio:16/9;cursor:zoom-in;width:100%;display:flex;align-items:center;justify-content:center;
 }
 .res-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
-.res-thumb:hover img{transform:scale(1.03)}
+.res-thumb.is-landscape img{object-fit:contain;background:#0f1218}
+.res-thumb:hover img.thumb-fg,.res-thumb.is-landscape:hover img{transform:scale(1.03)}
+
+/* Portrait inside uniform horizontal list row: ambient blur backdrop + sharp uncropped vertical card */
+.res-thumb.is-portrait .thumb-bg{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  filter:blur(16px) brightness(.78) saturate(1.18);transform:scale(1.2);pointer-events:none;
+}
+.res-thumb.is-portrait .thumb-fg{
+  position:relative;z-index:1;height:90%;width:auto;max-width:74%;
+  object-fit:contain;border-radius:6px;
+  box-shadow:0 6px 18px rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.24);
+}
+.orient-tag{
+  position:absolute;right:7px;top:7px;z-index:2;
+  font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;
+  background:rgba(15,18,24,.72);color:#f3f4f6;backdrop-filter:blur(4px);
+}
 .thumb-badge{
-  position:absolute;left:7px;bottom:7px;
+  position:absolute;left:7px;bottom:7px;z-index:2;
   font-size:10.5px;font-weight:550;padding:2px 7px;border-radius:4px;
   background:rgba(20,23,28,.78);color:#fff;backdrop-filter:blur(4px);
 }
+
+/* Pure-Portrait Category Grid (竖版用竖版大卡网格，格式完全统一、零裁切) */
+.res-list.is-portrait-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+}
+.res-list.is-portrait-grid .res-main{
+  display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px;height:100%;
+}
+.res-list.is-portrait-grid .res-thumb.is-portrait{
+  aspect-ratio:3/4;border-radius:9px;
+}
+.res-list.is-portrait-grid .res-thumb.is-portrait .thumb-fg{
+  height:94%;max-width:90%;border-radius:8px;
+}
+.res-list.is-portrait-grid .thumb-card-typo{
+  aspect-ratio:3/4;padding:16px;
+}
+.res-list.is-portrait-grid .thumb-card-typo strong{font-size:16px;-webkit-line-clamp:3}
+.res-list.is-portrait-grid .res-info{flex:1;display:flex;flex-direction:column}
+.res-list.is-portrait-grid .res-title-row h2{font-size:15.5px}
+.res-list.is-portrait-grid .res-desc{
+  font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.res-list.is-portrait-grid .res-act{margin-top:auto}
 .thumb-card-typo{
   border-radius:8px;border:1px solid var(--line);aspect-ratio:16/9;
   padding:11px 13px;display:flex;flex-direction:column;justify-content:space-between;
@@ -342,6 +383,7 @@ svg{display:block;flex:none}
   .sidebar{display:none}
   .m-cats{display:flex}
   .main{padding:20px 20px 44px;max-width:none}
+  .res-list.is-portrait-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
   .topbar-in{padding:0 14px;gap:10px}
@@ -350,6 +392,7 @@ svg{display:block;flex:none}
   .main{padding:16px 14px 36px}
   .page-head h1{font-size:20px}
   .res-list{padding-left:0;border-left:0}
+  .res-list.is-portrait-grid{grid-template-columns:1fr;gap:12px}
   .res-main{grid-template-columns:1fr;gap:12px;padding:14px}
   .cta,.btn-dl{min-height:42px;width:100%}
   .drawer-grid,.file-grid{grid-template-columns:1fr}

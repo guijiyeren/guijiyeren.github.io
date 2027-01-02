@@ -187,13 +187,25 @@
 
   function renderItemCard(it) {
     const theme = themeOf(it.category);
-    const thumbHtml = it.cover
-      ? `<button type="button" class="res-thumb" data-item-zoom="${it.id}" aria-label="查看大图：${it.title}">` +
-        `<img src="${it.cover}" alt="${it.title}" loading="lazy"></button>`
-      : `<div class="thumb-card-typo theme-${theme}">` +
+    const isPortrait = it.orient === "portrait";
+    let thumbHtml = "";
+    if (it.cover && isPortrait) {
+      thumbHtml =
+        `<button type="button" class="res-thumb is-portrait" data-item-zoom="${it.id}" aria-label="查看大图：${it.title}">` +
+        `<img class="thumb-bg" src="${it.cover}" alt="" aria-hidden="true" loading="lazy">` +
+        `<img class="thumb-fg" src="${it.cover}" alt="${it.title}" loading="lazy">` +
+        `<span class="orient-tag">竖版</span></button>`;
+    } else if (it.cover) {
+      thumbHtml =
+        `<button type="button" class="res-thumb is-landscape" data-item-zoom="${it.id}" aria-label="查看大图：${it.title}">` +
+        `<img src="${it.cover}" alt="${it.title}" loading="lazy"></button>`;
+    } else {
+      thumbHtml =
+        `<div class="thumb-card-typo theme-${theme}">` +
         `<span class="tct-top"><b>${it.issue || it.num}</b><em>${it.format}</em></span>` +
         `<strong>${it.title}</strong>` +
         `<small>${it.category}</small></div>`;
+    }
 
     // Netdisk-ready action slot: renders real Quark / Baidu buttons once URLs are filled, NEVER redirects to Feishu!
     let actHtml = "";
@@ -274,6 +286,8 @@
       groups.get(it.date).push(it);
     }
 
+    const usePortraitGrid = curCat === "趣味互动卡片" && !rawQ;
+
     itemsFeed.innerHTML = [...groups.entries()]
       .map(([date, list], idx) => {
         const isFirstAndNoSw = idx === 0 && !swMatch;
@@ -282,9 +296,9 @@
           `<div class="date-label">` +
           `<span class="date-dot ${isFirstAndNoSw ? "" : "old"}" aria-hidden="true"></span>` +
           `<span class="date-text">${date}</span>` +
-          `<span class="date-note">${date === "2026-12-29" ? "本批更新" : "更新"} · ${list.length} 项</span>` +
+          `<span class="date-note">${date === "2026-12-29" ? "本批更新" : "更新"} · ${list.length} 项${usePortraitGrid ? " · 竖版视图" : ""}</span>` +
           `<span class="date-line" aria-hidden="true"></span></div>` +
-          `<div class="res-list">${list.map(renderItemCard).join("")}</div>` +
+          `<div class="res-list ${usePortraitGrid ? "is-portrait-grid" : ""}">${list.map(renderItemCard).join("")}</div>` +
           `</section>`
         );
       })

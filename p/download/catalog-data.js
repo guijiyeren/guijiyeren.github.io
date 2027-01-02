@@ -12,7 +12,8 @@ window.CATALOG_ITEMS = [
     "summary": "30种口味巧克力脆皮捏至空棍＋真实碎裂反馈",
     "cover": "./assets/items/game_cuipi.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-01-002",
@@ -27,7 +28,8 @@ window.CATALOG_ITEMS = [
     "summary": "固定中线正中自动冲99999＋12次蓄力爆发",
     "cover": "./assets/items/game_yangqi.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-01-003",
@@ -42,7 +44,8 @@ window.CATALOG_ITEMS = [
     "summary": "防背节拍踩点劈瓦直达地心",
     "cover": "./assets/items/game_piwa.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-01-004",
@@ -57,7 +60,8 @@ window.CATALOG_ITEMS = [
     "summary": "正中直冲999999米40段580颗带中文语音",
     "cover": "./assets/items/game_miefeile.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-01-005",
@@ -72,7 +76,8 @@ window.CATALOG_ITEMS = [
     "summary": "四味爆浆捏捏乐提速加难版连按爆汁",
     "cover": "./assets/items/game_xiaoju.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-01-006",
@@ -87,7 +92,8 @@ window.CATALOG_ITEMS = [
     "summary": "一冲到底撞开彩虹云海连击提速（已更新防背节拍最新版）",
     "cover": "./assets/items/game_xiaojing.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-02-007",
@@ -102,7 +108,8 @@ window.CATALOG_ITEMS = [
     "summary": "16套97款古风步摇＋本机自动转正补光",
     "cover": "./assets/items/card_buyao.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-008",
@@ -117,7 +124,8 @@ window.CATALOG_ITEMS = [
     "summary": "茶铺八单点金币＋保留自用算盘与聚餐分账",
     "cover": "./assets/items/card_suanpan.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-009",
@@ -132,7 +140,8 @@ window.CATALOG_ITEMS = [
     "summary": "三颗全穿中计分＋慢镜爆浆标尺",
     "cover": "./assets/items/card_yiqian.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-010",
@@ -147,7 +156,8 @@ window.CATALOG_ITEMS = [
     "summary": "深海发光珍珠极速连击接物挑战（已换无虚化满屏新封面，云端 V19 新增左右按键）",
     "cover": "./assets/items/card_yike.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-012",
@@ -162,7 +172,8 @@ window.CATALOG_ITEMS = [
     "summary": "珍珠逐颗跳出爆七彩珠王＋12款丝绒珍宝盒",
     "cover": "./assets/items/card_kaibang.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-013",
@@ -177,7 +188,40 @@ window.CATALOG_ITEMS = [
     "summary": "胡桃木黄铜手工弹珠台三珠同发＋铜铃声（已换无虚化满屏新封面，云端 V18 优化自动发球）",
     "cover": "./assets/items/card_hutao.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
+  },
+  {
+    "id": "res-02-016",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "AI减负 · 出门不漏带新版",
+    "fileName": "10_AI减负_出门不漏带新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "315 KB",
+    "issue": "",
+    "summary": "按天数人数天气自动生成打包清单勾选保存",
+    "cover": "./assets/items/card_jianfu.jpg",
+    "quarkUrl": "",
+    "baiduUrl": "",
+    "orient": "portrait"
+  },
+  {
+    "id": "res-02-017",
+    "num": "02",
+    "category": "趣味互动卡片",
+    "title": "AI眼力挑战 · 一图找一处新版",
+    "fileName": "11_AI眼力挑战_一图找一处新版.html",
+    "date": "2026-12-29",
+    "format": "HTML",
+    "size": "10.9 MB",
+    "issue": "",
+    "summary": "轻松模式每图找一处破绽带范围提示不限时",
+    "cover": "./assets/items/card_yanli.jpg",
+    "quarkUrl": "",
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-03-022",
@@ -192,7 +236,8 @@ window.CATALOG_ITEMS = [
     "summary": "个人 AI 工作台起步三件套框架（来自 #112 / #157） · 问答式生成你的工作目录树、全局规矩清单与每日交接单模板，10…",
     "cover": "./assets/items/skill_01.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-03-023",
@@ -207,7 +252,8 @@ window.CATALOG_ITEMS = [
     "summary": "按你的业务先锁定首屏卖点、模块骨架与视觉配色，输出能直接发给 AI 生成单文件网页的精准蓝图。",
     "cover": "./assets/items/skill_02.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-03-024",
@@ -222,7 +268,8 @@ window.CATALOG_ITEMS = [
     "summary": "把你的年度数据、里程碑和目标排成投屏汇报结构与交互大屏蓝图，换上自己的数字就能展示。",
     "cover": "./assets/items/skill_03.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-03-025",
@@ -237,7 +284,8 @@ window.CATALOG_ITEMS = [
     "summary": "把小学到中学的科学、数学知识点拆成「可拖动参数 + 即时视觉变化」的互动实验骨架，家长辅导和备课都能套用。",
     "cover": "./assets/items/skill_04.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-03-026",
@@ -252,7 +300,8 @@ window.CATALOG_ITEMS = [
     "summary": "轻互动小游戏与趣味卡原型框架（来自 #316 / #315） · 把一个解压点子快速定好核心玩法、视觉风格与手感参数，帮你搭出手机竖…",
     "cover": "./assets/items/skill_05.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-03-027",
@@ -267,7 +316,8 @@ window.CATALOG_ITEMS = [
     "summary": "把高频活封成复用 Skill 通用脚手架（来自 #96） · 回答 4 个问题，就能把你平时反复干的固定步骤封装成一份标准 SKIL…",
     "cover": "./assets/items/skill_06.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-028",
@@ -282,7 +332,8 @@ window.CATALOG_ITEMS = [
     "summary": "解决 AI 拍短剧换镜变脸、开口像假唱、抽废片烧钱三大痛点的 4 步速查卡，完整收录 20 镜横屏实花 21.18 元与 5 镜竖屏…",
     "cover": "./assets/items/tool_drama.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-032",
@@ -297,7 +348,8 @@ window.CATALOG_ITEMS = [
     "summary": "图字分离做短视频爆款封面的七步离线速查卡（主页网格体检、避字三秒定主角、角色占比、垫图无字底图、先竖后横一比一排雷），纯单文件零外链…",
     "cover": "./assets/items/tool_cover.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-033",
@@ -312,7 +364,8 @@ window.CATALOG_ITEMS = [
     "summary": "普通人搭建自己的 AI 个人工作台先做哪步、哪些坑别踩？18 项逐条可勾选的离线落地自查清单（涵盖拍板红线、跨厂互查、省额度防卡机等…",
     "cover": "./assets/items/tool_wb4.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-034",
@@ -327,7 +380,8 @@ window.CATALOG_ITEMS = [
     "summary": "四十天实跑沉淀的个人工作台 4.0 八大核心模块自查清单，逐条核对极速暗夜总台、多块实时作战大屏、拍板五条红线等核心环节。纯离线单文…",
     "cover": "./assets/items/tool_wb4.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-045",
@@ -342,7 +396,8 @@ window.CATALOG_ITEMS = [
     "summary": "红发绿草裙野人与蓝眼小机器人 73 帧高清像素桌面宠物，支持敲键盘同步加速、16 方向 360 度盯鼠标、单击招手、双击起跳与四连戳…",
     "cover": "./assets/items/tool_deskpet.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-046",
@@ -357,7 +412,8 @@ window.CATALOG_ITEMS = [
     "summary": "红发绿草裙野人与蓝眼小机器人 73 帧高清像素桌面宠物，支持敲键盘同步加速、16 方向 360 度盯鼠标、单击招手、双击起跳与四连戳…",
     "cover": "./assets/items/tool_deskpet.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-049",
@@ -372,7 +428,8 @@ window.CATALOG_ITEMS = [
     "summary": "电脑端豆包工作实测：拖4个滑块实时看双轨复利推演曲线与风险波动，纯数学演示。独立单文件网页，双击用浏览器即可离线体验，仅供个人学习体…",
     "cover": "./assets/items/pack_retire.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-057",
@@ -387,7 +444,8 @@ window.CATALOG_ITEMS = [
     "summary": "租房签合同前逐项勾选排查霸王条款、押金坑和隐形费用。",
     "cover": "./assets/items/tool_lease.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-059",
@@ -402,7 +460,8 @@ window.CATALOG_ITEMS = [
     "summary": "前台点单、后厨实时出票、桌台统计一体化的实体店轻系统。",
     "cover": "./assets/items/tool_pos.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-064",
@@ -417,7 +476,8 @@ window.CATALOG_ITEMS = [
     "summary": "拖滑块秒算毛利、退货率盈亏红线与保本投产比的电商算账神器。",
     "cover": "./assets/items/tool_ecom.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-068",
@@ -432,7 +492,8 @@ window.CATALOG_ITEMS = [
     "summary": "孩子学物理浮力、数学分数光看课本太抽象？直接下载这两份纯离线互动立体书课件，拖滑块实时看弹簧测力计读数、加盐让鸡蛋浮起来、给潜水艇排…",
     "cover": "./assets/items/3d_physics.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-069",
@@ -447,7 +508,8 @@ window.CATALOG_ITEMS = [
     "summary": "孩子学物理浮力、数学分数光看课本太抽象？直接下载这两份纯离线互动立体书课件，拖滑块实时看弹簧测力计读数、加盐让鸡蛋浮起来、给潜水艇排…",
     "cover": "./assets/items/3d_physics.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-070",
@@ -462,7 +524,8 @@ window.CATALOG_ITEMS = [
     "summary": "把红发野人与小机器人住进樱花浮岛，打包完整 Three.js 3D 交互漫游工程（含 3D 岛屿模型与晨曦/正午/日落/星夜光影切换…",
     "cover": "./assets/items/3d_sakura.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-071",
@@ -477,7 +540,8 @@ window.CATALOG_ITEMS = [
     "summary": "年终述职不想念一堆文字？把真实数字、全年三件大事和明年目标交给豆包工作的 HTML 技能，三轮就能做出能投屏的 3D 年度报告：6…",
     "cover": "./assets/items/3d_report.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-072",
@@ -492,7 +556,8 @@ window.CATALOG_ITEMS = [
     "summary": "电脑端豆包工作实测：鼠标抬山挖海实时变雪山森林，切日出极光还能盖灯塔导海报。独立单文件网页，双击用浏览器即可离线体验，仅供个人学习体…",
     "cover": "./assets/items/3d_island.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-073",
@@ -507,7 +572,8 @@ window.CATALOG_ITEMS = [
     "summary": "电脑端豆包工作实测：把蓝眼小机器人做成3D爆炸拆解展厅，三材质秒切加零件解说。独立单文件网页，双击用浏览器即可离线体验，仅供个人学习…",
     "cover": "./assets/items/3d_bot.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-076",
@@ -522,7 +588,8 @@ window.CATALOG_ITEMS = [
     "summary": "电脑端豆包工作实测：两轮造黑金3D粒子旋转球抽奖大屏，还能一键切跨年互动邀请函。独立单文件网页，双击用浏览器即可离线体验，仅供个人学…",
     "cover": "./assets/items/3d_lottery.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-077",
@@ -537,7 +604,8 @@ window.CATALOG_ITEMS = [
     "summary": "基于开源 3D 人生指南两轮二次开发：保留 11 套 3D 视觉风格与 774 张插画，新增 3D 蓝眼小机器人导航、767 条全库…",
     "cover": "./assets/items/3d_nebula.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-078",
@@ -552,7 +620,8 @@ window.CATALOG_ITEMS = [
     "summary": "基于开源 3D 人生指南两轮二次开发：保留 11 套 3D 视觉风格与 774 张插画，新增 3D 蓝眼小机器人导航、767 条全库…",
     "cover": "./assets/items/3d_nebula.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-082",
@@ -567,7 +636,8 @@ window.CATALOG_ITEMS = [
     "summary": "早期互动网页彩蛋：满屏星雪里立体旋转发光的 3D 粒子圣诞树，支持拖动视角旋转、点击一键「炸开」漫天光粒再聚拢，纯离线单文件零外链…",
     "cover": "./assets/items/pack_xmas.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-06-083",
@@ -582,7 +652,8 @@ window.CATALOG_ITEMS = [
     "summary": "含电商 ROI 保本算账、满减防亏定价、自媒体成本算账、老板时间黑洞自测、福格 15 秒微习惯、未来十年 25 项技能盘、散户防亏模…",
     "cover": "./assets/items/pack_13tools.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-06-084",
@@ -597,7 +668,8 @@ window.CATALOG_ITEMS = [
     "summary": "AI做官网前后真机对照包：直接把「只跟AI说做炫酷点」出的初版和「按业务目标追改」后的终版做成两份独立单文件网页，双击用浏览器左右一…",
     "cover": "./assets/items/pack_siteab.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-06-085",
@@ -612,7 +684,8 @@ window.CATALOG_ITEMS = [
     "summary": "AI做官网前后真机对照包：直接把「只跟AI说做炫酷点」出的初版和「按业务目标追改」后的终版做成两份独立单文件网页，双击用浏览器左右一…",
     "cover": "./assets/items/pack_siteab.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-06-086",
@@ -627,7 +700,8 @@ window.CATALOG_ITEMS = [
     "summary": "个人 AI 工作台纯离线互动体验页：不用装任何环境，浏览器双击就能亲手跑通「交办任务 → 查看回执 → 人工确认 → 导出示例交接单…",
     "cover": "./assets/items/pack_handoff.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-06-089",
@@ -642,7 +716,8 @@ window.CATALOG_ITEMS = [
     "summary": "输入每周时长推演30/60/90天投入产出曲线",
     "cover": "./assets/items/pack_workplace.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-06-090",
@@ -657,7 +732,8 @@ window.CATALOG_ITEMS = [
     "summary": "一键对比新手问法与高手公式含6大办公模板",
     "cover": "./assets/items/pack_workplace.jpg",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-02-011",
@@ -672,7 +748,8 @@ window.CATALOG_ITEMS = [
     "summary": "揉搓回弹长按捏碎爆浆糖渣配ASMR脆壳音",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-014",
@@ -687,7 +764,8 @@ window.CATALOG_ITEMS = [
     "summary": "红灯等绿灯拍五条极速反应挑战赛",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-015",
@@ -702,37 +780,8 @@ window.CATALOG_ITEMS = [
     "summary": "三连敲双波纹＋四材质真声颂钵解压（云端 V64 优化回声挑战排布）",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
-  },
-  {
-    "id": "res-02-016",
-    "num": "02",
-    "category": "趣味互动卡片",
-    "title": "AI减负 · 出门不漏带新版",
-    "fileName": "10_AI减负_出门不漏带新版.html",
-    "date": "2026-12-29",
-    "format": "HTML",
-    "size": "315 KB",
-    "issue": "",
-    "summary": "按天数人数天气自动生成打包清单勾选保存",
-    "cover": "",
-    "quarkUrl": "",
-    "baiduUrl": ""
-  },
-  {
-    "id": "res-02-017",
-    "num": "02",
-    "category": "趣味互动卡片",
-    "title": "AI眼力挑战 · 一图找一处新版",
-    "fileName": "11_AI眼力挑战_一图找一处新版.html",
-    "date": "2026-12-29",
-    "format": "HTML",
-    "size": "10.9 MB",
-    "issue": "",
-    "summary": "轻松模式每图找一处破绽带范围提示不限时",
-    "cover": "",
-    "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-018",
@@ -747,7 +796,8 @@ window.CATALOG_ITEMS = [
     "summary": "12个高频场景即选三句话可改可一键复制",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-019",
@@ -762,7 +812,8 @@ window.CATALOG_ITEMS = [
     "summary": "按住倒橘子汽水精准停在刚好满杯防背节拍",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-020",
@@ -777,7 +828,8 @@ window.CATALOG_ITEMS = [
     "summary": "软萌汤圆跟甩绳节奏连跳提速与动态换景（云端 V17 修复弱网黑屏）",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-02-021",
@@ -792,7 +844,8 @@ window.CATALOG_ITEMS = [
     "summary": "长按连洗换毯刮除泡泡露出喜庆金锦鲤（云端 V16 优化无字场景与按钮居中）",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "portrait"
   },
   {
     "id": "res-04-029",
@@ -807,7 +860,8 @@ window.CATALOG_ITEMS = [
     "summary": "刚装好 WorkBuddy 别只拿来聊天！按「给它一个文件夹、装一个技能、上一个闹钟」三步配齐就能每天自动干活，内置三条防翻车定时保…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-030",
@@ -822,7 +876,8 @@ window.CATALOG_ITEMS = [
     "summary": "拆解古风志怪短片 3 天 145 万赞的三步照抄拍法（挑公版老故事、设双面视觉反差、落一句不超过 16 字戳心大白话），内置原版三招…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-031",
@@ -837,7 +892,8 @@ window.CATALOG_ITEMS = [
     "summary": "吃饭手油、做饭看菜谱或开会讲方案不想碰鼠标？下载这个纯前端空气遥控舱单文件网页，浏览器双击直接体验隔空手势翻页、音量调节与雷达响应交…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-035",
@@ -852,7 +908,8 @@ window.CATALOG_ITEMS = [
     "summary": "一人在家做自媒体从零起号不知道每天干啥？按 4 周 12 个实操动作拆好的 30 天启动清单（排雷定调、破窗发首条、建复用流水线、跑…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-036",
@@ -867,7 +924,8 @@ window.CATALOG_ITEMS = [
     "summary": "把视频里实测的个人 AI 助理全天三列分工清单做成可增改离线工具箱，还顺手内置「电商满减防亏算账台」和「租房合同排查核对表」三合一标…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-037",
@@ -882,7 +940,8 @@ window.CATALOG_ITEMS = [
     "summary": "睡前给 AI 派活通宵出视频前必查的三招自检小工具：内置多角色声道错峰立体声配方、断点分片免重渲占比测算与最终响度真峰值校验，纯离线…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-038",
@@ -897,7 +956,8 @@ window.CATALOG_ITEMS = [
     "summary": "每次用 AI 开工前花 30 秒对照的 5 条防踩坑自查清单（先定交付物、抄同行结构、写死收尾清单等）并附完整实测数据口径。纯离线单…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-039",
@@ -912,7 +972,8 @@ window.CATALOG_ITEMS = [
     "summary": "用AI同时做几家企业宣传片，最怕素材混串、电脑卡死、门头招牌写错字？打开这张纯离线互动自查表，对照勾选「一客一车间、双算力错峰排、交…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-040",
@@ -927,7 +988,8 @@ window.CATALOG_ITEMS = [
     "summary": "挑定眼下饭碗先把单条业务线跑稳！覆盖网店实战、自媒体流水线、个人工作台、服装穿搭视觉 4 大实业方向的可勾选起盘自查卡，逐条标出新手…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-041",
@@ -942,7 +1004,8 @@ window.CATALOG_ITEMS = [
     "summary": "做电商服装主图或穿搭换景老遇到变脸、串衣、近看发假？打开这张纯离线互动自查表，逐项勾选「双锚控脸、三点锁衣、控光去假」9 项出图前核…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-042",
@@ -957,7 +1020,8 @@ window.CATALOG_ITEMS = [
     "summary": "按电商全自动化、自媒体全自动、个人 AI 工作台、AI 穿搭工作流 4 条主行当拆解的落地死规矩自检工具，每一条都有上线前必过核验项…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-043",
@@ -972,7 +1036,8 @@ window.CATALOG_ITEMS = [
     "summary": "实战复盘必备的双合一互动小工具：左侧「三行排障记录台」帮你快速记下卡在哪、怎么查、怎么固化防复发并一键复制；右侧「三道项目精简滤镜」…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-044",
@@ -987,7 +1052,8 @@ window.CATALOG_ITEMS = [
     "summary": "刷到热门方向先别急着冲，打开这张纯离线自核卡，填入每天真能腾出的空档、方向真实日耗、试错预算与底线预算，并勾选三道反证（源头去重、隐…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-047",
@@ -1002,7 +1068,8 @@ window.CATALOG_ITEMS = [
     "summary": "老吴猫 Clack-Clack 与开源小黑猫 KuroCat 安装辅助指令卡及双坑安全核验清单，纯离线单文件网页，双击用浏览器即可打…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-048",
@@ -1017,7 +1084,8 @@ window.CATALOG_ITEMS = [
     "summary": "79号《我把一个人，活成了一棵代码树》同款脱敏离线工具：把日常重复手工活拆成十条可并行分支，勾选即可生成任务拆解提示词草稿，双击用浏…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-050",
@@ -1032,7 +1100,8 @@ window.CATALOG_ITEMS = [
     "summary": "电脑端豆包工作实测：赛博木鱼加无限泡泡纸，按一下空格瞬间切换仿真业务数据表格。独立单文件网页，双击用浏览器即可离线体验，仅供个人学习…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-051",
@@ -1047,7 +1116,8 @@ window.CATALOG_ITEMS = [
     "summary": "补齐 70～72 号空缺！把新手 7 天 AI 上手路线做成每天可勾选打卡的纯离线单页速查表，附现成派活模板与每天 20～60 分钟…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-052",
@@ -1062,7 +1132,8 @@ window.CATALOG_ITEMS = [
     "summary": "游戏化闯关式知识复习与打卡练习网页，下载后双击直接打开用。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-053",
@@ -1077,7 +1148,8 @@ window.CATALOG_ITEMS = [
     "summary": "用星云交互图谱梳理个人内容资产与业务复盘的交互看板。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-054",
@@ -1092,7 +1164,8 @@ window.CATALOG_ITEMS = [
     "summary": "单人指挥多 AI 协作任务与日程进度的可视化中控面板。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-055",
@@ -1107,7 +1180,8 @@ window.CATALOG_ITEMS = [
     "summary": "电商差评选品评估、利润核算与合规上架检查四步工作台。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-056",
@@ -1122,7 +1196,8 @@ window.CATALOG_ITEMS = [
     "summary": "浏览器里就能玩的赛博风多轨视频剪辑控制台界面。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-058",
@@ -1137,7 +1212,8 @@ window.CATALOG_ITEMS = [
     "summary": "填完项目要点一键生成高颜值交互式商业提案网页。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-060",
@@ -1152,7 +1228,8 @@ window.CATALOG_ITEMS = [
     "summary": "56号三连实测第3弹：点击抛霓虹积木，实时调节重力方向与弹性。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-061",
@@ -1167,7 +1244,8 @@ window.CATALOG_ITEMS = [
     "summary": "56号三连实测第2弹：模拟大促实时销量、转化与投产比的作战大屏。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-062",
@@ -1182,7 +1260,8 @@ window.CATALOG_ITEMS = [
     "summary": "56号三连实测第1弹：带真实发声和波形动画的硬核极客节拍器。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-063",
@@ -1197,7 +1276,8 @@ window.CATALOG_ITEMS = [
     "summary": "复古赛博像素闯关小游戏，沉浸式体验创业常见六道大坑。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-065",
@@ -1212,7 +1292,8 @@ window.CATALOG_ITEMS = [
     "summary": "22 个内容渠道铺开实测后亲手砍掉 17 个的公开脱敏数据速查表，逐行对比保留聚焦与暂停止损的播放占比与投入产出，帮你看清做减法的底…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-066",
@@ -1227,7 +1308,8 @@ window.CATALOG_ITEMS = [
     "summary": "收录 207 条普通人可落地的 AI 实操场景，按行业关键词秒查。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-04-067",
@@ -1242,7 +1324,8 @@ window.CATALOG_ITEMS = [
     "summary": "一句话让 AI 生成的高颜值商业品牌落地页完整源码。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-074",
@@ -1257,7 +1340,8 @@ window.CATALOG_ITEMS = [
     "summary": "电脑端豆包工作实测：两轮造3D街机球馆，乒乓、羽毛、网球三套物理手感一键切换。独立单文件网页，双击用浏览器即可离线体验，仅供个人学习…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-075",
@@ -1272,7 +1356,8 @@ window.CATALOG_ITEMS = [
     "summary": "电脑端豆包工作实测：把野人与小机器人做成经典泡泡堂双人街机，带跑鞋道具和手机摇杆。独立单文件网页，双击用浏览器即可离线体验，仅供个人…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-079",
@@ -1287,7 +1372,8 @@ window.CATALOG_ITEMS = [
     "summary": "3D 微缩经营模拟小游戏，模拟开一家小店 30 天算账运营。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-080",
@@ -1302,7 +1388,8 @@ window.CATALOG_ITEMS = [
     "summary": "可旋转拖拽摆放家具、切换灯光材质的 3D 户型装修沙盘。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-05-081",
@@ -1317,7 +1404,8 @@ window.CATALOG_ITEMS = [
     "summary": "拖滑块 3D 分层拆解网页骨架、样式与交互原理，零基础一眼看懂。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-06-087",
@@ -1332,7 +1420,8 @@ window.CATALOG_ITEMS = [
     "summary": "两份豆包工作场景可视化样板：一份演示人在前台看片、AI 在后台并行产出的平行屏协作节奏；另一份演示只读扫描 Windows 磁盘并标…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-06-088",
@@ -1347,7 +1436,8 @@ window.CATALOG_ITEMS = [
     "summary": "两份豆包工作场景可视化样板：一份演示人在前台看片、AI 在后台并行产出的平行屏协作节奏；另一份演示只读扫描 Windows 磁盘并标…",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-06-091",
@@ -1362,7 +1452,8 @@ window.CATALOG_ITEMS = [
     "summary": "翻牌抽今晚15分钟可落地微技能带倒计时",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-06-092",
@@ -1377,7 +1468,8 @@ window.CATALOG_ITEMS = [
     "summary": "三连翻牌组合测职场隐形天赋角色与名片",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   },
   {
     "id": "res-07-001",
@@ -1392,7 +1484,8 @@ window.CATALOG_ITEMS = [
     "summary": "往期实战视频的完整复刻指令集中归档，待网盘审核通过后统一提供打包下载。",
     "cover": "",
     "quarkUrl": "",
-    "baiduUrl": ""
+    "baiduUrl": "",
+    "orient": "landscape"
   }
 ];
 window.MEDIA_STUDIO_META = {
